@@ -35,7 +35,9 @@ async def snapshot(ctx: RpcContext) -> dict[str, Any]:
     os_info = await c.computer.get_os_info()
     displays = await c.computer.get_displays()
     return {
-        "memory": mem,
+        # Only physical memory: on some Linux hosts memory.virtual.total exceeds
+        # JavaScript's safe integer range, which RPC refuses to send to a page.
+        "memory": {"physical": mem["physical"]},
         "cpu": cpu,
         "os": os_info,
         "displays": len(displays),
