@@ -54,7 +54,9 @@ def build(
 
         async def listing(ev: ui.Event) -> None:
             try:
-                files[:] = await app.native.resources_api.get_files()
+                # the runtime lists in directory order; show top-level files first
+                listed = await app.native.resources_api.get_files()
+                files[:] = sorted(listed, key=lambda p: (p.count("/"), p))
             except NativeError as err:
                 status.update(text=f"list failed: {err.code}")
                 return
