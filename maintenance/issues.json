@@ -136,10 +136,7 @@
       "last_verified": "2026-12-04",
       "acceptance_reason": null,
       "evidence": [
-        "commit e3c2000",
-        "commit 8e237bb",
-        "commit b1849bc",
-        "commit 0f1ab60",
+        "commit b7f5d61",
         "tests/unit/test_build_dist.py::test_run_launches_the_resolved_executable",
         "tests/frontend/test_vite_bundled_packages.py::test_bundled_packages_plugin",
         "reports/ci/README.md",
@@ -181,9 +178,7 @@
       "last_verified": "2026-12-04",
       "acceptance_reason": null,
       "evidence": [
-        "commit e6a358e",
-        "commit 36bb9cd",
-        "commit ac9ab37",
+        "commit b7f5d61",
         "tests/e2e/test_updates_e2e.py::test_update_trial_confirm_and_rollback_with_real_runtime",
         "tests/integration/test_example_updater.py::test_updater_example_install_update_rollback",
         "tests/integration/test_explorer_install.py::test_installed_explorer_all_routes_and_cli_offline",
@@ -202,8 +197,7 @@
       "last_verified": "2026-12-04",
       "acceptance_reason": null,
       "evidence": [
-        "commit 211c315",
-        "commit bf2ff91",
+        "commit b7f5d61",
         "tests/unit/maintenance/test_bridge_copies.py::test_active_bridge_copies_match_the_canonical_bridge",
         "tests/unit/maintenance/test_bridge_copies.py::test_bridge_drift_gate_fails_on_a_diverged_copy",
         "tests/frontend/test_node_companion.py::test_node_companion_suite",
@@ -224,7 +218,7 @@
       "last_verified": "2026-12-04",
       "acceptance_reason": null,
       "evidence": [
-        "commit abf670c",
+        "commit b7f5d61",
         "tests/frontend/test_react_calls.py::test_react_call_helpers",
         "reports/consolidation/p09/triage/pytest-unit-cited.log"
       ]
@@ -241,8 +235,7 @@
       "last_verified": "2026-12-04",
       "acceptance_reason": null,
       "evidence": [
-        "commit 3393b52",
-        "commit 6c455ea",
+        "commit b7f5d61",
         "tests/unit/updates/test_manager.py::test_from_environment_reads_app_toml",
         "tests/unit/updates/test_http_sources.py::test_public_release_needs_no_credentials",
         "tests/unit/updates/test_http_sources.py::test_token_only_sent_to_credential_origin",
@@ -266,8 +259,7 @@
       "last_verified": "2026-12-04",
       "acceptance_reason": null,
       "evidence": [
-        "commit a847005",
-        "commit c457e4e",
+        "commit b7f5d61",
         "tests/unit/test_close_coverage.py::test_recorded_test_must_still_exist",
         "tests/unit/test_close_coverage.py::test_interactive_component_needs_native_behaviour_test",
         "reports/consolidation/p09/triage/tool-close_coverage-check.log",
@@ -286,8 +278,7 @@
       "last_verified": "2026-12-04",
       "acceptance_reason": null,
       "evidence": [
-        "commit 36bb9cd",
-        "commit ad788f0",
+        "commit b7f5d61",
         "tests/integration/test_packaging_native.py::test_managed_numpy_install_offline_and_run",
         "tests/unit/test_devtools_security.py::test_vendor_refuses_compiled_distributions",
         "reports/consolidation/p09/triage/pytest-packaging-updates-explorer-native.log",
@@ -306,7 +297,7 @@
       "last_verified": "2026-12-04",
       "acceptance_reason": "owner decision 2026-12-04",
       "evidence": [
-        "commit 2a3f64d",
+        "commit b7f5d61",
         "manual: grep -ri PMO over src/, docs/, examples/ and README.md finds nothing (2026-12-04)",
         "tests/unit/test_licences.py::test_packaged_licence_manifest_is_complete_and_allowed"
       ]
@@ -323,7 +314,7 @@
       "last_verified": "2026-12-04",
       "acceptance_reason": null,
       "evidence": [
-        "commit ac9ab37",
+        "commit b7f5d61",
         "tests/integration/test_explorer_install.py::test_installed_explorer_all_routes_and_cli_offline",
         "reports/consolidation/p09/triage/pytest-packaging-updates-explorer-native.log"
       ]
@@ -361,7 +352,7 @@
       "last_verified": "2026-12-04",
       "acceptance_reason": null,
       "evidence": [
-        "commit e3c2000",
+        "commit b7f5d61",
         "tests/unit/updates/test_cli_updates.py::test_check_a_project_config",
         "tests/unit/updates/test_manager.py::test_concurrent_download_locked",
         "tests/unit/updates/test_archive.py::test_escaping_names_refused",
@@ -396,7 +387,7 @@
       "last_verified": "2026-12-04",
       "acceptance_reason": null,
       "evidence": [
-        "commit 2a3f64d",
+        "commit b7f5d61",
         "tests/unit/test_licences.py::test_supplied_licence_texts_carry_the_upstream_copyright_line",
         "manual: gh api LICENSE (embla-carousel v8.6.0, react-remove-scroll-bar default branch) diffed against tools/licences/MIT-*.txt: identical (2026-12-04)"
       ]
@@ -429,7 +420,7 @@
       "target_phase": "P10",
       "last_verified": "2026-12-04",
       "evidence": [
-        "commit 3899319",
+        "commit b7f5d61",
         "tests/unit/updates/test_http_sources.py::test_gh_hostname_is_the_api_host",
         "tests/unit/updates/test_http_sources.py::test_explicit_env_without_path_finds_no_gh",
         "tests/unit/updates/test_http_sources.py::test_private_release_with_fake_gh"
@@ -445,7 +436,7 @@
       "target_phase": "R1",
       "last_verified": "2026-12-04",
       "evidence": [
-        "commit c263340",
+        "commit b7f5d61",
         "tests/unit/updates/test_semver_config_manifest.py::test_manager_and_installer_use_the_configured_github_host",
         "tests/unit/updates/test_install_sh.py::test_install_from_a_configured_github_host"
       ]
@@ -460,7 +451,7 @@
       "target_phase": "R1",
       "last_verified": "2026-12-04",
       "evidence": [
-        "commit 764a850",
+        "commit b7f5d61",
         "tests/unit/test_build_packaging.py::test_portable_build_honours_package_exclude",
         "tests/unit/test_build_packaging.py::test_managed_build_honours_package_exclude",
         "tests/unit/updates/test_release.py::test_release_archive_honours_package_exclude"
@@ -476,7 +467,7 @@
       "target_phase": "R1",
       "last_verified": "2026-12-04",
       "evidence": [
-        "commit 329354b",
+        "commit b7f5d61",
         "tests/ui/test_ui001_native.py::test_row_action_when_and_window_close",
         "tests/unit/ui/test_ui_tables_p04.py::test_row_action_when_is_enforced_for_local_rows",
         "tests/unit/ui/test_ui_tables_p04.py::test_declared_row_actions_without_handler_warn_once",
@@ -495,7 +486,7 @@
       "last_verified": "2026-12-04",
       "acceptance_reason": "wait_for_window exists to confirm that the page rendered (updater health); that holds at return. Only a screenshot taken at the exact moment of return can miss the frame, and screenshot code can wait for the screen state.",
       "evidence": [
-        "commit a8242fa",
+        "commit b7f5d61",
         "tests/ui/test_engine_native.py"
       ]
     }
