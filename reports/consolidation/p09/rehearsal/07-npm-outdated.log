@@ -1,0 +1,19 @@
+Package                  Current   Wanted   Latest  Location                              Depended by
+@mantine/carousel          9.8.3    9.8.3    9.9.0  node_modules/@mantine/carousel        neutralino-python
+@mantine/charts            9.8.3    9.8.3    9.9.0  node_modules/@mantine/charts          neutralino-python
+@mantine/code-highlight    9.8.3    9.8.3    9.9.0  node_modules/@mantine/code-highlight  neutralino-python
+@mantine/core              9.8.3    9.8.3    9.9.0  node_modules/@mantine/core            neutralino-python
+@mantine/dates             9.8.3    9.8.3    9.9.0  node_modules/@mantine/dates           neutralino-python
+@mantine/dropzone          9.8.3    9.8.3    9.9.0  node_modules/@mantine/dropzone        neutralino-python
+@mantine/emoji             9.8.3    9.8.3    9.9.0  node_modules/@mantine/emoji           neutralino-python
+@mantine/form              9.8.3    9.8.3    9.9.0  node_modules/@mantine/form            neutralino-python
+@mantine/hooks             9.8.3    9.8.3    9.9.0  node_modules/@mantine/hooks           neutralino-python
+@mantine/lightbox          9.8.3    9.8.3    9.9.0  node_modules/@mantine/lightbox        neutralino-python
+@mantine/modals            9.8.3    9.8.3    9.9.0  node_modules/@mantine/modals          neutralino-python
+@mantine/notifications     9.8.3    9.8.3    9.9.0  node_modules/@mantine/notifications   neutralino-python
+@mantine/nprogress         9.8.3    9.8.3    9.9.0  node_modules/@mantine/nprogress       neutralino-python
+@mantine/schedule          9.8.3    9.8.3    9.9.0  node_modules/@mantine/schedule        neutralino-python
+@mantine/spotlight         9.8.3    9.8.3    9.9.0  node_modules/@mantine/spotlight       neutralino-python
+@mantine/tiptap            9.8.3    9.8.3    9.9.0  node_modules/@mantine/tiptap          neutralino-python
+@types/node              22.20.7  22.20.7  26.6.11  node_modules/@types/node              neutralino-python
+exit 1

@@ -1,0 +1,21 @@
+# Releases of a private GitHub repository. Copy this file over app.toml to use it.
+[app]
+id = "org.example.updaterdemo"
+name = "Updater demo"
+version = "1.0.0"
+entry = "app.py"
+
+[updates]
+enabled = true
+provider = "github"
+repository = "example-owner/updater-demo"
+auth = "private"
+channel = "stable"
+check_on_startup = false
+check_interval_hours = 0
+activation = "next-start"
+keep_versions = 2
+
+[package]
+requirements = "requirements.txt"
+python = ">=3.12"

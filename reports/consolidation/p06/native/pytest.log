@@ -1,0 +1,5 @@
+# 2026-12-04T11:03:50Z 439358d Linux 6.12.118+deb13-amd64
+# nice -n 10 uv run pytest -q -p no:cacheprovider tests/ui/test_native_examples_native.py
+...................                                                      [100%]
+19 passed in 82.73s (0:01:22)
+# exit=0

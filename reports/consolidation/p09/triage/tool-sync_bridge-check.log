@@ -1,0 +1,2 @@
+$ uv run python tools/sync_bridge.py --check
+bridge copies OK (17 files)

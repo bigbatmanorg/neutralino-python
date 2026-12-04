@@ -1,0 +1,54 @@
+$ nice -n 10 uv run pytest -q -p no:cacheprovider -s tests/ui/test_perf_native.py::test_perf_baseline_and_delay
+{
+ "date": "2026-12-04T15:06:40+0100",
+ "machine": "x86_64",
+ "cpus": 16,
+ "display": "private Xvfb (WebKitGTK 2.54)",
+ "delay_0ms": {
+  "click_to_render_ms": {
+   "p50": 51,
+   "p95": 54
+  },
+  "keystroke_frame_ms": {
+   "p50": 16,
+   "p95": 18,
+   "n": 60
+  }
+ },
+ "delay_100ms": {
+  "click_to_render_ms": {
+   "p50": 247,
+   "p95": 260
+  },
+  "keystroke_frame_ms": {
+   "p50": 16,
+   "p95": 17,
+   "n": 60
+  }
+ },
+ "props_1000": {
+  "seconds": 0.061,
+  "patches": 1
+ },
+ "chart_10k": {
+  "seconds": 0.781,
+  "patches": 1,
+  "points_kept": 2000
+ },
+ "memory_kb": {
+  "python": 54808,
+  "runtime_tree": 604956
+ },
+ "python_cpu_s": 0.73,
+ "assets": {
+  "renderer_bytes": 5128337,
+  "files": 194,
+  "build": "c2dd2422aee7631c",
+  "largest": [
+   1266906,
+   "assets/index-Kuv-orog.js"
+  ]
+ }
+}
+.
+1 passed in 16.59s

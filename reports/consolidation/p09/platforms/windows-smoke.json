@@ -1,0 +1,31 @@
+{
+    "steps": [
+        [
+            "rpc",
+            {
+                "echo": "\u017e"
+            }
+        ],
+        [
+            "title",
+            "smoke \u2713"
+        ],
+        [
+            "second-rpc",
+            {
+                "echo": "\u017e"
+            }
+        ],
+        [
+            "second-title",
+            "smoke 2"
+        ],
+        [
+            "title-after",
+            "smoke \u2713"
+        ]
+    ],
+    "exit_code": 0,
+    "pid": 7156,
+    "seconds": 0.44
+}

@@ -1,0 +1,2 @@
+# Required verification evidence
+Generate traceability.json (requirement -> test -> evidence/status), api-coverage.json (inventory counts by category, tested/unsupported/unverified), platform-matrix.json (OS/arch/mode/version and test evidence), security.md, release-readiness.md, test-results files. All statuses initially unverified. Keep sensitive data and large binaries out of git; use sanitized excerpts and hashes.

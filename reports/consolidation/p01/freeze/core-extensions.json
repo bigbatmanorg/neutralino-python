@@ -1,0 +1,2411 @@
+{
+ "core.buttons.action-icon": {
+  "classification": "python-component",
+  "targets": [
+   "ui.ActionIcon",
+   "ui.ActionIconGroup"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: per-row like/archive/delete ActionIcons call Python and replace the row; variants/sizes/loading and ActionIcon.Group are plain Mantine. Covered by ui.ActionIcon (icon by registry name, click event, loading) and ui.ActionIconGroup.",
+  "seed": [
+   "ActionIcon"
+  ]
+ },
+ "core.buttons.button": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Button",
+   "ui.ButtonGroup"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Button loading bound to a cancellable Python progress stream, plus server-error alert; Button.Group plain. Covered by ui.Button/ui.ButtonGroup; the stream/cancel flow is an integration pattern exercised by the example, not a Button feature.",
+  "seed": [
+   "Button"
+  ]
+ },
+ "core.buttons.close-button": {
+  "classification": "python-component",
+  "targets": [
+   "ui.CloseButton"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: CloseButton dismisses a notification card via Python (stopPropagation on card click). Covered by ui.CloseButton with click event; propagation handled renderer-side.",
+  "seed": [
+   "CloseButton"
+  ]
+ },
+ "core.buttons.copy-button": {
+  "classification": "python-component",
+  "targets": [
+   "ui.CopyButton"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "custom",
+  "freeze_notes": "Demo: CopyButton render-prop (copied/copy) copies a Python-generated token with browser clipboard; second button writes via SDK native clipboard. ui.CopyButton takes value/timeout/labels and renders a button+copied state (no render callback); native clipboard path is Window/app clipboard helper.",
+  "seed": [
+   "CopyButton"
+  ]
+ },
+ "core.buttons.file-button": {
+  "classification": "python-component",
+  "targets": [
+   "ui.FileButton"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "custom",
+  "freeze_notes": "Demo: FileButton render-prop hands a browser File (only name/size sent to Python); second route uses native open dialog. ui.FileButton exposes accept/multiple and a file-selected event with validated metadata; real paths via native dialog (SDK os.show_open_dialog).",
+  "seed": []
+ },
+ "core.buttons.toggle": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Toggle"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: Mantine 9 Toggle (active/onActiveChange) bound to Python settings dict, optimistic update. Covered by ui.Toggle with controlled active value and change event.",
+  "seed": []
+ },
+ "core.buttons.unstyled-button": {
+  "classification": "python-component",
+  "targets": [
+   "ui.UnstyledButton"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: selectable user cards built from UnstyledButton wrapping Paper; selection triggers Python summary. Covered by ui.UnstyledButton with children and click event.",
+  "seed": [
+   "UnstyledButton"
+  ]
+ },
+ "core.combobox.autocomplete": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Autocomplete"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: debounced Python suggestions replace client filtering; free-text value. Covered by ui.Autocomplete with data prop, server-driven options (search event + update data) and filter disabled via prop.",
+  "seed": [
+   "Autocomplete"
+  ]
+ },
+ "core.combobox.cascader": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Cascader"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: country>city>user tree from Python, value is path list, change_on_select variant. Covered by ui.Cascader (nested data=[{value,label,children}], path value).",
+  "seed": []
+ },
+ "core.combobox.combobox": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Combobox"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "custom",
+  "freeze_notes": "Demo: hand-assembled low-level Combobox (target button, search, grouped options, footer, create-option) with debounced Python search. useCombobox/Combobox.* parts are not wrapped one-to-one; ui.Combobox is a data-driven composite (options/groups, searchable, search event, create option, footer slot) rendered by a custom adapter.",
+  "seed": [
+   "Combobox"
+  ]
+ },
+ "core.combobox.combobox-popover": {
+  "classification": "python-component",
+  "targets": [
+   "ui.ComboboxPopover"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: any target element toggles an options popover (multiple/single, searchable); selection filters a Python query. Covered by ui.ComboboxPopover with target slot, data, value, search.",
+  "seed": []
+ },
+ "core.combobox.mentions": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Mentions"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: Mentions with two triggers (@users, #tasks) fed by async debounced Python search; value is markup, plus mention ids. Covered by ui.Mentions with triggers=[{trigger,...}] and search event per trigger; render_suggestion callback unsupported (use label/description fields).",
+  "seed": []
+ },
+ "core.combobox.multi-select": {
+  "classification": "python-component",
+  "targets": [
+   "ui.MultiSelect"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: watcher MultiSelect with Python-side validation errors per field, and a server-filtered product search keeping picked options in data. Covered by ui.MultiSelect (value list, searchable, search event, error).",
+  "seed": [
+   "MultiSelect"
+  ]
+ },
+ "core.combobox.pill": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Pill",
+   "ui.PillGroup"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: task tags as removable Pills in Pill.Group, add/remove via Python. Covered by ui.Pill (with_remove_button, remove event) and ui.PillGroup.",
+  "seed": []
+ },
+ "core.combobox.pills-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.PillsInput"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: PillsInput + Combobox email-recipients field with suggestions, per-pill validation, Backspace removal. ui.PillsInput is a data-driven multi-value input (values, suggestions, validator state via server); hand-wired Combobox parts are not exposed.",
+  "seed": []
+ },
+ "core.combobox.select": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Select"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: searchable Select with Python-side user search (client filter disabled), grouped options, selected option retained in data. Covered by ui.Select (grouped data, search event, filter off, nothing_found).",
+  "seed": [
+   "Select"
+  ]
+ },
+ "core.combobox.tags-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.TagsInput"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: tag suggestions with counts from Python, Python normalises/deduplicates and validates (max 5). Covered by ui.TagsInput (data, value list, max_tags, change event); renderOption callback unsupported (option label/description fields).",
+  "seed": [
+   "TagsInput"
+  ]
+ },
+ "core.combobox.tree-select": {
+  "classification": "python-component",
+  "targets": [
+   "ui.TreeSelect"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: checkbox TreeSelect with checkedStrategy=parent over a Python folder tree; selection stats and archive in Python. Covered by ui.TreeSelect (nested data, value list, checked_strategy).",
+  "seed": []
+ },
+ "core.data-display.accordion": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Accordion",
+   "ui.AccordionItem"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: nested Accordions per order status with lazy per-panel Python loading on open; variants plain. ui.Accordion (value, multiple, variant, chevron props, change event) with ui.AccordionItem (value, label, icon, disabled, panel children); Control/Panel folded into item props.",
+  "seed": [
+   "Accordion"
+  ]
+ },
+ "core.data-display.avatar": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Avatar",
+   "ui.AvatarGroup"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: department team via Python rendered as Avatar.Group with +N overflow avatar; initials fallback. Covered by ui.Avatar (name, src, color=initials) and ui.AvatarGroup.",
+  "seed": [
+   "Avatar"
+  ]
+ },
+ "core.data-display.background-image": {
+  "classification": "python-component",
+  "targets": [
+   "ui.BackgroundImage"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: article hero cards using BackgroundImage with overlay content. Covered by ui.BackgroundImage (src from local asset/data URL, radius, children).",
+  "seed": []
+ },
+ "core.data-display.badge": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Badge"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: clickable tag Badges with counts (component=button) and status badges; all variants plain. Covered by ui.Badge with click event and left/right sections.",
+  "seed": [
+   "Badge"
+  ]
+ },
+ "core.data-display.card": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Card",
+   "ui.CardSection"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: product Cards with Card.Section images, Python-held cart with stock error. Covered by ui.Card and ui.CardSection (inherit_padding, with_border); cart state is application code.",
+  "seed": [
+   "Card"
+  ]
+ },
+ "core.data-display.color-swatch": {
+  "classification": "python-component",
+  "targets": [
+   "ui.ColorSwatch"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: ColorSwatch per user color with count children, click filters via Python. Covered by ui.ColorSwatch (color, size, with_shadow, children, click event).",
+  "seed": []
+ },
+ "core.data-display.data-list": {
+  "classification": "python-component",
+  "targets": [
+   "ui.DataList",
+   "ui.DataListItem"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Mantine 9 DataList of order fields rendered by kind (badge, money, date). ui.DataList (orientation, size, gap, with_divider, label_width) with ui.DataListItem (label, children value); ItemLabel/ItemValue folded into item props.",
+  "seed": []
+ },
+ "core.data-display.image": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Image"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: gallery of Images with fit/radius, broken src falls back to fallbackSrc, offline placeholders. Covered by ui.Image (src, fallback_src, fit, radius); local image sources through bundled assets/data URLs only.",
+  "seed": [
+   "Image"
+  ]
+ },
+ "core.data-display.indicator": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Indicator"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: unread-count Indicator on a bell fed by Python and a live stream, presence colour with processing pulse. Covered by ui.Indicator (label, color, processing, position, size); stream is app code.",
+  "seed": [
+   "Indicator"
+  ]
+ },
+ "core.data-display.kbd": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Kbd"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: shortcut cheat sheet rendered with Kbd; useHotkeys registers shortcuts calling Python. Covered by ui.Kbd; hotkey binding belongs to the hooks rows (use-hotkeys), not here.",
+  "seed": [
+   "Kbd"
+  ]
+ },
+ "core.data-display.number-formatter": {
+  "classification": "python-component",
+  "targets": [
+   "ui.NumberFormatter"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: revenue figures shown only through NumberFormatter (prefix/suffix/separators/decimal_scale). Covered by ui.NumberFormatter; rounding stays in Python.",
+  "seed": []
+ },
+ "core.data-display.overflow-list": {
+  "classification": "python-component",
+  "targets": [
+   "ui.OverflowList"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "custom",
+  "freeze_notes": "Demo: tag/avatar lists collapse to \"+N more\" popover/hover card; renderItem/renderOverflow callbacks. Callbacks not serialisable: ui.OverflowList takes items (child components) with max_rows/max_visible_items/gap/collapse_from and an overflow slot (default \"+N\" popover listing hidden items).",
+  "seed": []
+ },
+ "core.data-display.rolling-number": {
+  "classification": "python-component",
+  "targets": [
+   "ui.RollingNumber"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Mantine 9 RollingNumber counters updated every second from a Python stream. Covered by ui.RollingNumber (value, prefix, separators, decimal_scale); stream is app code.",
+  "seed": []
+ },
+ "core.data-display.spoiler": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Spoiler"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: article bodies in Spoiler (max_height, labels), controlled expanded state. Covered by ui.Spoiler with expanded value and change event.",
+  "seed": [
+   "Spoiler"
+  ]
+ },
+ "core.data-display.theme-icon": {
+  "classification": "python-component",
+  "targets": [
+   "ui.ThemeIcon",
+   "ui.Icon"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: KPI icons chosen by icon NAME from Python and mapped to Tabler icons on the page (components cannot cross the bridge). Covered by ui.ThemeIcon plus ui.Icon: named registry of locally bundled icons (spec 16), which is how Python passes icon names.",
+  "seed": [
+   "ThemeIcon",
+   "Icon"
+  ]
+ },
+ "core.data-display.timeline": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Timeline",
+   "ui.TimelineItem"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: order lifecycle Timeline with active index and failed steps; user activity feed with align right. Covered by ui.Timeline (active, align, bullet_size, line_width) and ui.TimelineItem (title, bullet icon, color).",
+  "seed": [
+   "Timeline"
+  ]
+ },
+ "core.feedback.alert": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Alert"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: health-check results mapped level->colour/icon into Alerts with local close. Covered by ui.Alert (title, color, icon, with_close_button, close event).",
+  "seed": [
+   "Alert"
+  ]
+ },
+ "core.feedback.empty-state": {
+  "classification": "python-component",
+  "targets": [
+   "ui.EmptyState"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Mantine 9 EmptyState (icon/title/description/actions, variant, align) shown when a Python search returns 0 rows with Create action. ui.EmptyState with icon, title, description and actions slot; EmptyState.* parts folded into props/slot. The blocks-group seed EmptyState is also satisfied by this component (or a block using it).",
+  "seed": [
+   "EmptyState"
+  ]
+ },
+ "core.feedback.loader": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Loader"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Loader shown while an async Python report runs; types oval/bars/dots. Covered by ui.Loader (type, size, color); custom registered loaders unsupported (JS-only).",
+  "seed": [
+   "Loader"
+  ]
+ },
+ "core.feedback.notification": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Notification"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: presentational Notification cards from Python rows, close/mark-read. Covered by ui.Notification (title, color, icon, with_border, close event); toast system is the extensions.notifications row.",
+  "seed": [
+   "Notification"
+  ]
+ },
+ "core.feedback.progress": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Progress"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: storage Progress with sections per group and an upload stream bar with cancel. ui.Progress (value or sections=[{value,color,label,tooltip}]; Progress.Root/Section/Label folded into data props).",
+  "seed": [
+   "Progress"
+  ]
+ },
+ "core.feedback.ring-progress": {
+  "classification": "python-component",
+  "targets": [
+   "ui.RingProgress"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: RingProgress sections per task status and live cpu/mem/disk rings. Covered by ui.RingProgress (sections, size, thickness, round_caps, label).",
+  "seed": [
+   "RingProgress"
+  ]
+ },
+ "core.feedback.semi-circle-progress": {
+  "classification": "python-component",
+  "targets": [
+   "ui.SemiCircleProgress"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: SemiCircleProgress gauges from Python aggregates and a live stream. Covered by ui.SemiCircleProgress (value, size, thickness, orientation, fill_direction, label).",
+  "seed": []
+ },
+ "core.feedback.skeleton": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Skeleton"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Skeleton placeholders while a slow Python query loads, then real cards. Covered by ui.Skeleton (height/width/circle/animate/visible).",
+  "seed": [
+   "Skeleton"
+  ]
+ },
+ "core.inputs.alpha-slider": {
+  "classification": "python-component",
+  "targets": [
+   "ui.AlphaSlider"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Pure frontend: AlphaSlider value/onChange/onChangeEnd over a checkerboard. Covered by ui.AlphaSlider (color, value, change and change_end events).",
+  "seed": []
+ },
+ "core.inputs.angle-slider": {
+  "classification": "python-component",
+  "targets": [
+   "ui.AngleSlider"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Pure frontend: AngleSlider 0-360 with marks/restrictToMarks/step/size. Covered by ui.AngleSlider (value, step, marks, restrict_to_marks, size, thumb_size).",
+  "seed": []
+ },
+ "core.inputs.checkbox": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Checkbox",
+   "ui.CheckboxGroup",
+   "ui.CheckboxCard",
+   "ui.CheckboxIndicator"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: permission checkboxes with indeterminate select-all, Python dependency validation; Checkbox.Group/Card/Indicator variants. Covered by ui.Checkbox (indeterminate), ui.CheckboxGroup (value list), ui.CheckboxCard, ui.CheckboxIndicator.",
+  "seed": [
+   "Checkbox",
+   "CheckboxGroup"
+  ]
+ },
+ "core.inputs.chip": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Chip",
+   "ui.ChipGroup"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: category Chips in a multiple Chip.Group driving a Python product filter. Covered by ui.Chip and ui.ChipGroup (multiple, value).",
+  "seed": [
+   "Chip",
+   "ChipGroup"
+  ]
+ },
+ "core.inputs.color-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.ColorInput"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: ColorInput with eyedropper/swatches; Python validates contrast and normalises. Covered by ui.ColorInput (format, swatches, with_eye_dropper); eye dropper availability is a platform caveat.",
+  "seed": [
+   "ColorInput"
+  ]
+ },
+ "core.inputs.color-picker": {
+  "classification": "python-component",
+  "targets": [
+   "ui.ColorPicker"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: ColorPicker with change vs change_end events; Python describes the colour. Covered by ui.ColorPicker (format, swatches, change/change_end).",
+  "seed": [
+   "ColorPicker"
+  ]
+ },
+ "core.inputs.fieldset": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Fieldset"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: address Fieldset with inputs and per-field server errors. Covered by ui.Fieldset (legend, variant, disabled) combined with ui.Form/ui.Field for the error mapping.",
+  "seed": []
+ },
+ "core.inputs.file-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.FileInput"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "custom",
+  "freeze_notes": "Demo: FileInput; only {name,size,type} is sent to Python for validation, contents never read. ui.FileInput returns validated metadata (name, size, type) and native-dialog paths via SDK; size/extension rules are Python-validated, no content upload.",
+  "seed": [
+   "FileInput"
+  ]
+ },
+ "core.inputs.hue-slider": {
+  "classification": "python-component",
+  "targets": [
+   "ui.HueSlider"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Pure frontend: HueSlider hue 0-360 with change_end. Covered by ui.HueSlider (value, change and change_end events).",
+  "seed": []
+ },
+ "core.inputs.input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Input",
+   "ui.InputWrapper"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Pure frontend: Input.Wrapper (label/description/error/asterisk) around Input, sections, Input.ClearButton, variants. Covered by ui.Input (sections, clearable) and ui.InputWrapper; Input.Label/Description/Error folded into wrapper props, component=select/button not supported (use ui.NativeSelect/ui.Button).",
+  "seed": []
+ },
+ "core.inputs.json-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.JsonInput"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: JsonInput config editor with Python parse/schema validation and line/column errors. Covered by ui.JsonInput (value text, format_on_blur, validation_error, autosize); schema validation is Python-side.",
+  "seed": [
+   "JsonInput"
+  ]
+ },
+ "core.inputs.mask-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.MaskInput"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: Mantine 9 MaskInput (phone, IBAN, date masks) with on_complete then Python validation. Covered by ui.MaskInput (mask, complete event).",
+  "seed": []
+ },
+ "core.inputs.native-select": {
+  "classification": "python-component",
+  "targets": [
+   "ui.NativeSelect"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: NativeSelect options from Python, selection triggers a summary call. Covered by ui.NativeSelect (data, value).",
+  "seed": []
+ },
+ "core.inputs.number-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.NumberInput"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: NumberInput quantity with Python quote and field errors. Covered by ui.NumberInput (min/max/step, decimal_scale, thousand_separator, prefix/suffix, clamp).",
+  "seed": [
+   "NumberInput"
+  ]
+ },
+ "core.inputs.password-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.PasswordInput"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: PasswordInput with debounced Python strength check and rule checklist. Covered by ui.PasswordInput (visible toggle; value kept as draft, never logged).",
+  "seed": [
+   "PasswordInput"
+  ]
+ },
+ "core.inputs.phone-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.PhoneInput"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: Mantine 9 PhoneInput with Python E.164 validation. Covered by ui.PhoneInput (default country, value, change event); validation is Python-side.",
+  "seed": []
+ },
+ "core.inputs.pin-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.PinInput"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: PinInput 6-digit code with on_complete verifying in Python with attempt counter. Covered by ui.PinInput (length, type, mask, complete event).",
+  "seed": [
+   "PinInput"
+  ]
+ },
+ "core.inputs.radio": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Radio",
+   "ui.RadioGroup",
+   "ui.RadioCard",
+   "ui.RadioIndicator"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: Radio.Group of order statuses re-querying Python; Radio.Card/Indicator variants. Covered by ui.Radio, ui.RadioGroup, ui.RadioCard, ui.RadioIndicator.",
+  "seed": [
+   "Radio",
+   "RadioGroup"
+  ]
+ },
+ "core.inputs.range-slider": {
+  "classification": "python-component",
+  "targets": [
+   "ui.RangeSlider"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: price RangeSlider with Python histogram bounds and debounced filtering. Covered by ui.RangeSlider (min/max/step/min_range, marks, change and change_end).",
+  "seed": [
+   "RangeSlider"
+  ]
+ },
+ "core.inputs.rating": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Rating"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: read-only fractional Rating and interactive Rating posting to Python. Covered by ui.Rating (count, fractions, read_only, value, change event).",
+  "seed": [
+   "Rating"
+  ]
+ },
+ "core.inputs.segmented-control": {
+  "classification": "python-component",
+  "targets": [
+   "ui.SegmentedControl"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: channel SegmentedControl drives a Python stats query. Covered by ui.SegmentedControl (data, value, orientation, full_width, change event).",
+  "seed": [
+   "SegmentedControl"
+  ]
+ },
+ "core.inputs.slider": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Slider"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: discount Slider with debounced Python cart preview; marks/variants plain. Covered by ui.Slider (min/max/step/marks/label, change and change_end).",
+  "seed": [
+   "Slider"
+  ]
+ },
+ "core.inputs.switch": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Switch",
+   "ui.SwitchGroup"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: settings Switches where Python is source of truth and rejects/cascades values. Covered by ui.Switch/ui.SwitchGroup; controlled value updated by Python without echo events.",
+  "seed": [
+   "Switch"
+  ]
+ },
+ "core.inputs.text-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.TextInput"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: username TextInput with debounced Python availability check and message. Covered by ui.TextInput (value draft, change/blur events, error, sections).",
+  "seed": [
+   "TextInput"
+  ]
+ },
+ "core.inputs.textarea": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Textarea"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "input",
+  "freeze_notes": "Demo: comment Textarea with debounced Python analysis and server-side validation. Covered by ui.Textarea (autosize, min/max rows, change event).",
+  "seed": [
+   "Textarea"
+  ]
+ },
+ "core.layout.app-shell": {
+  "classification": "python-component",
+  "targets": [
+   "ui.AppShell"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "custom",
+  "freeze_notes": "Demo: AppShell layout with header/navbar/aside/footer/main/section regions. ui.AppShell takes named slots (header, navbar, aside, footer, main) and config (header height, navbar width/breakpoint, collapsed state); AppShell.* parts folded into slots/props.",
+  "seed": [
+   "AppShell"
+  ]
+ },
+ "core.layout.aspect-ratio": {
+  "classification": "python-component",
+  "targets": [
+   "ui.AspectRatio"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Pure frontend: AspectRatio ratio with live controls. Covered by ui.AspectRatio.",
+  "seed": [
+   "AspectRatio"
+  ]
+ },
+ "core.layout.center": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Center"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Pure frontend: Center with inline option. Covered by ui.Center.",
+  "seed": [
+   "Center"
+  ]
+ },
+ "core.layout.container": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Container"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Pure frontend: Container size/fluid/strategy. Covered by ui.Container.",
+  "seed": [
+   "Container"
+  ]
+ },
+ "core.layout.flex": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Flex"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Pure frontend: Flex direction/gap/align/justify/wrap with responsive values. Covered by ui.Flex.",
+  "seed": [
+   "Flex"
+  ]
+ },
+ "core.layout.grid": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Grid",
+   "ui.GridCol",
+   "ui.GridColumn"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Grid/Grid.Col layout fed by Python rows with live prop controls. ui.Grid plus column child; Mantine export is GridCol, seed requires GridColumn, so ui.GridColumn is the documented alias of ui.GridCol (span/offset/order responsive).",
+  "seed": [
+   "Grid",
+   "GridColumn"
+  ]
+ },
+ "core.layout.group": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Group"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Group (gap/justify/align/wrap/grow) with Python rows. Covered by ui.Group.",
+  "seed": [
+   "Group"
+  ]
+ },
+ "core.layout.simple-grid": {
+  "classification": "python-component",
+  "targets": [
+   "ui.SimpleGrid"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: SimpleGrid cols/spacing responsive with Python rows. Covered by ui.SimpleGrid.",
+  "seed": [
+   "SimpleGrid"
+  ]
+ },
+ "core.layout.space": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Space"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Pure frontend: Space h/w spacing. Covered by ui.Space.",
+  "seed": [
+   "Space"
+  ]
+ },
+ "core.layout.splitter": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Splitter",
+   "ui.SplitterPane",
+   "ui.SplitPane"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Mantine 9 Splitter with resizable panes. ui.Splitter (orientation, with_handle) with ui.SplitterPane (size, min/max, collapsible); seed name SplitPane is the documented alias of ui.Splitter.",
+  "seed": [
+   "SplitPane"
+  ]
+ },
+ "core.layout.stack": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Stack"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Stack gap/align/justify with Python rows. Covered by ui.Stack.",
+  "seed": [
+   "Stack"
+  ]
+ },
+ "core.misc.box": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Box"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Pure frontend: Box style props, responsive values, component prop, mod data attributes, visibleFrom/hiddenFrom. Covered by ui.Box (style props, allowlisted component tag, mod, visible_from/hidden_from).",
+  "seed": [
+   "Box"
+  ]
+ },
+ "core.misc.collapse": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Collapse"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: expandable order rows loading details from Python on first open; Mantine 9 uses expanded. Covered by ui.Collapse (expanded, orientation, transition_duration).",
+  "seed": [
+   "Collapse"
+  ]
+ },
+ "core.misc.divider": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Divider"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Pure frontend: Divider variants, sizes, labels, vertical. Covered by ui.Divider.",
+  "seed": [
+   "Divider"
+  ]
+ },
+ "core.misc.focus-trap": {
+  "classification": "python-component",
+  "targets": [
+   "ui.FocusTrap"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "custom",
+  "freeze_notes": "Pure frontend: FocusTrap around a form toggled by active, data-autofocus input. ui.FocusTrap (active, children) with data-autofocus pass-through; renderer attaches the ref to the single focusable child.",
+  "seed": []
+ },
+ "core.misc.marquee": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Marquee"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Marquee ticker of latest 8 events from a Python stream, props reverse/pause_on_hover/fade_edges/duration. Covered by ui.Marquee; stream is app code.",
+  "seed": []
+ },
+ "core.misc.paper": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Paper"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Paper cards of Python aggregates with shadow/radius/with_border controls. Covered by ui.Paper; polymorphic component prop limited to allowlisted tags.",
+  "seed": [
+   "Paper"
+  ]
+ },
+ "core.misc.portal": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Portal"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "custom",
+  "freeze_notes": "Pure frontend: Portal into document.body or into a target selector. ui.Portal (children, target as selector/id string in renderer DOM only).",
+  "seed": []
+ },
+ "core.misc.scroll-area": {
+  "classification": "python-component",
+  "targets": [
+   "ui.ScrollArea"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: ScrollArea with bottom-reached infinite loading from Python, type variants, ScrollArea.Autosize, two-axis. ui.ScrollArea (type, scrollbar_size, autosize flag covering ScrollAreaAutosize, bottom_reached event).",
+  "seed": [
+   "ScrollArea"
+  ]
+ },
+ "core.misc.scroller": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Scroller"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Mantine 9 Scroller of product cards with draggable, controls, scroll_amount. Covered by ui.Scroller; custom control icons via icon names.",
+  "seed": []
+ },
+ "core.misc.toolbar": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Toolbar",
+   "ui.ToolbarGroup",
+   "ui.ToolbarDivider",
+   "ui.ToolbarToggle",
+   "ui.ToolbarToggleGroup",
+   "ui.ToolbarToggleItem"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Toolbar with single/multiple ToggleGroups and Toggle driving a Python task list query. Parts with own props/events (type, value, active) are child components.",
+  "seed": []
+ },
+ "core.misc.transition": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Transition"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "custom",
+  "freeze_notes": "Pure frontend: Transition with all 21 named transitions, duration, mounted toggle; children get a styles render-prop. ui.Transition (transition name from allowlist, mounted, duration, timing); renderer injects styles, no callback.",
+  "seed": []
+ },
+ "core.misc.visually-hidden": {
+  "classification": "python-component",
+  "targets": [
+   "ui.VisuallyHidden"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Pure frontend: VisuallyHidden accessible label inside ActionIcon, skip link. Covered by ui.VisuallyHidden.",
+  "seed": []
+ },
+ "core.navigation.anchor": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Anchor"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Pure frontend: Anchor underline modes, colours, truncation, component=button. Covered by ui.Anchor (href, underline; external URLs open via safe-open helper).",
+  "seed": [
+   "Anchor"
+  ]
+ },
+ "core.navigation.breadcrumbs": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Breadcrumbs"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Breadcrumbs trail from Python path list, last item plain text. Covered by ui.Breadcrumbs (separator, children anchors/text).",
+  "seed": [
+   "Breadcrumbs"
+  ]
+ },
+ "core.navigation.burger": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Burger"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Pure frontend: Burger opened/size/colour/line_size, mobile-menu pattern with Collapse. Covered by ui.Burger (opened, click event).",
+  "seed": []
+ },
+ "core.navigation.nav-link": {
+  "classification": "python-component",
+  "targets": [
+   "ui.NavLink"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: nested NavLink menu with counts from Python; parent opens, leaf click event. Covered by ui.NavLink (label, description, left/right sections, children, active, opened, click).",
+  "seed": [
+   "NavLink"
+  ]
+ },
+ "core.navigation.pagination": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Pagination"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: server-side paginated orders; Pagination 1-based controlled. Covered by ui.Pagination (total, value, siblings, change event); paging state is Python.",
+  "seed": [
+   "Pagination"
+  ]
+ },
+ "core.navigation.stepper": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Stepper",
+   "ui.StepperStep"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: create-order wizard where each Next validates server-side; allowNextStepsSelect false. ui.Stepper (active, orientation, allow_next_steps_select, completed slot, step_click event) with ui.StepperStep (label, description, icon, loading).",
+  "seed": [
+   "Stepper"
+  ]
+ },
+ "core.navigation.table-of-contents": {
+  "classification": "python-component",
+  "targets": [
+   "ui.TableOfContents"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "custom",
+  "freeze_notes": "Demo: Mantine 9 TableOfContents scroll-spy over Python-supplied article headings inside a ScrollArea. ui.TableOfContents (selector, scroll_host id, depth offsets, reinitialize command); scroll_spy options are DOM-side.",
+  "seed": []
+ },
+ "core.navigation.tabs": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Tabs",
+   "ui.TabsList",
+   "ui.TabsTab",
+   "ui.TabsPanel"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Tabs (default/pills/vertical) lazy-loading panel content from Python on first open; inverted/placement variants. ui.Tabs (value, orientation, variant, placement, change event) with list/tab/panel children carrying own props (value, sections, disabled).",
+  "seed": [
+   "Tabs"
+  ]
+ },
+ "core.navigation.tree": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Tree"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "custom",
+  "freeze_notes": "Demo: lazy folder Tree built level by level via useTree onLoadChildren; selection/details; static checkbox tree. ui.Tree (nested data with has_children, expanded/selected/checked state, load_children and select events) via custom adapter; hook itself is not wrapped.",
+  "seed": [
+   "Tree"
+  ]
+ },
+ "core.overlays.action-bar": {
+  "classification": "python-component",
+  "targets": [
+   "ui.ActionBar",
+   "ui.ActionBarCloseButton"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: Mantine 9 ActionBar slides in when rows are selected; bulk actions and confirm. ui.ActionBar (opened, position, close event) with ui.ActionBarCloseButton; ActionBar.Divider folded to a divider child/item.",
+  "seed": []
+ },
+ "core.overlays.affix": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Affix"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: fixed Affix with quick-create Popover and scroll-to-top button shown by window scroll. ui.Affix (position, z_index, children); window scroll position is a hooks-row behaviour.",
+  "seed": [
+   "Affix"
+  ]
+ },
+ "core.overlays.dialog": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Dialog"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: unsaved-changes Dialog and a feedback Dialog with server field errors. Covered by ui.Dialog (opened, position, with_close_button, close event).",
+  "seed": [
+   "Dialog"
+  ]
+ },
+ "core.overlays.drawer": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Drawer"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: Drawer edit form with LoadingOverlay, server field errors, position variants. Covered by ui.Drawer (opened, position, size, title, close event); DrawerStack hook not wrapped.",
+  "seed": [
+   "Drawer"
+  ]
+ },
+ "core.overlays.floating-indicator": {
+  "classification": "excluded",
+  "targets": [
+   "ui.SegmentedControl",
+   "ui.Tabs"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "none",
+  "freeze_notes": "Demo: FloatingIndicator slides under the active control; target/parent are live DOM element refs. Excluded as a standalone Python component; indicator is built into ui.SegmentedControl and ui.Tabs.",
+  "seed": [],
+  "exclusion_reason": "FloatingIndicator takes DOM element references (target/parent) which are not serialisable and are not meaningful across the Python boundary. Alternative: ui.SegmentedControl and ui.Tabs already render the sliding indicator; the demo (selector driving a Python dataset query) is reproduced with ui.SegmentedControl."
+ },
+ "core.overlays.floating-window": {
+  "classification": "python-component",
+  "targets": [
+   "ui.FloatingWindow"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: Mantine 9 FloatingWindow showing live metrics stream, draggable with ResizeHandle. ui.FloatingWindow (position, axis, dimensions, resizable flag adding the ResizeHandle, size_change/close events, set-position command).",
+  "seed": []
+ },
+ "core.overlays.hover-card": {
+  "classification": "python-component",
+  "targets": [
+   "ui.HoverCard"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: HoverCard whose dropdown content mounts lazily and calls Python profile. ui.HoverCard (target slot, dropdown children, open/close delay, opened event for lazy fetch).",
+  "seed": [
+   "HoverCard"
+  ]
+ },
+ "core.overlays.loading-overlay": {
+  "classification": "python-component",
+  "targets": [
+   "ui.LoadingOverlay"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: LoadingOverlay over table/form while Python call runs; manual transition/blur. Covered by ui.LoadingOverlay (visible, overlay_props, loader_props, transition).",
+  "seed": [
+   "LoadingOverlay"
+  ]
+ },
+ "core.overlays.menu": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Menu",
+   "ui.MenuItem",
+   "ui.MenuCheckboxItem",
+   "ui.MenuRadioGroup",
+   "ui.MenuRadioItem",
+   "ui.MenuSub",
+   "ui.MenuContextMenu"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: row Menu with items/submenus/radio items calling Python, confirm delete, right-click context menu. Item types carrying events/props are children; Label/Divider are item types; sub-parts folded into ui.MenuSub.",
+  "seed": [
+   "Menu"
+  ]
+ },
+ "core.overlays.menubar": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Menubar",
+   "ui.MenubarMenu"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: Mantine 9 Menubar with File/Edit/View menus, checkbox/radio items, Python commands. ui.Menubar with ui.MenubarMenu (label, items children) reusing ui.MenuItem family; also a desktop menu bar pattern (native menu is separate SDK API).",
+  "seed": []
+ },
+ "core.overlays.modal": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Modal"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: product edit Modal with server field errors; delete via modals manager confirm. Covered by ui.Modal (opened, title, size, centered, close event); ModalStack not wrapped; confirm is extensions.modals.",
+  "seed": [
+   "Modal"
+  ]
+ },
+ "core.overlays.overlay": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Overlay"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: blurred Overlay hiding card until Python reveal; gradient overlay. Covered by ui.Overlay (blur, color, opacity, gradient, center, fixed).",
+  "seed": [
+   "Overlay"
+  ]
+ },
+ "core.overlays.popover": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Popover"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: filters Popover with draft form and per-cell price Popover with server errors. ui.Popover (target slot, dropdown children, opened controlled, position, trap_focus, close_on_click_outside, change event).",
+  "seed": [
+   "Popover"
+  ]
+ },
+ "core.overlays.tooltip": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Tooltip",
+   "ui.TooltipFloating",
+   "ui.TooltipGroup"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: avatar Tooltips with lazily fetched Python label, plus position/arrow/delay/multiline, Tooltip.Floating, Tooltip.Group. Covered by ui.Tooltip (label updatable, opened event), ui.TooltipFloating, ui.TooltipGroup.",
+  "seed": [
+   "Tooltip"
+  ]
+ },
+ "core.overlays.tour": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Tour",
+   "ui.TourStep"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: Mantine 9 Tour with Python-supplied steps (target selector, title, body, position), controlled step. ui.Tour (active, step, change/close events) with ui.TourStep (target, title, position); target selectors resolved only inside renderer DOM.",
+  "seed": []
+ },
+ "core.theming.color-schemes": {
+  "classification": "theme",
+  "targets": [
+   "ui.theme",
+   "app.color_scheme"
+  ],
+  "implementation_phase": "P02",
+  "adapter": "none",
+  "freeze_notes": "Demo: SegmentedControl light/dark/auto using useMantineColorScheme, Python persists the preference and restores on load; light-dark() in styles. Covered by ui.theme/Application(theme=...) colour scheme (light/dark/system, system listener disposed) and app.color_scheme get/set; persistence via atomic JSON settings helper.",
+  "seed": []
+ },
+ "core.theming.colors": {
+  "classification": "theme",
+  "targets": [
+   "ui.theme",
+   "ui.ThemeScope"
+  ],
+  "implementation_phase": "P02",
+  "adapter": "custom",
+  "freeze_notes": "Demo: Python generates a 10-shade palette from a base colour with WCAG contrast; preview in a scoped nested MantineProvider; save palette. Covered by ui.theme(colors=...) custom palettes and ui.ThemeScope for scoped preview; palette generation is application code (or helper in ui.theme).",
+  "seed": []
+ },
+ "core.theming.css-modules": {
+  "classification": "theme",
+  "targets": [
+   "prop:Box.class_name",
+   "prop:Box.style",
+   "app.load_stylesheet"
+  ],
+  "implementation_phase": "P02",
+  "adapter": "none",
+  "freeze_notes": "Demo: Page.module.css with postcss-preset-mantine mixins applied via className/data-attribute/CSS custom property. Build-time PostCSS mixins stay renderer-internal; Python surface is class_name/style props on every component and custom CSS loaded only from trusted local files.",
+  "seed": []
+ },
+ "core.theming.css-variables": {
+  "classification": "theme",
+  "targets": [
+   "ui.theme",
+   "ui.ThemeScope"
+  ],
+  "implementation_phase": "P02",
+  "adapter": "custom",
+  "freeze_notes": "Demo: nested MantineProvider scoped via cssVariablesSelector with a cssVariablesResolver (variables/light/dark) and default radius override; table of computed variables. Covered by ui.theme(css_variables=...) and ui.ThemeScope (scoped selector); resolver is data (JSON map), not a callback.",
+  "seed": []
+ },
+ "core.theming.polymorphic": {
+  "classification": "frontend-behaviour",
+  "targets": [
+   "prop:Box.component"
+  ],
+  "implementation_phase": "P02",
+  "adapter": "none",
+  "freeze_notes": "Demo: component prop (a, div, h2, section, react-router Link), renderRoot and createPolymorphicComponent. Python gets component= restricted to an allowlist of HTML tags on Box/Text/Paper etc.; renderRoot and custom/router components are JS-only (documented unsupported, router navigation via app navigation helpers); Explorer keeps the original demo.",
+  "seed": []
+ },
+ "core.theming.responsive": {
+  "classification": "theme",
+  "targets": [
+   "ui.theme",
+   "prop:Box.visible_from",
+   "prop:Box.hidden_from"
+  ],
+  "implementation_phase": "P02",
+  "adapter": "none",
+  "freeze_notes": "Demo: useViewportSize/useMatches/useMediaQuery, responsive style props {base,sm,lg}, SimpleGrid cols, visibleFrom/hiddenFrom, container queries. Responsive values and visible_from/hidden_from are prop types on all components; viewport/media-query hooks belong to hooks rows (use-media-query etc.).",
+  "seed": []
+ },
+ "core.theming.styles-api": {
+  "classification": "theme",
+  "targets": [
+   "prop:Box.styles",
+   "prop:Box.class_names",
+   "ui.theme"
+  ],
+  "implementation_phase": "P02",
+  "adapter": "none",
+  "freeze_notes": "Demo: styles / classNames per selector on TextInput, Button, Card, Accordion, theme.components defaultProps+styles, Modal styles. Python surface: styles/class_names props as JSON selector->CSS maps with validated keys, theme(components=...) for defaults; function-valued styles unsupported.",
+  "seed": []
+ },
+ "core.theming.theme-object": {
+  "classification": "theme",
+  "targets": [
+   "ui.theme",
+   "ui.ThemeScope"
+  ],
+  "implementation_phase": "P02",
+  "adapter": "custom",
+  "freeze_notes": "Demo: presets from Python build createTheme({primaryColor, defaultRadius, fontSizes, spacing}) previewed in a scoped nested provider, save preset. Covered by ui.theme(...) token args (primary_color, default_radius, font_sizes, spacing) and ui.ThemeScope; presets storage is app code.",
+  "seed": []
+ },
+ "core.typography.blockquote": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Blockquote"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: random quote with cite/icon in Blockquote. Covered by ui.Blockquote (cite, icon, color).",
+  "seed": [
+   "Blockquote"
+  ]
+ },
+ "core.typography.code": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Code"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: JSON payload in Code block and Python source snippet. Covered by ui.Code (block, color); no syntax highlighting (CodeHighlight is a separate row).",
+  "seed": [
+   "Code"
+  ]
+ },
+ "core.typography.highlight": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Highlight"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: search terms highlighted client-side, per-term colours via HighlightTerm list. Covered by ui.Highlight (string children, highlight str|list of {term,color}, whole_word, case_insensitive).",
+  "seed": [
+   "Highlight"
+  ]
+ },
+ "core.typography.list": {
+  "classification": "python-component",
+  "targets": [
+   "ui.List",
+   "ui.ListItem"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: nested List of tasks per status with item icons; ordered/center/start/reversed. Covered by ui.List and ui.ListItem (icon).",
+  "seed": [
+   "List"
+  ]
+ },
+ "core.typography.mark": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Mark"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Python-split text segments rendered as coloured Mark. Covered by ui.Mark (color, children).",
+  "seed": []
+ },
+ "core.typography.table": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Table",
+   "ui.DataTable",
+   "ui.Column",
+   "ui.RowAction"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "datatable",
+  "freeze_notes": "Demo: server-paged, sortable, searchable user table with row selection and bulk actions, plus Table.ScrollContainer/caption/data prop variants. ui.Table covers static tables (head/body/foot/caption as data props; Thead/Tr/Td folded); the Python-driven paged/sorted/selectable case is ui.DataTable with ui.Column and ui.RowAction (spec 16 DataTable contract). Phase raised to P04 because of DataTable.",
+  "seed": [
+   "Table",
+   "DataTable",
+   "Column",
+   "RowAction"
+  ]
+ },
+ "core.typography.text": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Text"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Text with size/fw/line_clamp/truncate/gradient/c/fs/td/tt/ta from controls. Covered by ui.Text.",
+  "seed": [
+   "Text"
+  ]
+ },
+ "core.typography.title": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Title"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: headline Titles with order/size/line_clamp/gradient. Covered by ui.Title (order sets tag, size look).",
+  "seed": [
+   "Title"
+  ]
+ },
+ "core.typography.typography": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Typography",
+   "ui.Markdown"
+  ],
+  "implementation_phase": "P03",
+  "adapter": "html",
+  "freeze_notes": "Demo: Typography wrapper styling an escaped HTML string built in Python (dangerouslySetInnerHTML). ui.Typography styles child components; raw HTML is not accepted unsanitised: ui.Markdown renders sanitised Markdown inside Typography, and trusted/sanitised HTML goes through the extension HTML component (sanitiser required).",
+  "seed": [
+   "Markdown"
+  ]
+ },
+ "extensions.carousel.carousel": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Carousel",
+   "ui.CarouselSlide"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "mantine",
+  "freeze_notes": "Demo: Carousel of product slides with slide_size/gap/loop/align/orientation/controls/indicators; embla options. ui.Carousel (allowlisted embla options, slide_change event) and ui.CarouselSlide (size, gap).",
+  "seed": [
+   "Carousel"
+  ]
+ },
+ "extensions.charts.area-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.AreaChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: AreaChart over daily series (default/stacked/percent/split/stream types, gradients, reference lines) plus a live stream keeping 30 points. Covered by ui.AreaChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": [
+   "AreaChart"
+  ]
+ },
+ "extensions.charts.bar-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.BarChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: BarChart from Python group-by/split-by aggregates (default/stacked/percent), horizontal stacked, waterfall, value labels. Covered by ui.BarChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": [
+   "BarChart"
+  ]
+ },
+ "extensions.charts.bars-list": {
+  "classification": "python-component",
+  "targets": [
+   "ui.BarsList"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: BarsList ranking from Python (value_formatter by unit, per-bar colour, bar height/gap). Covered by ui.BarsList with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": []
+ },
+ "extensions.charts.bubble-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.BubbleChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: BubbleChart with data_key {x,y,z}, range required, per-department bubbles. Covered by ui.BubbleChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": [
+   "BubbleChart"
+  ]
+ },
+ "extensions.charts.bullet-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.BulletChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: BulletChart KPI value/target/ranges from Python, horizontal/vertical. Covered by ui.BulletChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": []
+ },
+ "extensions.charts.candlestick-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.CandlestickChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: CandlestickChart OHLC series from Python plus live appended candles (last 40). Covered by ui.CandlestickChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": []
+ },
+ "extensions.charts.composite-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.CompositeChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: CompositeChart mixing bar/line/area series with right Y axis, from monthly Python aggregates. Covered by ui.CompositeChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": [
+   "CompositeChart"
+  ]
+ },
+ "extensions.charts.donut-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.DonutChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: DonutChart slices with colours, chart_label total, half-donut/labels variants from Python distributions. Covered by ui.DonutChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": [
+   "DonutChart"
+  ]
+ },
+ "extensions.charts.funnel-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.FunnelChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: FunnelChart of cumulative stage counts for orders/tasks with conversion table. Covered by ui.FunnelChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": []
+ },
+ "extensions.charts.gauge-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.GaugeChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: GaugeChart KPI gauges (value/min/max/target) and a live-updating gauge. Covered by ui.GaugeChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": []
+ },
+ "extensions.charts.heatmap": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Heatmap"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: Heatmap calendar of orders per day with start/end dates, legend, split months. Covered by ui.Heatmap with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": [
+   "Heatmap"
+  ]
+ },
+ "extensions.charts.line-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.LineChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: LineChart of orders by day grouped by channel/status plus live sensor stream keeping 40 points. Covered by ui.LineChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": [
+   "LineChart"
+  ]
+ },
+ "extensions.charts.matrix-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.MatrixChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: MatrixChart department x role cross-tab with null cells and labels. Covered by ui.MatrixChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": []
+ },
+ "extensions.charts.pie-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.PieChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: PieChart of shares with tail folded into \"Other\", labels/variants. Covered by ui.PieChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": [
+   "PieChart"
+  ]
+ },
+ "extensions.charts.radar-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.RadarChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: RadarChart of category/department profiles scaled to 0-100, multiple series. Covered by ui.RadarChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": [
+   "RadarChart"
+  ]
+ },
+ "extensions.charts.radial-bar-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.RadialBarChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: RadialBarChart of grouped aggregates with bar_size and labels. Covered by ui.RadialBarChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": [
+   "RadialBarChart"
+  ]
+ },
+ "extensions.charts.sankey-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.SankeyChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: SankeyChart nodes/links (index-based) of channel->status order flow. Covered by ui.SankeyChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": []
+ },
+ "extensions.charts.scatter-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.ScatterChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: ScatterChart series per category with data_key {x,y}, seeded cluster generator. Covered by ui.ScatterChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": [
+   "ScatterChart"
+  ]
+ },
+ "extensions.charts.sparkline": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Sparkline"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: Sparkline per trend row coloured by direction plus live random-walk sparkline (last 40 values). Covered by ui.Sparkline with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": [
+   "Sparkline"
+  ]
+ },
+ "extensions.charts.sunburst-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.SunburstChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: SunburstChart of nested folder/type tree weighted by bytes or count. Covered by ui.SunburstChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": []
+ },
+ "extensions.charts.treemap": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Treemap"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: Treemap of nested category/product weights with \"other\" folding. Covered by ui.Treemap with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": [
+   "Treemap"
+  ]
+ },
+ "extensions.charts.waffle-chart": {
+  "classification": "python-component",
+  "targets": [
+   "ui.WaffleChart"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "chart",
+  "freeze_notes": "Demo: WaffleChart of segment counts with rows/columns, fill direction, legend. Covered by ui.WaffleChart with typed series/axes/legend options, JSON-safe data (nulls as gaps, no NaN), declarative value formats instead of JS callbacks; live variants use update/append with bounded history; lazy-loaded.",
+  "seed": []
+ },
+ "extensions.code-highlight.code-highlight": {
+  "classification": "python-component",
+  "targets": [
+   "ui.CodeHighlight",
+   "ui.CodeHighlightTabs"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "custom",
+  "freeze_notes": "Demo: CodeHighlight with copy button/line numbers/expand, and CodeHighlightTabs over several Python-read source files. ui.CodeHighlight and ui.CodeHighlightTabs (code, language, with_copy_button); highlighter bundled locally; read-only display, not a code editor.",
+  "seed": [
+   "CodeHighlight"
+  ]
+ },
+ "extensions.code-highlight.diff": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Diff",
+   "ui.DiffViewer"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "custom",
+  "freeze_notes": "Demo: Diff of two article versions (unified/split modes, diff method). ui.Diff (previous_value, current_value, mode, diff_method); seed name DiffViewer is the documented alias of ui.Diff.",
+  "seed": [
+   "DiffViewer"
+  ]
+ },
+ "extensions.code-highlight.json-viewer": {
+  "classification": "python-component",
+  "targets": [
+   "ui.JsonViewer"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "custom",
+  "freeze_notes": "Demo: JsonViewer tree of a joined order/user document with expand depth, types, size, copy, line numbers. Covered by ui.JsonViewer (value JSON-safe, default_expand_depth, with_* flags).",
+  "seed": [
+   "JsonViewer"
+  ]
+ },
+ "extensions.dates.calendar": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Calendar"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: standalone Calendar with Indicator via render_day for days with events from Python; click loads day events. Covered by ui.Calendar: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": [
+   "Calendar"
+  ]
+ },
+ "extensions.dates.date-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.DateInput"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: DateInput with custom date_parser (31.12.1990, today, ISO) and Python age validation. Covered by ui.DateInput: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": [
+   "DateInput"
+  ]
+ },
+ "extensions.dates.date-picker": {
+  "classification": "python-component",
+  "targets": [
+   "ui.DatePicker"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: inline DatePicker single/multiple/range with presets, plus booking calendar with per-month Python day events. Covered by ui.DatePicker: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": [
+   "DatePicker"
+  ]
+ },
+ "extensions.dates.date-picker-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.DatePickerInput"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: DatePickerInput range with presets, multiple, excluded days loaded from Python. Covered by ui.DatePickerInput: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": [
+   "DatePickerInput"
+  ]
+ },
+ "extensions.dates.date-time-picker": {
+  "classification": "python-component",
+  "targets": [
+   "ui.DateTimePicker"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: DateTimePicker with Python slot checks (future, Mon-Fri 8-18, no overlap) and range/presets variants. Covered by ui.DateTimePicker: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": [
+   "DateTimePicker"
+  ]
+ },
+ "extensions.dates.inline-date-time-picker": {
+  "classification": "python-component",
+  "targets": [
+   "ui.InlineDateTimePicker"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: inline date-time picker with submit; Python loads room day schedule and books. Covered by ui.InlineDateTimePicker: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": []
+ },
+ "extensions.dates.masked-date-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.MaskedDateInput"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: Mantine 9 masked date input (separate day/month/year fields, calendar dropdown) with Python delivery validation and holidays. Covered by ui.MaskedDateInput: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": []
+ },
+ "extensions.dates.mini-calendar": {
+  "classification": "python-component",
+  "targets": [
+   "ui.MiniCalendar"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: compact day strip with event counts from Python, selection lists events. Covered by ui.MiniCalendar: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": []
+ },
+ "extensions.dates.month-picker": {
+  "classification": "python-component",
+  "targets": [
+   "ui.MonthPicker"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: inline MonthPicker multiple selection with Python monthly revenue and disabled months. Covered by ui.MonthPicker: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": [
+   "MonthPicker"
+  ]
+ },
+ "extensions.dates.month-picker-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.MonthPickerInput"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: MonthPickerInput range/single with Python revenue and a max-12-months error. Covered by ui.MonthPickerInput: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": []
+ },
+ "extensions.dates.quarter-picker": {
+  "classification": "python-component",
+  "targets": [
+   "ui.QuarterPicker"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: Mantine 9 QuarterPicker multi-select with Python quarterly stats. Covered by ui.QuarterPicker: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": []
+ },
+ "extensions.dates.quarter-picker-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.QuarterPickerInput"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: Mantine 9 QuarterPickerInput range turned into per-quarter stats. Covered by ui.QuarterPickerInput: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": []
+ },
+ "extensions.dates.time-grid": {
+  "classification": "python-component",
+  "targets": [
+   "ui.TimeGrid"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: TimeGrid slots with busy slots disabled from Python and booking. Covered by ui.TimeGrid: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": []
+ },
+ "extensions.dates.time-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.TimeInput"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: native TimeInput with Python working-hours validation and nearest-free-slot suggestion. Covered by ui.TimeInput: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": [
+   "TimeInput"
+  ]
+ },
+ "extensions.dates.time-picker": {
+  "classification": "python-component",
+  "targets": [
+   "ui.TimePicker"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: segmented TimePicker with dropdown/presets (12h/24h, seconds) and Python slot suggestions. Covered by ui.TimePicker: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": [
+   "TimePicker"
+  ]
+ },
+ "extensions.dates.time-value": {
+  "classification": "python-component",
+  "targets": [
+   "ui.TimeValue"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: TimeValue display formatting of time strings (12h/24h, seconds, am/pm labels). Covered by ui.TimeValue: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": []
+ },
+ "extensions.dates.week-picker": {
+  "classification": "python-component",
+  "targets": [
+   "ui.WeekPicker"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: WeekPicker (single/range/multiple) with Python weekly event summary. Covered by ui.WeekPicker: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": []
+ },
+ "extensions.dates.week-picker-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.WeekPickerInput"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: WeekPickerInput single/range with Python weekly order lists and a max-12-weeks error. Covered by ui.WeekPickerInput: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": []
+ },
+ "extensions.dates.year-picker": {
+  "classification": "python-component",
+  "targets": [
+   "ui.YearPicker"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: YearPicker multi-select with Python yearly stats. Covered by ui.YearPicker: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": [
+   "YearPicker"
+  ]
+ },
+ "extensions.dates.year-picker-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.YearPickerInput"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: YearPickerInput range with Python per-year stats. Covered by ui.YearPickerInput: ISO date/time strings on the wire, locale and week-start props, min/max/excluded dates as data, change events; callbacks (render_day, get_*_props, date_parser) replaced by declarative data props; timezone-naive values unless timezone prop set.",
+  "seed": []
+ },
+ "extensions.dropzone.dropzone": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Dropzone",
+   "ui.DropzoneFullScreen"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "custom",
+  "freeze_notes": "Demo: Dropzone with accept/max_size/max_files, reject list, files base64-uploaded to Python which re-validates MIME/extension/size. ui.Dropzone (accept, max_size, max_files, accept/reject/idle slots replacing Dropzone.Accept/Reject/Idle) plus ui.DropzoneFullScreen; file handling restricted to validated metadata and native paths/size/extension checks per spec 16, no base64 upload through the RPC.",
+  "seed": [
+   "Dropzone"
+  ]
+ },
+ "extensions.emoji.emoji-picker": {
+  "classification": "python-component",
+  "targets": [
+   "ui.EmojiPicker"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "custom",
+  "freeze_notes": "Demo: EmojiPicker with Python-supplied data object (categories/emojis/skins) and recent emojis validated in Python. Covered by ui.EmojiPicker using locally bundled emoji data (no CDN, bundle size measured), select event with emoji id/char; caret insertion is a renderer concern.",
+  "seed": [
+   "EmojiPicker"
+  ]
+ },
+ "extensions.emoji.emoji-picker-input": {
+  "classification": "python-component",
+  "targets": [
+   "ui.EmojiPickerInput"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "custom",
+  "freeze_notes": "Demo: emoji button inserting a character into a Textarea at the caret, recent list from Python. Covered by ui.EmojiPickerInput using locally bundled emoji data (no CDN, bundle size measured), select event with emoji id/char; caret insertion is a renderer concern.",
+  "seed": []
+ },
+ "extensions.emoji.emoji-picker-popover": {
+  "classification": "python-component",
+  "targets": [
+   "ui.EmojiPickerPopover"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "custom",
+  "freeze_notes": "Demo: comment reaction pickers (EmojiPickerPopover) with counts kept in Python. Covered by ui.EmojiPickerPopover using locally bundled emoji data (no CDN, bundle size measured), select event with emoji id/char; caret insertion is a renderer concern.",
+  "seed": []
+ },
+ "extensions.form.form-context": {
+  "classification": "form-pattern",
+  "targets": [
+   "ui.Form",
+   "ui.Field"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "form",
+  "freeze_notes": "Demo: createFormContext sharing one form instance across sections (no prop drilling). Python Form binds fields by name across nested children, no context object needed; context itself is renderer-internal.",
+  "seed": [
+   "Form"
+  ]
+ },
+ "extensions.form.list-fields": {
+  "classification": "form-pattern",
+  "targets": [
+   "ui.Form",
+   "ui.FieldList"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "form",
+  "freeze_notes": "Demo: repeated order lines with stable keys, insert/remove/reorder list items and Python repricing. Covered by ui.FieldList (add/remove/reorder with stable keys).",
+  "seed": [
+   "FieldList"
+  ]
+ },
+ "extensions.form.nested-fields": {
+  "classification": "form-pattern",
+  "targets": [
+   "ui.Form",
+   "ui.Field"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "form",
+  "freeze_notes": "Demo: nested company/address values via dot paths, Python returns errors keyed by dot path. Covered by ui.Form/ui.Field nested paths and path-keyed server errors.",
+  "seed": [
+   "Field"
+  ]
+ },
+ "extensions.form.schema-validation": {
+  "classification": "form-pattern",
+  "targets": [
+   "ui.Form",
+   "ui.Field",
+   "ui.Form.from_schema",
+   "ui.validators"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "form",
+  "freeze_notes": "Demo: schemaResolver with a hand-written Standard Schema (zod not installed). JS Standard Schema objects are not accepted; Python alternative is ui.validators plus ui.Form.from_schema (dynamic form from validated JSON schema, no Python execution).",
+  "seed": []
+ },
+ "extensions.form.server-validation": {
+  "classification": "form-pattern",
+  "targets": [
+   "ui.Form",
+   "ui.Field",
+   "ui.validators"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "form",
+  "freeze_notes": "Demo: debounced username availability pushed with setFieldError, plus submit-time server errors. Covered by ui.Form server validator (sync/async), field/global errors, advisory client validation.",
+  "seed": []
+ },
+ "extensions.form.uncontrolled": {
+  "classification": "form-pattern",
+  "targets": [
+   "ui.Form",
+   "ui.Form.snapshot"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "form",
+  "freeze_notes": "Demo: useForm mode uncontrolled with 305 fields, values read on demand. Python Form is uncontrolled by design (values only in explicit snapshot), so large forms do not re-render; covered by ui.Form.snapshot.",
+  "seed": []
+ },
+ "extensions.form.use-form": {
+  "classification": "form-pattern",
+  "targets": [
+   "ui.Form",
+   "ui.Field",
+   "ui.validators"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "form",
+  "freeze_notes": "Demo: useForm initial values/validate/getInputProps/onSubmit, server re-validation on register. Covered by ui.Form/ui.Field with submit, reset, dirty/touched and server-authoritative validation; the hook is not wrapped.",
+  "seed": [
+   "Form",
+   "Field"
+  ]
+ },
+ "extensions.form.validation": {
+  "classification": "form-pattern",
+  "targets": [
+   "ui.Form",
+   "ui.validators"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "form",
+  "freeze_notes": "Demo: rules built from isEmail/hasLength/matches/isInRange/isNotEmpty/matchesField with validate-on-blur/change. Covered by ui.validators (equivalent rule set, validation trigger option) and server validation on submit.",
+  "seed": []
+ },
+ "extensions.lightbox.lightbox": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Lightbox"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: controlled Lightbox over product images with slides, current index, Lightbox.Provider trigger. ui.Lightbox (slides data, opened, current_index, index_change event); images from bundled/local sources.",
+  "seed": [
+   "Lightbox"
+  ]
+ },
+ "extensions.modals.modals": {
+  "classification": "frontend-behaviour",
+  "targets": [
+   "Window.open_modal",
+   "Window.confirm",
+   "Window.close_modal",
+   "Window.close_all_modals"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: modals manager: openModal, openConfirmModal, stacked modals, context modal registered with ModalsProvider. Python API: Window.confirm (title/body/labels -> result), Window.open_modal with component content, close commands; context-modal registry and ModalStack hooks stay renderer-internal.",
+  "seed": []
+ },
+ "extensions.notifications.notifications": {
+  "classification": "frontend-behaviour",
+  "targets": [
+   "Window.notify",
+   "Window.update_notification",
+   "Window.hide_notification",
+   "Window.clean_notifications",
+   "ui.Notifications"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: notifications show/update/hide/clean with position/auto_close/progress, queue limit with separate store, long-task progress toast. Python API on Window plus ui.Notifications (position, limit) host; createNotificationsStore is renderer-internal.",
+  "seed": []
+ },
+ "extensions.nprogress.navigation-progress": {
+  "classification": "frontend-behaviour",
+  "targets": [
+   "ui.NavigationProgress",
+   "Window.navigation_progress"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "custom",
+  "freeze_notes": "Demo: NavigationProgress driven by start/set/increment/decrement/complete/stop/reset while a Python scan stream reports percent. ui.NavigationProgress (colour, size, step_interval) and Window.navigation_progress commands (start/set/increment/decrement/complete/stop/reset); command names to be fixed in P04.",
+  "seed": []
+ },
+ "extensions.schedule.agenda-view": {
+  "classification": "python-component",
+  "targets": [
+   "ui.AgendaView"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: AgendaView lists events of a date range grouped by day, loaded from Python. Covered by ui.AgendaView: events as JSON list with ISO datetimes and explicit timezone policy, visible-range/date change event, create/move/resize/delete events whose results Python accepts or rejects (no backend invented); callbacks (can_drag, render) are declarative props.",
+  "seed": []
+ },
+ "extensions.schedule.day-view": {
+  "classification": "python-component",
+  "targets": [
+   "ui.DayView"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: DayView time grid; click/drag to create, drag to move/resize; Python validates every change. Covered by ui.DayView: events as JSON list with ISO datetimes and explicit timezone policy, visible-range/date change event, create/move/resize/delete events whose results Python accepts or rejects (no backend invented); callbacks (can_drag, render) are declarative props.",
+  "seed": []
+ },
+ "extensions.schedule.mobile-month-view": {
+  "classification": "python-component",
+  "targets": [
+   "ui.MobileMonthView"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: MobileMonthView compact month with day agenda; edit/add through Python. Covered by ui.MobileMonthView: events as JSON list with ISO datetimes and explicit timezone policy, visible-range/date change event, create/move/resize/delete events whose results Python accepts or rejects (no backend invented); callbacks (can_drag, render) are declarative props.",
+  "seed": []
+ },
+ "extensions.schedule.month-view": {
+  "classification": "python-component",
+  "targets": [
+   "ui.MonthView"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: MonthView with +N more, drag to move, click/drag days to create; Python validates. Covered by ui.MonthView: events as JSON list with ISO datetimes and explicit timezone policy, visible-range/date change event, create/move/resize/delete events whose results Python accepts or rejects (no backend invented); callbacks (can_drag, render) are declarative props.",
+  "seed": []
+ },
+ "extensions.schedule.recurring-events": {
+  "classification": "integration-pattern",
+  "targets": [
+   "examples/patterns/recurring_events.py",
+   "prop:Schedule.events"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: daily/weekly series expanded in Python into occurrences (skip one, delete series, validate overlaps) and fed to WeekView/MonthView as ordinary events. Pinned @mantine/schedule has its own recurrence rrule/expand support: pattern shows both Python expansion and the package recurrence field; limitations documented, no invented calendaring backend. Phase kept P04 (adapter-bound).",
+  "seed": []
+ },
+ "extensions.schedule.resources-day-view": {
+  "classification": "python-component",
+  "targets": [
+   "ui.ResourcesDayView"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: ResourcesDayView one row per room; drag between rooms/times. Covered by ui.ResourcesDayView: events as JSON list with ISO datetimes and explicit timezone policy, visible-range/date change event, create/move/resize/delete events whose results Python accepts or rejects (no backend invented); callbacks (can_drag, render) are declarative props.",
+  "seed": []
+ },
+ "extensions.schedule.resources-month-view": {
+  "classification": "python-component",
+  "targets": [
+   "ui.ResourcesMonthView"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: ResourcesMonthView rooms across a month; click to create, drag to move. Covered by ui.ResourcesMonthView: events as JSON list with ISO datetimes and explicit timezone policy, visible-range/date change event, create/move/resize/delete events whose results Python accepts or rejects (no backend invented); callbacks (can_drag, render) are declarative props.",
+  "seed": []
+ },
+ "extensions.schedule.resources-schedule": {
+  "classification": "python-component",
+  "targets": [
+   "ui.ResourcesSchedule"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: ResourcesSchedule switching day/week/month for rooms; range loaded from Python. Covered by ui.ResourcesSchedule: events as JSON list with ISO datetimes and explicit timezone policy, visible-range/date change event, create/move/resize/delete events whose results Python accepts or rejects (no backend invented); callbacks (can_drag, render) are declarative props.",
+  "seed": []
+ },
+ "extensions.schedule.resources-week-view": {
+  "classification": "python-component",
+  "targets": [
+   "ui.ResourcesWeekView"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: ResourcesWeekView rooms across a week in days/time layout. Covered by ui.ResourcesWeekView: events as JSON list with ISO datetimes and explicit timezone policy, visible-range/date change event, create/move/resize/delete events whose results Python accepts or rejects (no backend invented); callbacks (can_drag, render) are declarative props.",
+  "seed": []
+ },
+ "extensions.schedule.schedule": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Schedule",
+   "ui.Scheduler"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: all-in-one Schedule (day/week/month/year/agenda, responsive) with create/move/resize through Python. ui.Schedule with events/range/view/timezone props and event CRUD events; seed name Scheduler is the documented alias of ui.Schedule.",
+  "seed": [
+   "Scheduler"
+  ]
+ },
+ "extensions.schedule.week-view": {
+  "classification": "python-component",
+  "targets": [
+   "ui.WeekView"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: WeekView seven-day grid with all-day row and week numbers; per-week Python loading. Covered by ui.WeekView: events as JSON list with ISO datetimes and explicit timezone policy, visible-range/date change event, create/move/resize/delete events whose results Python accepts or rejects (no backend invented); callbacks (can_drag, render) are declarative props.",
+  "seed": []
+ },
+ "extensions.schedule.year-view": {
+  "classification": "python-component",
+  "targets": [
+   "ui.YearView"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "dates",
+  "freeze_notes": "Demo: YearView twelve-month overview marking event days; click day lists/edit events. Covered by ui.YearView: events as JSON list with ISO datetimes and explicit timezone policy, visible-range/date change event, create/move/resize/delete events whose results Python accepts or rejects (no backend invented); callbacks (can_drag, render) are declarative props.",
+  "seed": []
+ },
+ "extensions.spotlight.spotlight": {
+  "classification": "python-component",
+  "targets": [
+   "ui.Spotlight",
+   "ui.CommandPalette",
+   "ui.Spotlight.open"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "overlay",
+  "freeze_notes": "Demo: demo-local Spotlight (mod+J) with controlled query, debounced Python search over users/products/tasks, action groups. ui.Spotlight (actions data, query/search events, shortcut, open/close commands); seed CommandPalette satisfied by ui.CommandPalette alias with shell-wide palette (mod+K) as default instance.",
+  "seed": [
+   "Spotlight",
+   "CommandPalette"
+  ]
+ },
+ "extensions.tiptap.rich-text-editor": {
+  "classification": "python-component",
+  "targets": [
+   "ui.RichTextEditor"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "editor",
+  "freeze_notes": "Demo: Tiptap StarterKit editor with RichTextEditor toolbar controls (bold/italic/headings/lists/links/code/undo), load draft by setContent, save HTML. ui.RichTextEditor (html/JSON content, toolbar config list, change event, sanitised link handling, set_content command); RichTextEditor.* controls folded into toolbar config.",
+  "seed": [
+   "RichTextEditor"
+  ]
+ }
+}

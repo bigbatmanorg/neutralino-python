@@ -1,0 +1,956 @@
+All checks passed!
+555 files already formatted
+0 errors, 0 warnings, 0 informations
+api inventory matches its author script
+generated API matches inventory
+explorer assets match inventory
+Explorer catalogue up to date
+docs, skills and examples up to date
+bridge copies OK (17 files)
+generated UI contracts: 245 components (no changes)
+emoji data up to date
+renderer assets OK (193 files, build 76ecb8c92ca6, 140 bundled packages with allowed licences)
+upstream scan matches
+contracts match the upstream scan
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+...................................................s.................... [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+.........................................s.............................. [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+..............................s......................................... [ 98%]
+..............................................................           [100%]
+=============================== warnings summary ===============================
+tests/support/native.py:46: 17 warnings
+
+tests/e2e/test_example_explorer.py:32: 16 warnings
+
+tests/unit/maintenance/test_register_evidence.py:20: 16 warnings
+
+tests/unit/test_api_mapping.py:41: 16 warnings
+
+tests/unit/test_inventory_tools.py:280: 16 warnings
+
+tests/unit/test_inventory_tools.py:281: 16 warnings
+
+tests/unit/test_rpc.py:23: 16 warnings
+
+tests/unit/ui/test_ui_contracts_generic.py:19: 16 warnings
+
+
+
+
+
+
+
+tests/unit/test_devtools_security.py: 39 warnings
+
+tests/unit/test_devtools_security.py: 39 warnings
+
+tests/unit/test_devtools_security.py: 39 warnings
+
+
+
+
+
+
+
+
+
+
+
+tests/unit/test_lifecycle_regressions.py: 29 warnings
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+tests/unit/test_application_lifecycle.py: 11 warnings
+
+
+
+
+
+tests/e2e/test_custom_frontend_bridge.py: 1 warning
+tests/ui/test_contracts_native.py: 1 warning
+tests/integration/test_api_native_io.py: 18 warnings
+tests/ui/test_security_native.py: 1 warning
+tests/ui/test_native_examples_native.py: 1 warning
+tests/unit/test_reports.py: 2 warnings
+tests/integration/test_application_native.py: 3 warnings
+tests/integration/test_tooling_native.py: 1 warning
+tests/ui/test_behaviours_native.py: 1 warning
+tests/integration/test_transport_native.py: 6 warnings
+tests/integration/test_events_native.py: 6 warnings
+tests/e2e/test_rpc_page.py: 4 warnings
+tests/unit/maintenance/test_command_allow_list_native.py: 1 warning
+tests/integration/test_api_native_core.py: 14 warnings
+tests/integration/test_extension_window_gate.py: 3 warnings
+tests/integration/test_resources_bundle_native.py: 1 warning
+
+tests/e2e/test_custom_frontend_bridge.py: 1 warning
+tests/ui/test_contracts_native.py: 1 warning
+tests/integration/test_api_native_io.py: 18 warnings
+tests/ui/test_security_native.py: 1 warning
+tests/ui/test_native_examples_native.py: 1 warning
+tests/integration/test_tooling_native.py: 1 warning
+tests/integration/test_application_native.py: 1 warning
+tests/ui/test_behaviours_native.py: 1 warning
+tests/integration/test_transport_native.py: 6 warnings
+tests/integration/test_events_native.py: 6 warnings
+tests/unit/test_reports.py: 1 warning
+tests/e2e/test_rpc_page.py: 4 warnings
+tests/unit/maintenance/test_command_allow_list_native.py: 1 warning
+tests/integration/test_api_native_core.py: 14 warnings
+tests/integration/test_extension_window_gate.py: 3 warnings
+tests/integration/test_resources_bundle_native.py: 1 warning
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+tests/unit/test_build_packaging.py: 13 warnings
+
+
+
+
+
+
+
+
+
+
+
+
+tests/integration/test_api_native_io.py: 17 warnings
+tests/ui/test_security_native.py: 1 warning
+tests/integration/test_application_native.py: 1 warning
+tests/integration/test_transport_native.py: 6 warnings
+tests/integration/test_events_native.py: 6 warnings
+tests/e2e/test_rpc_page.py: 4 warnings
+tests/unit/maintenance/test_command_allow_list_native.py: 1 warning
+tests/integration/test_api_native_core.py: 14 warnings
+tests/integration/test_extension_window_gate.py: 3 warnings
+tests/integration/test_resources_bundle_native.py: 4 warnings
+
+tests/integration/test_api_native_io.py: 17 warnings
+tests/ui/test_security_native.py: 1 warning
+tests/integration/test_application_native.py: 1 warning
+tests/integration/test_transport_native.py: 6 warnings
+tests/integration/test_events_native.py: 6 warnings
+tests/e2e/test_rpc_page.py: 4 warnings
+tests/unit/maintenance/test_command_allow_list_native.py: 1 warning
+tests/integration/test_api_native_core.py: 14 warnings
+tests/integration/test_extension_window_gate.py: 3 warnings
+tests/integration/test_resources_bundle_native.py: 4 warnings
+
+tests/integration/test_api_native_io.py: 16 warnings
+tests/ui/test_security_native.py: 1 warning
+tests/integration/test_application_native.py: 1 warning
+tests/integration/test_events_native.py: 4 warnings
+tests/e2e/test_rpc_page.py: 4 warnings
+tests/unit/maintenance/test_command_allow_list_native.py: 1 warning
+tests/integration/test_api_native_core.py: 14 warnings
+tests/integration/test_resources_bundle_native.py: 4 warnings
+
+tests/integration/test_api_native_io.py: 17 warnings
+tests/integration/test_application_native.py: 1 warning
+tests/integration/test_transport_native.py: 6 warnings
+tests/integration/test_events_native.py: 6 warnings
+tests/e2e/test_rpc_page.py: 4 warnings
+tests/unit/maintenance/test_command_allow_list_native.py: 1 warning
+tests/integration/test_api_native_core.py: 14 warnings
+tests/integration/test_extension_window_gate.py: 3 warnings
+tests/integration/test_resources_bundle_native.py: 1 warning
+
+
+
+
+
+
+
+
+tests/unit/test_updater_security.py: 56 warnings
+
+tests/unit/test_runtime_cache_security.py: 14 warnings
+
+tests/unit/test_runtime_cache_security.py: 14 warnings
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+tests/unit/ui/test_ui_asset_paths.py: 11 warnings
+
+tests/unit/ui/test_ui_asset_paths.py: 11 warnings
+
+tests/unit/ui/test_ui_asset_paths.py: 11 warnings
+
+tests/unit/ui/test_ui_asset_paths.py: 11 warnings
+
+tests/unit/ui/test_ui_asset_paths.py: 11 warnings
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+tests/unit/test_supervisor_lifecycle.py: 12 warnings
+
+
+
+
+
+tests/unit/ui/test_ui_assets.py: 19 warnings
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+tests/unit/test_reports.py: 1 warning
+tests/support/native.py:531: 17 warnings
+
+tests/unit/test_reports.py: 1 warning
+tests/support/native.py:538: 17 warnings
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+tests/unit/ui/test_ui_contracts_generic.py: 245 warnings
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+tests/unit/test_devtools_security.py: 10 warnings
+
+tests/unit/test_devtools_security.py: 10 warnings
+
+tests/unit/test_devtools_security.py: 10 warnings
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+tests/unit/updates/test_cli_updates.py: 1 warning
+tests/unit/updates/test_layout_launcher.py: 16 warnings
+tests/unit/updates/test_managed_updates.py: 5 warnings
+tests/unit/updates/test_manager.py: 21 warnings
+
+tests/unit/updates/test_cli_updates.py: 1 warning
+tests/unit/updates/test_layout_launcher.py: 16 warnings
+tests/unit/updates/test_managed_updates.py: 5 warnings
+tests/unit/updates/test_manager.py: 21 warnings
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+tests/unit/updates/test_cli_updates.py: 1 warning
+tests/unit/updates/test_release.py: 8 warnings
+tests/e2e/test_managed_updates_e2e.py: 1 warning
+tests/e2e/test_updates_e2e.py: 5 warnings
+
+tests/unit/updates/test_cli_updates.py: 1 warning
+tests/unit/updates/test_release.py: 8 warnings
+tests/e2e/test_managed_updates_e2e.py: 1 warning
+tests/e2e/test_updates_e2e.py: 5 warnings
+
+tests/unit/updates/test_cli_updates.py: 1 warning
+tests/unit/updates/test_release.py: 8 warnings
+tests/e2e/test_managed_updates_e2e.py: 1 warning
+tests/e2e/test_updates_e2e.py: 5 warnings
+
+tests/unit/updates/test_cli_updates.py: 1 warning
+tests/unit/updates/test_release.py: 8 warnings
+tests/e2e/test_managed_updates_e2e.py: 1 warning
+tests/e2e/test_updates_e2e.py: 5 warnings
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+tests/integration/test_assets_install.py: 2 warnings
+tests/integration/test_examples_installed.py: 9 warnings
+tests/integration/test_explorer_install.py: 1 warning
+tests/integration/test_packaging_native.py: 4 warnings
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+tests/ui/test_blocks_interactive_native.py: 24 warnings
+tests/ui/test_extensions_native.py: 25 warnings
+
+
+
+
+tests/ui/test_editors_native.py: 10 warnings
+
+tests/integration/test_example_updater.py: 10 warnings
+
+
+
+
+tests/integration/test_example_updater.py: 9 warnings
+tests/integration/test_examples_installed.py: 75 warnings
+tests/integration/test_explorer_install.py: 8 warnings
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+tests/unit/maintenance/test_register_evidence.py: 18 warnings
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+tests/ui/test_explorer_native.py: 17 warnings
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/unit/test_devtools_security.py:262: NTFS junctions exist on Windows only
+SKIPPED [1] tests/integration/test_windows_native.py:114: no window manager on the private Xvfb: GTK takes X input focus for the first focused window only (observed 2026-12-03), so per-window focus is not observable here; it stays in the manual checklist (MC-ICON)
+SKIPPED [1] tests/e2e/test_wayland_smoke.py:46: live Wayland smoke is opt-in (NEUTRALINO_TEST_WAYLAND=1)
+4019 passed, 3 skipped, 2447 warnings in 243.56s (0:04:03)
+.......                                                                  [100%]
+=============================== warnings summary ===============================
+tests/support/native.py:46
+
+tests/e2e/test_example_explorer.py:32
+
+tests/unit/maintenance/test_register_evidence.py:20
+
+tests/unit/test_api_mapping.py:41
+
+tests/unit/test_inventory_tools.py:280
+
+tests/unit/test_inventory_tools.py:281
+
+tests/unit/test_rpc.py:23
+
+tests/unit/ui/test_ui_contracts_generic.py:19
+
+
+
+
+
+
+
+
+
+
+tests/integration/test_api_native_core.py: 55 warnings
+
+tests/integration/test_api_native_core.py: 55 warnings
+
+
+
+
+
+
+
+
+tests/support/native.py:531
+
+tests/support/native.py:538
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+7 passed, 4022 deselected, 139 warnings in 32.90s

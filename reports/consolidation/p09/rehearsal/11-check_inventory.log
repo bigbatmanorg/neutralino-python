@@ -1,0 +1,2 @@
+{"native_routes": 127, "client_exports": 143, "entries": 144, "by_category": {"native": 125, "client-helper": 13, "browser-only": 6}, "by_status": {"wrapped": 138, "sdk-equivalent": 4, "js-only": 2}}
+exit 0

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; img-src 'self' data:">
+  <title>neutralino-python API Explorer</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="neutralino.js"></script>
+</head>
+<body>
+  <a class="skip" href="#entry">Skip to the selected entry</a>
+  <header class="top">
+    <h1>API Explorer</h1>
+    <p id="status" role="status" aria-live="polite">Connecting to Python…</p>
+    <dl class="facts">
+      <div><dt>Temp root</dt><dd><code id="temp-root">–</code></dd></div>
+      <div><dt>Desktop opt-in</dt><dd id="opt-in">–</dd></div>
+      <div><dt>Inventory</dt><dd id="inventory">–</dd></div>
+    </dl>
+  </header>
+
+  <div class="layout">
+    <nav class="menu" aria-labelledby="menu-title">
+      <h2 id="menu-title">Native namespaces</h2>
+      <label for="filter">Filter entries</label>
+      <input id="filter" type="search" autocomplete="off" placeholder="e.g. readFile or fs-read"
+             aria-describedby="filter-help">
+      <p id="filter-help" class="hint">Arrow keys move between entries; Enter opens one.</p>
+      <label class="check"><input id="only-callable" type="checkbox"> Only callable entries</label>
+      <div id="menu" class="menu-list"></div>
+    </nav>
+
+    <main>
+      <section id="entry" class="card" tabindex="-1" aria-labelledby="entry-title">
+        <h2 id="entry-title">Select an entry</h2>
+        <p id="entry-intro" class="hint">Pick a native route from the menu. Read-only entries run directly;
+          state-changing entries need confirmation, paths are confined to the temp root and
+          process entries run only named fixtures.</p>
+        <div id="entry-body" hidden>
+          <p><code id="entry-signature"></code></p>
+          <dl id="entry-facts" class="entry-facts"></dl>
+          <form id="entry-form" novalidate>
+            <div id="args"></div>
+            <div id="confirm-row" class="confirm" hidden>
+              <input id="confirm" type="checkbox">
+              <label for="confirm" id="confirm-label">I confirm this call may change state</label>
+            </div>
+            <button id="run" type="submit">Run through explorer_call</button>
+          </form>
+          <div class="result" aria-labelledby="result-title">
+            <h3 id="result-title">Result</h3>
+            <div id="result" role="status" aria-live="polite" aria-atomic="true">
+              <p id="result-summary">Nothing run yet.</p>
+              <pre id="result-text" tabindex="0"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="demos">
+        <section class="card" aria-labelledby="rpc-title">
+          <h2 id="rpc-title">RPC demo</h2>
+          <form id="rpc-form">
+            <label for="rpc-name">Name</label>
+            <input id="rpc-name" value="world" autocomplete="off">
+            <div class="row">
+              <button type="submit">Call rpc_demo</button>
+              <button id="rpc-fail" type="button">Call with fail=true</button>
+            </div>
+          </form>
+          <pre id="rpc-out" role="status" aria-live="polite"></pre>
+        </section>
+
+        <section class="card" aria-labelledby="stream-title">
+          <h2 id="stream-title">Stream and cancel</h2>
+          <form id="stream-form">
+            <div class="row">
+              <span><label for="stream-n">Items</label>
+                <input id="stream-n" type="number" min="1" max="10000" value="100"></span>
+              <span><label for="stream-delay">Delay (ms)</label>
+                <input id="stream-delay" type="number" min="0" max="2000" value="50"></span>
+            </div>
+            <div class="row">
+              <button id="stream-start" type="submit">Start stream</button>
+              <button id="stream-cancel" type="button" disabled>Cancel</button>
+            </div>
+          </form>
+          <label for="stream-progress">Progress</label>
+          <progress id="stream-progress" max="100" value="0"></progress>
+          <p id="stream-out" role="status" aria-live="polite">Idle.</p>
+        </section>
+
+        <section class="card" aria-labelledby="window-title">
+          <h2 id="window-title">Window demo</h2>
+          <p class="hint">Opens an SDK-managed window (<code>app.windows.create</code>): a second
+            runtime session serving <code>window.html</code> with the same exposed functions.</p>
+          <div class="row">
+            <button id="window-open" type="button">Open window</button>
+            <button id="window-close" type="button">Close window</button>
+          </div>
+          <p id="window-out" role="status" aria-live="polite">No managed window.</p>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="events-title">
+        <h2 id="events-title">Event monitor</h2>
+        <p class="hint"><strong>native</strong>: runtime events Python received on
+          <code>app.events.on("*")</code>; <strong>sdk</strong>: local
+          <code>EventBus.dispatch</code> events; both forwarded with
+          <code>app.frontend.notify</code>. <strong>page</strong>: received by this page through
+          <code>Neutralino.events.on</code>.</p>
+        <div class="row">
+          <button id="events-pause" type="button" aria-pressed="false">Pause</button>
+          <button id="events-clear" type="button">Clear</button>
+          <span id="events-count" aria-live="off">0 events</span>
+        </div>
+        <div class="table-wrap" tabindex="0" aria-label="Event log">
+          <table>
+            <thead><tr><th scope="col">Time</th><th scope="col">Source</th>
+              <th scope="col">Event</th><th scope="col">Data</th></tr></thead>
+            <tbody id="events"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

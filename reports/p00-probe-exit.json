@@ -1,0 +1,58 @@
+{
+  "window_mode_exit_from_extension": [
+    {
+      "response_received": false,
+      "socket_close": "no close frame",
+      "exit_code": -11,
+      "seconds": 1.95,
+      "stderr_tail": ""
+    },
+    {
+      "response_received": false,
+      "socket_close": "no close frame",
+      "exit_code": -6,
+      "seconds": 1.89,
+      "stderr_tail": "terminate called after throwing an instance of 'websocketpp::exception'\n  what():  invalid state\n"
+    }
+  ],
+  "window_mode_exit_from_frontend": {
+    "response_received": false,
+    "socket_close": "no close frame",
+    "exit_code": -6,
+    "seconds": 2.59,
+    "stderr_tail": "terminate called after throwing an instance of 'websocketpp::exception'\n  what():  invalid state\n"
+  },
+  "cloud_mode_exit_from_extension": {
+    "response_received": false,
+    "socket_close": "no close frame",
+    "exit_code": 7,
+    "seconds": 0.0,
+    "stderr_tail": ""
+  },
+  "command_allow_list_echo": {
+    "echo ok; echo chained": {
+      "error": {
+        "code": "NE_OS_CMDNALW",
+        "message": "Shell command \"echo ok; echo chained\" is not allowed"
+      }
+    },
+    "echo $(echo subst)": {
+      "error": {
+        "code": "NE_OS_CMDNALW",
+        "message": "Shell command \"echo $(echo subst)\" is not allowed"
+      }
+    },
+    "/bin/echo x": {
+      "error": {
+        "code": "NE_OS_CMDNALW",
+        "message": "Shell command \"/bin/echo x\" is not allowed"
+      }
+    },
+    "ECHO x": {
+      "error": {
+        "code": "NE_OS_CMDNALW",
+        "message": "Shell command \"ECHO x\" is not allowed"
+      }
+    }
+  }
+}

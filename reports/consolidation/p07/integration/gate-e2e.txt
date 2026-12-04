@@ -1,0 +1,41 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- ~/projects/neutralino-python-project/wt/integration/.venv/bin/python
+rootdir: ~/projects/neutralino-python-project/wt/integration
+configfile: pyproject.toml
+plugins: asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 30 items
+
+tests/e2e/test_managed_updates_e2e.py::test_managed_numpy_app_update_restart_and_rollback PASSED [  3%]
+tests/e2e/test_updates_e2e.py::test_first_install_public_and_uninstall PASSED [  6%]
+tests/e2e/test_updates_e2e.py::test_installer_rejects_tampered_archive PASSED [ 10%]
+tests/e2e/test_updates_e2e.py::test_private_install_through_gh PASSED    [ 13%]
+tests/e2e/test_updates_e2e.py::test_private_install_without_gh_fails_clearly PASSED [ 16%]
+tests/e2e/test_updates_e2e.py::test_update_trial_confirm_and_rollback_with_real_runtime PASSED [ 20%]
+tests/integration/test_packaging_native.py::test_template_portable_build_renders_without_node_or_network[python-ui] PASSED [ 23%]
+tests/integration/test_packaging_native.py::test_template_portable_build_renders_without_node_or_network[hybrid] PASSED [ 26%]
+tests/integration/test_packaging_native.py::test_template_portable_build_renders_without_node_or_network[react] PASSED [ 30%]
+tests/integration/test_packaging_native.py::test_managed_numpy_install_offline_and_run PASSED [ 33%]
+tests/unit/updates/test_managed_updates.py::test_managed_update_builds_its_venv_from_the_bundled_wheels PASSED [ 36%]
+tests/unit/updates/test_managed_updates.py::test_tampered_wheel_is_not_staged PASSED [ 40%]
+tests/unit/updates/test_managed_updates.py::test_portable_release_refused_for_a_managed_install PASSED [ 43%]
+tests/unit/updates/test_managed_updates.py::test_missing_interpreter_is_actionable PASSED [ 46%]
+tests/unit/updates/test_managed_updates.py::test_relaunch_is_explicit_and_needs_the_launcher PASSED [ 50%]
+tests/unit/updates/test_cli_updates.py::test_usage_errors[argv0] PASSED  [ 53%]
+tests/unit/updates/test_cli_updates.py::test_usage_errors[argv1] PASSED  [ 56%]
+tests/unit/updates/test_cli_updates.py::test_usage_errors[argv2] PASSED  [ 60%]
+tests/unit/updates/test_cli_updates.py::test_usage_errors[argv3] PASSED  [ 63%]
+tests/unit/updates/test_cli_updates.py::test_usage_errors[argv4] PASSED  [ 66%]
+tests/unit/updates/test_cli_updates.py::test_check_a_project_config PASSED [ 70%]
+tests/unit/updates/test_cli_updates.py::test_manual_check_failures_are_actionable PASSED [ 73%]
+tests/unit/updates/test_cli_updates.py::test_check_and_stage_an_installed_app PASSED [ 76%]
+tests/unit/updates/test_cli_updates.py::test_release_command_writes_local_files_only PASSED [ 80%]
+tests/unit/updates/test_release.py::test_build_release_assets PASSED     [ 83%]
+tests/unit/updates/test_release.py::test_absolute_base_url PASSED        [ 86%]
+tests/unit/updates/test_release.py::test_refusals PASSED                 [ 90%]
+tests/unit/updates/test_release.py::test_installer_template_has_no_hardcoded_identity PASSED [ 93%]
+tests/unit/updates/test_release.py::test_installer_and_managed_uninstaller_share_the_managed_names PASSED [ 96%]
+tests/unit/updates/test_release.py::test_public_installer_installs_a_managed_release PASSED [100%]
+
+============================= 30 passed in 52.05s ==============================
+exit=0

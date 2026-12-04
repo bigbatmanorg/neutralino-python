@@ -1,0 +1,583 @@
+{
+  "schema_version": 1,
+  "wire_shape": {
+    "data": {
+      "error": {
+        "code": "NE_XX_XXXXXXX",
+        "message": "string"
+      }
+    }
+  },
+  "notes": [
+    "Missing or mistyped required arguments produce NE_RT_NATRTER with message 'Native method execution error occurred. Required parameter is missing: <name>'; a type error yields an empty <name> (probe).",
+    "Malformed JSON, a missing/non-string id, method or accessToken produce NO response; the runtime logs NE_SR_UNBPARS (probe). The SDK never sends such frames and times out otherwise.",
+    "Client-only codes in .d.ts that the pinned core never emits: NE_FS_RMDIRER, NE_FS_FILRMER, NE_FS_COPYFER, NE_FS_MOVEFER (stale type union)."
+  ],
+  "codes": [
+    {
+      "code": "NE_CF_UNBLDCF",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:84"
+      ]
+    },
+    {
+      "code": "NE_CF_UNBLWCF",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:87"
+      ]
+    },
+    {
+      "code": "NE_CF_UNBPRCF",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:85"
+      ]
+    },
+    {
+      "code": "NE_CF_UNSUPMD",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:86"
+      ]
+    },
+    {
+      "code": "NE_CL_IVCTOKN",
+      "origin": "client",
+      "sources": [
+        "client:src/ws/websocket.ts:161"
+      ]
+    },
+    {
+      "code": "NE_CL_NSEROFF",
+      "origin": "client",
+      "sources": [
+        "client:src/types/api/protocol.ts:19",
+        "client:src/ws/websocket.ts:120"
+      ]
+    },
+    {
+      "code": "NE_CO_UNLTODI",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:36"
+      ]
+    },
+    {
+      "code": "NE_CO_UNLTOMG",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:33"
+      ]
+    },
+    {
+      "code": "NE_CO_UNLTONI",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:34"
+      ]
+    },
+    {
+      "code": "NE_CO_UNLTOSC",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:32"
+      ]
+    },
+    {
+      "code": "NE_CO_UNLTOSK",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:35"
+      ]
+    },
+    {
+      "code": "NE_EX_EXTNOTC",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:38",
+        "client:src/types/api/protocol.ts:20"
+      ]
+    },
+    {
+      "code": "NE_EX_EXTNOTL",
+      "origin": "client (extensions.dispatch)",
+      "sources": [
+        "client:src/api/extensions.ts:9"
+      ]
+    },
+    {
+      "code": "NE_FS_ACSFAIL",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:54"
+      ]
+    },
+    {
+      "code": "NE_FS_CHMDERR",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:55"
+      ]
+    },
+    {
+      "code": "NE_FS_CHWNERR",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:56"
+      ]
+    },
+    {
+      "code": "NE_FS_COPYERR",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:46"
+      ]
+    },
+    {
+      "code": "NE_FS_COPYFER",
+      "origin": "client type declaration only (never emitted)",
+      "sources": [
+        "client:src/types/api/protocol.ts:8"
+      ]
+    },
+    {
+      "code": "NE_FS_DIRCRER",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:41",
+        "client:src/types/api/protocol.ts:2"
+      ]
+    },
+    {
+      "code": "NE_FS_FILOPER",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:48"
+      ]
+    },
+    {
+      "code": "NE_FS_FILRDER",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:43",
+        "client:src/types/api/protocol.ts:4"
+      ]
+    },
+    {
+      "code": "NE_FS_FILRMER",
+      "origin": "client type declaration only (never emitted)",
+      "sources": [
+        "client:src/types/api/protocol.ts:6"
+      ]
+    },
+    {
+      "code": "NE_FS_FILWRER",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:40",
+        "client:src/types/api/protocol.ts:5"
+      ]
+    },
+    {
+      "code": "NE_FS_MOVEERR",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:47"
+      ]
+    },
+    {
+      "code": "NE_FS_MOVEFER",
+      "origin": "client type declaration only (never emitted)",
+      "sources": [
+        "client:src/types/api/protocol.ts:9"
+      ]
+    },
+    {
+      "code": "NE_FS_NOPATHE",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:44",
+        "client:src/types/api/protocol.ts:7"
+      ]
+    },
+    {
+      "code": "NE_FS_NOTADIR",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:45"
+      ]
+    },
+    {
+      "code": "NE_FS_NOWATID",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:52"
+      ]
+    },
+    {
+      "code": "NE_FS_REMVERR",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:42"
+      ]
+    },
+    {
+      "code": "NE_FS_RMDIRER",
+      "origin": "client type declaration only (never emitted)",
+      "sources": [
+        "client:src/types/api/protocol.ts:3"
+      ]
+    },
+    {
+      "code": "NE_FS_SCOPERR",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:57"
+      ]
+    },
+    {
+      "code": "NE_FS_UNLCWAT",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:51"
+      ]
+    },
+    {
+      "code": "NE_FS_UNLSTPR",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:53"
+      ]
+    },
+    {
+      "code": "NE_FS_UNLTFOP",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:50"
+      ]
+    },
+    {
+      "code": "NE_FS_UNLTOUP",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:49"
+      ]
+    },
+    {
+      "code": "NE_NW_HTTPERR",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:82"
+      ]
+    },
+    {
+      "code": "NE_NW_SSLCONN",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:78"
+      ]
+    },
+    {
+      "code": "NE_NW_SSLHOST",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:81"
+      ]
+    },
+    {
+      "code": "NE_NW_SSLLOAD",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:79"
+      ]
+    },
+    {
+      "code": "NE_NW_SSLVERI",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:80"
+      ]
+    },
+    {
+      "code": "NE_OS_CMDNALW",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:30"
+      ]
+    },
+    {
+      "code": "NE_OS_INVKNPT",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:27",
+        "client:src/types/api/protocol.ts:11"
+      ]
+    },
+    {
+      "code": "NE_OS_INVMSGA",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:25",
+        "client:src/types/api/protocol.ts:10"
+      ]
+    },
+    {
+      "code": "NE_OS_INVNOTA",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:24"
+      ]
+    },
+    {
+      "code": "NE_OS_TRAYIER",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:26"
+      ]
+    },
+    {
+      "code": "NE_OS_UNLTOUP",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:23"
+      ]
+    },
+    {
+      "code": "NE_OS_UNLTOUV",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:29"
+      ]
+    },
+    {
+      "code": "NE_OS_UNLTRAS",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:28"
+      ]
+    },
+    {
+      "code": "NE_RS_DIREXTF",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:71"
+      ]
+    },
+    {
+      "code": "NE_RS_FILEXTF",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:70"
+      ]
+    },
+    {
+      "code": "NE_RS_NOPATHE",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:69"
+      ]
+    },
+    {
+      "code": "NE_RS_TREEGER",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:67"
+      ]
+    },
+    {
+      "code": "NE_RS_UNBLDRE",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:68"
+      ]
+    },
+    {
+      "code": "NE_RT_APIPRME",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:62",
+        "client:src/types/api/protocol.ts:16"
+      ]
+    },
+    {
+      "code": "NE_RT_INVTOKN",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:61",
+        "client:src/types/api/protocol.ts:14",
+        "client:src/ws/websocket.ts:93",
+        "client:src/ws/websocket.ts:154"
+      ]
+    },
+    {
+      "code": "NE_RT_NATNTIM",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:65",
+        "client:src/types/api/protocol.ts:18"
+      ]
+    },
+    {
+      "code": "NE_RT_NATPRME",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:63",
+        "client:src/types/api/protocol.ts:15"
+      ]
+    },
+    {
+      "code": "NE_RT_NATRTER",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:64",
+        "client:src/api/updater.ts:19",
+        "client:src/types/api/protocol.ts:17"
+      ]
+    },
+    {
+      "code": "NE_SR_MPINUSE",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:75"
+      ]
+    },
+    {
+      "code": "NE_SR_NOMTPTH",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:76"
+      ]
+    },
+    {
+      "code": "NE_SR_UNBPARS",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:74"
+      ]
+    },
+    {
+      "code": "NE_SR_UNBSEND",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:73"
+      ]
+    },
+    {
+      "code": "NE_ST_INVSTKY",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:17",
+        "client:src/types/api/protocol.ts:12"
+      ]
+    },
+    {
+      "code": "NE_ST_NOSTDIR",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:21"
+      ]
+    },
+    {
+      "code": "NE_ST_NOSTKEX",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:18"
+      ]
+    },
+    {
+      "code": "NE_ST_NOTOK",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:89"
+      ]
+    },
+    {
+      "code": "NE_ST_OK",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:15"
+      ]
+    },
+    {
+      "code": "NE_ST_STKEYRE",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:20"
+      ]
+    },
+    {
+      "code": "NE_ST_STKEYWE",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:19",
+        "client:src/types/api/protocol.ts:13"
+      ]
+    },
+    {
+      "code": "NE_UP_CUPDERR",
+      "origin": "client (updater)",
+      "sources": [
+        "client:src/api/updater.ts:39",
+        "client:src/types/api/protocol.ts:22"
+      ]
+    },
+    {
+      "code": "NE_UP_CUPDMER",
+      "origin": "client (updater)",
+      "sources": [
+        "client:src/api/updater.ts:32",
+        "client:src/types/api/protocol.ts:21"
+      ]
+    },
+    {
+      "code": "NE_UP_UPDINER",
+      "origin": "client (updater)",
+      "sources": [
+        "client:src/api/updater.ts:68",
+        "client:src/types/api/protocol.ts:24"
+      ]
+    },
+    {
+      "code": "NE_UP_UPDNOUF",
+      "origin": "client (updater)",
+      "sources": [
+        "client:src/api/updater.ts:51",
+        "client:src/types/api/protocol.ts:23"
+      ]
+    },
+    {
+      "code": "NE_WD_ALRDREL",
+      "origin": "client (draggable regions)",
+      "sources": [
+        "client:src/api/window.ts:141"
+      ]
+    },
+    {
+      "code": "NE_WD_DOMNOTF",
+      "origin": "client (draggable regions)",
+      "sources": [
+        "client:src/api/window.ts:134",
+        "client:src/api/window.ts:247"
+      ]
+    },
+    {
+      "code": "NE_WD_NOTDRRE",
+      "origin": "client (draggable regions)",
+      "sources": [
+        "client:src/api/window.ts:175",
+        "client:src/api/window.ts:198",
+        "client:src/api/window.ts:214",
+        "client:src/api/window.ts:254"
+      ]
+    },
+    {
+      "code": "NE_WI_UNBSWSR",
+      "origin": "core",
+      "sources": [
+        "core:errors.cpp:59"
+      ]
+    }
+  ]
+}

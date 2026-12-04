@@ -1,0 +1,3 @@
+# Bundled UI renderer — implementation target
+
+This directory is intentionally not an implemented renderer. Use the single npm dependency workspace at the repository root, pinned from PMO. Create `renderer/src/`, `renderer/index.html`, Vite renderer configuration and isolated tests in P00/P02. Output the production assets into `src/neutralino/_data/renderer/` using a controlled build/staging step. Root `npm run build` currently builds only the migrated Explorer reference. Add explicit `build:renderer`, `build:explorer`, `typecheck:renderer`, `test:renderer` scripts without making an application developer run npm. Reuse SDK bridge exports and official client, PMO theme and patterns. Do not add a second lockfile or independent runtime server.

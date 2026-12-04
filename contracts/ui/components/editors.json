@@ -1,0 +1,889 @@
+{
+ "schema_version": 1,
+ "family": "editors",
+ "components": [
+  {
+   "name": "CodeEditor",
+   "base": "ValueComponent",
+   "description": "Code editor (CodeMirror 6, bundled, offline): syntax highlighting for a curated language set loaded on demand, undo/redo history, search (Mod-F), bracket matching and a Mod-S save event. The document commits to Python after a pause or on blur; assigning value from Python replaces it while keeping the caret where possible.",
+   "positional": [
+    "value"
+   ],
+   "renderer": {
+    "adapter": "code_editor"
+   },
+   "props": [
+    {
+     "name": "value",
+     "kind": "string",
+     "max_items": 1000000,
+     "doc": "The document text."
+    },
+    {
+     "name": "language",
+     "kind": "enum",
+     "values": [
+      "plain",
+      "python",
+      "javascript",
+      "typescript",
+      "jsx",
+      "tsx",
+      "json",
+      "markdown",
+      "html",
+      "css",
+      "sql",
+      "yaml"
+     ],
+     "doc": "Syntax mode; language packs load lazily from the packaged renderer (default plain)."
+    },
+    {
+     "name": "read_only",
+     "kind": "boolean",
+     "doc": "The document cannot be edited; selection and copy still work."
+    },
+    {
+     "name": "line_numbers",
+     "kind": "boolean",
+     "doc": "Show the line-number gutter (default True)."
+    },
+    {
+     "name": "tab_size",
+     "kind": "integer",
+     "min": 1,
+     "max": 16,
+     "doc": "Indent width in spaces (default 4)."
+    },
+    {
+     "name": "wrap",
+     "kind": "boolean",
+     "doc": "Soft-wrap long lines (default False)."
+    },
+    {
+     "name": "height",
+     "kind": "size",
+     "doc": "Editor height (CSS length or px); default grows with content."
+    },
+    {
+     "name": "max_height",
+     "kind": "size",
+     "doc": "Maximum height before the editor scrolls."
+    },
+    {
+     "name": "placeholder",
+     "kind": "string",
+     "doc": "Shown while the document is empty."
+    },
+    {
+     "name": "label",
+     "kind": "string"
+    },
+    {
+     "name": "description",
+     "kind": "string"
+    },
+    {
+     "name": "error",
+     "kind": "string",
+     "doc": "Validation message shown under the editor."
+    },
+    {
+     "name": "name",
+     "kind": "string",
+     "doc": "Field name inside a Form."
+    },
+    {
+     "name": "required",
+     "kind": "boolean"
+    },
+    {
+     "name": "debounce",
+     "kind": "integer",
+     "doc": "Commit delay in ms after the last edit (default 300).",
+     "min": 0,
+     "max": 10000
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    },
+    {
+     "name": "save",
+     "payload": {
+      "kind": "string",
+      "max_items": 1000000
+     },
+     "doc": "Mod-S (Ctrl-S / Cmd-S) pressed in the editor; value is the document (already committed)."
+    },
+    {
+     "name": "selection_change",
+     "payload": {
+      "kind": "json"
+     },
+     "doc": "Main selection changed (debounced): {anchor, head} as Python string indices."
+    },
+    {
+     "name": "focus"
+    },
+    {
+     "name": "blur"
+    }
+   ],
+   "value": {
+    "prop": "value",
+    "sync": "debounce"
+   },
+   "sources": [],
+   "examples": [
+    {
+     "props": {
+      "value": "def greet(name):\n    return f'Hello {name}'\n",
+      "language": "python",
+      "label": "Script",
+      "height": 160
+     }
+    }
+   ]
+  },
+  {
+   "name": "MarkdownEditor",
+   "base": "ValueComponent",
+   "description": "Markdown source editor (CodeMirror, markdown mode) with a live preview that is rendered from GitHub-flavoured Markdown and sanitised (no scripts, frames, inline event handlers or unsafe links). Commits like CodeEditor; Mod-S emits save.",
+   "positional": [
+    "value"
+   ],
+   "renderer": {
+    "adapter": "markdown_editor"
+   },
+   "props": [
+    {
+     "name": "value",
+     "kind": "string",
+     "max_items": 1000000,
+     "doc": "Markdown source."
+    },
+    {
+     "name": "mode",
+     "kind": "enum",
+     "values": [
+      "edit",
+      "preview",
+      "split"
+     ],
+     "doc": "Editor only, preview only or side by side (default split)."
+    },
+    {
+     "name": "read_only",
+     "kind": "boolean"
+    },
+    {
+     "name": "line_numbers",
+     "kind": "boolean",
+     "doc": "Show the line-number gutter (default False)."
+    },
+    {
+     "name": "wrap",
+     "kind": "boolean",
+     "doc": "Soft-wrap long lines (default True)."
+    },
+    {
+     "name": "height",
+     "kind": "size",
+     "doc": "Height of the editor and preview panes (default 320)."
+    },
+    {
+     "name": "placeholder",
+     "kind": "string"
+    },
+    {
+     "name": "label",
+     "kind": "string"
+    },
+    {
+     "name": "description",
+     "kind": "string"
+    },
+    {
+     "name": "error",
+     "kind": "string",
+     "doc": "Validation message shown under the editor."
+    },
+    {
+     "name": "name",
+     "kind": "string",
+     "doc": "Field name inside a Form."
+    },
+    {
+     "name": "required",
+     "kind": "boolean"
+    },
+    {
+     "name": "debounce",
+     "kind": "integer",
+     "doc": "Commit delay in ms after the last edit (default 300).",
+     "min": 0,
+     "max": 10000
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    },
+    {
+     "name": "save",
+     "payload": {
+      "kind": "string",
+      "max_items": 1000000
+     },
+     "doc": "Mod-S pressed; value is the Markdown source."
+    },
+    {
+     "name": "focus"
+    },
+    {
+     "name": "blur"
+    }
+   ],
+   "value": {
+    "prop": "value",
+    "sync": "debounce"
+   },
+   "sources": [],
+   "examples": [
+    {
+     "props": {
+      "value": "# Notes\n\nSome **bold** text and a [link](https://example.org).",
+      "mode": "split",
+      "height": 200
+     }
+    }
+   ]
+  },
+  {
+   "name": "Markdown",
+   "base": "Component",
+   "description": "Renders GitHub-flavoured Markdown as sanitised HTML inside Typography styles: raw HTML in the source is filtered (no scripts, frames, styles, forms or inline event handlers), links are limited to http(s), mailto and #fragments and open in the system browser, images only from the app's own files.",
+   "positional": [
+    "markdown"
+   ],
+   "renderer": {
+    "adapter": "markdown"
+   },
+   "props": [
+    {
+     "name": "markdown",
+     "kind": "string",
+     "max_items": 1000000,
+     "doc": "Markdown source."
+    },
+    {
+     "name": "typography",
+     "kind": "boolean",
+     "doc": "Apply Typography styles to the rendered HTML (default True)."
+    }
+   ],
+   "sources": [
+    "core.typography.typography",
+    "patterns.server-driven.content-blocks"
+   ],
+   "examples": [
+    {
+     "props": {
+      "markdown": "## Release notes\n\n- **Fast** start\n- See [docs](https://example.org)\n\n```python\nprint('hi')\n```"
+     }
+    }
+   ]
+  },
+  {
+   "name": "RichTextEditor",
+   "base": "ValueComponent",
+   "description": "Rich-text editor (Tiptap StarterKit with the Mantine toolbar). The content is HTML (or Tiptap JSON with output_format='json'), sanitised with DOMPurify on the way in and out; links are limited to http(s), mailto and #fragments, pasted HTML is filtered. Commits after a pause or on blur.",
+   "positional": [
+    "value"
+   ],
+   "renderer": {
+    "adapter": "rich_text"
+   },
+   "props": [
+    {
+     "name": "value",
+     "kind": "json",
+     "doc": "HTML string, or a Tiptap/ProseMirror JSON document ({'type': 'doc', ...})."
+    },
+    {
+     "name": "output_format",
+     "kind": "enum",
+     "values": [
+      "html",
+      "json"
+     ],
+     "doc": "Format of the value the page commits (default html)."
+    },
+    {
+     "name": "toolbar",
+     "kind": "string_list",
+     "max_items": 64,
+     "doc": "Toolbar controls in order; '|' starts a new group. Names: bold, italic, underline, strikethrough, clear_formatting, code, h1-h6, blockquote, hr, bullet_list, ordered_list, code_block, link, unlink, undo, redo."
+    },
+    {
+     "name": "read_only",
+     "kind": "boolean"
+    },
+    {
+     "name": "variant",
+     "kind": "enum",
+     "values": [
+      "default",
+      "subtle"
+     ]
+    },
+    {
+     "name": "sticky_toolbar",
+     "kind": "boolean",
+     "doc": "Keep the toolbar visible while scrolling."
+    },
+    {
+     "name": "min_height",
+     "kind": "size",
+     "doc": "Minimum height of the content area."
+    },
+    {
+     "name": "label",
+     "kind": "string"
+    },
+    {
+     "name": "description",
+     "kind": "string"
+    },
+    {
+     "name": "error",
+     "kind": "string",
+     "doc": "Validation message shown under the editor."
+    },
+    {
+     "name": "name",
+     "kind": "string",
+     "doc": "Field name inside a Form."
+    },
+    {
+     "name": "required",
+     "kind": "boolean"
+    },
+    {
+     "name": "debounce",
+     "kind": "integer",
+     "doc": "Commit delay in ms after the last edit (default 300).",
+     "min": 0,
+     "max": 10000
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    },
+    {
+     "name": "focus"
+    },
+    {
+     "name": "blur"
+    }
+   ],
+   "value": {
+    "prop": "value",
+    "sync": "debounce"
+   },
+   "sources": [
+    "extensions.tiptap.rich-text-editor"
+   ],
+   "examples": [
+    {
+     "props": {
+      "value": "<h2>Draft</h2><p>Some <strong>bold</strong> and <a href=\"https://example.org\">a link</a>.</p>",
+      "toolbar": [
+       "bold",
+       "italic",
+       "|",
+       "h2",
+       "h3",
+       "|",
+       "bullet_list",
+       "link",
+       "|",
+       "undo",
+       "redo"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "CodeHighlight",
+   "base": "Component",
+   "description": "Read-only highlighted code with copy/expand controls. Highlighting uses the bundled CodeMirror grammars (no CDN, no network); it is a display, not an editor (see CodeEditor). inline=True renders an inline code span.",
+   "positional": [
+    "code"
+   ],
+   "renderer": {
+    "adapter": "code_highlight"
+   },
+   "props": [
+    {
+     "name": "code",
+     "kind": "string",
+     "max_items": 1000000
+    },
+    {
+     "name": "language",
+     "kind": "enum",
+     "values": [
+      "plain",
+      "python",
+      "javascript",
+      "typescript",
+      "jsx",
+      "tsx",
+      "json",
+      "markdown",
+      "html",
+      "css",
+      "sql",
+      "yaml"
+     ],
+     "doc": "Grammar (default plain)."
+    },
+    {
+     "name": "inline",
+     "kind": "boolean",
+     "doc": "Inline <code> element without controls (InlineCodeHighlight)."
+    },
+    {
+     "name": "with_copy_button",
+     "kind": "boolean",
+     "doc": "Show the copy button (default True)."
+    },
+    {
+     "name": "with_line_numbers",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_border",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_expand_button",
+     "kind": "boolean"
+    },
+    {
+     "name": "default_expanded",
+     "kind": "boolean",
+     "doc": "Initial expanded state when the expand button is shown (default True)."
+    },
+    {
+     "name": "max_collapsed_height",
+     "kind": "size"
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "background",
+     "kind": "color"
+    },
+    {
+     "name": "code_color_scheme",
+     "kind": "enum",
+     "values": [
+      "light",
+      "dark"
+     ],
+     "doc": "Force the code colours (default: page colour scheme)."
+    },
+    {
+     "name": "copy_label",
+     "kind": "string"
+    },
+    {
+     "name": "copied_label",
+     "kind": "string"
+    },
+    {
+     "name": "expand_code_label",
+     "kind": "string"
+    },
+    {
+     "name": "collapse_code_label",
+     "kind": "string"
+    }
+   ],
+   "sources": [
+    "extensions.code-highlight.code-highlight"
+   ],
+   "examples": [
+    {
+     "props": {
+      "code": "import json\nprint(json.dumps({'a': 1}))",
+      "language": "python",
+      "with_line_numbers": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "CodeHighlightTabs",
+   "base": "ValueComponent",
+   "description": "Several highlighted files in tabs (read-only). value is the active tab index; the change event reports tab switches.",
+   "renderer": {
+    "adapter": "code_highlight_tabs"
+   },
+   "props": [
+    {
+     "name": "code",
+     "kind": "json",
+     "doc": "Files: list of {code, language?, file_name?} (language from the CodeEditor set)."
+    },
+    {
+     "name": "value",
+     "kind": "integer",
+     "min": 0,
+     "doc": "Active tab index."
+    },
+    {
+     "name": "with_copy_button",
+     "kind": "boolean",
+     "doc": "Show the copy button (default True)."
+    },
+    {
+     "name": "with_line_numbers",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_border",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_expand_button",
+     "kind": "boolean"
+    },
+    {
+     "name": "default_expanded",
+     "kind": "boolean",
+     "doc": "Initial expanded state when the expand button is shown (default True)."
+    },
+    {
+     "name": "max_collapsed_height",
+     "kind": "size"
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "background",
+     "kind": "color"
+    },
+    {
+     "name": "code_color_scheme",
+     "kind": "enum",
+     "values": [
+      "light",
+      "dark"
+     ],
+     "doc": "Force the code colours (default: page colour scheme)."
+    },
+    {
+     "name": "copy_label",
+     "kind": "string"
+    },
+    {
+     "name": "copied_label",
+     "kind": "string"
+    },
+    {
+     "name": "expand_code_label",
+     "kind": "string"
+    },
+    {
+     "name": "collapse_code_label",
+     "kind": "string"
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    }
+   ],
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "sources": [
+    "extensions.code-highlight.code-highlight"
+   ],
+   "examples": [
+    {
+     "props": {
+      "code": [
+       {
+        "file_name": "app.py",
+        "language": "python",
+        "code": "print('hi')"
+       },
+       {
+        "file_name": "data.json",
+        "language": "json",
+        "code": "{\"a\": 1}"
+       }
+      ],
+      "value": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "DiffViewer",
+   "base": "Component",
+   "description": "Line diff of two texts (unified or split view) with word/char/line highlights; computed in the page from the two strings (no network).",
+   "positional": [
+    "previous_value",
+    "current_value"
+   ],
+   "renderer": {
+    "adapter": "diff"
+   },
+   "props": [
+    {
+     "name": "previous_value",
+     "kind": "string",
+     "max_items": 1000000
+    },
+    {
+     "name": "current_value",
+     "kind": "string",
+     "max_items": 1000000
+    },
+    {
+     "name": "mode",
+     "kind": "enum",
+     "values": [
+      "unified",
+      "split"
+     ]
+    },
+    {
+     "name": "diff_method",
+     "kind": "enum",
+     "values": [
+      "chars",
+      "words",
+      "lines"
+     ]
+    },
+    {
+     "name": "context_lines",
+     "kind": "integer",
+     "min": 0,
+     "max": 100000,
+     "doc": "Unchanged lines shown around changes (default all)."
+    },
+    {
+     "name": "with_line_numbers",
+     "kind": "boolean"
+    },
+    {
+     "name": "add_color",
+     "kind": "color"
+    },
+    {
+     "name": "remove_color",
+     "kind": "color"
+    }
+   ],
+   "sources": [
+    "extensions.code-highlight.diff"
+   ],
+   "examples": [
+    {
+     "props": {
+      "previous_value": "alpha\nbeta\ngamma\n",
+      "current_value": "alpha\nBETA\ngamma\ndelta\n",
+      "mode": "unified"
+     }
+    }
+   ]
+  },
+  {
+   "name": "JsonViewer",
+   "base": "Component",
+   "description": "Collapsible tree view of JSON-safe data with types, sizes, copy and line numbers. The select event carries the clicked path (list of keys); resolve the value from your own data.",
+   "positional": [
+    "value"
+   ],
+   "renderer": {
+    "adapter": "json_viewer"
+   },
+   "props": [
+    {
+     "name": "value",
+     "kind": "json",
+     "doc": "JSON-safe data to show."
+    },
+    {
+     "name": "root_name",
+     "kind": "string"
+    },
+    {
+     "name": "default_expand_depth",
+     "kind": "integer",
+     "min": 0,
+     "max": 64
+    },
+    {
+     "name": "max_display_length",
+     "kind": "integer",
+     "min": 1,
+     "max": 10000
+    },
+    {
+     "name": "with_types",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_size",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_copy",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_copy_button",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_quotes",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_key_quotes",
+     "kind": "boolean"
+    },
+    {
+     "name": "collapse_strings_after_length",
+     "kind": "integer",
+     "min": 1,
+     "max": 1000000
+    },
+    {
+     "name": "sort_keys",
+     "kind": "boolean"
+    },
+    {
+     "name": "group_arrays_after_length",
+     "kind": "integer",
+     "min": 1,
+     "max": 10000
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "font_size",
+     "kind": "size"
+    },
+    {
+     "name": "indent_width",
+     "kind": "integer",
+     "min": 0,
+     "max": 64
+    },
+    {
+     "name": "with_border",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_controls",
+     "kind": "boolean"
+    },
+    {
+     "name": "all_expanded",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_line_numbers",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_chevrons",
+     "kind": "boolean"
+    },
+    {
+     "name": "highlight_items",
+     "kind": "json",
+     "doc": "{path: 'added' | 'removed'}; a path is its keys joined with '\\u0000' (see JsonViewer.path_key)."
+    },
+    {
+     "name": "copy_label",
+     "kind": "string"
+    },
+    {
+     "name": "copied_label",
+     "kind": "string"
+    },
+    {
+     "name": "expand_all_label",
+     "kind": "string"
+    },
+    {
+     "name": "collapse_all_label",
+     "kind": "string"
+    }
+   ],
+   "events": [
+    {
+     "name": "select",
+     "payload": {
+      "kind": "string_list",
+      "max_items": 64
+     },
+     "doc": "A value was clicked; value is its path (list of keys / array indexes as strings)."
+    }
+   ],
+   "sources": [
+    "extensions.code-highlight.json-viewer"
+   ],
+   "examples": [
+    {
+     "props": {
+      "value": {
+       "order": {
+        "id": 7,
+        "items": [
+         {
+          "sku": "A1",
+          "qty": 2
+         }
+        ],
+        "paid": true
+       },
+       "user": null
+      },
+      "default_expand_depth": 2,
+      "with_types": true
+     }
+    }
+   ]
+  }
+ ]
+}

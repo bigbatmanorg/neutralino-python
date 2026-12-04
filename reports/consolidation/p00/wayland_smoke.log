@@ -1,0 +1,3 @@
+=========================== short test summary info ============================
+FAILED tests/e2e/test_wayland_smoke.py::test_live_wayland_smoke - TimeoutError
+1 failed, 1492 deselected in 31.62s

@@ -1,0 +1,23 @@
+name: upstream-drift
+# Weekly: fail if Neutralinojs published a release newer than the pinned one, so
+# the inventory is re-derived before compatibility is advertised. Nothing is
+# adopted automatically.
+on:
+  schedule: [{cron: "17 5 * * 1"}]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: compare latest release tags with the lock
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          pinned_core=$(jq -r .core.tag contracts/upstream-lock.json)
+          pinned_client=$(jq -r .client.tag contracts/upstream-lock.json)
+          latest_core=$(gh release view -R neutralinojs/neutralinojs --json tagName -q .tagName)
+          latest_client=$(gh release view -R neutralinojs/neutralino.js --json tagName -q .tagName)
+          echo "core pinned $pinned_core latest $latest_core; client pinned $pinned_client latest $latest_client"
+          test "$pinned_core" = "$latest_core" && test "$pinned_client" = "$latest_client"

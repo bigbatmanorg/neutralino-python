@@ -1,0 +1,31 @@
+"""Generate the standalone example of every Explorer entry with contract examples,
+execute it (builds the app, does not run it), navigate to / and check every
+example's component type is on the page. Usage: export_all.py REPO OUTDIR"""
+import importlib.util, runpy, sys
+from pathlib import Path
+from neutralino import ui
+repo, out = Path(sys.argv[1]), Path(sys.argv[2])
+spec = importlib.util.spec_from_file_location("expl", repo / "src/neutralino/_data/explorer/app.py")
+mod = importlib.util.module_from_spec(spec); sys.modules["expl"] = mod; spec.loader.exec_module(mod)
+ex = mod.build(ui.AsyncApplication(title="probe", profile="restricted"))
+cat = ex.catalogue
+ok = fail = 0
+for e in (cat.entries.values() if isinstance(cat.entries, dict) else cat.entries):
+    if e.get("block") or e["classification"] == "excluded" or not e.get("components"):
+        continue
+    specs = [{"type": c["name"], **{k: v for k, v in x.items() if k != "title"}}
+             for c in (cat.components[n] for n in e["components"]) for x in c["examples"]]
+    if not specs:
+        continue
+    try:
+        path = mod.export_example(out / e["id"], mod.standalone_app(e["title"], e["id"], specs))
+        ns = runpy.run_path(str(path), run_name="exported")
+        app = ns["app"]; app.main_window.navigate("/")
+        types = {type(c).__name__ for c in app.main_window.session.current_page().walk()}
+        missing = {s["type"] for s in specs} - types
+        assert not missing, f"missing {missing}"
+        ok += 1
+    except Exception as exc:  # report every failure
+        fail += 1; print("FAIL", e["id"], type(exc).__name__, str(exc)[:200])
+print(f"exported and built: {ok}, failed: {fail}")
+sys.exit(1 if fail else 0)

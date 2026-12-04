@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; img-src 'self' data:">
+  <title>Explorer window demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="neutralino.js"></script>
+</head>
+<body>
+  <main class="card">
+    <h1>Managed window</h1>
+    <p>This window is a separate runtime session started by
+      <code>app.windows.create()</code>. It calls the same exposed Python functions.</p>
+    <button id="ping" type="button">Call rpc_demo from this window</button>
+    <pre id="out" role="status" aria-live="polite"></pre>
+  </main>
+  <script type="module" src="window.js"></script>
+</body>
+</html>

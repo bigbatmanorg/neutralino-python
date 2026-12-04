@@ -1,0 +1,1748 @@
+### install wheel offline (unshare -rn): neutralino_python-0.1.0rc1-py3-none-any.whl sha256 eab531774bc486fef4126383888c06bbc40825dda7b20671ddc1e7ec672dad46
+Using Python 3.13.5 environment at: $WORK/rel/verify/wheel root ✓/venv
+Resolved 2 packages in 2ms
+Prepared 1 package in 20ms
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 2 packages in 17ms
+ + neutralino-python==0.1.0rc1 (from file://$REPO/dist/neutralino_python-0.1.0rc1-py3-none-any.whl)
+ + websockets==17.4
+exit 0
+### python -c import shutil, neutralino; print('node on PATH:', shutil.which('node')); print(neutralino.__file__)
+node on PATH: None
+$WORK/rel/verify/wheel root ✓/venv/lib/python3.13/site-packages/neutralino/__init__.py
+exit 0
+### neutralino --version
+neutralino-python 0.1.0rc1 (runtime 6.11.0)
+exit 0
+### neutralino runtime install --archive $REPO/.upstream/dl/neutralinojs-v6.11.0.zip --offline
+installed Neutralino 6.11.0 for linux-x86_64: $WORK/rel/verify/wheel root ✓/home/.cache/neutralino-python/runtime/6.11.0/linux-x86_64/neutralino-linux_x64
+sha256 b6ac7dec872810037a74cb64dcb3671c3cc955ecec4511fda22e9b57b4228a1e (matches the pinned release lock)
+exit 0
+### neutralino runtime path
+$WORK/rel/verify/wheel root ✓/home/.cache/neutralino-python/runtime/6.11.0/linux-x86_64/neutralino-linux_x64
+exit 0
+### neutralino components list --json
+[
+  {
+    "base": "ValueContainer",
+    "description": "Expandable items. 'value' (the open item value, or a list when multiple=True) is owned by Python; user toggles emit change.",
+    "family": "display",
+    "name": "Accordion"
+  },
+  {
+    "base": "Container",
+    "description": "An accordion item: 'label' is the control text, children are the panel.",
+    "family": "display",
+    "name": "AccordionItem"
+  },
+  {
+    "base": "OverlayComponent",
+    "description": "Bottom bar that slides in with actions (for example when rows are selected). Put buttons and an ActionBarCloseButton inside.",
+    "family": "overlays",
+    "name": "ActionBar"
+  },
+  {
+    "base": "Component",
+    "description": "Close button of an ActionBar (sends the bar's 'close').",
+    "family": "overlays",
+    "name": "ActionBarCloseButton"
+  },
+  {
+    "base": "Container",
+    "description": "Icon button. `icon` is a registry name (for example 'heart', 'trash'; see the renderer icon registry) and always set aria_label for screen readers.",
+    "family": "buttons",
+    "name": "ActionIcon"
+  },
+  {
+    "base": "Container",
+    "description": "Joined row of action icons.",
+    "family": "buttons",
+    "name": "ActionIconGroup"
+  },
+  {
+    "base": "Container",
+    "description": "Content fixed to a window position, e.g. {'bottom': 20, 'right': 20}.",
+    "family": "overlays",
+    "name": "Affix"
+  },
+  {
+    "base": "Component",
+    "description": "Events of a date range (`range_start`..`range_end`) listed by day.",
+    "family": "schedule",
+    "name": "AgendaView"
+  },
+  {
+    "base": "Container",
+    "description": "Highlighted message; 'text' or children are the body. With with_close_button the close icon sends 'close' (hide it with visible=False).",
+    "family": "feedback",
+    "name": "Alert"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Alpha (opacity) slider over a colour, 0-1. The value commits when the user releases the thumb (or presses an arrow key); `change_end` is delivered right after.",
+    "family": "inputs-advanced",
+    "name": "AlphaSlider"
+  },
+  {
+    "base": "Component",
+    "description": "A link. Only http, https, mailto and in-page '#' hrefs are used; anything else is rendered as plain text. External links open outside the app window.",
+    "family": "typography",
+    "name": "Anchor"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Circular slider for an angle in degrees (0-360). The value commits when the user releases the thumb (or presses an arrow key); `change_end` is delivered right after.",
+    "family": "inputs-advanced",
+    "name": "AngleSlider"
+  },
+  {
+    "base": "Container",
+    "description": "Application frame with header, navbar, aside and footer around the main content (children or 'main'). Regions appear when their slot has content.",
+    "family": "layout",
+    "name": "AppShell"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Area chart (default, stacked, percent, split, stream) with typed series and gaps. append() streams points into a bounded history (max_points) in coalesced batches; None values are gaps.",
+    "family": "charts",
+    "name": "AreaChart"
+  },
+  {
+    "base": "Container",
+    "description": "Keeps its child at a fixed width/height ratio.",
+    "family": "layout",
+    "name": "AspectRatio"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Text input with suggestions; the value is free text. `change` follows the typed text (debounced), so it drives server-side suggestions: replace `data` in the handler and set client_filter=False.",
+    "family": "inputs-choice",
+    "name": "Autocomplete"
+  },
+  {
+    "base": "Component",
+    "description": "Image, initials (from 'name' with color='initials') or icon avatar.",
+    "family": "display",
+    "name": "Avatar"
+  },
+  {
+    "base": "Container",
+    "description": "Overlapping group of avatars (add a '+N' Avatar for overflow).",
+    "family": "display",
+    "name": "AvatarGroup"
+  },
+  {
+    "base": "Container",
+    "description": "Container with a background image; content goes on top.",
+    "family": "display",
+    "name": "BackgroundImage"
+  },
+  {
+    "base": "Component",
+    "description": "Small label for status or counts; with the click event it acts as a button.",
+    "family": "typography",
+    "name": "Badge"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Bar chart (default, stacked, percent, waterfall) with typed series; bars with None values are skipped. append() streams points into a bounded history (max_points) in coalesced batches; None values are gaps.",
+    "family": "charts",
+    "name": "BarChart"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Ranked horizontal bars (name, value, optional color).",
+    "family": "charts",
+    "name": "BarsList"
+  },
+  {
+    "base": "Container",
+    "description": "Quotation with optional citation and icon.",
+    "family": "typography",
+    "name": "Blockquote"
+  },
+  {
+    "base": "Container",
+    "description": "Plain container element with style props. 'component' picks the HTML tag from an allowlist.",
+    "family": "layout",
+    "name": "Box"
+  },
+  {
+    "base": "Container",
+    "description": "Trail of children (links or text) joined by a separator.",
+    "family": "navigation",
+    "name": "Breadcrumbs"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Bubble chart: x, y and bubble size (z) per row.",
+    "family": "charts",
+    "name": "BubbleChart"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Bullet chart: a value against a target over qualitative ranges.",
+    "family": "charts",
+    "name": "BulletChart"
+  },
+  {
+    "base": "Component",
+    "description": "Menu (hamburger) button; Python owns `opened` and toggles it on `click`.",
+    "family": "buttons",
+    "name": "Burger"
+  },
+  {
+    "base": "Component",
+    "description": "Clickable button.",
+    "family": "buttons",
+    "name": "Button"
+  },
+  {
+    "base": "Container",
+    "description": "Joined row of buttons.",
+    "family": "buttons",
+    "name": "ButtonGroup"
+  },
+  {
+    "base": "Component",
+    "description": "Month calendar without its own value: highlight `selected_dates`, mark days with `indicators`, react to `day_click`; `date` is the shown month (committed when the user navigates).",
+    "family": "dates",
+    "name": "Calendar"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "OHLC candlestick chart; append() streams candles into a bounded history.",
+    "family": "charts",
+    "name": "CandlestickChart"
+  },
+  {
+    "base": "Container",
+    "description": "Surface for grouped content; CardSection children can span the full width.",
+    "family": "layout",
+    "name": "Card"
+  },
+  {
+    "base": "Container",
+    "description": "Full-bleed section inside a Card.",
+    "family": "layout",
+    "name": "CardSection"
+  },
+  {
+    "base": "ValueContainer",
+    "description": "Slides (CarouselSlide children) scrolled with controls, indicators, drag or the arrow/Home/End keys. 'slide' is the active index: the page commits it with 'slide_change' and assigning it from Python scrolls there. Embla options are an allowlist of plain props (loop, align, drag_free, slides_to_scroll, contain_scroll, skip_snaps, duration).",
+    "family": "extensions",
+    "name": "Carousel"
+  },
+  {
+    "base": "Container",
+    "description": "One slide of a Carousel; its children are the slide content. Size and gap come from the Carousel's slide_size/slide_gap.",
+    "family": "extensions",
+    "name": "CarouselSlide"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Pick a path through nested options. `value` is the list of option values from root to leaf, or None.",
+    "family": "inputs-choice",
+    "name": "Cascader"
+  },
+  {
+    "base": "Container",
+    "description": "Centers its content horizontally and vertically.",
+    "family": "layout",
+    "name": "Center"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Checkbox. Standalone it commits `checked`; inside a CheckboxGroup it is a member identified by `value`.",
+    "family": "inputs-choice",
+    "name": "Checkbox"
+  },
+  {
+    "base": "ValueContainer",
+    "description": "Card that toggles like a checkbox; standalone it commits `checked`, in a CheckboxGroup it is a member by `value`. Put any content inside.",
+    "family": "inputs-choice",
+    "name": "CheckboxCard"
+  },
+  {
+    "base": "ValueContainer",
+    "description": "Group of checkboxes; `value` is the list of checked item values. Commit is atomic per click.",
+    "family": "inputs-choice",
+    "name": "CheckboxGroup"
+  },
+  {
+    "base": "Component",
+    "description": "Non-interactive checkbox look (for custom cards and rows).",
+    "family": "inputs-choice",
+    "name": "CheckboxIndicator"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Toggle chip. Standalone it commits `checked`; inside a ChipGroup it is a member by `value`.",
+    "family": "inputs-choice",
+    "name": "Chip"
+  },
+  {
+    "base": "ValueContainer",
+    "description": "Group of chips. multiple=True: `value` is a list of values; otherwise one value or None.",
+    "family": "inputs-choice",
+    "name": "ChipGroup"
+  },
+  {
+    "base": "Component",
+    "description": "Small close (x) button.",
+    "family": "buttons",
+    "name": "CloseButton"
+  },
+  {
+    "base": "Component",
+    "description": "Inline or block monospace text.",
+    "family": "typography",
+    "name": "Code"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Code editor (CodeMirror 6, bundled, offline): syntax highlighting for a curated language set loaded on demand, undo/redo history, search (Mod-F), bracket matching and a Mod-S save event. The document commits to Python after a pause or on blur; assigning value from Python replaces it while keeping the caret where possible.",
+    "family": "editors",
+    "name": "CodeEditor"
+  },
+  {
+    "base": "Component",
+    "description": "Read-only highlighted code with copy/expand controls. Highlighting uses the bundled CodeMirror grammars (no CDN, no network); it is a display, not an editor (see CodeEditor). inline=True renders an inline code span.",
+    "family": "editors",
+    "name": "CodeHighlight"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Several highlighted files in tabs (read-only). value is the active tab index; the change event reports tab switches.",
+    "family": "editors",
+    "name": "CodeHighlightTabs"
+  },
+  {
+    "base": "Container",
+    "description": "Animated show/hide of its children; 'expanded' is controlled from Python.",
+    "family": "display",
+    "name": "Collapse"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Text input with a colour preview and picker popover. `value` is a colour string in `format`.",
+    "family": "inputs-advanced",
+    "name": "ColorInput"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Colour picker panel. `value` is a colour string in `format`. The value commits when the user releases the thumb (or presses an arrow key); `change_end` is delivered right after.",
+    "family": "inputs-advanced",
+    "name": "ColorPicker"
+  },
+  {
+    "base": "Container",
+    "description": "Color sample; the click event makes it selectable.",
+    "family": "display",
+    "name": "ColorSwatch"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Data-driven dropdown: a button that opens a list with optional search, groups, a footer and a create-option. `value` is the selected option value (or None).",
+    "family": "inputs-choice",
+    "name": "Combobox"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Options popover opened by any target component (slot 'target'): clicking the target toggles a list of options, optionally searchable. value is the selected option value (str | None), or a list of values with multiple=True.",
+    "family": "misc",
+    "name": "ComboboxPopover"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Mixes bar, line and area series on one chart (series[].type), optionally with a right y axis. append() streams points into a bounded history (max_points) in coalesced batches; None values are gaps.",
+    "family": "charts",
+    "name": "CompositeChart"
+  },
+  {
+    "base": "Container",
+    "description": "Centers content with a max width.",
+    "family": "layout",
+    "name": "Container"
+  },
+  {
+    "base": "Component",
+    "description": "Button that copies `value` to the system clipboard through the page, then shows `copied_label` for `timeout` ms and fires `copy`. For writes without a user gesture use the native clipboard (Window.copy_text).",
+    "family": "buttons",
+    "name": "CopyButton"
+  },
+  {
+    "base": "CustomBase",
+    "description": "Mount an application-registered custom component (plain JS adapter or compiled React component loaded with add_js_module). props are passed as JSON; the component's emit(name, data) arrives as an 'event' with payload {name, data} (JSON, at most 256 KiB); send(name, data) calls its command(). Failures in the page are contained and arrive as 'error'.",
+    "family": "extension",
+    "name": "CustomComponent"
+  },
+  {
+    "base": "Container",
+    "description": "Label/value list; add DataListItem children.",
+    "family": "display",
+    "name": "DataList"
+  },
+  {
+    "base": "Container",
+    "description": "One label/value row: 'label' is the label, children are the value.",
+    "family": "display",
+    "name": "DataListItem"
+  },
+  {
+    "base": "TableComponent",
+    "description": "Data table with typed columns (ui.Column) and stable row keys. Pass rows= for small local data or provider= (called with TableQuery offset/limit/sort/search/filters) for server data answered in bounded pages; only the visible page or virtual window is sent to the page. Sorting, per-column filters, search, selection, inline edit and row actions (ui.RowAction, optional confirm) are validated in Python.",
+    "family": "data",
+    "name": "DataTable"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Free-text date input with a calendar dropdown. The value is a `datetime.date` (or a `datetime.datetime` with `with_time=True`); text is parsed with `value_format`.",
+    "family": "dates",
+    "name": "DateInput"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Inline calendar picker: one date, several dates (`type='multiple'`) or a range (`type='range'`, a (start, end) tuple). Values are `datetime.date`; min/max/excluded dates are checked again in Python.",
+    "family": "dates",
+    "name": "DatePicker"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Button-like input opening a calendar dropdown; single, multiple or range selection of `datetime.date` values.",
+    "family": "dates",
+    "name": "DatePickerInput"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Date and time picker input (dropdown calendar + time). Values are `datetime.datetime` (a (start, end) tuple with `type='range'`); see `timezone`.",
+    "family": "dates",
+    "name": "DateTimePicker"
+  },
+  {
+    "base": "Component",
+    "description": "One day as a time grid with an all-day row; click/drag on slots, drag to move and resize events (typed events, Python decides).",
+    "family": "schedule",
+    "name": "DayView"
+  },
+  {
+    "base": "OverlayComponent",
+    "description": "Small floating dialog fixed to a window corner. Closes through its close button (event 'close').",
+    "family": "overlays",
+    "name": "Dialog"
+  },
+  {
+    "base": "Component",
+    "description": "Line diff of two texts (unified or split view) with word/char/line highlights; computed in the page from the two strings (no network).",
+    "family": "editors",
+    "name": "DiffViewer"
+  },
+  {
+    "base": "Component",
+    "description": "Horizontal or vertical separator line with optional label.",
+    "family": "layout",
+    "name": "Divider"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Donut chart of named, colored values with an optional centre label.",
+    "family": "charts",
+    "name": "DonutChart"
+  },
+  {
+    "base": "Component",
+    "description": "Sortable list (or table when 'columns' is set) of 'items' ({key, label, description?, icon?, disabled?, cells?}). Items are reordered by pointer drag (whole row or the drag handle) or by keyboard (Space to lift, arrow keys to move, Space to drop, Escape to cancel); 'reorder' sends the new key order, which Python validates and stores. Assigning 'items' (or move()) reorders the page.",
+    "family": "extensions",
+    "name": "DragDropList"
+  },
+  {
+    "base": "OverlayComponent",
+    "description": "Panel sliding in from a screen edge. 'opened' is owned by Python; Escape, the close button or an outside click request 'close'.",
+    "family": "overlays",
+    "name": "Drawer"
+  },
+  {
+    "base": "Container",
+    "description": "Drop area (and in-page file chooser) for files. Python re-validates every file: count (max_files), size (max_size), type (accept MIME types, wildcards like 'image/*' or extensions like '.csv', checked against the file name) and the name itself (no path parts, control characters or reserved names). 'drop' carries the accepted files and the rejections; accepted file content is read on demand in bounded chunks (DroppedFile.read()), never as paths.",
+    "family": "extensions",
+    "name": "Dropzone"
+  },
+  {
+    "base": "Container",
+    "description": "Window-wide drop target shown while files are dragged over the window; same validation and 'drop' event as Dropzone.",
+    "family": "extensions",
+    "name": "DropzoneFullScreen"
+  },
+  {
+    "base": "Component",
+    "description": "Emoji grid with search, categories, skin tones and preview, using the emoji data bundled with the renderer (offline, no CDN). 'select' reports the picked emoji as {id, emoji, name}, validated in Python against the same data.",
+    "family": "extensions",
+    "name": "EmojiPicker"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Input whose value is an emoji id, picked from a popover EmojiPicker (bundled data). The value is committed on pick ('change'); Python accepts only known emoji ids.",
+    "family": "extensions",
+    "name": "EmojiPickerInput"
+  },
+  {
+    "base": "Container",
+    "description": "Opens an EmojiPicker (bundled data) in a popover from its child target (e.g. a button); 'select' reports the picked emoji like EmojiPicker.",
+    "family": "extensions",
+    "name": "EmojiPickerPopover"
+  },
+  {
+    "base": "Container",
+    "description": "Placeholder for empty results: icon, title, description and an 'actions' slot.",
+    "family": "display",
+    "name": "EmptyState"
+  },
+  {
+    "base": "Container",
+    "description": "Named field scope inside a Form: the names of the inputs inside are prefixed with this name (nested values, path-keyed errors such as 'company.address.city'). Shows a fieldset with a legend when one is given, and the scope's own error.",
+    "family": "forms",
+    "name": "Field"
+  },
+  {
+    "base": "Container",
+    "description": "Repeated field groups inside a Form (order lines, contacts): each item is a FieldListItem built by a Python template; the user adds, removes and reorders items (Python applies it, keeping stable item keys) and values submit as a list of objects ('lines.0.sku').",
+    "family": "forms",
+    "name": "FieldList"
+  },
+  {
+    "base": "Container",
+    "description": "One item of a FieldList (its key is the component id); holds the item's inputs in a row.",
+    "family": "forms",
+    "name": "FieldListItem"
+  },
+  {
+    "base": "Container",
+    "description": "Group of form controls with a legend (disabled disables all controls inside).",
+    "family": "layout",
+    "name": "Fieldset"
+  },
+  {
+    "base": "Component",
+    "description": "Button that opens the page file chooser. `select` fires with a list of {name, size, type} (contents are never sent). For real paths use the native dialog (app.open_file / Window.pick_files).",
+    "family": "buttons",
+    "name": "FileButton"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "File selection inside the page. The value is a list of {name, size, type} for the chosen files; contents are never sent. Python can only clear it (set value=[]). Native file paths come from the native dialog (app.open_file / Window.pick_files), not from this control.",
+    "family": "inputs-advanced",
+    "name": "FileInput"
+  },
+  {
+    "base": "Container",
+    "description": "Flex container with direction, gap, alignment and wrapping.",
+    "family": "layout",
+    "name": "Flex"
+  },
+  {
+    "base": "Container",
+    "description": "Draggable window fixed above the page (optionally resizable). Report size changes with 'size_change' ({width, height}).",
+    "family": "overlays-extra",
+    "name": "FloatingWindow"
+  },
+  {
+    "base": "Container",
+    "description": "Keeps keyboard focus inside its children while active: Tab and Shift+Tab cycle through the focusable elements inside, and activating it moves focus into it.",
+    "family": "misc",
+    "name": "FocusTrap"
+  },
+  {
+    "base": "FormComponent",
+    "description": "Form container. Submitting (a Button type='submit' or Enter in a field) sends a complete snapshot of the named fields' current drafts, also text not committed yet; Python validates (types, required, validators, form validate), commits atomically and calls on_submit with values nested by field path, or returns errors to the fields. Field/FieldList scopes nest names; hidden fields are not submitted.",
+    "family": "forms",
+    "name": "Form"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Funnel chart of named, colored stage values.",
+    "family": "charts",
+    "name": "FunnelChart"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Gauge of a value between min and max, optional target and threshold sections.",
+    "family": "charts",
+    "name": "GaugeChart"
+  },
+  {
+    "base": "Container",
+    "description": "12-column grid; put GridColumn children inside.",
+    "family": "layout",
+    "name": "Grid"
+  },
+  {
+    "base": "Container",
+    "description": "A column of a Grid. span/offset/order are numbers or responsive mappings like {\"base\": 12, \"md\": 6}.",
+    "family": "layout",
+    "name": "GridColumn"
+  },
+  {
+    "base": "Container",
+    "description": "Horizontal flex row of children.",
+    "family": "layout",
+    "name": "Group"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Calendar heatmap of values per day (days absent from data are empty).",
+    "family": "charts",
+    "name": "Heatmap"
+  },
+  {
+    "base": "Component",
+    "description": "Text with highlighted terms: 'highlight' is a string, a list of strings or a list of {term, color}.",
+    "family": "typography",
+    "name": "Highlight"
+  },
+  {
+    "base": "HotkeysBase",
+    "description": "Non-visual keyboard shortcuts for the page it is on. Each binding ('mod+s', 'ctrl+k', 'escape') that is pressed emits a hotkey event whose value is the binding; 'mod' is Ctrl, or Cmd on macOS. Hidden (visible=False) or removed Hotkeys stop listening.",
+    "family": "behaviours",
+    "name": "Hotkeys"
+  },
+  {
+    "base": "Container",
+    "description": "Panel shown while the target (slot 'target') is hovered; children are the panel. Events 'open' and 'close' allow lazy loading.",
+    "family": "overlays",
+    "name": "HoverCard"
+  },
+  {
+    "base": "Component",
+    "description": "HTML content. trusted=True renders developer-authored markup as-is (scripts and inline handlers still cannot run under the page CSP); otherwise the markup is sanitized like Markdown (DOMPurify: no scripts, handlers, forms, inputs, media or inline styles; links only http(s), mailto or #) and its links open in the system browser, so user, AI or network content can neither run code nor navigate the app window.",
+    "family": "extension",
+    "name": "Html"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Hue slider (0-360). The value commits when the user releases the thumb (or presses an arrow key); `change_end` is delivered right after.",
+    "family": "inputs-advanced",
+    "name": "HueSlider"
+  },
+  {
+    "base": "Component",
+    "description": "A named icon from the bundled icon set (works offline). Other components take the same names in their icon props; unknown names show a placeholder icon.",
+    "family": "icons",
+    "name": "Icon"
+  },
+  {
+    "base": "Component",
+    "description": "Image with fit, radius and a fallback source. Use bundled assets or data URLs (no network needed).",
+    "family": "display",
+    "name": "Image"
+  },
+  {
+    "base": "Container",
+    "description": "Dot or label badge attached to a corner of its child.",
+    "family": "display",
+    "name": "Indicator"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Inline calendar with time inputs and a submit button (`submit` event). Values are `datetime.datetime`; see `timezone`.",
+    "family": "dates",
+    "name": "InlineDateTimePicker"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Bare text input without label (wrap it in InputWrapper for label, description and error). Supports left/right sections and a clear button; the value commits after a pause, on blur or on Enter.",
+    "family": "misc",
+    "name": "Input"
+  },
+  {
+    "base": "Container",
+    "description": "Label, description and error message around its children (typically an Input); the label is linked to an Input placed inside.",
+    "family": "misc",
+    "name": "InputWrapper"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Text area for JSON. `value` is the text; parsing and schema validation belong to Python (use `error`).",
+    "family": "inputs",
+    "name": "JsonInput"
+  },
+  {
+    "base": "Component",
+    "description": "Collapsible tree view of JSON-safe data with types, sizes, copy and line numbers. The select event carries the clicked path (list of keys); resolve the value from your own data.",
+    "family": "editors",
+    "name": "JsonViewer"
+  },
+  {
+    "base": "Component",
+    "description": "Keyboard key.",
+    "family": "typography",
+    "name": "Kbd"
+  },
+  {
+    "base": "OverlayComponent",
+    "description": "Full-window image/video viewer over 'slides' ({src, alt?, caption?, thumb_src?} images or {type: 'video', src, poster?, label?}). 'opened' and 'index' are owned by Python; the arrows, thumbnails, swipes and the arrow keys commit 'index' ('index_change'); Escape or the close button sends 'close'. Sources are app assets (app.add_asset) or http(s) URLs.",
+    "family": "extensions",
+    "name": "Lightbox"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Line chart over records with typed series, gaps (None) and streaming appends. append() streams points into a bounded history (max_points) in coalesced batches; None values are gaps.",
+    "family": "charts",
+    "name": "LineChart"
+  },
+  {
+    "base": "Container",
+    "description": "Ordered or unordered list of ListItem children.",
+    "family": "typography",
+    "name": "List"
+  },
+  {
+    "base": "Container",
+    "description": "An item of a List (text and/or nested components).",
+    "family": "typography",
+    "name": "ListItem"
+  },
+  {
+    "base": "Component",
+    "description": "Animated loading indicator.",
+    "family": "feedback",
+    "name": "Loader"
+  },
+  {
+    "base": "Component",
+    "description": "Spinner overlay covering its (positioned) parent while 'visible' is true; hide it with visible=False.",
+    "family": "overlays",
+    "name": "LoadingOverlay"
+  },
+  {
+    "base": "Container",
+    "description": "Marked (highlighted) text.",
+    "family": "typography",
+    "name": "Mark"
+  },
+  {
+    "base": "Component",
+    "description": "Renders GitHub-flavoured Markdown as sanitised HTML inside Typography styles: raw HTML in the source is filtered (no scripts, frames, styles, forms or inline event handlers), links are limited to http(s), mailto and #fragments and open in the system browser, images only from the app's own files.",
+    "family": "editors",
+    "name": "Markdown"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Markdown source editor (CodeMirror, markdown mode) with a live preview that is rendered from GitHub-flavoured Markdown and sanitised (no scripts, frames, inline event handlers or unsafe links). Commits like CodeEditor; Mod-S emits save.",
+    "family": "editors",
+    "name": "MarkdownEditor"
+  },
+  {
+    "base": "Container",
+    "description": "Continuously scrolling content.",
+    "family": "display",
+    "name": "Marquee"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Masked date input with separate day/month/year (and time) fields and an optional calendar dropdown. The value is a `datetime.date` (a `datetime.datetime` with `with_time=True`).",
+    "family": "dates",
+    "name": "MaskedDateInput"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Text input constrained to a mask (`9` digit, `a` letter, `A` upper-case letter, `*` letter or digit, `#` digit or sign; other characters are literal). `value` is the masked text; `complete` fires with the masked text when every slot is filled.",
+    "family": "inputs",
+    "name": "MaskInput"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Matrix (cross-tab) of x/y cells with optional null (empty) cells.",
+    "family": "charts",
+    "name": "MatrixChart"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Text area with @-style mentions. `value` is the markup text (for example `Hi @[Ada](ada)`); `triggers` list the trigger characters and their suggestions. A `search` event reports queries so Python can replace suggestions.",
+    "family": "inputs-advanced",
+    "name": "Mentions"
+  },
+  {
+    "base": "OverlayComponent",
+    "description": "Dropdown menu opened from a target (slot 'target'); children are MenuItem and friends. 'opened' is owned by Python (open()/close()); events 'open'/'close'.",
+    "family": "overlays-extra",
+    "name": "Menu"
+  },
+  {
+    "base": "Container",
+    "description": "Desktop-style menu bar; children are MenubarMenu entries. 'open_change' reports the opened menu index (or None).",
+    "family": "overlays-extra",
+    "name": "Menubar"
+  },
+  {
+    "base": "Container",
+    "description": "One menu of a Menubar: 'label' is its button, children are the menu entries.",
+    "family": "overlays-extra",
+    "name": "MenubarMenu"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Menu entry with a checkmark; 'checked' is committed from the page.",
+    "family": "overlays-extra",
+    "name": "MenuCheckboxItem"
+  },
+  {
+    "base": "Container",
+    "description": "Place inside a Menu's 'target' slot: right-click (or long press) on its children opens the menu at the pointer.",
+    "family": "overlays-extra",
+    "name": "MenuContextMenu"
+  },
+  {
+    "base": "Component",
+    "description": "Menu entry (item_type 'item', default), section label ('label') or divider ('divider'). 'click' fires on mouse or Enter.",
+    "family": "overlays-extra",
+    "name": "MenuItem"
+  },
+  {
+    "base": "ValueContainer",
+    "description": "Group of MenuRadioItem entries; 'value' is the selected item and sends 'change'.",
+    "family": "overlays-extra",
+    "name": "MenuRadioGroup"
+  },
+  {
+    "base": "Component",
+    "description": "Radio entry inside a MenuRadioGroup.",
+    "family": "overlays-extra",
+    "name": "MenuRadioItem"
+  },
+  {
+    "base": "Container",
+    "description": "Submenu: 'label' is the entry in the parent menu, children (MenuItem...) open beside it.",
+    "family": "overlays-extra",
+    "name": "MenuSub"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Compact strip of days (`number_of_days`) starting at `date`; selecting a day commits it as a `datetime.date`.",
+    "family": "dates",
+    "name": "MiniCalendar"
+  },
+  {
+    "base": "Component",
+    "description": "Compact month for small screens with the selected day's event list; selecting a day commits `selected_date`.",
+    "family": "schedule",
+    "name": "MobileMonthView"
+  },
+  {
+    "base": "OverlayComponent",
+    "description": "Dialog over the page. 'opened' is owned by Python; Escape, the close button or an outside click request 'close' which sets opened=False and calls on_close. Focus is trapped while open and returns to the opener.",
+    "family": "overlays",
+    "name": "Modal"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Inline month picker (single, multiple or range); values are `datetime.date` (first day of the month).",
+    "family": "dates",
+    "name": "MonthPicker"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Input opening a month picker dropdown; values are `datetime.date`.",
+    "family": "dates",
+    "name": "MonthPickerInput"
+  },
+  {
+    "base": "Component",
+    "description": "Month grid with '+N more', drag to move events between days and drag/click days to create.",
+    "family": "schedule",
+    "name": "MonthView"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Choose several options. `value` is a list of option values.",
+    "family": "inputs-choice",
+    "name": "MultiSelect"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Browser-native select box.",
+    "family": "inputs-choice",
+    "name": "NativeSelect"
+  },
+  {
+    "base": "ValueContainer",
+    "description": "Navigation entry; nested NavLinks form a collapsible group. 'opened' (groups) is committed from the page; 'click' fires on activation (mouse or keyboard).",
+    "family": "navigation",
+    "name": "NavLink"
+  },
+  {
+    "base": "Container",
+    "description": "Notification card shown inline (not a toast). Close icon sends 'close'.",
+    "family": "feedback",
+    "name": "Notification"
+  },
+  {
+    "base": "Component",
+    "description": "Options of the window's notifications host while this component is mounted (one per page): position, limit (others queue), auto close, layout. Show notifications with Window.notify / update_notification / hide_notification / clean_notifications.",
+    "family": "extensions",
+    "name": "Notifications"
+  },
+  {
+    "base": "Component",
+    "description": "Formats a number for display (prefix, suffix, separators, decimals).",
+    "family": "typography",
+    "name": "NumberFormatter"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Numeric input with step buttons, formatting and clamping. The value is a finite number, or None when the field is empty.",
+    "family": "inputs",
+    "name": "NumberInput"
+  },
+  {
+    "base": "Container",
+    "description": "Row of items (its children) that collapses what does not fit into an overflow indicator: by default a '+N' badge whose popover lists the hidden items. Put your own indicator in the 'overflow' slot.",
+    "family": "misc",
+    "name": "OverflowList"
+  },
+  {
+    "base": "Container",
+    "description": "Translucent layer over its parent (blur, colour, gradient); children are centred when 'center' is set.",
+    "family": "overlays",
+    "name": "Overlay"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Page selector (1-based). 'value' is the current page and sends 'change'.",
+    "family": "navigation",
+    "name": "Pagination"
+  },
+  {
+    "base": "Container",
+    "description": "Surface with optional shadow, border and radius.",
+    "family": "layout",
+    "name": "Paper"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Password field with a show/hide toggle. The value is kept as a page draft and committed after a pause; never log it.",
+    "family": "inputs",
+    "name": "PasswordInput"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "International phone number input with country selection. `value` is the raw number text; validate it in Python.",
+    "family": "inputs",
+    "name": "PhoneInput"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Pie chart of named, colored values.",
+    "family": "charts",
+    "name": "PieChart"
+  },
+  {
+    "base": "Component",
+    "description": "Small pill/tag, optionally removable (`remove` event).",
+    "family": "inputs-choice",
+    "name": "Pill"
+  },
+  {
+    "base": "Container",
+    "description": "Row of pills.",
+    "family": "inputs-choice",
+    "name": "PillGroup"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Multi-value input shown as removable pills; Enter or comma adds the typed text, Backspace removes the last pill. `data` offers suggestions. Validate values in Python and report with `error`.",
+    "family": "inputs-choice",
+    "name": "PillsInput"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "One-time code input with one box per character. `change` follows the typed text; `complete` fires when every box is filled.",
+    "family": "inputs",
+    "name": "PinInput"
+  },
+  {
+    "base": "OverlayComponent",
+    "description": "Floating panel anchored to a target (slot 'target'); children are the panel. 'opened' is owned by Python and committed when the user toggles it; events 'open'/'close'.",
+    "family": "overlays",
+    "name": "Popover"
+  },
+  {
+    "base": "Container",
+    "description": "Renders its children elsewhere in the page: at the end of the document body, or inside the element whose DOM id or component id is 'target'.",
+    "family": "misc",
+    "name": "Portal"
+  },
+  {
+    "base": "Component",
+    "description": "Linear progress bar: 'value' (0..100) or several 'sections' [{value, color?, label?, tooltip?}].",
+    "family": "feedback",
+    "name": "Progress"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Inline quarter picker (single, multiple or range); values are `datetime.date` (first day of the quarter).",
+    "family": "dates",
+    "name": "QuarterPicker"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Input opening a quarter picker dropdown; values are `datetime.date`.",
+    "family": "dates",
+    "name": "QuarterPickerInput"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Radar chart over categories with typed series.",
+    "family": "charts",
+    "name": "RadarChart"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Radial bar chart: one ring per named row.",
+    "family": "charts",
+    "name": "RadialBarChart"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Radio button. Use inside a RadioGroup (member identified by `value`).",
+    "family": "inputs-choice",
+    "name": "Radio"
+  },
+  {
+    "base": "Container",
+    "description": "Card that selects like a radio inside a RadioGroup (member by `value`). Put any content inside.",
+    "family": "inputs-choice",
+    "name": "RadioCard"
+  },
+  {
+    "base": "ValueContainer",
+    "description": "Group of radios; `value` is the selected item value (or None).",
+    "family": "inputs-choice",
+    "name": "RadioGroup"
+  },
+  {
+    "base": "Component",
+    "description": "Non-interactive radio look.",
+    "family": "inputs-choice",
+    "name": "RadioIndicator"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Slider for a [low, high] range. The value commits when the user releases the thumb (or presses an arrow key); `change_end` is delivered right after.",
+    "family": "inputs-advanced",
+    "name": "RangeSlider"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Star rating. `value` is the rating (fractions allowed); read_only displays it.",
+    "family": "inputs",
+    "name": "Rating"
+  },
+  {
+    "base": "Component",
+    "description": "One day with a row per resource; drag events between rooms and times.",
+    "family": "schedule",
+    "name": "ResourcesDayView"
+  },
+  {
+    "base": "Component",
+    "description": "A month with a row per resource; click a day to create, drag to move.",
+    "family": "schedule",
+    "name": "ResourcesMonthView"
+  },
+  {
+    "base": "Component",
+    "description": "Resource schedule (rooms, people) switching day/week/month views; events carry `resource_id`, drops between resources report the target resource.",
+    "family": "schedule",
+    "name": "ResourcesSchedule"
+  },
+  {
+    "base": "Component",
+    "description": "A week with a row per resource, as a time grid or one cell per day (`layout='days'`).",
+    "family": "schedule",
+    "name": "ResourcesWeekView"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Rich-text editor (Tiptap StarterKit with the Mantine toolbar). The content is HTML (or Tiptap JSON with output_format='json'), sanitised with DOMPurify on the way in and out; links are limited to http(s), mailto and #fragments, pasted HTML is filtered. Commits after a pause or on blur.",
+    "family": "editors",
+    "name": "RichTextEditor"
+  },
+  {
+    "base": "Component",
+    "description": "Ring chart of sections [{value, color, tooltip?}] (values add up to at most 100).",
+    "family": "feedback",
+    "name": "RingProgress"
+  },
+  {
+    "base": "Component",
+    "description": "Animated number display.",
+    "family": "display",
+    "name": "RollingNumber"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Sankey diagram of index-based nodes and links.",
+    "family": "charts",
+    "name": "SankeyChart"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Scatter chart with one named, colored series of {x, y} points each.",
+    "family": "charts",
+    "name": "ScatterChart"
+  },
+  {
+    "base": "Component",
+    "description": "All-in-one schedule (day/week/month/year views, optional agenda) bound to Python events: navigation reports the visible range (`range_change`, bounded loading with `set_provider`), clicks, drag-move, resize and slot selection arrive as typed events that Python accepts or ignores.",
+    "family": "schedule",
+    "name": "Scheduler"
+  },
+  {
+    "base": "Container",
+    "description": "Scrollable region with styled scrollbars. 'bottom_reached' etc. fire when the edge is reached.",
+    "family": "layout",
+    "name": "ScrollArea"
+  },
+  {
+    "base": "Container",
+    "description": "Horizontally scrolling strip with start/end controls and optional dragging.",
+    "family": "layout",
+    "name": "Scroller"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Search field: a text input with a search icon and a clear button. Escape clears it. Commits after a pause like TextInput.",
+    "family": "inputs",
+    "name": "SearchInput"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Segmented single choice. The indicator is built in.",
+    "family": "inputs-choice",
+    "name": "SegmentedControl"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Choose one option from a dropdown. Options may carry a `group`. With client_filter=False, answer `search` events by replacing `data`.",
+    "family": "inputs-choice",
+    "name": "Select"
+  },
+  {
+    "base": "Component",
+    "description": "Half-circle gauge for 'value' (0..100).",
+    "family": "feedback",
+    "name": "SemiCircleProgress"
+  },
+  {
+    "base": "Container",
+    "description": "Equal-width grid; 'cols', 'spacing' accept responsive mappings.",
+    "family": "layout",
+    "name": "SimpleGrid"
+  },
+  {
+    "base": "Component",
+    "description": "Placeholder block shown while content loads (hidden with visible=False).",
+    "family": "feedback",
+    "name": "Skeleton"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Slider for one number. The value commits when the user releases the thumb (or presses an arrow key); `change_end` is delivered right after.",
+    "family": "inputs-advanced",
+    "name": "Slider"
+  },
+  {
+    "base": "Component",
+    "description": "Empty spacing element.",
+    "family": "layout",
+    "name": "Space"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Tiny trend chart over a list of numbers (None is a gap). append(*values) streams into a bounded history. ",
+    "family": "charts",
+    "name": "Sparkline"
+  },
+  {
+    "base": "ValueContainer",
+    "description": "Resizable panes (Mantine Splitter). 'sizes' (numbers/percent or px/rem strings) is owned by Python; dragging, arrow keys or double-click reset emit sizes_change with the new sizes.",
+    "family": "layout",
+    "name": "SplitPane"
+  },
+  {
+    "base": "Container",
+    "description": "One pane of a SplitPane.",
+    "family": "layout",
+    "name": "SplitterPane"
+  },
+  {
+    "base": "ValueContainer",
+    "description": "Collapses tall content with a show/hide control. 'expanded' is owned by Python; the user's toggle emits change.",
+    "family": "display",
+    "name": "Spoiler"
+  },
+  {
+    "base": "OverlayComponent",
+    "description": "Command palette over the page, opened by its shortcut (default 'mod+k'), by Spotlight.open() or by assigning 'opened'. 'actions' are typed data ({id, label, description?, group?, keywords?, icon?, disabled?, hotkey?}); choosing one sends 'action' with its id (validated in Python). The query is filtered in the page (filter='page') or committed to Python ('query_change', debounced) which replaces 'actions' (filter='python').",
+    "family": "extensions",
+    "name": "Spotlight"
+  },
+  {
+    "base": "Container",
+    "description": "Vertical flex stack of children.",
+    "family": "layout",
+    "name": "Stack"
+  },
+  {
+    "base": "Container",
+    "description": "Wizard steps. Python owns 'active'; clicking an allowed step sends 'step_click' with its index (set 'active' to move).",
+    "family": "navigation",
+    "name": "Stepper"
+  },
+  {
+    "base": "Container",
+    "description": "One step of a Stepper; its children are shown while it is the active step.",
+    "family": "navigation",
+    "name": "StepperStep"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Sunburst of a nested name/value tree.",
+    "family": "charts",
+    "name": "SunburstChart"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "On/off switch. Standalone it commits `checked`; inside a SwitchGroup it is a member by `value`.",
+    "family": "inputs-choice",
+    "name": "Switch"
+  },
+  {
+    "base": "ValueContainer",
+    "description": "Group of switches; `value` is the list of enabled item values.",
+    "family": "inputs-choice",
+    "name": "SwitchGroup"
+  },
+  {
+    "base": "Component",
+    "description": "Static table from data: {head: [...], body: [[...]], foot: [...], caption: str}. For sortable/paged/selectable tables use DataTable.",
+    "family": "typography",
+    "name": "Table"
+  },
+  {
+    "base": "Component",
+    "description": "Scroll-spy outline of headings found in the page by a CSS selector.",
+    "family": "navigation",
+    "name": "TableOfContents"
+  },
+  {
+    "base": "ValueContainer",
+    "description": "Tabbed sections. 'value' is the active tab; clicking a tab (or arrow keys) changes it and sends 'change'. Children are one TabsList (with TabsTab buttons) and one TabsPanel per tab.",
+    "family": "navigation",
+    "name": "Tabs"
+  },
+  {
+    "base": "Container",
+    "description": "The row of tab buttons inside Tabs.",
+    "family": "navigation",
+    "name": "TabsList"
+  },
+  {
+    "base": "Container",
+    "description": "Content of one tab, shown while its value is the active tab.",
+    "family": "navigation",
+    "name": "TabsPanel"
+  },
+  {
+    "base": "Component",
+    "description": "One tab button. 'value' ties it to the TabsPanel with the same value.",
+    "family": "navigation",
+    "name": "TabsTab"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Free-form tags with optional suggestions. `value` is the list of tags.",
+    "family": "inputs-choice",
+    "name": "TagsInput"
+  },
+  {
+    "base": "Component",
+    "description": "A run of text.",
+    "family": "typography",
+    "name": "Text"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Multi-line text input; the draft stays in the page while typing and commits after a pause or on blur.",
+    "family": "inputs",
+    "name": "Textarea"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Single-line text input. The page owns the draft while typing; the value commits after a pause (debounce) or on blur, and form submissions always use the current draft.",
+    "family": "inputs",
+    "name": "TextInput"
+  },
+  {
+    "base": "Container",
+    "description": "Colored square/circle holding an Icon.",
+    "family": "display",
+    "name": "ThemeIcon"
+  },
+  {
+    "base": "Container",
+    "description": "Applies a nested theme (same keys as ui.theme()) to its children only, through scoped CSS variables; the page theme is unchanged. Keys you omit inherit from the page theme.",
+    "family": "misc",
+    "name": "ThemeScope"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Grid of time slots (`data`); picking one commits it as a `datetime.time`. Busy slots go in `disable_time` (data, checked again in Python).",
+    "family": "dates",
+    "name": "TimeGrid"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Native time input; the value is a `datetime.time` (None when empty). `min_time`/`max_time` are checked again in Python.",
+    "family": "dates",
+    "name": "TimeInput"
+  },
+  {
+    "base": "Container",
+    "description": "Vertical timeline; 'active' is the index of the last reached item.",
+    "family": "display",
+    "name": "Timeline"
+  },
+  {
+    "base": "Container",
+    "description": "One timeline entry (bullet icon, title, body children).",
+    "family": "display",
+    "name": "TimelineItem"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Segmented time picker (hours/minutes[/seconds], 12h or 24h) with an optional dropdown and preset times; the value is a `datetime.time`.",
+    "family": "dates",
+    "name": "TimePicker"
+  },
+  {
+    "base": "Component",
+    "description": "Formatted time text (12h/24h, optional seconds) of a `datetime.time`.",
+    "family": "dates",
+    "name": "TimeValue"
+  },
+  {
+    "base": "Component",
+    "description": "Heading h1..h6.",
+    "family": "typography",
+    "name": "Title"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Toggle button; `active` is the on/off state.",
+    "family": "inputs-choice",
+    "name": "Toggle"
+  },
+  {
+    "base": "Container",
+    "description": "Keyboard-navigable toolbar (arrow keys move between items).",
+    "family": "layout",
+    "name": "Toolbar"
+  },
+  {
+    "base": "Component",
+    "description": "Separator between toolbar groups.",
+    "family": "layout",
+    "name": "ToolbarDivider"
+  },
+  {
+    "base": "Container",
+    "description": "Group of related toolbar items.",
+    "family": "layout",
+    "name": "ToolbarGroup"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Toggle for toolbars; `active` is the pressed state. Outside a toolbar it renders inside its own.",
+    "family": "inputs-choice",
+    "name": "ToolbarToggle"
+  },
+  {
+    "base": "ValueContainer",
+    "description": "Toolbar toggles with single or multiple selection. value is a string (single, or None) or a list (multiple).",
+    "family": "layout",
+    "name": "ToolbarToggleGroup"
+  },
+  {
+    "base": "Container",
+    "description": "One choice inside a ToolbarToggleGroup.",
+    "family": "layout",
+    "name": "ToolbarToggleItem"
+  },
+  {
+    "base": "Container",
+    "description": "Label shown when the child element is hovered or focused. 'opened' (optional) forces it open or closed.",
+    "family": "overlays",
+    "name": "Tooltip"
+  },
+  {
+    "base": "Container",
+    "description": "Tooltip that follows the cursor over its child.",
+    "family": "overlays",
+    "name": "TooltipFloating"
+  },
+  {
+    "base": "Container",
+    "description": "Groups tooltips so that moving between them skips the open delay.",
+    "family": "overlays",
+    "name": "TooltipGroup"
+  },
+  {
+    "base": "OverlayComponent",
+    "description": "Guided tour over the page. Python owns 'opened' and 'step'; the page commits 'step' ('change') and requests 'close'. Children are TourStep entries whose 'target' is a CSS selector in the page.",
+    "family": "overlays-extra",
+    "name": "Tour"
+  },
+  {
+    "base": "Container",
+    "description": "One step of a Tour: 'target' (CSS selector, optional) is spotlighted; children are the step text.",
+    "family": "overlays-extra",
+    "name": "TourStep"
+  },
+  {
+    "base": "Container",
+    "description": "Animates its children in and out when 'mounted' changes, with one of Mantine's named transitions.",
+    "family": "misc",
+    "name": "Transition"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Hierarchical data. 'data' is nested {value, label, children?, has_children?}; nodes with has_children and no children load lazily via the 'load_children' event (replace 'data' in the handler). 'selected' commits from the page ('select' event).",
+    "family": "navigation",
+    "name": "Tree"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Treemap of a nested name/value tree.",
+    "family": "charts",
+    "name": "Treemap"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Select from a tree. mode single: `value` is one option value or None; multiple/checkbox: a list of values.",
+    "family": "inputs-choice",
+    "name": "TreeSelect"
+  },
+  {
+    "base": "Container",
+    "description": "Applies readable typographic styles to the components inside it (headings, paragraphs, lists).",
+    "family": "typography",
+    "name": "Typography"
+  },
+  {
+    "base": "Container",
+    "description": "Clickable area without button styling; put any content inside.",
+    "family": "buttons",
+    "name": "UnstyledButton"
+  },
+  {
+    "base": "Container",
+    "description": "Content only read by screen readers.",
+    "family": "layout",
+    "name": "VisuallyHidden"
+  },
+  {
+    "base": "ChartComponent",
+    "description": "Waffle chart of named, colored segment counts.",
+    "family": "charts",
+    "name": "WaffleChart"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Inline week picker (single, multiple or range); a week is its first day (`datetime.date`, depends on `first_day_of_week`).",
+    "family": "dates",
+    "name": "WeekPicker"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Input opening a week picker dropdown; weeks are their first day (`datetime.date`).",
+    "family": "dates",
+    "name": "WeekPickerInput"
+  },
+  {
+    "base": "Component",
+    "description": "Seven-day time grid with all-day row and optional week number.",
+    "family": "schedule",
+    "name": "WeekView"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Inline year picker (single, multiple or range); values are `datetime.date` (first day of the year).",
+    "family": "dates",
+    "name": "YearPicker"
+  },
+  {
+    "base": "ValueComponent",
+    "description": "Input opening a year picker dropdown; values are `datetime.date`.",
+    "family": "dates",
+    "name": "YearPickerInput"
+  },
+  {
+    "base": "Component",
+    "description": "Twelve-month overview marking days with events; clicking a day reports it.",
+    "family": "schedule",
+    "name": "YearView"
+  }
+]
+exit 0
+### neutralino skills export $WORK/rel/verify/wheel root ✓/skills
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-app-patterns/SKILL.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-app-patterns/references/dashboards-and-background-work.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-app-patterns/references/storage-and-settings.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-app-patterns/references/tables-and-crud.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-frontend/SKILL.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-frontend/references/bridge.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-frontend/references/custom-components.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-frontend/references/frameworks.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-maintenance/SKILL.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-maintenance/references/platforms-and-gates.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-maintenance/references/records.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-maintenance/references/review-process.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-native/SKILL.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-native/references/api-conventions.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-native/references/desktop-helpers.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-native/references/permissions-windows.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-packaging/SKILL.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-packaging/references/build-layout.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-packaging/references/managed-install.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-packaging/references/templates-and-config.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-python/SKILL.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-python/references/architecture.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-python/references/cli.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-python/references/platforms-security.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-rpc/SKILL.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-rpc/references/errors-and-limits.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-rpc/references/expose-and-context.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-rpc/references/streams-and-cancellation.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-ui/SKILL.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-ui/references/components-and-tree.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-ui/references/state-forms-events.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-ui/references/themes-profiles-assets.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-updates/SKILL.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-updates/references/config-and-api.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-updates/references/releases-and-install.md
+created   $WORK/rel/verify/wheel root ✓/skills/neutralino-updates/references/security-rollback.md
+exit 0
+### neutralino docs export $WORK/rel/verify/wheel root ✓/docs
+created   $WORK/rel/verify/wheel root ✓/docs/cli.md
+created   $WORK/rel/verify/wheel root ✓/docs/custom-components.md
+created   $WORK/rel/verify/wheel root ✓/docs/custom-frontends.md
+created   $WORK/rel/verify/wheel root ✓/docs/desktop-helpers.md
+created   $WORK/rel/verify/wheel root ✓/docs/guide.md
+created   $WORK/rel/verify/wheel root ✓/docs/llms-full.txt
+created   $WORK/rel/verify/wheel root ✓/docs/llms.txt
+created   $WORK/rel/verify/wheel root ✓/docs/manifests/components.json
+created   $WORK/rel/verify/wheel root ✓/docs/manifests/examples.json
+created   $WORK/rel/verify/wheel root ✓/docs/manifests/native.json
+created   $WORK/rel/verify/wheel root ✓/docs/manifests/schema.json
+created   $WORK/rel/verify/wheel root ✓/docs/manual-checklist.md
+created   $WORK/rel/verify/wheel root ✓/docs/packaging.md
+created   $WORK/rel/verify/wheel root ✓/docs/performance.md
+created   $WORK/rel/verify/wheel root ✓/docs/platforms.md
+created   $WORK/rel/verify/wheel root ✓/docs/reference/components.md
+created   $WORK/rel/verify/wheel root ✓/docs/reference/native.md
+created   $WORK/rel/verify/wheel root ✓/docs/security.md
+created   $WORK/rel/verify/wheel root ✓/docs/ui.md
+created   $WORK/rel/verify/wheel root ✓/docs/updates.md
+exit 0
+### neutralino examples export crud $WORK/rel/verify/wheel root ✓/crud
+created   $WORK/rel/verify/wheel root ✓/crud/README.md
+created   $WORK/rel/verify/wheel root ✓/crud/app.py
+exit 0
+### neutralino init $WORK/rel/verify/wheel root ✓/my app --template python-ui --name My App é
+created   $WORK/rel/verify/wheel root ✓/my app/.gitignore
+created   $WORK/rel/verify/wheel root ✓/my app/README.md
+created   $WORK/rel/verify/wheel root ✓/my app/app.py
+created   $WORK/rel/verify/wheel root ✓/my app/app.toml
+created   $WORK/rel/verify/wheel root ✓/my app/requirements.txt
+
+Next: cd $WORK/rel/verify/wheel root ✓/my app && neutralino runtime install && neutralino run
+exit 0
+### neutralino init $WORK/rel/verify/wheel root ✓/hybrid app --template hybrid --name Hybrid App
+created   $WORK/rel/verify/wheel root ✓/hybrid app/.gitignore
+created   $WORK/rel/verify/wheel root ✓/hybrid app/README.md
+created   $WORK/rel/verify/wheel root ✓/hybrid app/app.py
+created   $WORK/rel/verify/wheel root ✓/hybrid app/app.toml
+created   $WORK/rel/verify/wheel root ✓/hybrid app/components/counter.mjs
+created   $WORK/rel/verify/wheel root ✓/hybrid app/requirements.txt
+created   $WORK/rel/verify/wheel root ✓/hybrid app/styles.css
+
+Next: cd $WORK/rel/verify/wheel root ✓/hybrid app && neutralino runtime install && neutralino run
+exit 0
+### neutralino init $WORK/rel/verify/wheel root ✓/vanilla app --template vanilla --name Vanilla App
+created   $WORK/rel/verify/wheel root ✓/vanilla app/.gitignore
+created   $WORK/rel/verify/wheel root ✓/vanilla app/app.py
+created   $WORK/rel/verify/wheel root ✓/vanilla app/app.toml
+created   $WORK/rel/verify/wheel root ✓/vanilla app/frontend/app.js
+created   $WORK/rel/verify/wheel root ✓/vanilla app/frontend/index.html
+created   $WORK/rel/verify/wheel root ✓/vanilla app/frontend/neutralino.js
+created   $WORK/rel/verify/wheel root ✓/vanilla app/frontend/python-bridge.d.ts
+created   $WORK/rel/verify/wheel root ✓/vanilla app/frontend/python-bridge.mjs
+created   $WORK/rel/verify/wheel root ✓/vanilla app/frontend/styles.css
+created   $WORK/rel/verify/wheel root ✓/vanilla app/neutralino.config.json
+
+Next: cd $WORK/rel/verify/wheel root ✓/vanilla app && neutralino runtime install && neutralino run
+exit 0
+### Xvfb :2 pid 3587582
+### neutralino doctor --json --smoke
+{
+  "sdk": {
+    "version": "0.1.0rc1",
+    "core": "6.11.0",
+    "client": "6.11.0"
+  },
+  "platform": "linux-x86_64",
+  "ok": true,
+  "checks": [
+    {
+      "check": "python",
+      "status": "ok",
+      "detail": "CPython 3.13.5 ($WORK/rel/verify/wheel root \u2713/venv/bin/python)",
+      "fix": "Python 3.11+ is required"
+    },
+    {
+      "check": "platform",
+      "status": "ok",
+      "detail": "linux-x86_64 -> neutralino-linux_x64",
+      "fix": ""
+    },
+    {
+      "check": "runtime",
+      "status": "ok",
+      "detail": "$WORK/rel/verify/wheel root \u2713/home/.cache/neutralino-python/runtime/6.11.0/linux-x86_64/neutralino-linux_x64 (cache, sha256 matches the lock)",
+      "fix": ""
+    },
+    {
+      "check": "webview",
+      "status": "ok",
+      "detail": "libwebkit2gtk-4.1 found",
+      "fix": ""
+    },
+    {
+      "check": "display",
+      "status": "ok",
+      "detail": "WAYLAND_DISPLAY=- DISPLAY=:2",
+      "fix": "run inside a desktop session or under xvfb-run"
+    },
+    {
+      "check": "libayatana-appindicator3",
+      "status": "ok",
+      "detail": "found",
+      "fix": "install libayatana-appindicator3-1"
+    },
+    {
+      "check": "dialog-helper",
+      "status": "warn",
+      "detail": "none of zenity/kdialog/qarma/matedialog (dialogs and notifications)",
+      "fix": "install zenity (GNOME and most desktops) or kdialog (KDE)"
+    },
+    {
+      "check": "ui-renderer",
+      "status": "ok",
+      "detail": "193 files match manifest.json (build a7261fccb9576bce, protocol 1) in $WORK/rel/verify/wheel root \u2713/venv/lib/python3.13/site-packages/neutralino/_data/renderer",
+      "fix": ""
+    },
+    {
+      "check": "venv",
+      "status": "warn",
+      "detail": "ensurepip missing: managed installs (neutralino build --mode managed) cannot create their virtual environment with this interpreter",
+      "fix": "Debian/Ubuntu: sudo apt install python3-venv, or put a user-level CPython of the target version that has ensurepip (uv, pyenv) on PATH as pythonX.Y (see packaging.md, managed builds)"
+    },
+    {
+      "check": "node",
+      "status": "warn",
+      "detail": "not installed (only needed for bundling/React builds)",
+      "fix": ""
+    },
+    {
+      "check": "npm",
+      "status": "warn",
+      "detail": "not installed (only needed for bundling/React builds)",
+      "fix": ""
+    },
+    {
+      "check": "cache",
+      "status": "ok",
+      "detail": "$WORK/rel/verify/wheel root \u2713/home/.cache/neutralino-python",
+      "fix": ""
+    },
+    {
+      "check": "smoke",
+      "status": "ok",
+      "detail": "runtime answered (x64) in 0.04s (hidden window, 127.0.0.1)",
+      "fix": ""
+    }
+  ]
+}
+exit 0
+### python -I $WORK/rel/smoke_app.py $WORK/rel/verify/wheel root ✓/my app/app.py $WORK/rel/verify/wheel-python-ui.png
+rendered: True route: /
+screen colours: 356 after 0.28 s
+shutdown: 143
+exit 0
+### python -I $WORK/rel/smoke_stable.py $WORK/rel/verify/wheel root ✓/hybrid app/app.py $WORK/rel/verify/wheel-hybrid.png
+stable after 0.2 s
+shutdown: 143
+exit 0
+### neutralino build --project $WORK/rel/verify/wheel root ✓/my app --out $WORK/rel/verify/wheel root ✓/build
+built $WORK/rel/verify/wheel root ✓/build (584 files)
+run with: $WORK/rel/verify/wheel root ✓/build/run.sh
+exit 0
+### ls $WORK/rel/verify/wheel root ✓/build
+app
+boot.py
+checksums.txt
+licenses
+manifest.json
+run.bat
+run.sh
+runtime
+vendor
+exit 0
+### install test tools offline
+Using Python 3.13.5 environment at: $WORK/rel/verify/wheel root ✓/venv
+Resolved 8 packages in 2ms
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 8 packages in 13ms
+ + execnet==2.1.2
+ + iniconfig==2.3.1
+ + packaging==26.4
+ + pluggy==1.7.0
+ + pygments==2.21.0
+ + pytest==9.2.0
+ + pytest-asyncio==1.5.0
+ + pytest-xdist==3.8.0
+exit 0
+### suites (cwd = repo, neutralino from the venv)
+neutralino from $WORK/rel/verify/wheel root ✓/venv/lib/python3.13/site-packages/neutralino/__init__.py
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 19%]
+........................................................................ [ 38%]
+........................................................................ [ 57%]
+........................................................................ [ 76%]
+........................................s...................sssss....... [ 95%]
+................                                                         [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/test_managed_updates_e2e.py:137: BLOCKED: no python3.12 with venv/ensurepip on PATH
+SKIPPED [1] tests/integration/test_packaging_native.py:287: BLOCKED: no python3.12 with venv/ensurepip on PATH
+SKIPPED [1] tests/integration/test_example_updater.py:182: BLOCKED: uv is needed to build the wheel
+SKIPPED [1] tests/integration/test_example_updater.py:199: BLOCKED: uv is needed to build the wheel
+SKIPPED [2] tests/integration/test_example_updater.py:277: BLOCKED: uv is needed to build the wheel
+370 passed, 6 skipped in 114.26s (0:01:54)
+exit 0

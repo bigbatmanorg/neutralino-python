@@ -1,0 +1,145 @@
+{
+ "browser_mode_token": {
+  "first": {
+   "status": 200,
+   "token_served": true
+  },
+  "second": {
+   "status": 200,
+   "token_served": false
+  }
+ },
+ "bundle_mode": {
+  "absolute path": {
+   "marker_served": false,
+   "status": 404
+  },
+  "encoded_slash ..%2f": {
+   "marker_served": false,
+   "status": 404
+  },
+  "inside, Host evil.example": {
+   "body": "inside",
+   "status": 200
+  },
+  "plain ../": {
+   "marker_served": false,
+   "status": 404
+  }
+ },
+ "csp_inline_injection": {
+  "handlerRan": false,
+  "inlineRan": false,
+  "violations": [
+   {
+    "blocked": "inline",
+    "directive": "script-src-elem",
+    "sample": ""
+   },
+   {
+    "blocked": "inline",
+    "directive": "script-src-attr",
+    "sample": ""
+   }
+  ]
+ },
+ "log_records_checked": 11,
+ "page_fetch_dot_segments": {
+  "/../../../outside-marker.txt": {
+   "final": "http://127.0.0.1:40731/outside-marker.txt",
+   "status": 404
+  },
+  "custom/files/%2e%2e/%2e%2e/%2e%2e/outside-marker.txt": {
+   "final": "http://127.0.0.1:40731/outside-marker.txt",
+   "status": 404
+  },
+  "custom/files/.%2e/.%2e/.%2e/outside-marker.txt": {
+   "final": "http://127.0.0.1:40731/outside-marker.txt",
+   "status": 404
+  },
+  "custom/files/../../../outside-marker.txt": {
+   "final": "http://127.0.0.1:40731/outside-marker.txt",
+   "status": 404
+  },
+  "custom/files/escape.txt": {
+   "final": "http://127.0.0.1:40731/custom/files/escape.txt",
+   "status": 404
+  },
+  "custom/files/escdir/outside-marker.txt": {
+   "final": "http://127.0.0.1:40731/custom/files/escdir/outside-marker.txt",
+   "status": 404
+  }
+ },
+ "restricted_page_refusals": {
+  "clipboard.readText": "NE_RT_NATPRME",
+  "computer.getArch": "NE_RT_NATPRME",
+  "filesystem.readFile": "NE_RT_NATPRME",
+  "filesystem.writeFile": "NE_RT_NATPRME",
+  "os.execCommand": "NE_RT_NATPRME",
+  "os.getEnv": "NE_RT_NATPRME",
+  "os.open": "NE_RT_NATPRME",
+  "os.spawnProcess": "NE_RT_NATPRME",
+  "storage.setData": "NE_RT_NATPRME",
+  "window.getTitle": "NE_RT_NATPRME"
+ },
+ "token_after_page_load_window_mode": {
+  "status": 200,
+  "token_served": false
+ },
+ "window_mode": {
+  "/neutralino.js after page load": {
+   "globals_prepended": true,
+   "status": 200,
+   "token_served": false
+  },
+  "absolute path": {
+   "marker_served": false,
+   "status": 404
+  },
+  "encoded_dots %2e%2e/": {
+   "marker_served": true,
+   "status": 200
+  },
+  "encoded_slash ..%2f": {
+   "marker_served": true,
+   "status": 200
+  },
+  "fully_encoded %2e%2e%2f": {
+   "marker_served": true,
+   "status": 200
+  },
+  "globals after page load": {
+   "status": 200,
+   "token_served": false
+  },
+  "host evil.example + traversal": {
+   "marker_served": true,
+   "status": 200
+  },
+  "host evil.example /index.html": {
+   "status": 200
+  },
+  "other process (curl) traversal": {
+   "marker_served": true
+  },
+  "page fetch() ..%2f": {
+   "marker_served": true,
+   "status": 200
+  },
+  "plain ../": {
+   "marker_served": true,
+   "status": 200
+  },
+  "ws upgrade Host evil.example": {
+   "status": 400
+  },
+  "ws upgrade Origin evil.example": {
+   "status": 101
+  },
+  "ws with token + Origin evil.example": {
+   "extensions.getStats": "ok",
+   "os.execCommand": "NE_RT_NATPRME"
+  },
+  "ws wrong access token": "NE_RT_INVTOKN"
+ }
+}

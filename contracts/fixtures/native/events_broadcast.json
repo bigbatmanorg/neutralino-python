@@ -1,0 +1,23 @@
+[
+  {
+    "data": {
+      "a": 1
+    },
+    "event": "probeEventsBroadcast"
+  },
+  {
+    "data": [
+      1,
+      "x"
+    ],
+    "event": "probeExtBroadcast"
+  },
+  {
+    "data": 0,
+    "event": "probeDispatch"
+  },
+  {
+    "data": null,
+    "event": "probeNoData"
+  }
+]

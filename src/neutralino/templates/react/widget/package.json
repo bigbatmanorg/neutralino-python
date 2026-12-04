@@ -1,0 +1,20 @@
+{
+  "name": "__SLUG__-widget",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Development-only build of the React custom component (output: ../components/widget.mjs).",
+  "scripts": {
+    "build": "vite build --config vite.config.mjs"
+  },
+  "dependencies": {
+    "@mantine/core": "9.8.3",
+    "@mantine/hooks": "9.8.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.1"
+  }
+}

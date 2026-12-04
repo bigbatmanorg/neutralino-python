@@ -1,0 +1,4 @@
+# 2026-12-04T11:05:21Z commit 439358d
+# nice -n 10 uv run pyright
+0 errors, 0 warnings, 0 informations
+# exit=0

@@ -1,0 +1,17 @@
+$ uv run python tools/build_assets.py
+✓ 8871 modules transformed.
+rendering chunks...
+computing gzip size...
+build/renderer/index.html                         1.08 kB │ gzip:   0.61 kB
+build/renderer/vite-manifest.json                 1.12 kB │ gzip:   0.34 kB
+build/renderer/assets/chunk-CCkLOSkX.css        124.76 kB │ gzip:  13.64 kB
+build/renderer/assets/index-TWpF4Lef.css        269.16 kB │ gzip:  39.07 kB
+build/renderer/assets/icon-chunk-DhAdh9LE.js     48.10 kB │ gzip:  10.82 kB
+build/renderer/assets/chunk-E-Pf-5eo.js         418.36 kB │ gzip: 113.21 kB
+build/renderer/assets/esm-BnJ6V7Qy.js           730.27 kB │ gzip: 196.76 kB
+build/renderer/assets/index-B3qtoOzS.js       1,211.69 kB │ gzip: 351.54 kB
+[IMPORT_IS_UNDEFINED] Import `default` will always be undefined because there is no matching export in '../../neutralino-python/node_modules/rrule/dist/esm/index.js'
+ 6 │ const RRule = "default" in rruleAll ? rruleAll.default.RRule : rruleAll.RRule;
+✓ built in 1.18s
+renderer staged: 14 files, 2.83 MB, build ec1cdf1502b70c0d
+exit=0

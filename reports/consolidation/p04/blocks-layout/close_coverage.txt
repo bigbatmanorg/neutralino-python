@@ -1,0 +1,45 @@
+GAP extensions.carousel.carousel: ui.Carousel: not in public API; ui.CarouselSlide: not in public API
+GAP extensions.dropzone.dropzone: ui.Dropzone: not in public API; ui.DropzoneFullScreen: not in public API
+GAP extensions.emoji.emoji-picker: ui.EmojiPicker: not in public API
+GAP extensions.emoji.emoji-picker-input: ui.EmojiPickerInput: not in public API
+GAP extensions.emoji.emoji-picker-popover: ui.EmojiPickerPopover: not in public API
+GAP extensions.lightbox.lightbox: ui.Lightbox: not in public API
+GAP extensions.notifications.notifications: ui.Notifications: not in public API
+GAP extensions.spotlight.spotlight: ui.Spotlight: not in public API; ui.Spotlight.open: not in public API
+GAP hooks.state.use-list-state: ui.DragDropList: not in public API
+GAP patterns.server-driven.dynamic-dashboard: ui.blocks.DashboardGrid: not in public API; ui.blocks.StatsCard: not in public API
+GAP ui.application.app-cards.actions-grid: ui.blocks.DashboardGrid: not in public API
+GAP ui.application.app-cards.badge-card: ui.blocks.InfoCard: not in public API
+GAP ui.application.app-cards.card-with-stats: ui.blocks.InfoCard: not in public API
+GAP ui.application.app-cards.features-card: ui.blocks.InfoCard: not in public API
+GAP ui.application.app-cards.stats-ring-card: ui.blocks.StatsCard: not in public API
+GAP ui.application.app-cards.task-card: ui.blocks.InfoCard: not in public API
+GAP ui.application.carousels.cards-carousel: ui.blocks.CardCarousel: not in public API
+GAP ui.application.carousels.carousel-card: ui.blocks.CardCarousel: not in public API
+GAP ui.application.dnd.dnd-list: ui.blocks.SortableList: not in public API
+GAP ui.application.dnd.dnd-list-handle: ui.blocks.SortableList: not in public API
+GAP ui.application.dnd.dnd-table: ui.blocks.SortableList: not in public API
+GAP ui.application.dropzones.dropzone-button: ui.blocks.UploadPanel: not in public API
+GAP ui.application.grids.grid-asymmetrical: ui.blocks.DashboardGrid: not in public API
+GAP ui.application.grids.lead-grid: ui.blocks.DashboardGrid: not in public API
+GAP ui.application.grids.subgrid: ui.blocks.DashboardGrid: not in public API
+GAP ui.application.stats.progress-card: ui.blocks.StatsCard: not in public API
+GAP ui.application.stats.progress-card-colored: ui.blocks.StatsCard: not in public API
+GAP ui.application.stats.stats-card: ui.blocks.StatsCard: not in public API
+GAP ui.application.stats.stats-controls: ui.blocks.StatsCard: not in public API
+GAP ui.application.stats.stats-grid: ui.blocks.StatsGrid: not in public API
+GAP ui.application.stats.stats-grid-icons: ui.blocks.StatsGrid: not in public API
+GAP ui.application.stats.stats-group: ui.blocks.StatsGrid: not in public API
+GAP ui.application.stats.stats-ring: ui.blocks.StatsGrid: not in public API
+GAP ui.application.stats.stats-segments: ui.blocks.StatsGrid: not in public API
+GAP ui.application.tables.table-reviews: ui.blocks.TableBlock: not in public API
+GAP ui.application.tables.table-scroll-area: ui.blocks.TableBlock: not in public API
+GAP ui.application.tables.table-selection: ui.blocks.TableBlock: not in public API
+GAP ui.application.tables.table-sort: ui.blocks.TableBlock: not in public API
+GAP ui.application.users.user-card-image: ui.blocks.UserCard: not in public API
+GAP ui.application.users.user-info-action: ui.blocks.UserCard: not in public API
+GAP ui.application.users.user-info-icons: ui.blocks.UserCard: not in public API
+GAP ui.application.users.users-roles-table: ui.blocks.UsersTable: not in public API
+GAP ui.application.users.users-stack: ui.blocks.UsersTable: not in public API
+GAP ui.application.users.users-table: ui.blocks.UsersTable: not in public API
+phases ['P04']: closable 123, gaps 44

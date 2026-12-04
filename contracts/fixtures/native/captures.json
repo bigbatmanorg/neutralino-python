@@ -1,0 +1,515 @@
+{
+  "success_string": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": "x64",
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "computer.getArch"
+    }
+  },
+  "success_void_window": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "window.setTitle"
+    }
+  },
+  "success_string_window_title": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": "probé ✓",
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "window.getTitle"
+    }
+  },
+  "success_bool": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": true,
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "window.isVisible"
+    }
+  },
+  "success_number": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": "<PID>",
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "app.getProcessId"
+    }
+  },
+  "success_null_clipboard_image": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": null,
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "clipboard.readImage"
+    }
+  },
+  "success_message_void": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "message": "Wrote to the log file: neutralino.log",
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "debug.log"
+    }
+  },
+  "success_array_empty": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": [],
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "filesystem.getWatchers"
+    }
+  },
+  "error_storage_missing_key": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "error": {
+          "code": "NE_ST_NOSTKEX",
+          "message": "Unable to find storage key: nokey"
+        }
+      },
+      "id": "<UUID>",
+      "method": "storage.getData"
+    }
+  },
+  "error_fs_missing_file": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "error": {
+          "code": "NE_FS_FILRDER",
+          "message": "Unable to open file: <APP_PATH>/missing.txt"
+        }
+      },
+      "id": "<UUID>",
+      "method": "filesystem.readFile"
+    }
+  },
+  "error_unknown_method": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "error": {
+          "code": "NE_RT_NATNTIM",
+          "message": "nosuch.method is not implemented in the Neutralinojs server"
+        }
+      },
+      "id": "<UUID>",
+      "method": "nosuch.method"
+    }
+  },
+  "error_unknown_method_in_namespace": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "error": {
+          "code": "NE_RT_NATNTIM",
+          "message": "filesystem.nosuch is not implemented in the Neutralinojs server"
+        }
+      },
+      "id": "<UUID>",
+      "method": "filesystem.nosuch"
+    }
+  },
+  "error_invalid_token": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "error": {
+          "code": "NE_RT_INVTOKN",
+          "message": "Invalid or expired NL_TOKEN value from client"
+        }
+      },
+      "id": "<UUID>",
+      "method": "computer.getArch"
+    }
+  },
+  "error_missing_required_arg": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "error": {
+          "code": "NE_RT_NATRTER",
+          "message": "Native method execution error occurred. Required parameter is missing: path"
+        }
+      },
+      "id": "<UUID>",
+      "method": "filesystem.readFile"
+    }
+  },
+  "error_wrong_arg_type": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "error": {
+          "code": "NE_RT_NATRTER",
+          "message": "Native method execution error occurred. Required parameter is missing: "
+        }
+      },
+      "id": "<UUID>",
+      "method": "window.move"
+    }
+  },
+  "error_null_required_arg": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "error": {
+          "code": "NE_RT_NATRTER",
+          "message": "Native method execution error occurred. Required parameter is missing: path"
+        }
+      },
+      "id": "<UUID>",
+      "method": "filesystem.readFile"
+    }
+  },
+  "data_omitted_entirely": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": "x64",
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "computer.getArch"
+    }
+  },
+  "data_omitted_required_route": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "error": {
+          "code": "NE_RT_NATRTER",
+          "message": "Native method execution error occurred. Required parameter is missing: "
+        }
+      },
+      "id": "<UUID>",
+      "method": "server.unmount"
+    }
+  },
+  "data_is_array": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": "x64",
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "computer.getArch"
+    }
+  },
+  "custom_get_methods": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": [],
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "custom.getMethods"
+    }
+  },
+  "app_get_config": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": {
+          "applicationId": "org.neutralinopython.probe",
+          "cli": {
+            "binaryName": "neutralino",
+            "resourcesPath": "/resources/"
+          },
+          "commandAllowList": null,
+          "dataLocation": null,
+          "defaultMode": "window",
+          "documentRoot": "/resources/",
+          "enableExtensions": true,
+          "enableNativeAPI": true,
+          "enableServer": true,
+          "exportAuthInfo": true,
+          "extensions": [
+            {
+              "id": "org.neutralinopython.probe.backend"
+            }
+          ],
+          "filesystemScopes": null,
+          "globalVariables": null,
+          "logging": {
+            "enabled": true,
+            "writeToLogFile": false
+          },
+          "modes": {
+            "browser": {
+              "port": "<PORT>"
+            },
+            "chrome": {
+              "port": "<PORT>"
+            },
+            "cloud": {
+              "port": "<PORT>"
+            },
+            "window": {
+              "commandAllowList": null,
+              "dataLocation": null,
+              "documentRoot": null,
+              "enableExtensions": null,
+              "enableNativeAPI": null,
+              "enableServer": null,
+              "exportAuthInfo": null,
+              "extensions": null,
+              "filesystemScopes": null,
+              "globalVariables": null,
+              "height": 300,
+              "logging": null,
+              "nativeAllowList": null,
+              "nativeBlockList": null,
+              "port": "<PORT>",
+              "serverHeaders": null,
+              "storageLocation": null,
+              "systemEnvs": null,
+              "title": "probe",
+              "tokenSecurity": null,
+              "url": null,
+              "width": 400
+            }
+          },
+          "nativeAllowList": null,
+          "nativeBlockList": null,
+          "port": "<PORT>",
+          "serverHeaders": null,
+          "storageLocation": null,
+          "systemEnvs": null,
+          "tokenSecurity": "one-time",
+          "url": "/",
+          "version": "1.0.0"
+        },
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "app.getConfig"
+    }
+  },
+  "os_get_env_missing": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": "",
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "os.getEnv"
+    }
+  },
+  "storage_set_data_null_removes": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "error": {
+          "code": "NE_ST_STKEYRE",
+          "message": "Unable to remove storage key: k1"
+        }
+      },
+      "id": "<UUID>",
+      "method": "storage.setData"
+    }
+  },
+  "storage_set_then_get": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "storage.setData"
+    }
+  },
+  "storage_get_empty_string": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": "",
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "storage.getData"
+    }
+  },
+  "window_set_badge": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "window.setBadge"
+    }
+  },
+  "window_get_size": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": {
+          "height": 300,
+          "maxHeight": -1,
+          "maxWidth": -1,
+          "minHeight": -1,
+          "minWidth": -1,
+          "resizable": true,
+          "width": 400
+        },
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "window.getSize"
+    }
+  },
+  "os_get_envs_keys_only": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": {
+          "language": "en",
+          "locale": "en-US",
+          "region": "US"
+        },
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "os.getLocaleInfo"
+    }
+  },
+  "invalid_base64_write": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "filesystem.writeBinaryFile"
+    }
+  },
+  "error_dispatch_not_connected": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "error": {
+          "code": "NE_EX_EXTNOTC",
+          "message": "org.unknown is not connected yet"
+        }
+      },
+      "id": "<UUID>",
+      "method": "extensions.dispatch"
+    }
+  },
+  "watcher_create": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": 1,
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "filesystem.createWatcher"
+    }
+  },
+  "watcher_remove": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": 1,
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "filesystem.removeWatcher"
+    }
+  },
+  "opened_file_info": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": {
+          "eof": true,
+          "id": 0,
+          "lastRead": 0,
+          "pos": -1
+        },
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "filesystem.getOpenedFileInfo"
+    }
+  },
+  "spawn_process": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": {
+          "id": 0,
+          "pid": 3194030
+        },
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "os.spawnProcess"
+    }
+  },
+  "exec_command": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": {
+          "exitCode": 2,
+          "pid": 3194038,
+          "stdErr": "",
+          "stdOut": "hi\n"
+        },
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "os.execCommand"
+    }
+  },
+  "exec_command_envs_cwd": {
+    "frame": "text",
+    "message": {
+      "data": {
+        "returnValue": {
+          "exitCode": 0,
+          "pid": 3194040,
+          "stdErr": "",
+          "stdOut": "<APP_PATH>\nv\n"
+        },
+        "success": true
+      },
+      "id": "<UUID>",
+      "method": "os.execCommand"
+    }
+  }
+}

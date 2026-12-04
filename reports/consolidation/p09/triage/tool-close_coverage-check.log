@@ -1,0 +1,2 @@
+$ uv run python tools/close_coverage.py --check
+closed rows verified: 431, errors: 0

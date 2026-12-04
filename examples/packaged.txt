@@ -1,0 +1,13 @@
+# Examples shipped in the wheel: <path below examples/> [<export name>]
+# Copied into src/neutralino/_data/examples/ by tools/generate_docs.py;
+# `neutralino examples list` shows them, `neutralino examples export NAME DIR` copies one.
+workspace/settings settings
+file_manager file-manager
+crud crud
+workspace/system monitor
+editor editor
+workspace/dashboard dashboard
+hybrid hybrid
+react react
+long_task vanilla
+updater updater

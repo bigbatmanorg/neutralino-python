@@ -1,0 +1,18 @@
+shutdown: 1 handler(s) still running: ['first']
+A06 force scaffold symlink WriteReport(created=[], unchanged=[], conflicts={}, overwritten=['app.py'])
+outside contents: changed
+A06 no-force dangling symlink WriteReport(created=['dangling'], unchanged=[], conflicts={}, overwritten=[])
+external file created: True
+A06 build target accepts external file symlink PosixPath('app.py')
+A02 effective unsafe window overrides {'tokenSecurity': 'none', 'exportAuthInfo': False, 'dataLocation': 'system'}
+A02 null token policy None
+A04 remote URL accepted 'https://example.test'
+A11 invalid RPC limits RpcLimits(initial_credit=16, max_credit=64, max_chunk_bytes=262144, max_message_bytes=4194304, max_active_per_peer=-1, max_pending_calls=64, max_peers=64, call_timeout=inf, stream_idle_timeout=30.0, handshake_timeout=15.0, progress_per_second=10.0, replay_size=1024, replay_ttl=60.0, inbox=0, max_send_queue=0, max_json_depth=64)
+A11 invalid native timeout Limits(startup_timeout=15.0, request_timeout=inf, shutdown_grace=5.0, max_outstanding=256, max_message_bytes=8388608, event_queue=512, max_json_depth=64)
+A16 nonfinite native JSON NativeEvent(event='sample', data=nan)
+A14 discovered mutation persisted: {'type': 'object', 'properties': {'a': {'type': 'string'}}}
+A17 default app IDs: ['org.neutralinopython.app', 'org.neutralinopython.app']
+A13 queued work executed after shutdown: [True]
+A09 nonstring manifest accepted: {'applicationId': 'test.app', 'version': 123, 'resourcesURL': True}
+A09 mutation persisted: http://changed.test/bundle
+A08 cancellation native calls: ['app.getConfig', 'app.getConfig', 'filesystem.writeBinaryFile']

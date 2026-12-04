@@ -1,0 +1,39 @@
+prepare exit 0
+sync exit 0
+ok   inventory/author_inventory.py
+ok   inventory/check_inventory.py
+ok   generate_api.py
+ok   generate_explorer.py
+ok   generate_catalogue.py
+ok   generate_docs.py
+ok   sync_bridge.py
+ok   verify_provenance.py
+ok   freeze_coverage.py
+ok   close_coverage.py
+ok   generate_ui.py
+ok   emoji_data.py
+ok   build_assets.py
+ok   inventory/scan_upstream.py
+ok   inventory/author_contracts.py
+api inventory matches its author script
+{"native_routes": 127, "client_exports": 143, "entries": 144, "by_category": {"native": 125, "client-helper": 13, "browser-only": 6}, "by_status": {"wrapped": 138, "sdk-equivalent": 4, "js-only": 2}}
+generated API matches inventory
+explorer assets match inventory
+Explorer catalogue up to date
+docs, skills and examples up to date
+bridge copies OK (17 files)
+pmo: identical=2594, modified=7, original_copy_ok=2
+sdk: identical=221, modified=77, original_copy_ok=7
+forbidden=0 git_deps=0 protected_missing=0
+PASS original_copies_ok
+PASS no_forbidden_entries
+PASS no_git_dependencies
+PASS no_missing_sdk_src_or_tests
+coverage frozen: 449 rows {'compound-block': 82, 'excluded': 18, 'form-pattern': 10, 'frontend-behaviour': 67, 'integration-pattern': 28, 'native-example': 39, 'python-component': 186, 'reference-application': 10, 'theme': 9}
+upstream exports: 938 {'behaviour': 145, 'component': 188, 'excluded': 4, 'provider-or-internal': 379, 'subcomponent': 222}
+closed rows verified: 431, errors: 0
+generated UI contracts: 245 components (no changes)
+emoji data up to date
+renderer assets OK (193 files, build 1566efefe0d5, 140 bundled packages with allowed licences)
+upstream scan matches
+contracts match the upstream scan

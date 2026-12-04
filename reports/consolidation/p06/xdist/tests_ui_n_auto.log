@@ -1,0 +1,383 @@
+bringing up nodes...
+bringing up nodes...
+
+...F......................................................F............. [ 51%]
+...............................................................F...      [100%]
+=================================== FAILURES ===================================
+_______________ test_input_blocks_settings_choice_slider_actions _______________
+[gw7] linux -- Python 3.13.5 $REPO/.venv/bin/python
+
+sandbox = Sandbox(display=':5', home=PosixPath('/tmp/neu-sdk-test-home-y7x9kiey'), stub_dir=PosixPath('/tmp/neu-sdk-test-home-y7x9kiey/stubs'), stub_log=PosixPath('/tmp/neu-sdk-test-home-y7x9kiey/stub.log'))
+runtime_bin = PosixPath('/tmp/neu-sdk-test-home-y7x9kiey/bin/neutralino-linux_x64')
+
+    async def test_input_blocks_settings_choice_slider_actions(
+        sandbox: native.Sandbox, runtime_bin: Path
+    ) -> None:
+        app = make_app(sandbox, runtime_bin, "blocks inputs")
+        log: list[Any] = []
+    
+        def only_mail(text: str) -> str | None:
+            return None if "@" in text else "Needs an @"
+    
+        def provider(q: str) -> list[str]:
+            return [f"{q} one", f"{q} two"]
+    
+        with app.page("/"), ui.Stack(gap="sm"):
+            settings = blocks.SettingsPanel(
+                [
+                    blocks.SettingSpec("emails", "Emails", "Product news"),
+                    blocks.SettingSpec("beta", "Beta", kind="checkbox"),
+                    blocks.SettingSpec("theme", "Theme", kind="select", options=["light", "dark"]),
+                ],
+                title="Notifications",
+                on_change=rec(log, "settings"),
+            )
+            custom = blocks.SettingsPanel(
+                [blocks.SettingSpec("dark", "Dark", on_label="ON", off_label="OFF")],
+                variant="custom-switch",
+                on_change=rec(log, "custom"),
+            )
+            valid = blocks.InputBlock(
+                "validation", label="Mail", validator=only_mail, on_change=rec(log, "valid")
+            )
+            money = blocks.InputBlock("currency", label="Price", on_change=rec(log, "money"))
+            withbtn = blocks.InputBlock("with-button", placeholder="Ask", on_submit=rec(log, "ask"))
+            forgot = blocks.InputBlock(
+                "forgot-password", label="Password", on_forgot=rec(log, "forgot")
+            )
+            strong = blocks.InputBlock("password-strength", label="New password")
+            auto = blocks.InputBlock("autocomplete-loading", label="Search", provider=provider)
+            floating = blocks.InputBlock("floating-label", label="Email")
+            cards = blocks.ChoiceCard(
+                "checkbox",
+                [blocks.ChoiceOption("a", "Alpha", "First"), blocks.ChoiceOption("b", "Beta")],
+                on_change=rec(log, "cards"),
+            )
+            pills = blocks.ChoiceCard(
+                "segmented",
+                [blocks.ChoiceOption("d", "Day", badge="new"), blocks.ChoiceOption("w", "Week")],
+                selected=["d"],
+                on_change=rec(log, "pills"),
+            )
+            hover = blocks.LabeledSlider("hover", value=40, step=5, on_change=rec(log, "slider"))
+            linked = blocks.LabeledSlider(
+                "input", value=30, label="Speed", on_change=rec(log, "linked")
+            )
+            scheme = blocks.ActionButton("color-scheme-toggle", on_change=rec(log, "scheme"))
+            copy = blocks.ActionButton("copy", value="secret-token", on_copy=rec(log, "copy"))
+            prog = blocks.ActionButton(
+                "progress", label="Export", on_run=rec(log, "run"), on_cancel=rec(log, "cancel")
+            )
+            social = blocks.ActionButton("social", providers=["google"], on_provider=rec(log, "prov"))
+        s = await mount(app)
+        try:
+            # SettingsPanel: page toggles reach Python as one typed snapshot; Python set -> page
+            sw = settings.input("emails")
+            await drive(s, "click", id=sw.id)
+            await until(lambda: settings.values["emails"] is True)
+>           ev = next(e[1] for e in log if e[0] == "settings")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           StopIteration
+
+tests/ui/test_blocks_layout_native.py:368: StopIteration
+
+The above exception was the direct cause of the following exception:
+
+self = <Coroutine test_input_blocks_settings_choice_slider_actions>
+
+    def runtest(self) -> None:
+        runner_fixture_id = f"_{self._loop_scope}_scoped_runner"
+        runner = self._request.getfixturevalue(runner_fixture_id)
+        context = contextvars.copy_context()
+        synchronized_obj = _synchronize_coroutine(
+            getattr(*self._synchronization_target_attr), runner, context
+        )
+        with MonkeyPatch.context() as c:
+            c.setattr(*self._synchronization_target_attr, synchronized_obj)
+>           super().runtest()
+
+.venv/lib/python3.13/site-packages/pytest_asyncio/plugin.py:576: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.13/site-packages/pytest_asyncio/plugin.py:915: in inner
+    runner.run(coro, context=context)
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_UnixSelectorEventLoop running=False closed=False debug=False>
+future = <Task finished name='Task-1' coro=<test_input_blocks_settings_choice_slider_actions() done, defined at ~/proj.../neutralino-python/tests/ui/test_blocks_layout_native.py:303> exception=RuntimeError('coroutine raised StopIteration')>
+
+    def run_until_complete(self, future):
+        """Run until the Future is done.
+    
+        If the argument is a coroutine, it is wrapped in a Task.
+    
+        WARNING: It would be disastrous to call run_until_complete()
+        with the same coroutine twice -- it would wrap it in two
+        different Tasks and that can't be good.
+    
+        Return the Future's result, or raise its exception.
+        """
+        self._check_closed()
+        self._check_running()
+    
+        new_task = not futures.isfuture(future)
+        future = tasks.ensure_future(future, loop=self)
+        if new_task:
+            # An exception is raised if the future didn't complete, so there
+            # is no need to log the "destroy pending task" message
+            future._log_destroy_pending = False
+    
+        future.add_done_callback(_run_until_complete_cb)
+        try:
+            self.run_forever()
+        except:
+            if new_task and future.done() and not future.cancelled():
+                # The coroutine raised a BaseException. Consume the exception
+                # to not log a warning, the caller doesn't have access to the
+                # local task.
+                future.exception()
+            raise
+        finally:
+            future.remove_done_callback(_run_until_complete_cb)
+        if not future.done():
+            raise RuntimeError('Event loop stopped before Future completed.')
+    
+>       return future.result()
+               ^^^^^^^^^^^^^^^
+E       RuntimeError: coroutine raised StopIteration
+
+/usr/lib/python3.13/asyncio/base_events.py:725: RuntimeError
+______________________________ test_choice_inputs ______________________________
+[gw11] linux -- Python 3.13.5 $REPO/.venv/bin/python
+
+sandbox = Sandbox(display=':15', home=PosixPath('/tmp/neu-sdk-test-home-qcptu_kq'), stub_dir=PosixPath('/tmp/neu-sdk-test-home-qcptu_kq/stubs'), stub_log=PosixPath('/tmp/neu-sdk-test-home-qcptu_kq/stub.log'))
+runtime_bin = PosixPath('/tmp/neu-sdk-test-home-qcptu_kq/bin/neutralino-linux_x64')
+
+    async def test_choice_inputs(sandbox: native.Sandbox, runtime_bin: Path) -> None:
+        app = make_app(sandbox, runtime_bin, "choice inputs")
+        log: list[Any] = []
+        with app.page("/"), ui.Stack(gap="xs"):
+            sel = ui.Select(
+                label="Kind",
+                data=[
+                    {"value": "a", "label": "Alpha", "group": "Greek"},
+                    {"value": "b", "label": "Beta", "group": "Greek"},
+                    {"value": "x", "label": "Xray", "group": "NATO"},
+                ],
+                value=None,
+                searchable=True,
+                client_filter=False,
+            )
+            sel.on("search", lambda ev: log.append(("search", ev.payload["value"])))
+            multi = ui.MultiSelect(label="Tags", data=["red", "green", "blue"], value=[])
+            tags = ui.TagsInput(label="Free tags", value=[], data=["urgent"])
+            combo = ui.Combobox(
+                label="Owner",
+                data=[{"value": "ada", "label": "Ada"}, {"value": "bob", "label": "Bob"}],
+                value=None,
+                searchable=True,
+                creatable=True,
+            )
+            pills = ui.PillsInput(label="To", value=["a@x.io"])
+            cb = ui.Checkbox(label="Agree", checked=False)
+            with ui.CheckboxGroup(label="Fruits", value=["a"]) as cg:
+                ui.Checkbox(value="a", label="Apple")
+                ui.Checkbox(value="b", label="Banana")
+                ui.Checkbox(value="c", label="Cherry")
+            with ui.RadioGroup(label="Size", value="s") as rg:
+                ui.Radio(value="s", label="Small")
+                ui.Radio(value="m", label="Medium")
+                ui.Radio(value="l", label="Large")
+            sw = ui.Switch(label="Dark", checked=False)
+            with ui.SwitchGroup(label="Alerts", value=[]) as sg:
+                ui.Switch(value="mail", label="Mail")
+                ui.Switch(value="sms", label="SMS")
+            with ui.ChipGroup(multiple=True, value=["a"]) as chg:
+                ui.Chip("A", value="a")
+                ui.Chip("B", value="b")
+            chip = ui.Chip("Solo", checked=False)
+            seg = ui.SegmentedControl(data=["Day", "Week", "Month"], value="Day")
+            tog = ui.Toggle("Bold", active=False)
+            ttog = ui.ToolbarToggle("Italic", active=False)
+            card = ui.CheckboxCard(checked=False, with_border=True, children=[ui.Text("Card")])
+            casc = ui.Cascader(
+                label="Place",
+                data=[
+                    {
+                        "value": "de",
+                        "label": "Germany",
+                        "children": [{"value": "ber", "label": "Berlin"}],
+                    }
+                ],
+                value=None,
+            )
+            tree = ui.TreeSelect(
+                label="Files",
+                mode="checkbox",
+                value=[],
+                default_expand_all=True,
+                data=[
+                    {
+                        "value": "src",
+                        "label": "src",
+                        "children": [
+                            {"value": "a.py", "label": "a.py"},
+                            {"value": "b.py", "label": "b.py"},
+                        ],
+                    }
+                ],
+            )
+            for n, c in [
+                ("sel", sel), ("multi", multi), ("tags", tags), ("combo", combo), ("pills", pills),
+                ("cb", cb), ("cg", cg), ("rg", rg), ("sw", sw), ("sg", sg), ("chg", chg),
+                ("chip", chip), ("seg", seg), ("tog", tog), ("ttog", ttog), ("card", card),
+                ("casc", casc), ("tree", tree),
+            ]:  # fmt: skip
+                watch(log, n, c)
+            combo.on("create", lambda ev: log.append(("create", ev.payload["value"])))
+>       s = await mount(app)
+            ^^^^^^^^^^^^^^^^
+
+tests/ui/test_inputs_native.py:283: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/ui/test_inputs_native.py:36: in mount
+    await app.start()
+src/neutralino/ui/_app.py:975: in start
+    await self.native.start()
+src/neutralino/application.py:501: in start
+    raise self._bundle_hint(e) from e
+src/neutralino/application.py:491: in start
+    client = await AsyncClient.connect(
+src/neutralino/client.py:172: in connect
+    await transport.open()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Transport(extension_id='org.neutralinopython.e217724d3817', port=43051, state=FAILED, generation=1)
+verify_ready = True
+
+    async def open(self, *, verify_ready: bool = True) -> None:
+        """Connect and (by default) verify readiness with ``extensions.getStats``.
+    
+        Each call owns its generation and its socket: an open superseded by
+        close() or by a newer open() closes its own socket and raises
+        :class:`ConnectionLostError`; it never touches the newer session.
+        """
+        if self._state not in (SessionState.NEW, SessionState.CLOSED, SessionState.FAILED):
+            raise NotReadyError(f"cannot open a session in state {self._state.value}")
+        self._generation += 1
+        generation = self._generation
+        attempt = self._opening = _OpenAttempt()
+        self._closed_event = asyncio.Event()
+        self._close_cause = None
+        self._close_requested = False
+        self._set_state(SessionState.CONNECTING)
+        deadline = asyncio.get_running_loop().time() + self.limits.startup_timeout
+        try:
+            # The URL carries the connect token: it is built inside _connector,
+            # whose frame has returned before anything here can raise.
+            ws = await asyncio.wait_for(self._connector(), timeout=self.limits.startup_timeout)
+        except InvalidStatus as e:
+            self._fail_open(generation, attempt)
+>           raise ConnectionLostError(
+                f"runtime rejected the connection (HTTP {e.response.status_code}): wrong "
+                "connect token, extension id not configured, or non-local host"
+            ) from None
+E           neutralino.errors.ConnectionLostError: runtime rejected the connection (HTTP 400): wrong connect token, extension id not configured, or non-local host
+
+src/neutralino/transport.py:229: ConnectionLostError
+__________________ test_provider_sends_only_the_visible_range __________________
+[gw14] linux -- Python 3.13.5 $REPO/.venv/bin/python
+
+sandbox = Sandbox(display=':3', home=PosixPath('/tmp/neu-sdk-test-home-k4pt8z0d'), stub_dir=PosixPath('/tmp/neu-sdk-test-home-k4pt8z0d/stubs'), stub_log=PosixPath('/tmp/neu-sdk-test-home-k4pt8z0d/stub.log'))
+runtime_bin = PosixPath('/tmp/neu-sdk-test-home-k4pt8z0d/bin/neutralino-linux_x64')
+
+    async def test_provider_sends_only_the_visible_range(
+        sandbox: native.Sandbox, runtime_bin: Path
+    ) -> None:
+        app = make_app(sandbox, runtime_bin, "schedule provider")
+        # a year of events, one every 5 hours: far more than any view shows
+        every = [
+            ui.ScheduleEvent(
+                id=i,
+                title=f"E{i}",
+                start=T(2026, 1, 1) + dt.timedelta(hours=5 * i),
+                end=T(2026, 1, 1) + dt.timedelta(hours=5 * i, minutes=45),
+            )
+            for i in range(1752)
+        ]
+        calls: list[tuple[dt.date, dt.date]] = []
+        ranges: list[ui.ScheduleRangeEvent] = []
+    
+        def provider(start: dt.date, end: dt.date) -> list[ui.ScheduleEvent]:
+            calls.append((start, end))
+            return [e for e in every if e.overlaps(start, end)]
+    
+        with app.page("/"):
+            sched = ui.Scheduler(
+                date=D(2026, 5, 6),
+                view="week",
+                first_day_of_week=1,
+                on_range_change=ranges.append,
+            )
+            sched.set_provider(provider)
+        assert calls == [(D(2026, 5, 4), D(2026, 5, 10))]
+        s = await mount(app, sched)
+        try:
+            want = [e for e in every if e.overlaps(D(2026, 5, 4), D(2026, 5, 10))]
+            assert 30 < len(want) < 40
+            assert await drive(s, "dates_storeEvents", id=sched.id) == len(want)
+            assert [e.id for e in sched.schedule_events] == [e.id for e in want]
+            shown = {e["id"] for e in await events_in_page(s, sched)}
+            assert shown == {str(e.id) for e in want}
+    
+            # next week: typed range event, the provider is asked for the new range only
+            await drive(s, "dates_click", id=sched.id, selector="button[aria-label=Next]")
+            await until(lambda: len(ranges) == 1 and len(calls) == 2)
+            r = ranges[0]
+            assert isinstance(r, ui.ScheduleRangeEvent)
+            assert (r.date, r.view, r.start, r.end) == (
+                D(2026, 5, 11),  # the page moves to the start of the next week
+                "week",
+                D(2026, 5, 11),
+                D(2026, 5, 17),
+            )
+            assert calls[-1] == (D(2026, 5, 11), D(2026, 5, 17))
+            want = [e for e in every if e.overlaps(D(2026, 5, 11), D(2026, 5, 17))]
+            await until(page_has(s, sched, id=str(want[0].id)))
+            assert await drive(s, "dates_storeEvents", id=sched.id) == len(want)
+            assert sched.date == D(2026, 5, 11)
+    
+            # month view: the range is the weeks covering May, as the page draws them
+            await drive(
+                s, "dates_click", id=sched.id, selector="button[aria-label='Switch to month view']"
+            )
+>           await until(lambda: len(ranges) == 2 and len(calls) == 3)
+
+tests/ui/test_schedule_native.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fn = <function test_provider_sends_only_the_visible_range.<locals>.<lambda> at 0x7fb4bfd767a0>
+timeout = 10.0, interval = 0.02
+
+    async def until(fn: Any, timeout: float = 10.0, interval: float = 0.02) -> Any:
+        deadline = asyncio.get_running_loop().time() + timeout
+        while True:
+            v = fn()
+            if asyncio.iscoroutine(v):
+                v = await v
+            if v:
+                return v
+            if asyncio.get_running_loop().time() > deadline:
+>               raise TimeoutError("condition not met")
+E               TimeoutError: condition not met
+
+tests/ui/support.py:45: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/ui/test_blocks_layout_native.py::test_input_blocks_settings_choice_slider_actions
+FAILED tests/ui/test_inputs_native.py::test_choice_inputs - neutralino.errors...
+FAILED tests/ui/test_schedule_native.py::test_provider_sends_only_the_visible_range
+3 failed, 136 passed in 60.10s (0:01:00)
+nice -n 10 uv run pytest -q -p no:cacheprovider -n auto tests/ui >  2>&1  182.86s user 30.70s system 352% cpu 1:00.65 total
+exit=1

@@ -1,0 +1,3024 @@
+[
+ {
+  "args": [
+   {
+    "name": "event",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "data",
+    "required": false,
+    "type": "JSON"
+   }
+  ],
+  "id": "app.broadcast",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "app.broadcast",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "code",
+    "required": false,
+    "type": "int"
+   }
+  ],
+  "id": "app.exit",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "app.exit",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "app.getConfig",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "app.get_config",
+  "returns": "JSONObject",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "app.getProcessId",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "app.get_process_id",
+  "returns": "int",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "app.killProcess",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "app.kill_process",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "read_all",
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "id": "app.readProcessInput",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "app.read_process_input",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "args",
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "id": "app.restartProcess",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "app.restart_process",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "data",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "app.writeProcessError",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "app.write_process_error",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "data",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "app.writeProcessOutput",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "app.write_process_output",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "clipboard.clear",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "clipboard.clear",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "clipboard.getFormat",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "clipboard.get_format",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "clipboard.readHTML",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "clipboard.read_html",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "format",
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "id": "clipboard.readImage",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "clipboard.read_image",
+  "returns": "ClipboardImage | None",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "clipboard.readText",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "clipboard.read_text",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "data",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "clipboard.writeHTML",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "clipboard.write_html",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "image",
+    "required": true,
+    "type": "ClipboardImageInput"
+   }
+  ],
+  "id": "clipboard.writeImage",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "clipboard.write_image",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "data",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "clipboard.writeText",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "clipboard.write_text",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "computer.getArch",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "computer.get_arch",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "computer.getCPUInfo",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "computer.get_cpu_info",
+  "returns": "CPUInfo",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "computer.getDisks",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "computer.get_disks",
+  "returns": "list[Disk]",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "computer.getDisplays",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "computer.get_displays",
+  "returns": "list[Display]",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "computer.getGPUs",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "computer.get_gpus",
+  "returns": "list[GPUInfo]",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "computer.getHostname",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "computer.get_hostname",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "computer.getKernelInfo",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "computer.get_kernel_info",
+  "returns": "KernelInfo",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "computer.getMachineId",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "computer.get_machine_id",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "computer.getMemoryInfo",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "computer.get_memory_info",
+  "returns": "MemoryInfo",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "computer.getMousePosition",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "computer.get_mouse_position",
+  "returns": "MousePosition",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "computer.getNetworkInterfaces",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "computer.get_network_interfaces",
+  "returns": "dict[str, list[NetworkInterface]]",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "computer.getOSInfo",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "computer.get_os_info",
+  "returns": "OSInfo",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "key",
+    "required": true,
+    "type": "int"
+   },
+   {
+    "name": "state",
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "id": "computer.sendKey",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "computer.send_key",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "grabbing",
+    "required": true,
+    "type": "bool"
+   }
+  ],
+  "id": "computer.setMouseGrabbing",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "computer.set_mouse_grabbing",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "x",
+    "required": true,
+    "type": "int"
+   },
+   {
+    "name": "y",
+    "required": true,
+    "type": "int"
+   }
+  ],
+  "id": "computer.setMousePosition",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "computer.set_mouse_position",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "custom.getMethods",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "custom.get_methods",
+  "returns": "list[str]",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "message",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "type",
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "id": "debug.log",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "debug.log",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "event",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "data",
+    "required": false,
+    "type": "JSON"
+   }
+  ],
+  "id": "events.broadcast",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "events.broadcast",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "events.dispatch",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "events.dispatch",
+  "returns": "void",
+  "status": "sdk-equivalent"
+ },
+ {
+  "args": [],
+  "id": "events.off",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "events.off",
+  "returns": "void",
+  "status": "sdk-equivalent"
+ },
+ {
+  "args": [],
+  "id": "events.on",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "events.on",
+  "returns": "void",
+  "status": "sdk-equivalent"
+ },
+ {
+  "args": [
+   {
+    "name": "event",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "data",
+    "required": false,
+    "type": "JSON"
+   }
+  ],
+  "id": "extensions.broadcast",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "extensions.broadcast",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "extension_id",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "event",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "data",
+    "required": false,
+    "type": "JSON"
+   }
+  ],
+  "id": "extensions.dispatch",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "extensions.dispatch",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "extensions.getStats",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "extensions.get_stats",
+  "returns": "ExtensionStats",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   },
+   {
+    "name": "mode",
+    "required": false,
+    "type": "int"
+   }
+  ],
+  "id": "filesystem.access",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.access",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   },
+   {
+    "name": "data",
+    "required": true,
+    "type": "bytes"
+   }
+  ],
+  "id": "filesystem.appendBinaryFile",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.append_binary_file",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   },
+   {
+    "name": "data",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "filesystem.appendFile",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.append_file",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   },
+   {
+    "name": "mode",
+    "required": true,
+    "type": "int"
+   }
+  ],
+  "id": "filesystem.chmod",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.chmod",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   },
+   {
+    "name": "uid",
+    "required": true,
+    "type": "int"
+   },
+   {
+    "name": "gid",
+    "required": true,
+    "type": "int"
+   }
+  ],
+  "id": "filesystem.chown",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.chown",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "source",
+    "required": true,
+    "type": "path"
+   },
+   {
+    "name": "destination",
+    "required": true,
+    "type": "path"
+   },
+   {
+    "name": "recursive",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "overwrite",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "skip",
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "id": "filesystem.copy",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.copy",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "id": "filesystem.createDirectory",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.create_directory",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "id": "filesystem.createWatcher",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.create_watcher",
+  "returns": "int",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "id": "filesystem.getAbsolutePath",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.get_absolute_path",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "paths",
+    "required": true,
+    "type": "list[str]"
+   }
+  ],
+  "id": "filesystem.getJoinedPath",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.get_joined_path",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "id": "filesystem.getNormalizedPath",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.get_normalized_path",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "file_id",
+    "required": true,
+    "type": "int"
+   }
+  ],
+  "id": "filesystem.getOpenedFileInfo",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.get_opened_file_info",
+  "returns": "OpenedFileInfo",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "filesystem.getOpenedFiles",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.get_opened_files",
+  "returns": "list[int]",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "id": "filesystem.getPathParts",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.get_path_parts",
+  "returns": "PathParts",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "id": "filesystem.getPermissions",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.get_permissions",
+  "returns": "Permissions",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   },
+   {
+    "name": "base",
+    "required": false,
+    "type": "path"
+   }
+  ],
+  "id": "filesystem.getRelativePath",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.get_relative_path",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "id": "filesystem.getStats",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.get_stats",
+  "returns": "Stats",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "id": "filesystem.getUnnormalizedPath",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.get_unnormalized_path",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "filesystem.getWatchers",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.get_watchers",
+  "returns": "list[Watcher]",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "source",
+    "required": true,
+    "type": "path"
+   },
+   {
+    "name": "destination",
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "id": "filesystem.move",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.move",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "id": "filesystem.openFile",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.open_file",
+  "returns": "int",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   },
+   {
+    "name": "pos",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "size",
+    "required": false,
+    "type": "int"
+   }
+  ],
+  "id": "filesystem.readBinaryFile",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.read_binary_file",
+  "returns": "bytes",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   },
+   {
+    "name": "recursive",
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "id": "filesystem.readDirectory",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.read_directory",
+  "returns": "list[DirectoryEntry]",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   },
+   {
+    "name": "pos",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "size",
+    "required": false,
+    "type": "int"
+   }
+  ],
+  "id": "filesystem.readFile",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.read_file",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "id": "filesystem.remove",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.remove",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "watcher_id",
+    "required": true,
+    "type": "int"
+   }
+  ],
+  "id": "filesystem.removeWatcher",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.remove_watcher",
+  "returns": "int",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   },
+   {
+    "name": "permissions",
+    "required": true,
+    "type": "PermissionsInput"
+   },
+   {
+    "name": "mode",
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "id": "filesystem.setPermissions",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.set_permissions",
+  "returns": "int",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "file_id",
+    "required": true,
+    "type": "int"
+   },
+   {
+    "name": "event",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "data",
+    "required": false,
+    "type": "JSON"
+   }
+  ],
+  "id": "filesystem.updateOpenedFile",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.update_opened_file",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   },
+   {
+    "name": "data",
+    "required": true,
+    "type": "bytes"
+   }
+  ],
+  "id": "filesystem.writeBinaryFile",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.write_binary_file",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   },
+   {
+    "name": "data",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "filesystem.writeFile",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "filesystem.write_file",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "init",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "init.None",
+  "returns": "void",
+  "status": "sdk-equivalent"
+ },
+ {
+  "args": [
+   {
+    "name": "url",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "timeout_ms",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "params",
+    "required": false,
+    "type": "dict[str, str]"
+   },
+   {
+    "name": "headers",
+    "required": false,
+    "type": "dict[str, str]"
+   },
+   {
+    "name": "auth",
+    "required": false,
+    "type": "NetAuth"
+   },
+   {
+    "name": "body",
+    "required": false,
+    "type": "str"
+   },
+   {
+    "name": "allow_redirects",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "encode_path",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "keep_alive",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "content_type",
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "id": "net.delete",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "net.delete",
+  "returns": "NetResponse",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "url",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "timeout_ms",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "params",
+    "required": false,
+    "type": "dict[str, str]"
+   },
+   {
+    "name": "headers",
+    "required": false,
+    "type": "dict[str, str]"
+   },
+   {
+    "name": "auth",
+    "required": false,
+    "type": "NetAuth"
+   },
+   {
+    "name": "body",
+    "required": false,
+    "type": "str"
+   },
+   {
+    "name": "allow_redirects",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "encode_path",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "keep_alive",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "content_type",
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "id": "net.get",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "net.get",
+  "returns": "NetResponse",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "url",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "timeout_ms",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "params",
+    "required": false,
+    "type": "dict[str, str]"
+   },
+   {
+    "name": "headers",
+    "required": false,
+    "type": "dict[str, str]"
+   },
+   {
+    "name": "auth",
+    "required": false,
+    "type": "NetAuth"
+   },
+   {
+    "name": "body",
+    "required": false,
+    "type": "str"
+   },
+   {
+    "name": "allow_redirects",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "encode_path",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "keep_alive",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "content_type",
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "id": "net.head",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "net.head",
+  "returns": "NetResponse",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "url",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "timeout_ms",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "params",
+    "required": false,
+    "type": "dict[str, str]"
+   },
+   {
+    "name": "headers",
+    "required": false,
+    "type": "dict[str, str]"
+   },
+   {
+    "name": "auth",
+    "required": false,
+    "type": "NetAuth"
+   },
+   {
+    "name": "body",
+    "required": false,
+    "type": "str"
+   },
+   {
+    "name": "allow_redirects",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "encode_path",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "keep_alive",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "content_type",
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "id": "net.options",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "net.options",
+  "returns": "NetResponse",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "url",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "timeout_ms",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "params",
+    "required": false,
+    "type": "dict[str, str]"
+   },
+   {
+    "name": "headers",
+    "required": false,
+    "type": "dict[str, str]"
+   },
+   {
+    "name": "auth",
+    "required": false,
+    "type": "NetAuth"
+   },
+   {
+    "name": "body",
+    "required": false,
+    "type": "str"
+   },
+   {
+    "name": "allow_redirects",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "encode_path",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "keep_alive",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "content_type",
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "id": "net.patch",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "net.patch",
+  "returns": "NetResponse",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "url",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "timeout_ms",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "params",
+    "required": false,
+    "type": "dict[str, str]"
+   },
+   {
+    "name": "headers",
+    "required": false,
+    "type": "dict[str, str]"
+   },
+   {
+    "name": "auth",
+    "required": false,
+    "type": "NetAuth"
+   },
+   {
+    "name": "body",
+    "required": false,
+    "type": "str"
+   },
+   {
+    "name": "allow_redirects",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "encode_path",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "keep_alive",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "content_type",
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "id": "net.post",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "net.post",
+  "returns": "NetResponse",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "url",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "timeout_ms",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "params",
+    "required": false,
+    "type": "dict[str, str]"
+   },
+   {
+    "name": "headers",
+    "required": false,
+    "type": "dict[str, str]"
+   },
+   {
+    "name": "auth",
+    "required": false,
+    "type": "NetAuth"
+   },
+   {
+    "name": "body",
+    "required": false,
+    "type": "str"
+   },
+   {
+    "name": "allow_redirects",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "encode_path",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "keep_alive",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "content_type",
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "id": "net.put",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "net.put",
+  "returns": "NetResponse",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "url",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "method",
+    "required": false,
+    "type": "str"
+   },
+   {
+    "name": "timeout_ms",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "params",
+    "required": false,
+    "type": "dict[str, str]"
+   },
+   {
+    "name": "headers",
+    "required": false,
+    "type": "dict[str, str]"
+   },
+   {
+    "name": "auth",
+    "required": false,
+    "type": "NetAuth"
+   },
+   {
+    "name": "body",
+    "required": false,
+    "type": "str"
+   },
+   {
+    "name": "allow_redirects",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "encode_path",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "keep_alive",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "content_type",
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "id": "net.request",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "net.request",
+  "returns": "NetResponse",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "command",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "stdin",
+    "required": false,
+    "type": "str"
+   },
+   {
+    "name": "background",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "cwd",
+    "required": false,
+    "type": "path"
+   },
+   {
+    "name": "envs",
+    "required": false,
+    "type": "dict[str, str]"
+   }
+  ],
+  "id": "os.execCommand",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.exec_command",
+  "returns": "ExecCommandResult",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "key",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "os.getEnv",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.get_env",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "os.getEnvs",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.get_envs",
+  "returns": "dict[str, str]",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "os.getLocaleInfo",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.get_locale_info",
+  "returns": "LocaleInfo",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "name",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "os.getPath",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.get_path",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "os.getSpawnedProcesses",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.get_spawned_processes",
+  "returns": "list[SpawnedProcess]",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "url",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "os.open",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.open",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "key",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "value",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "os.setEnv",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.set_env",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "icon",
+    "required": false,
+    "type": "str"
+   },
+   {
+    "name": "menu_items",
+    "required": false,
+    "type": "list[TrayMenuItem]"
+   },
+   {
+    "name": "use_template_icon",
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "id": "os.setTray",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.set_tray",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "title",
+    "required": false,
+    "type": "str"
+   },
+   {
+    "name": "default_path",
+    "required": false,
+    "type": "path"
+   }
+  ],
+  "id": "os.showFolderDialog",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.show_folder_dialog",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "title",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "content",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "choice",
+    "required": false,
+    "type": "str"
+   },
+   {
+    "name": "icon",
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "id": "os.showMessageBox",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.show_message_box",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "title",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "content",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "icon",
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "id": "os.showNotification",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.show_notification",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "title",
+    "required": false,
+    "type": "str"
+   },
+   {
+    "name": "multi_selections",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "filters",
+    "required": false,
+    "type": "list[FileFilter]"
+   },
+   {
+    "name": "default_path",
+    "required": false,
+    "type": "path"
+   }
+  ],
+  "id": "os.showOpenDialog",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.show_open_dialog",
+  "returns": "list[str]",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "title",
+    "required": false,
+    "type": "str"
+   },
+   {
+    "name": "force_overwrite",
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "name": "filters",
+    "required": false,
+    "type": "list[FileFilter]"
+   },
+   {
+    "name": "default_path",
+    "required": false,
+    "type": "path"
+   }
+  ],
+  "id": "os.showSaveDialog",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.show_save_dialog",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "command",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "cwd",
+    "required": false,
+    "type": "path"
+   },
+   {
+    "name": "envs",
+    "required": false,
+    "type": "dict[str, str]"
+   }
+  ],
+  "id": "os.spawnProcess",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.spawn_process",
+  "returns": "SpawnedProcess",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "id": "os.trashItem",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.trash_item",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "process_id",
+    "required": true,
+    "type": "int"
+   },
+   {
+    "name": "event",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "data",
+    "required": false,
+    "type": "JSON"
+   }
+  ],
+  "id": "os.updateSpawnedProcess",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "os.update_spawned_process",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "destination",
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "id": "resources.extractDirectory",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "resources.extract_directory",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "destination",
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "id": "resources.extractFile",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "resources.extract_file",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "resources.getFiles",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "resources.get_files",
+  "returns": "list[str]",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "resources.getStats",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "resources.get_stats",
+  "returns": "ResourceStats",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "resources.readBinaryFile",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "resources.read_binary_file",
+  "returns": "bytes",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "resources.readFile",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "resources.read_file",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "server.getMounts",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "server.get_mounts",
+  "returns": "dict[str, str]",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "target",
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "id": "server.mount",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "server.mount",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "server.unmount",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "server.unmount",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "storage.clear",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "storage.clear",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "key",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "storage.getData",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "storage.get_data",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "storage.getKeys",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "storage.get_keys",
+  "returns": "list[str]",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "key",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "storage.removeData",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "storage.remove_data",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "key",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "data",
+    "required": true,
+    "type": "str | None"
+   }
+  ],
+  "id": "storage.setData",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "storage.set_data",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "url",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "updater.checkForUpdates",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "updater.check_for_updates",
+  "returns": "UpdateManifest",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "updater.install",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "updater.install",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "screen_x",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "screen_y",
+    "required": false,
+    "type": "int"
+   }
+  ],
+  "id": "window.beginDrag",
+  "modes": [
+   "window"
+  ],
+  "python": "window.begin_drag",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.center",
+  "modes": [
+   "window"
+  ],
+  "python": "window.center",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "url",
+    "required": true,
+    "type": "str"
+   },
+   {
+    "name": "options",
+    "required": false,
+    "type": "WindowCreateOptions"
+   }
+  ],
+  "id": "window.create",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "window.create",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.exitFullScreen",
+  "modes": [
+   "window"
+  ],
+  "python": "window.exit_full_screen",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.focus",
+  "modes": [
+   "window"
+  ],
+  "python": "window.focus",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.getPosition",
+  "modes": [
+   "window"
+  ],
+  "python": "window.get_position",
+  "returns": "WindowPosition",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.getSize",
+  "modes": [
+   "window"
+  ],
+  "python": "window.get_size",
+  "returns": "WindowSize",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.getTitle",
+  "modes": [
+   "window"
+  ],
+  "python": "window.get_title",
+  "returns": "str",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.hide",
+  "modes": [
+   "window"
+  ],
+  "python": "window.hide",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.isFullScreen",
+  "modes": [
+   "window"
+  ],
+  "python": "window.is_full_screen",
+  "returns": "bool",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.isMaximized",
+  "modes": [
+   "window"
+  ],
+  "python": "window.is_maximized",
+  "returns": "bool",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.isMinimized",
+  "modes": [
+   "window"
+  ],
+  "python": "window.is_minimized",
+  "returns": "bool",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.isVisible",
+  "modes": [
+   "window"
+  ],
+  "python": "window.is_visible",
+  "returns": "bool",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.maximize",
+  "modes": [
+   "window"
+  ],
+  "python": "window.maximize",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.minimize",
+  "modes": [
+   "window"
+  ],
+  "python": "window.minimize",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "x",
+    "required": true,
+    "type": "int"
+   },
+   {
+    "name": "y",
+    "required": true,
+    "type": "int"
+   }
+  ],
+  "id": "window.move",
+  "modes": [
+   "window"
+  ],
+  "python": "window.move",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.print",
+  "modes": [
+   "window"
+  ],
+  "python": "window.print",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "on_top",
+    "required": true,
+    "type": "bool"
+   }
+  ],
+  "id": "window.setAlwaysOnTop",
+  "modes": [
+   "window"
+  ],
+  "python": "window.set_always_on_top",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "count",
+    "required": true,
+    "type": "int"
+   }
+  ],
+  "id": "window.setBadge",
+  "modes": [
+   "window"
+  ],
+  "python": "window.set_badge",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "borderless",
+    "required": true,
+    "type": "bool"
+   }
+  ],
+  "id": "window.setBorderless",
+  "modes": [
+   "window"
+  ],
+  "python": "window.set_borderless",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.setDraggableRegion",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "window.None",
+  "returns": "void",
+  "status": "js-only"
+ },
+ {
+  "args": [],
+  "id": "window.setFullScreen",
+  "modes": [
+   "window"
+  ],
+  "python": "window.set_full_screen",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "icon",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "window.setIcon",
+  "modes": [
+   "window"
+  ],
+  "python": "window.set_icon",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "menu",
+    "required": true,
+    "type": "list[WindowMenuItem]"
+   }
+  ],
+  "id": "window.setMainMenu",
+  "modes": [
+   "window"
+  ],
+  "python": "window.set_main_menu",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "width",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "height",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "min_width",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "min_height",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "max_width",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "max_height",
+    "required": false,
+    "type": "int"
+   },
+   {
+    "name": "resizable",
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "id": "window.setSize",
+  "modes": [
+   "window"
+  ],
+  "python": "window.set_size",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "title",
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "id": "window.setTitle",
+  "modes": [
+   "window"
+  ],
+  "python": "window.set_title",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.show",
+  "modes": [
+   "window"
+  ],
+  "python": "window.show",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [
+   {
+    "name": "path",
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "id": "window.snapshot",
+  "modes": [
+   "window"
+  ],
+  "python": "window.snapshot",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.unmaximize",
+  "modes": [
+   "window"
+  ],
+  "python": "window.unmaximize",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.unminimize",
+  "modes": [
+   "window"
+  ],
+  "python": "window.unminimize",
+  "returns": "void",
+  "status": "wrapped"
+ },
+ {
+  "args": [],
+  "id": "window.unsetDraggableRegion",
+  "modes": [
+   "window",
+   "browser",
+   "cloud",
+   "chrome"
+  ],
+  "python": "window.None",
+  "returns": "void",
+  "status": "js-only"
+ }
+]

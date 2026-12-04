@@ -1,0 +1,1151 @@
+{
+ "schema_version": 1,
+ "family": "extensions",
+ "components": [
+  {
+   "name": "Carousel",
+   "base": "ValueContainer",
+   "description": "Slides (CarouselSlide children) scrolled with controls, indicators, drag or the arrow/Home/End keys. 'slide' is the active index: the page commits it with 'slide_change' and assigning it from Python scrolls there. Embla options are an allowlist of plain props (loop, align, drag_free, slides_to_scroll, contain_scroll, skip_snaps, duration).",
+   "renderer": {
+    "adapter": "carousel",
+    "component": "Carousel"
+   },
+   "props": [
+    {
+     "name": "slide",
+     "kind": "integer",
+     "min": 0,
+     "max": 10000,
+     "doc": "Index of the active slide (0-based)."
+    },
+    {
+     "name": "slide_size",
+     "kind": "size",
+     "doc": "Slide width (or height when vertical), e.g. '70%' or 300."
+    },
+    {
+     "name": "slide_gap",
+     "kind": "size"
+    },
+    {
+     "name": "height",
+     "kind": "size"
+    },
+    {
+     "name": "orientation",
+     "kind": "enum",
+     "values": [
+      "horizontal",
+      "vertical"
+     ]
+    },
+    {
+     "name": "type",
+     "kind": "enum",
+     "values": [
+      "media",
+      "container"
+     ],
+     "doc": "Responsive slide_size/slide_gap by media or container queries."
+    },
+    {
+     "name": "with_controls",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_indicators",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_keyboard_events",
+     "kind": "boolean",
+     "doc": "Arrow/Home/End keys switch slides (default True)."
+    },
+    {
+     "name": "control_size",
+     "kind": "integer",
+     "min": 8,
+     "max": 200
+    },
+    {
+     "name": "controls_offset",
+     "kind": "size"
+    },
+    {
+     "name": "include_gap_in_size",
+     "kind": "boolean"
+    },
+    {
+     "name": "loop",
+     "kind": "boolean",
+     "doc": "Embla option: wrap around at the ends."
+    },
+    {
+     "name": "align",
+     "kind": "enum",
+     "values": [
+      "start",
+      "center",
+      "end"
+     ],
+     "doc": "Embla option: slide alignment."
+    },
+    {
+     "name": "drag_free",
+     "kind": "boolean",
+     "doc": "Embla option: free dragging without snapping."
+    },
+    {
+     "name": "slides_to_scroll",
+     "kind": "integer",
+     "min": 1,
+     "max": 100,
+     "doc": "Embla option: slides moved per step."
+    },
+    {
+     "name": "contain_scroll",
+     "kind": "enum",
+     "values": [
+      "trimSnaps",
+      "keepSnaps",
+      "none"
+     ],
+     "doc": "Embla option: clear leading/trailing empty space ('none' disables)."
+    },
+    {
+     "name": "skip_snaps",
+     "kind": "boolean",
+     "doc": "Embla option: allow skipping snap points on vigorous drags."
+    },
+    {
+     "name": "duration",
+     "kind": "integer",
+     "min": 10,
+     "max": 100,
+     "doc": "Embla option: scroll animation duration (embla units, default 25)."
+    }
+   ],
+   "events": [
+    {
+     "name": "slide_change",
+     "class": "ChangeEvent",
+     "always": true,
+     "doc": "The active slide changed in the page (controls, indicators, drag, keys)."
+    }
+   ],
+   "value": {
+    "prop": "slide",
+    "sync": "change",
+    "event": "slide_change"
+   },
+   "sources": [
+    "extensions.carousel.carousel"
+   ],
+   "examples": [
+    {
+     "props": {
+      "slide": 0,
+      "slide_size": "70%",
+      "slide_gap": "md",
+      "height": 120,
+      "with_indicators": true,
+      "loop": true,
+      "align": "start"
+     },
+     "children": [
+      {
+       "type": "CarouselSlide",
+       "children": [
+        {
+         "type": "Text",
+         "props": {
+          "text": "First"
+         }
+        }
+       ]
+      },
+      {
+       "type": "CarouselSlide",
+       "children": [
+        {
+         "type": "Text",
+         "props": {
+          "text": "Second"
+         }
+        }
+       ]
+      },
+      {
+       "type": "CarouselSlide",
+       "children": [
+        {
+         "type": "Text",
+         "props": {
+          "text": "Third"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CarouselSlide",
+   "base": "Container",
+   "description": "One slide of a Carousel; its children are the slide content. Size and gap come from the Carousel's slide_size/slide_gap.",
+   "renderer": {
+    "adapter": "carousel_slide",
+    "component": "CarouselSlide",
+    "parent": [
+     "Carousel"
+    ]
+   },
+   "props": [],
+   "sources": [
+    "extensions.carousel.carousel"
+   ],
+   "examples": [
+    {
+     "children": [
+      {
+       "type": "Text",
+       "props": {
+        "text": "Slide body"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Dropzone",
+   "base": "Container",
+   "description": "Drop area (and in-page file chooser) for files. Python re-validates every file: count (max_files), size (max_size), type (accept MIME types, wildcards like 'image/*' or extensions like '.csv', checked against the file name) and the name itself (no path parts, control characters or reserved names). 'drop' carries the accepted files and the rejections; accepted file content is read on demand in bounded chunks (DroppedFile.read()), never as paths.",
+   "renderer": {
+    "adapter": "dropzone",
+    "component": "Dropzone"
+   },
+   "props": [
+    {
+     "name": "accept",
+     "kind": "string_list",
+     "max_items": 64,
+     "doc": "Allowed MIME types ('image/png'), wildcards ('image/*') or extensions ('.csv'); empty/unset accepts any type."
+    },
+    {
+     "name": "max_size",
+     "kind": "integer",
+     "min": 1,
+     "max": 67108864,
+     "doc": "Largest accepted file in bytes (default 10 MiB, at most 64 MiB)."
+    },
+    {
+     "name": "max_files",
+     "kind": "integer",
+     "min": 1,
+     "max": 100,
+     "doc": "Most files per drop (default 10)."
+    },
+    {
+     "name": "multiple",
+     "kind": "boolean"
+    },
+    {
+     "name": "disabled",
+     "kind": "boolean"
+    },
+    {
+     "name": "loading",
+     "kind": "boolean"
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "accept_color",
+     "kind": "color"
+    },
+    {
+     "name": "reject_color",
+     "kind": "color"
+    },
+    {
+     "name": "activate_on_click",
+     "kind": "boolean",
+     "doc": "A click opens the in-page file chooser (default True)."
+    },
+    {
+     "name": "activate_on_drag",
+     "kind": "boolean"
+    },
+    {
+     "name": "activate_on_keyboard",
+     "kind": "boolean"
+    },
+    {
+     "name": "min_height",
+     "kind": "size"
+    }
+   ],
+   "slots": [
+    {
+     "name": "idle_content",
+     "doc": "Shown while no file is dragged over (Dropzone.Idle)."
+    },
+    {
+     "name": "accept_content",
+     "doc": "Shown while acceptable files are dragged over (Dropzone.Accept)."
+    },
+    {
+     "name": "reject_content",
+     "doc": "Shown while unacceptable files are dragged over (Dropzone.Reject)."
+    }
+   ],
+   "events": [
+    {
+     "name": "drop",
+     "doc": "Files were dropped or chosen: a DropEvent with .files (DroppedFile) and .rejected (RejectedFile).",
+     "class": "DropEvent"
+    }
+   ],
+   "sources": [
+    "extensions.dropzone.dropzone",
+    "patterns.desktop.file-drop"
+   ],
+   "examples": [
+    {
+     "props": {
+      "accept": [
+       "image/*",
+       ".csv"
+      ],
+      "max_size": 1048576,
+      "max_files": 3
+     },
+     "children": [
+      {
+       "type": "Text",
+       "props": {
+        "text": "Drop images or CSV files here"
+       }
+      }
+     ],
+     "slots": {
+      "reject_content": [
+       {
+        "type": "Text",
+        "props": {
+         "text": "Not accepted"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "DropzoneFullScreen",
+   "base": "Container",
+   "description": "Window-wide drop target shown while files are dragged over the window; same validation and 'drop' event as Dropzone.",
+   "renderer": {
+    "adapter": "dropzone",
+    "component": "DropzoneFullScreen",
+    "no_dom": true
+   },
+   "props": [
+    {
+     "name": "accept",
+     "kind": "string_list",
+     "max_items": 64,
+     "doc": "Allowed MIME types, wildcards or extensions (see Dropzone)."
+    },
+    {
+     "name": "max_size",
+     "kind": "integer",
+     "min": 1,
+     "max": 67108864,
+     "doc": "Largest accepted file in bytes (default 10 MiB)."
+    },
+    {
+     "name": "max_files",
+     "kind": "integer",
+     "min": 1,
+     "max": 100,
+     "doc": "Most files per drop (default 10)."
+    },
+    {
+     "name": "multiple",
+     "kind": "boolean"
+    },
+    {
+     "name": "disabled",
+     "kind": "boolean"
+    },
+    {
+     "name": "active",
+     "kind": "boolean",
+     "doc": "Whether dropping on the window is enabled (default True)."
+    },
+    {
+     "name": "z_index",
+     "kind": "integer",
+     "min": 0,
+     "max": 100000
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "accept_color",
+     "kind": "color"
+    },
+    {
+     "name": "reject_color",
+     "kind": "color"
+    }
+   ],
+   "slots": [
+    {
+     "name": "idle_content"
+    },
+    {
+     "name": "accept_content"
+    },
+    {
+     "name": "reject_content"
+    }
+   ],
+   "events": [
+    {
+     "name": "drop",
+     "doc": "Files were dropped on the window: a DropEvent (see Dropzone).",
+     "class": "DropEvent"
+    }
+   ],
+   "sources": [
+    "extensions.dropzone.dropzone"
+   ],
+   "examples": [
+    {
+     "props": {
+      "accept": [
+       "image/*"
+      ],
+      "max_files": 5
+     },
+     "children": [
+      {
+       "type": "Text",
+       "props": {
+        "text": "Drop images anywhere"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "EmojiPicker",
+   "description": "Emoji grid with search, categories, skin tones and preview, using the emoji data bundled with the renderer (offline, no CDN). 'select' reports the picked emoji as {id, emoji, name}, validated in Python against the same data.",
+   "renderer": {
+    "adapter": "emoji_picker",
+    "component": "EmojiPicker"
+   },
+   "props": [
+    {
+     "name": "columns",
+     "kind": "integer",
+     "min": 1,
+     "max": 20
+    },
+    {
+     "name": "emoji_size",
+     "kind": "integer",
+     "min": 12,
+     "max": 96
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "with_search",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_category_nav",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_preview",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_skin_tone_selector",
+     "kind": "boolean"
+    },
+    {
+     "name": "skin_tone",
+     "kind": "integer",
+     "min": 0,
+     "max": 5,
+     "doc": "Default skin tone (0 = default, 1..5)."
+    },
+    {
+     "name": "search_placeholder",
+     "kind": "string",
+     "max_items": 200
+    },
+    {
+     "name": "categories",
+     "kind": "string_list",
+     "max_items": 8,
+     "doc": "Show only these category ids (people, nature, foods, activity, places, objects, symbols, flags)."
+    },
+    {
+     "name": "recent",
+     "kind": "string_list",
+     "max_items": 100,
+     "doc": "Emoji ids shown first as a 'Recent' category (validated ids)."
+    },
+    {
+     "name": "auto_focus",
+     "kind": "boolean"
+    }
+   ],
+   "events": [
+    {
+     "name": "select",
+     "doc": "An emoji was picked: EmojiEvent with .id, .emoji (the character, skin tone applied) and .emoji_name.",
+     "class": "EmojiEvent"
+    }
+   ],
+   "sources": [
+    "extensions.emoji.emoji-picker"
+   ],
+   "examples": [
+    {
+     "props": {
+      "columns": 8,
+      "recent": [
+       "+1",
+       "heart"
+      ],
+      "with_preview": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "EmojiPickerInput",
+   "base": "ValueComponent",
+   "description": "Input whose value is an emoji id, picked from a popover EmojiPicker (bundled data). The value is committed on pick ('change'); Python accepts only known emoji ids.",
+   "renderer": {
+    "adapter": "emoji_input",
+    "component": "EmojiPickerInput"
+   },
+   "props": [
+    {
+     "name": "value",
+     "kind": "string",
+     "nullable": true,
+     "max_items": 64,
+     "doc": "Emoji id (e.g. 'rocket', '+1'); None when empty."
+    },
+    {
+     "name": "label",
+     "kind": "string"
+    },
+    {
+     "name": "description",
+     "kind": "string"
+    },
+    {
+     "name": "error",
+     "kind": "string"
+    },
+    {
+     "name": "placeholder",
+     "kind": "string"
+    },
+    {
+     "name": "clearable",
+     "kind": "boolean"
+    },
+    {
+     "name": "disabled",
+     "kind": "boolean"
+    },
+    {
+     "name": "read_only",
+     "kind": "boolean"
+    },
+    {
+     "name": "required",
+     "kind": "boolean"
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "close_on_select",
+     "kind": "boolean"
+    },
+    {
+     "name": "name",
+     "kind": "string",
+     "doc": "Field name inside a ui.Form."
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    }
+   ],
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "sources": [
+    "extensions.emoji.emoji-picker-input"
+   ],
+   "examples": [
+    {
+     "props": {
+      "label": "Status emoji",
+      "value": "rocket",
+      "clearable": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "EmojiPickerPopover",
+   "base": "Container",
+   "description": "Opens an EmojiPicker (bundled data) in a popover from its child target (e.g. a button); 'select' reports the picked emoji like EmojiPicker.",
+   "renderer": {
+    "adapter": "emoji_popover",
+    "component": "EmojiPickerPopover"
+   },
+   "props": [
+    {
+     "name": "close_on_select",
+     "kind": "boolean"
+    },
+    {
+     "name": "columns",
+     "kind": "integer",
+     "min": 1,
+     "max": 20
+    },
+    {
+     "name": "with_preview",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_skin_tone_selector",
+     "kind": "boolean"
+    },
+    {
+     "name": "position",
+     "kind": "enum",
+     "values": [
+      "bottom",
+      "top",
+      "left",
+      "right",
+      "bottom-start",
+      "bottom-end",
+      "top-start",
+      "top-end"
+     ]
+    },
+    {
+     "name": "recent",
+     "kind": "string_list",
+     "max_items": 100
+    }
+   ],
+   "events": [
+    {
+     "name": "select",
+     "doc": "An emoji was picked: EmojiEvent with .id, .emoji and .emoji_name.",
+     "class": "EmojiEvent"
+    }
+   ],
+   "sources": [
+    "extensions.emoji.emoji-picker-popover"
+   ],
+   "examples": [
+    {
+     "props": {
+      "close_on_select": true
+     },
+     "children": [
+      {
+       "type": "Button",
+       "props": {
+        "label": "React"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Lightbox",
+   "base": "OverlayComponent",
+   "description": "Full-window image/video viewer over 'slides' ({src, alt?, caption?, thumb_src?} images or {type: 'video', src, poster?, label?}). 'opened' and 'index' are owned by Python; the arrows, thumbnails, swipes and the arrow keys commit 'index' ('index_change'); Escape or the close button sends 'close'. Sources are app assets (app.add_asset) or http(s) URLs.",
+   "renderer": {
+    "adapter": "lightbox",
+    "component": "Lightbox",
+    "no_dom": true
+   },
+   "props": [
+    {
+     "name": "opened",
+     "kind": "boolean"
+    },
+    {
+     "name": "slides",
+     "kind": "records",
+     "doc": "Up to 1000 slides; validated in Python."
+    },
+    {
+     "name": "index",
+     "kind": "integer",
+     "min": 0,
+     "max": 999,
+     "doc": "Current slide."
+    },
+    {
+     "name": "with_thumbnails",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_zoom",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_fullscreen",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_navigation",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_keyboard_events",
+     "kind": "boolean"
+    },
+    {
+     "name": "loop",
+     "kind": "boolean"
+    },
+    {
+     "name": "close_on_click_outside",
+     "kind": "boolean"
+    }
+   ],
+   "events": [
+    {
+     "name": "close",
+     "always": true
+    },
+    {
+     "name": "index_change",
+     "class": "ChangeEvent",
+     "always": true
+    }
+   ],
+   "children": false,
+   "value": {
+    "prop": "index",
+    "sync": "change",
+    "event": "index_change"
+   },
+   "sources": [
+    "extensions.lightbox.lightbox"
+   ],
+   "examples": [
+    {
+     "props": {
+      "opened": false,
+      "index": 0,
+      "with_thumbnails": true,
+      "slides": [
+       {
+        "src": "custom/files/a.png",
+        "alt": "A",
+        "caption": "First"
+       },
+       {
+        "src": "custom/files/b.png",
+        "alt": "B"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Notifications",
+   "description": "Options of the window's notifications host while this component is mounted (one per page): position, limit (others queue), auto close, layout. Show notifications with Window.notify / update_notification / hide_notification / clean_notifications.",
+   "renderer": {
+    "adapter": "notifications",
+    "no_dom": true
+   },
+   "props": [
+    {
+     "name": "position",
+     "kind": "enum",
+     "values": [
+      "top-left",
+      "top-right",
+      "top-center",
+      "bottom-left",
+      "bottom-right",
+      "bottom-center"
+     ]
+    },
+    {
+     "name": "limit",
+     "kind": "integer",
+     "min": 1,
+     "max": 50,
+     "doc": "Most notifications shown at once (default 5); more wait in a queue."
+    },
+    {
+     "name": "auto_close",
+     "kind": "integer",
+     "min": 0,
+     "max": 600000,
+     "doc": "Auto close delay in ms (0 disables; default 4000)."
+    },
+    {
+     "name": "transition_duration",
+     "kind": "integer",
+     "min": 0,
+     "max": 5000
+    },
+    {
+     "name": "container_width",
+     "kind": "size"
+    },
+    {
+     "name": "z_index",
+     "kind": "integer",
+     "min": 0,
+     "max": 100000
+    },
+    {
+     "name": "layout",
+     "kind": "enum",
+     "values": [
+      "default",
+      "stacked"
+     ]
+    },
+    {
+     "name": "with_auto_close_progress",
+     "kind": "boolean"
+    },
+    {
+     "name": "allow_drag_dismiss",
+     "kind": "boolean"
+    },
+    {
+     "name": "pause_reset_on_hover",
+     "kind": "enum",
+     "values": [
+      "all",
+      "notification"
+     ]
+    }
+   ],
+   "sources": [
+    "extensions.notifications.notifications"
+   ],
+   "examples": [
+    {
+     "props": {
+      "position": "top-right",
+      "limit": 3,
+      "auto_close": 5000
+     }
+    }
+   ]
+  },
+  {
+   "name": "Spotlight",
+   "base": "OverlayComponent",
+   "description": "Command palette over the page, opened by its shortcut (default 'mod+k'), by Spotlight.open() or by assigning 'opened'. 'actions' are typed data ({id, label, description?, group?, keywords?, icon?, disabled?, hotkey?}); choosing one sends 'action' with its id (validated in Python). The query is filtered in the page (filter='page') or committed to Python ('query_change', debounced) which replaces 'actions' (filter='python').",
+   "renderer": {
+    "adapter": "spotlight",
+    "component": "Spotlight",
+    "no_dom": true
+   },
+   "props": [
+    {
+     "name": "opened",
+     "kind": "boolean"
+    },
+    {
+     "name": "actions",
+     "kind": "records",
+     "doc": "Up to 1000 actions; validated in Python."
+    },
+    {
+     "name": "query",
+     "kind": "string",
+     "max_items": 500
+    },
+    {
+     "name": "filter",
+     "kind": "enum",
+     "values": [
+      "page",
+      "python"
+     ],
+     "doc": "Where the query filters actions (default 'page')."
+    },
+    {
+     "name": "shortcut",
+     "kind": "string_list",
+     "max_items": 8,
+     "doc": "Hotkeys that open it, e.g. ['mod+k'] (normalised like ui.Hotkeys); empty list disables."
+    },
+    {
+     "name": "limit",
+     "kind": "integer",
+     "min": 1,
+     "max": 1000
+    },
+    {
+     "name": "nothing_found",
+     "kind": "string"
+    },
+    {
+     "name": "search_placeholder",
+     "kind": "string"
+    },
+    {
+     "name": "highlight_query",
+     "kind": "boolean"
+    },
+    {
+     "name": "close_on_action_trigger",
+     "kind": "boolean"
+    },
+    {
+     "name": "clear_query_on_close",
+     "kind": "boolean"
+    },
+    {
+     "name": "scrollable",
+     "kind": "boolean"
+    },
+    {
+     "name": "max_height",
+     "kind": "size"
+    },
+    {
+     "name": "debounce",
+     "kind": "integer",
+     "min": 0,
+     "max": 5000,
+     "doc": "Query commit delay in ms (default 250)."
+    }
+   ],
+   "events": [
+    {
+     "name": "close",
+     "always": true
+    },
+    {
+     "name": "open",
+     "always": true
+    },
+    {
+     "name": "query_change",
+     "class": "ChangeEvent",
+     "always": true
+    },
+    {
+     "name": "action",
+     "payload": {
+      "kind": "string",
+      "max_items": 200
+     },
+     "doc": "An action was triggered; event.payload['value'] (and event.action) is its id.",
+     "class": "SpotlightActionEvent"
+    }
+   ],
+   "children": false,
+   "value": {
+    "prop": "query",
+    "sync": "debounce",
+    "event": "query_change"
+   },
+   "sources": [
+    "extensions.spotlight.spotlight",
+    "patterns.desktop.keyboard-shortcuts"
+   ],
+   "examples": [
+    {
+     "props": {
+      "opened": false,
+      "shortcut": [
+       "mod+j"
+      ],
+      "actions": [
+       {
+        "id": "home",
+        "label": "Home",
+        "description": "Go to the start page",
+        "icon": "home"
+       },
+       {
+        "id": "new",
+        "label": "New file",
+        "group": "Files",
+        "keywords": [
+         "create"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "DragDropList",
+   "description": "Sortable list (or table when 'columns' is set) of 'items' ({key, label, description?, icon?, disabled?, cells?}). Items are reordered by pointer drag (whole row or the drag handle) or by keyboard (Space to lift, arrow keys to move, Space to drop, Escape to cancel); 'reorder' sends the new key order, which Python validates and stores. Assigning 'items' (or move()) reorders the page.",
+   "renderer": {
+    "adapter": "dnd_list",
+    "component": "DragDropList"
+   },
+   "props": [
+    {
+     "name": "items",
+     "kind": "records",
+     "doc": "Up to 1000 items with unique string keys; validated in Python."
+    },
+    {
+     "name": "columns",
+     "kind": "string_list",
+     "max_items": 20,
+     "doc": "Table header labels; items then show their 'cells'."
+    },
+    {
+     "name": "with_handle",
+     "kind": "boolean",
+     "doc": "Drag only by the handle (default: the whole row)."
+    },
+    {
+     "name": "disabled",
+     "kind": "boolean"
+    },
+    {
+     "name": "gap",
+     "kind": "size"
+    },
+    {
+     "name": "with_border",
+     "kind": "boolean"
+    },
+    {
+     "name": "label",
+     "kind": "string",
+     "doc": "Accessible name of the list."
+    }
+   ],
+   "events": [
+    {
+     "name": "reorder",
+     "payload": {
+      "kind": "string_list",
+      "max_items": 1000
+     },
+     "doc": "The user moved an item: ReorderEvent with .order (keys), .key, .from_index, .to_index.",
+     "class": "ReorderEvent"
+    }
+   ],
+   "sources": [
+    "hooks.state.use-list-state"
+   ],
+   "examples": [
+    {
+     "props": {
+      "items": [
+       {
+        "key": "a",
+        "label": "Alpha",
+        "description": "first"
+       },
+       {
+        "key": "b",
+        "label": "Beta"
+       },
+       {
+        "key": "c",
+        "label": "Gamma"
+       }
+      ],
+      "with_handle": true
+     }
+    },
+    {
+     "props": {
+      "columns": [
+       "Name",
+       "Role"
+      ],
+      "items": [
+       {
+        "key": "u1",
+        "label": "Ann",
+        "cells": [
+         "Ann",
+         "Admin"
+        ]
+       },
+       {
+        "key": "u2",
+        "label": "Bob",
+        "cells": [
+         "Bob",
+         "Editor"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

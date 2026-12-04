@@ -1,0 +1,11 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+body { margin: 0; }
+main { max-width: 640px; margin: 0 auto; padding: 16px; }
+section { margin-bottom: 24px; }
+form, .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+progress { width: 100%; margin-top: 8px; }
+.error { color: #c62828; }

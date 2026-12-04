@@ -1,0 +1,6 @@
+All checks passed!
+ruff check exit 0
+320 files already formatted
+ruff format exit 0
+0 errors, 0 warnings, 0 informations
+pyright exit 0

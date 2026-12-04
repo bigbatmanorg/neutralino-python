@@ -1,0 +1,170 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {version: "0.13.10"}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc}
+      - name: prepare generated files (bridge copies, emoji data, renderer)
+        run: uv run --no-project python tools/build_dist.py --prepare-only
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pyright
+      - run: uv run python tools/inventory/author_inventory.py --check
+      - run: uv run python tools/inventory/check_inventory.py
+      - run: uv run python tools/generate_api.py --check
+      - run: uv run python tools/generate_explorer.py --check
+      - run: uv run python tools/generate_docs.py --check
+      - run: uv run python tools/sync_bridge.py --check
+      - run: uv run python tools/build_assets.py --check
+      - name: upstream drift (pinned sources vs committed scan and contracts)
+        run: |
+          uv run python tools/fetch_upstream.py
+          uv run python tools/inventory/scan_upstream.py --check
+          uv run python tools/inventory/author_contracts.py --check
+
+  unit:
+    # Platform-independent tests on every OS (native tests skip with a reason).
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    # Windows and macOS are secondary platforms with known test failures
+    # (maintenance/issues.json PLAT-002, PLAT-003; reports/ci/README.md). They
+    # run and report but do not fail the workflow (owner decision 2026-12-04).
+    continue-on-error: ${{ matrix.os != 'ubuntu-24.04' }}
+    env:
+      NEUTRALINO_SKIP_NATIVE: "1"
+    steps:
+      - name: LF checkout on Windows (generated files are compared byte for byte)
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        # Full history: the maintenance register's evidence names commit IDs.
+        with: {fetch-depth: 0}
+      - uses: astral-sh/setup-uv@v6
+        with: {version: "0.13.10"}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc}
+      - name: allow unprivileged user namespaces (offline tests use unshare -rn)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: uv run --no-project python tools/build_dist.py --prepare-only
+      - run: uv sync --locked --python ${{ matrix.python }}
+      - name: warm the uv cache for the offline wheel-install tests
+        # uv sync caches the locked wheels but not the index pages an offline
+        # `uv pip install` resolves from; a developer cache has both.
+        if: runner.os == 'Linux'
+        run: |
+          uv venv -q "$RUNNER_TEMP/warm" --python .venv/bin/python
+          uv pip install -q --python "$RUNNER_TEMP/warm/bin/python" -r pyproject.toml
+      - run: uv run --python ${{ matrix.python }} pytest -m "not native" -q -rs
+
+  native-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      # The UI tests read numbers as the page formats them for the user's
+      # locale ("5,000 rows"); the runner default C.UTF-8 prints "5000".
+      LANG: en_US.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+        # Full history: the maintenance register's evidence names commit IDs.
+        with: {fetch-depth: 0}
+      - uses: astral-sh/setup-uv@v6
+        with: {version: "0.13.10"}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc}
+      - name: runtime libraries, Xvfb, xdotool, xprop, ImageMagick (screenshots via import), en_US locale
+        run: |
+          sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1 xvfb xdotool x11-utils imagemagick locales
+          sudo locale-gen en_US.UTF-8
+      - name: allow unprivileged user namespaces (offline tests use unshare -rn)
+        # Ubuntu 24.04 restricts them through AppArmor by default.
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: prepare generated files (bridge copies, emoji data, renderer)
+        run: uv run --no-project python tools/build_dist.py --prepare-only
+      - run: uv sync --locked
+      - name: warm the uv cache for the offline wheel-install tests
+        # uv sync caches the locked wheels but not the index pages an offline
+        # `uv pip install` resolves from; a developer cache has both.
+        run: |
+          uv venv -q "$RUNNER_TEMP/warm" --python .venv/bin/python
+          uv pip install -q --python "$RUNNER_TEMP/warm/bin/python" -r pyproject.toml
+      - run: uv run python tools/fetch_upstream.py --no-source
+      - name: cache the pinned neu (bundle-mode tests run npx strictly offline)
+        run: npx --yes @neutralinojs/neu@11.8.0 version
+      - name: cache the pinned TypeScript (tests/frontend/test_types.py runs npx offline)
+        run: npx --yes -p typescript@5.9.3 tsc --version
+      - name: full local gate (tools/check_all.sh, parallel then serial pass)
+        run: NEUTRALINO_RECORD_RESULTS=reports/test-results/ci-linux.json sh tools/check_all.sh -rs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: linux-results, path: reports/test-results/ci-linux.json}
+
+  native-other:
+    # Windows/macOS/arm64 native verification: the harness is Xvfb-based today,
+    # so these run the SDK smoke through `neutralino doctor --smoke` only.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, macos-15, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: LF checkout on Windows (generated files are compared byte for byte)
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {version: "0.13.10"}
+      - name: runtime libraries and Xvfb (Linux arm64)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1 xvfb
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc}
+      - run: uv run --no-project python tools/build_dist.py --prepare-only
+      - run: uv sync --locked
+      - run: uv run neutralino runtime install
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a uv run neutralino doctor --json --smoke
+      - if: runner.os != 'Linux'
+        run: uv run neutralino doctor --json --smoke
+
+  build:
+    # The canonical release build (tools/build_dist.py): npm ci with the pinned
+    # Node, generated files, uv build (wheel from the sdist), content checks.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {version: "0.13.10"}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc}
+      - run: uv run --no-project python tools/build_dist.py
+      - name: wheel and sdist install into fresh venvs without Node
+        run: |
+          for a in dist/*.whl dist/*.tar.gz; do
+            rm -rf /tmp/v && uv venv -q /tmp/v --python 3.11
+            env PATH=/usr/bin:/bin:$(dirname "$(command -v uv)") uv pip install -q --python /tmp/v/bin/python "$a"
+            /tmp/v/bin/neutralino --version
+            /tmp/v/bin/python -c "import neutralino, importlib.resources as r; d=r.files('neutralino'); assert d.joinpath('frontend/python-bridge.mjs').is_file() and d.joinpath('_data/renderer/manifest.json').is_file()"
+          done
+      - uses: actions/upload-artifact@v4
+        with: {name: dist, path: dist/}

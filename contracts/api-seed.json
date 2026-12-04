@@ -1,0 +1,114 @@
+{
+  "baseline": "6.11.0 provisional; verify core and client independently",
+  "status": "namespace seed only, not a complete method list or wire mapping",
+  "namespaces": [
+    {
+      "namespace": "app",
+      "coverage_checklist": "exit killProcess restartProcess getProcessId getConfig broadcast standard streams",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/app/"
+    },
+    {
+      "namespace": "window",
+      "coverage_checklist": "title visibility size position constraints minimize maximize restore fullscreen focus always-on-top borderless icon menu snapshot print drag create",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/window/"
+    },
+    {
+      "namespace": "filesystem",
+      "coverage_checklist": "directory create/remove/list; file read/write/append binary and text; copy/move/remove; stats; open files and stream update; path helpers; watchers; permissions/access/ownership",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/filesystem/"
+    },
+    {
+      "namespace": "os",
+      "coverage_checklist": "execCommand spawnProcess updateSpawnedProcess; environments; dialogs; notification; tray; paths; locale; trash; open external resource",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/os/"
+    },
+    {
+      "namespace": "computer",
+      "coverage_checklist": "memory CPU GPU disks OS kernel architecture hostname machine id network displays input functions",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/computer/"
+    },
+    {
+      "namespace": "clipboard",
+      "coverage_checklist": "format text image HTML if supported clear",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/clipboard/"
+    },
+    {
+      "namespace": "storage",
+      "coverage_checklist": "setData getData getKeys deletion semantics",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/storage/"
+    },
+    {
+      "namespace": "events",
+      "coverage_checklist": "on off dispatch broadcast native and client-local events",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/events/"
+    },
+    {
+      "namespace": "extensions",
+      "coverage_checklist": "dispatch broadcast getStats readiness and connection events",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/extensions/"
+    },
+    {
+      "namespace": "resources",
+      "coverage_checklist": "getFiles getStats extractFile readFile readBinaryFile packed and unpacked",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/resources/"
+    },
+    {
+      "namespace": "server",
+      "coverage_checklist": "mount unmount getMounts",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/server/"
+    },
+    {
+      "namespace": "net",
+      "coverage_checklist": "request get post put del patch head options; exact transforms from source",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/net/"
+    },
+    {
+      "namespace": "debug",
+      "coverage_checklist": "log and all pinned exports",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/debug/"
+    },
+    {
+      "namespace": "updater",
+      "coverage_checklist": "checkForUpdates install and pinned client-only logic",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/updater/"
+    },
+    {
+      "namespace": "custom",
+      "coverage_checklist": "dynamic custom methods only if runtime exposes",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/custom/"
+    },
+    {
+      "namespace": "init",
+      "coverage_checklist": "official JS init vs SDK readiness",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/init/"
+    },
+    {
+      "namespace": "globals",
+      "coverage_checklist": "all NL_* globals including metadata and internal-only credential values; redact",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/api/globals/"
+    },
+    {
+      "namespace": "configuration",
+      "coverage_checklist": "all fields, mode settings and CLI flags; pass through unknown values",
+      "status": "unverified",
+      "source": "https://neutralino.js.org/docs/configuration/neutralino.config.json/"
+    }
+  ]
+}

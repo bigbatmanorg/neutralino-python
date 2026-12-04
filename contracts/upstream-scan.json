@@ -1,0 +1,6876 @@
+{
+  "generator": "tools/inventory/scan_upstream.py",
+  "core_root": ".upstream/core",
+  "client_root": ".upstream/client",
+  "routes": [
+    {
+      "route": "app.exit",
+      "namespace": "app",
+      "controller": "app::controllers::exit",
+      "source": "server/router.cpp:45",
+      "fields": [
+        "code"
+      ],
+      "fields_required": []
+    },
+    {
+      "route": "app.killProcess",
+      "namespace": "app",
+      "controller": "app::controllers::killProcess",
+      "source": "server/router.cpp:46",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "app.getProcessId",
+      "namespace": "app",
+      "controller": "app::controllers::getProcessId",
+      "source": "server/router.cpp:47",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "app.getConfig",
+      "namespace": "app",
+      "controller": "app::controllers::getConfig",
+      "source": "server/router.cpp:48",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "app.broadcast",
+      "namespace": "app",
+      "controller": "app::controllers::broadcast",
+      "source": "server/router.cpp:49",
+      "fields": [
+        "data",
+        "event"
+      ],
+      "fields_required": [
+        "event"
+      ]
+    },
+    {
+      "route": "app.readProcessInput",
+      "namespace": "app",
+      "controller": "app::controllers::readProcessInput",
+      "source": "server/router.cpp:50",
+      "fields": [
+        "readAll"
+      ],
+      "fields_required": []
+    },
+    {
+      "route": "app.writeProcessOutput",
+      "namespace": "app",
+      "controller": "app::controllers::writeProcessOutput",
+      "source": "server/router.cpp:51",
+      "fields": [
+        "data"
+      ],
+      "fields_required": [
+        "data"
+      ]
+    },
+    {
+      "route": "app.writeProcessError",
+      "namespace": "app",
+      "controller": "app::controllers::writeProcessError",
+      "source": "server/router.cpp:52",
+      "fields": [
+        "data"
+      ],
+      "fields_required": [
+        "data"
+      ]
+    },
+    {
+      "route": "window.setTitle",
+      "namespace": "window",
+      "controller": "window::controllers::setTitle",
+      "source": "server/router.cpp:54",
+      "fields": [
+        "title"
+      ],
+      "fields_required": []
+    },
+    {
+      "route": "window.getTitle",
+      "namespace": "window",
+      "controller": "window::controllers::getTitle",
+      "source": "server/router.cpp:55",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.maximize",
+      "namespace": "window",
+      "controller": "window::controllers::maximize",
+      "source": "server/router.cpp:56",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.isMaximized",
+      "namespace": "window",
+      "controller": "window::controllers::isMaximized",
+      "source": "server/router.cpp:57",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.unmaximize",
+      "namespace": "window",
+      "controller": "window::controllers::unmaximize",
+      "source": "server/router.cpp:58",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.minimize",
+      "namespace": "window",
+      "controller": "window::controllers::minimize",
+      "source": "server/router.cpp:59",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.unminimize",
+      "namespace": "window",
+      "controller": "window::controllers::unminimize",
+      "source": "server/router.cpp:60",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.isMinimized",
+      "namespace": "window",
+      "controller": "window::controllers::isMinimized",
+      "source": "server/router.cpp:61",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.isVisible",
+      "namespace": "window",
+      "controller": "window::controllers::isVisible",
+      "source": "server/router.cpp:62",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.show",
+      "namespace": "window",
+      "controller": "window::controllers::show",
+      "source": "server/router.cpp:63",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.hide",
+      "namespace": "window",
+      "controller": "window::controllers::hide",
+      "source": "server/router.cpp:64",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.isFullScreen",
+      "namespace": "window",
+      "controller": "window::controllers::isFullScreen",
+      "source": "server/router.cpp:65",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.setFullScreen",
+      "namespace": "window",
+      "controller": "window::controllers::setFullScreen",
+      "source": "server/router.cpp:66",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.exitFullScreen",
+      "namespace": "window",
+      "controller": "window::controllers::exitFullScreen",
+      "source": "server/router.cpp:67",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.focus",
+      "namespace": "window",
+      "controller": "window::controllers::focus",
+      "source": "server/router.cpp:68",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.setIcon",
+      "namespace": "window",
+      "controller": "window::controllers::setIcon",
+      "source": "server/router.cpp:69",
+      "fields": [
+        "icon"
+      ],
+      "fields_required": [
+        "icon"
+      ]
+    },
+    {
+      "route": "window.setBadge",
+      "namespace": "window",
+      "controller": "window::controllers::setBadge",
+      "source": "server/router.cpp:70",
+      "fields": [
+        "count"
+      ],
+      "fields_required": [
+        "count"
+      ]
+    },
+    {
+      "route": "window.move",
+      "namespace": "window",
+      "controller": "window::controllers::move",
+      "source": "server/router.cpp:71",
+      "fields": [
+        "x",
+        "y"
+      ],
+      "fields_required": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "route": "window.beginDrag",
+      "namespace": "window",
+      "controller": "window::controllers::beginDrag",
+      "source": "server/router.cpp:72",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.center",
+      "namespace": "window",
+      "controller": "window::controllers::center",
+      "source": "server/router.cpp:73",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.setSize",
+      "namespace": "window",
+      "controller": "window::controllers::setSize",
+      "source": "server/router.cpp:74",
+      "fields": [
+        "height",
+        "maxHeight",
+        "maxWidth",
+        "minHeight",
+        "minWidth",
+        "resizable",
+        "width"
+      ],
+      "fields_required": []
+    },
+    {
+      "route": "window.getSize",
+      "namespace": "window",
+      "controller": "window::controllers::getSize",
+      "source": "server/router.cpp:75",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.getPosition",
+      "namespace": "window",
+      "controller": "window::controllers::getPosition",
+      "source": "server/router.cpp:76",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.setAlwaysOnTop",
+      "namespace": "window",
+      "controller": "window::controllers::setAlwaysOnTop",
+      "source": "server/router.cpp:77",
+      "fields": [
+        "onTop"
+      ],
+      "fields_required": []
+    },
+    {
+      "route": "window.setBorderless",
+      "namespace": "window",
+      "controller": "window::controllers::setBorderless",
+      "source": "server/router.cpp:78",
+      "fields": [
+        "borderless"
+      ],
+      "fields_required": []
+    },
+    {
+      "route": "window.snapshot",
+      "namespace": "window",
+      "controller": "window::controllers::snapshot",
+      "source": "server/router.cpp:79",
+      "fields": [
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "window.setMainMenu",
+      "namespace": "window",
+      "controller": "window::controllers::setMainMenu",
+      "source": "server/router.cpp:80",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "window.print",
+      "namespace": "window",
+      "controller": "window::controllers::print",
+      "source": "server/router.cpp:81",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "computer.getMemoryInfo",
+      "namespace": "computer",
+      "controller": "computer::controllers::getMemoryInfo",
+      "source": "server/router.cpp:83",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "computer.getArch",
+      "namespace": "computer",
+      "controller": "computer::controllers::getArch",
+      "source": "server/router.cpp:84",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "computer.getKernelInfo",
+      "namespace": "computer",
+      "controller": "computer::controllers::getKernelInfo",
+      "source": "server/router.cpp:85",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "computer.getOSInfo",
+      "namespace": "computer",
+      "controller": "computer::controllers::getOSInfo",
+      "source": "server/router.cpp:86",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "computer.getCPUInfo",
+      "namespace": "computer",
+      "controller": "computer::controllers::getCPUInfo",
+      "source": "server/router.cpp:87",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "computer.getGPUs",
+      "namespace": "computer",
+      "controller": "computer::controllers::getGPUs",
+      "source": "server/router.cpp:88",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "computer.getDisplays",
+      "namespace": "computer",
+      "controller": "computer::controllers::getDisplays",
+      "source": "server/router.cpp:89",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "computer.getDisks",
+      "namespace": "computer",
+      "controller": "computer::controllers::getDisks",
+      "source": "server/router.cpp:90",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "computer.getMousePosition",
+      "namespace": "computer",
+      "controller": "computer::controllers::getMousePosition",
+      "source": "server/router.cpp:91",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "computer.getHostname",
+      "namespace": "computer",
+      "controller": "computer::controllers::getHostname",
+      "source": "server/router.cpp:92",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "computer.getMachineId",
+      "namespace": "computer",
+      "controller": "computer::controllers::getMachineId",
+      "source": "server/router.cpp:93",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "computer.setMousePosition",
+      "namespace": "computer",
+      "controller": "computer::controllers::setMousePosition",
+      "source": "server/router.cpp:94",
+      "fields": [
+        "x",
+        "y"
+      ],
+      "fields_required": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "route": "computer.setMouseGrabbing",
+      "namespace": "computer",
+      "controller": "computer::controllers::setMouseGrabbing",
+      "source": "server/router.cpp:95",
+      "fields": [
+        "grabbing"
+      ],
+      "fields_required": []
+    },
+    {
+      "route": "computer.sendKey",
+      "namespace": "computer",
+      "controller": "computer::controllers::sendKey",
+      "source": "server/router.cpp:96",
+      "fields": [
+        "key",
+        "state"
+      ],
+      "fields_required": [
+        "key"
+      ]
+    },
+    {
+      "route": "computer.getNetworkInterfaces",
+      "namespace": "computer",
+      "controller": "computer::controllers::getNetworkInterfaces",
+      "source": "server/router.cpp:97",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "debug.log",
+      "namespace": "debug",
+      "controller": "debug::controllers::log",
+      "source": "server/router.cpp:99",
+      "fields": [
+        "message",
+        "type"
+      ],
+      "fields_required": [
+        "message"
+      ]
+    },
+    {
+      "route": "filesystem.createDirectory",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::createDirectory",
+      "source": "server/router.cpp:101",
+      "fields": [
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.remove",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::remove",
+      "source": "server/router.cpp:102",
+      "fields": [
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.readFile",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::readFile",
+      "source": "server/router.cpp:103",
+      "fields": [
+        "path",
+        "pos",
+        "size"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.readBinaryFile",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::readBinaryFile",
+      "source": "server/router.cpp:104",
+      "fields": [
+        "path",
+        "pos",
+        "size"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.writeFile",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::writeFile",
+      "source": "server/router.cpp:105",
+      "fields": [
+        "data",
+        "path"
+      ],
+      "fields_required": [
+        "data",
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.writeBinaryFile",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::writeBinaryFile",
+      "source": "server/router.cpp:106",
+      "fields": [
+        "data",
+        "path"
+      ],
+      "fields_required": [
+        "data",
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.appendFile",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::appendFile",
+      "source": "server/router.cpp:107",
+      "fields": [
+        "data",
+        "path"
+      ],
+      "fields_required": [
+        "data",
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.appendBinaryFile",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::appendBinaryFile",
+      "source": "server/router.cpp:108",
+      "fields": [
+        "data",
+        "path"
+      ],
+      "fields_required": [
+        "data",
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.openFile",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::openFile",
+      "source": "server/router.cpp:109",
+      "fields": [
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.createWatcher",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::createWatcher",
+      "source": "server/router.cpp:110",
+      "fields": [
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.removeWatcher",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::removeWatcher",
+      "source": "server/router.cpp:111",
+      "fields": [
+        "id"
+      ],
+      "fields_required": [
+        "id"
+      ]
+    },
+    {
+      "route": "filesystem.getWatchers",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::getWatchers",
+      "source": "server/router.cpp:112",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "filesystem.updateOpenedFile",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::updateOpenedFile",
+      "source": "server/router.cpp:113",
+      "fields": [
+        "data",
+        "event",
+        "id"
+      ],
+      "fields_required": [
+        "event",
+        "id"
+      ]
+    },
+    {
+      "route": "filesystem.getOpenedFiles",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::getOpenedFiles",
+      "source": "server/router.cpp:114",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "filesystem.getOpenedFileInfo",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::getOpenedFileInfo",
+      "source": "server/router.cpp:115",
+      "fields": [
+        "id"
+      ],
+      "fields_required": [
+        "id"
+      ]
+    },
+    {
+      "route": "filesystem.readDirectory",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::readDirectory",
+      "source": "server/router.cpp:116",
+      "fields": [
+        "path",
+        "recursive"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.copy",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::copy",
+      "source": "server/router.cpp:117",
+      "fields": [
+        "destination",
+        "overwrite",
+        "recursive",
+        "skip",
+        "source"
+      ],
+      "fields_required": [
+        "destination",
+        "source"
+      ]
+    },
+    {
+      "route": "filesystem.move",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::move",
+      "source": "server/router.cpp:118",
+      "fields": [
+        "destination",
+        "source"
+      ],
+      "fields_required": [
+        "destination",
+        "source"
+      ]
+    },
+    {
+      "route": "filesystem.getStats",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::getStats",
+      "source": "server/router.cpp:119",
+      "fields": [
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.getAbsolutePath",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::getAbsolutePath",
+      "source": "server/router.cpp:120",
+      "fields": [
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.getRelativePath",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::getRelativePath",
+      "source": "server/router.cpp:121",
+      "fields": [
+        "base",
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.getPathParts",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::getPathParts",
+      "source": "server/router.cpp:122",
+      "fields": [
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.getPermissions",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::getPermissions",
+      "source": "server/router.cpp:123",
+      "fields": [
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.setPermissions",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::setPermissions",
+      "source": "server/router.cpp:124",
+      "fields": [
+        "all",
+        "groupAll",
+        "groupExec",
+        "groupRead",
+        "groupWrite",
+        "mode",
+        "othersAll",
+        "othersExec",
+        "othersRead",
+        "othersWrite",
+        "ownerAll",
+        "ownerExec",
+        "ownerRead",
+        "ownerWrite",
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.getJoinedPath",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::getJoinedPath",
+      "source": "server/router.cpp:125",
+      "fields": [
+        "paths"
+      ],
+      "fields_required": [
+        "paths"
+      ]
+    },
+    {
+      "route": "filesystem.getNormalizedPath",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::getNormalizedPath",
+      "source": "server/router.cpp:126",
+      "fields": [
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.getUnnormalizedPath",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::getUnnormalizedPath",
+      "source": "server/router.cpp:127",
+      "fields": [
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.access",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::access",
+      "source": "server/router.cpp:128",
+      "fields": [
+        "mode",
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.chmod",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::chmod",
+      "source": "server/router.cpp:129",
+      "fields": [
+        "mode",
+        "path"
+      ],
+      "fields_required": [
+        "mode",
+        "path"
+      ]
+    },
+    {
+      "route": "filesystem.chown",
+      "namespace": "filesystem",
+      "controller": "fs::controllers::chown",
+      "source": "server/router.cpp:130",
+      "fields": [
+        "gid",
+        "path",
+        "uid"
+      ],
+      "fields_required": [
+        "gid",
+        "path",
+        "uid"
+      ]
+    },
+    {
+      "route": "os.execCommand",
+      "namespace": "os",
+      "controller": "os::controllers::execCommand",
+      "source": "server/router.cpp:132",
+      "fields": [
+        "background",
+        "command",
+        "cwd",
+        "envs",
+        "stdIn"
+      ],
+      "fields_required": [
+        "command"
+      ]
+    },
+    {
+      "route": "os.spawnProcess",
+      "namespace": "os",
+      "controller": "os::controllers::spawnProcess",
+      "source": "server/router.cpp:133",
+      "fields": [
+        "command",
+        "cwd",
+        "envs"
+      ],
+      "fields_required": [
+        "command"
+      ]
+    },
+    {
+      "route": "os.updateSpawnedProcess",
+      "namespace": "os",
+      "controller": "os::controllers::updateSpawnedProcess",
+      "source": "server/router.cpp:134",
+      "fields": [
+        "data",
+        "event",
+        "id"
+      ],
+      "fields_required": [
+        "event",
+        "id"
+      ]
+    },
+    {
+      "route": "os.getSpawnedProcesses",
+      "namespace": "os",
+      "controller": "os::controllers::getSpawnedProcesses",
+      "source": "server/router.cpp:135",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "os.getEnv",
+      "namespace": "os",
+      "controller": "os::controllers::getEnv",
+      "source": "server/router.cpp:136",
+      "fields": [
+        "key"
+      ],
+      "fields_required": [
+        "key"
+      ]
+    },
+    {
+      "route": "os.setEnv",
+      "namespace": "os",
+      "controller": "os::controllers::setEnv",
+      "source": "server/router.cpp:137",
+      "fields": [
+        "key",
+        "value"
+      ],
+      "fields_required": [
+        "key",
+        "value"
+      ]
+    },
+    {
+      "route": "os.getEnvs",
+      "namespace": "os",
+      "controller": "os::controllers::getEnvs",
+      "source": "server/router.cpp:138",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "os.getLocaleInfo",
+      "namespace": "os",
+      "controller": "os::controllers::getLocaleInfo",
+      "source": "server/router.cpp:139",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "os.showOpenDialog",
+      "namespace": "os",
+      "controller": "os::controllers::showOpenDialog",
+      "source": "server/router.cpp:140",
+      "fields": [
+        "defaultPath",
+        "filters",
+        "multiSelections",
+        "title"
+      ],
+      "fields_required": []
+    },
+    {
+      "route": "os.showFolderDialog",
+      "namespace": "os",
+      "controller": "os::controllers::showFolderDialog",
+      "source": "server/router.cpp:141",
+      "fields": [
+        "defaultPath",
+        "title"
+      ],
+      "fields_required": []
+    },
+    {
+      "route": "os.showSaveDialog",
+      "namespace": "os",
+      "controller": "os::controllers::showSaveDialog",
+      "source": "server/router.cpp:142",
+      "fields": [
+        "defaultPath",
+        "filters",
+        "forceOverwrite",
+        "title"
+      ],
+      "fields_required": []
+    },
+    {
+      "route": "os.showNotification",
+      "namespace": "os",
+      "controller": "os::controllers::showNotification",
+      "source": "server/router.cpp:143",
+      "fields": [
+        "content",
+        "icon",
+        "title"
+      ],
+      "fields_required": [
+        "content",
+        "title"
+      ]
+    },
+    {
+      "route": "os.showMessageBox",
+      "namespace": "os",
+      "controller": "os::controllers::showMessageBox",
+      "source": "server/router.cpp:144",
+      "fields": [
+        "choice",
+        "content",
+        "icon",
+        "title"
+      ],
+      "fields_required": [
+        "content",
+        "title"
+      ]
+    },
+    {
+      "route": "os.setTray",
+      "namespace": "os",
+      "controller": "os::controllers::setTray",
+      "source": "server/router.cpp:145",
+      "fields": [
+        "icon",
+        "menuItems",
+        "useTemplateIcon"
+      ],
+      "fields_required": []
+    },
+    {
+      "route": "os.open",
+      "namespace": "os",
+      "controller": "os::controllers::open",
+      "source": "server/router.cpp:146",
+      "fields": [
+        "url"
+      ],
+      "fields_required": [
+        "url"
+      ]
+    },
+    {
+      "route": "os.getPath",
+      "namespace": "os",
+      "controller": "os::controllers::getPath",
+      "source": "server/router.cpp:147",
+      "fields": [
+        "name"
+      ],
+      "fields_required": [
+        "name"
+      ]
+    },
+    {
+      "route": "os.trashItem",
+      "namespace": "os",
+      "controller": "os::controllers::trashItem",
+      "source": "server/router.cpp:148",
+      "fields": [
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "storage.setData",
+      "namespace": "storage",
+      "controller": "storage::controllers::setData",
+      "source": "server/router.cpp:150",
+      "fields": [
+        "data",
+        "key"
+      ],
+      "fields_required": [
+        "key"
+      ]
+    },
+    {
+      "route": "storage.getData",
+      "namespace": "storage",
+      "controller": "storage::controllers::getData",
+      "source": "server/router.cpp:151",
+      "fields": [
+        "key"
+      ],
+      "fields_required": [
+        "key"
+      ]
+    },
+    {
+      "route": "storage.removeData",
+      "namespace": "storage",
+      "controller": "storage::controllers::removeData",
+      "source": "server/router.cpp:152",
+      "fields": [
+        "key"
+      ],
+      "fields_required": [
+        "key"
+      ]
+    },
+    {
+      "route": "storage.getKeys",
+      "namespace": "storage",
+      "controller": "storage::controllers::getKeys",
+      "source": "server/router.cpp:153",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "storage.clear",
+      "namespace": "storage",
+      "controller": "storage::controllers::clear",
+      "source": "server/router.cpp:154",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "events.broadcast",
+      "namespace": "events",
+      "controller": "events::controllers::broadcast",
+      "source": "server/router.cpp:156",
+      "fields": [
+        "data",
+        "event"
+      ],
+      "fields_required": [
+        "event"
+      ]
+    },
+    {
+      "route": "extensions.dispatch",
+      "namespace": "extensions",
+      "controller": "extensions::controllers::dispatch",
+      "source": "server/router.cpp:158",
+      "fields": [
+        "data",
+        "event",
+        "extensionId"
+      ],
+      "fields_required": [
+        "event",
+        "extensionId"
+      ]
+    },
+    {
+      "route": "extensions.broadcast",
+      "namespace": "extensions",
+      "controller": "extensions::controllers::broadcast",
+      "source": "server/router.cpp:159",
+      "fields": [
+        "data",
+        "event"
+      ],
+      "fields_required": [
+        "event"
+      ]
+    },
+    {
+      "route": "extensions.getStats",
+      "namespace": "extensions",
+      "controller": "extensions::controllers::getStats",
+      "source": "server/router.cpp:160",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "clipboard.getFormat",
+      "namespace": "clipboard",
+      "controller": "clipboard::controllers::getFormat",
+      "source": "server/router.cpp:162",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "clipboard.readText",
+      "namespace": "clipboard",
+      "controller": "clipboard::controllers::readText",
+      "source": "server/router.cpp:163",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "clipboard.readImage",
+      "namespace": "clipboard",
+      "controller": "clipboard::controllers::readImage",
+      "source": "server/router.cpp:164",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "clipboard.writeText",
+      "namespace": "clipboard",
+      "controller": "clipboard::controllers::writeText",
+      "source": "server/router.cpp:165",
+      "fields": [
+        "data"
+      ],
+      "fields_required": [
+        "data"
+      ]
+    },
+    {
+      "route": "clipboard.writeHTML",
+      "namespace": "clipboard",
+      "controller": "clipboard::controllers::writeHTML",
+      "source": "server/router.cpp:166",
+      "fields": [
+        "data"
+      ],
+      "fields_required": [
+        "data"
+      ]
+    },
+    {
+      "route": "clipboard.readHTML",
+      "namespace": "clipboard",
+      "controller": "clipboard::controllers::readHTML",
+      "source": "server/router.cpp:167",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "clipboard.writeImage",
+      "namespace": "clipboard",
+      "controller": "clipboard::controllers::writeImage",
+      "source": "server/router.cpp:168",
+      "fields": [
+        "alphaMask",
+        "alphaShift",
+        "blueMask",
+        "blueShift",
+        "bpp",
+        "bpr",
+        "data",
+        "greenMask",
+        "greenShift",
+        "height",
+        "redMask",
+        "redShift",
+        "width"
+      ],
+      "fields_required": [
+        "alphaMask",
+        "alphaShift",
+        "blueMask",
+        "blueShift",
+        "bpp",
+        "bpr",
+        "data",
+        "greenMask",
+        "greenShift",
+        "height",
+        "redMask",
+        "redShift",
+        "width"
+      ]
+    },
+    {
+      "route": "clipboard.clear",
+      "namespace": "clipboard",
+      "controller": "clipboard::controllers::clear",
+      "source": "server/router.cpp:169",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "resources.getFiles",
+      "namespace": "resources",
+      "controller": "res::controllers::getFiles",
+      "source": "server/router.cpp:171",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "resources.getStats",
+      "namespace": "resources",
+      "controller": "res::controllers::getStats",
+      "source": "server/router.cpp:172",
+      "fields": [
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "resources.extractFile",
+      "namespace": "resources",
+      "controller": "res::controllers::extractFile",
+      "source": "server/router.cpp:173",
+      "fields": [
+        "destination",
+        "path"
+      ],
+      "fields_required": [
+        "destination",
+        "path"
+      ]
+    },
+    {
+      "route": "resources.extractDirectory",
+      "namespace": "resources",
+      "controller": "res::controllers::extractDirectory",
+      "source": "server/router.cpp:174",
+      "fields": [
+        "destination",
+        "path"
+      ],
+      "fields_required": [
+        "destination",
+        "path"
+      ]
+    },
+    {
+      "route": "resources.readFile",
+      "namespace": "resources",
+      "controller": "res::controllers::readFile",
+      "source": "server/router.cpp:175",
+      "fields": [
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "resources.readBinaryFile",
+      "namespace": "resources",
+      "controller": "res::controllers::readBinaryFile",
+      "source": "server/router.cpp:176",
+      "fields": [
+        "path"
+      ],
+      "fields_required": [
+        "path"
+      ]
+    },
+    {
+      "route": "server.mount",
+      "namespace": "server",
+      "controller": "server::controllers::mount",
+      "source": "server/router.cpp:178",
+      "fields": [
+        "path",
+        "target"
+      ],
+      "fields_required": [
+        "path",
+        "target"
+      ]
+    },
+    {
+      "route": "server.unmount",
+      "namespace": "server",
+      "controller": "server::controllers::unmount",
+      "source": "server/router.cpp:179",
+      "fields": [
+        "path"
+      ],
+      "fields_required": []
+    },
+    {
+      "route": "server.getMounts",
+      "namespace": "server",
+      "controller": "server::controllers::getMounts",
+      "source": "server/router.cpp:180",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "net.request",
+      "namespace": "net",
+      "controller": "net::controllers::request",
+      "source": "server/router.cpp:182",
+      "fields": [
+        "allowRedirects",
+        "auth",
+        "body",
+        "contentType",
+        "encodePath",
+        "headers",
+        "keepAlive",
+        "method",
+        "params",
+        "timeout",
+        "url"
+      ],
+      "fields_required": [
+        "url"
+      ]
+    },
+    {
+      "route": "custom.getMethods",
+      "namespace": "custom",
+      "controller": "custom::controllers::getMethods",
+      "source": "server/router.cpp:184",
+      "fields": [],
+      "fields_required": []
+    },
+    {
+      "route": "custom.add",
+      "namespace": "custom",
+      "controller": null,
+      "source": "server/router.cpp:185",
+      "commented_out": true
+    }
+  ],
+  "client_exports": [
+    {
+      "export": "app.broadcast",
+      "namespace": "app",
+      "name": "broadcast",
+      "source": "src/api/app.ts:37",
+      "params": [
+        "event",
+        "data"
+      ],
+      "param_specs": [
+        {
+          "name": "event",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "data",
+          "type": "any",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "event",
+          "data"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "app.broadcast"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "app.exit",
+      "namespace": "app",
+      "name": "exit",
+      "source": "src/api/app.ts:5",
+      "params": [
+        "code"
+      ],
+      "param_specs": [
+        {
+          "name": "code",
+          "type": "number",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "code"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "app.exit"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "app.getConfig",
+      "namespace": "app",
+      "name": "getConfig",
+      "source": "src/api/app.ts:33",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "app.getConfig"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "app.getProcessId",
+      "namespace": "app",
+      "name": "getProcessId",
+      "source": "src/api/app.ts:53",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "app.getProcessId"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "app.killProcess",
+      "namespace": "app",
+      "name": "killProcess",
+      "source": "src/api/app.ts:9",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "app.killProcess"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "app.readProcessInput",
+      "namespace": "app",
+      "name": "readProcessInput",
+      "source": "src/api/app.ts:41",
+      "params": [
+        "readAll"
+      ],
+      "param_specs": [
+        {
+          "name": "readAll",
+          "type": "boolean",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "readAll"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "app.readProcessInput"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "app.restartProcess",
+      "namespace": "app",
+      "name": "restartProcess",
+      "source": "src/api/app.ts:13",
+      "params": [
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "options",
+          "type": "RestartOptions",
+          "optional": true
+        }
+      ],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [
+        "os.execCommand"
+      ],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "app.writeProcessError",
+      "namespace": "app",
+      "name": "writeProcessError",
+      "source": "src/api/app.ts:49",
+      "params": [
+        "data"
+      ],
+      "param_specs": [
+        {
+          "name": "data",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "data"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "app.writeProcessError"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "app.writeProcessOutput",
+      "namespace": "app",
+      "name": "writeProcessOutput",
+      "source": "src/api/app.ts:45",
+      "params": [
+        "data"
+      ],
+      "param_specs": [
+        {
+          "name": "data",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "data"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "app.writeProcessOutput"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "clipboard.clear",
+      "namespace": "clipboard",
+      "name": "clear",
+      "source": "src/api/clipboard.ts:106",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "clipboard.clear"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "clipboard.getFormat",
+      "namespace": "clipboard",
+      "name": "getFormat",
+      "source": "src/api/clipboard.ts:6",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "clipboard.getFormat"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "clipboard.readHTML",
+      "namespace": "clipboard",
+      "name": "readHTML",
+      "source": "src/api/clipboard.ts:98",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "clipboard.readHTML"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "clipboard.readImage",
+      "namespace": "clipboard",
+      "name": "readImage",
+      "source": "src/api/clipboard.ts:14",
+      "params": [
+        "format"
+      ],
+      "param_specs": [
+        {
+          "name": "format",
+          "type": "string",
+          "optional": true,
+          "default": ""
+        }
+      ],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "clipboard.readImage"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "clipboard.readText",
+      "namespace": "clipboard",
+      "name": "readText",
+      "source": "src/api/clipboard.ts:10",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "clipboard.readText"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "clipboard.writeHTML",
+      "namespace": "clipboard",
+      "name": "writeHTML",
+      "source": "src/api/clipboard.ts:102",
+      "params": [
+        "data"
+      ],
+      "param_specs": [
+        {
+          "name": "data",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "data"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "clipboard.writeHTML"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "clipboard.writeImage",
+      "namespace": "clipboard",
+      "name": "writeImage",
+      "source": "src/api/clipboard.ts:90",
+      "params": [
+        "image"
+      ],
+      "param_specs": [
+        {
+          "name": "image",
+          "type": "ClipboardImage",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [],
+        "spreads": [],
+        "object": "props"
+      },
+      "native_methods": [
+        "clipboard.writeImage"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": true
+    },
+    {
+      "export": "clipboard.writeText",
+      "namespace": "clipboard",
+      "name": "writeText",
+      "source": "src/api/clipboard.ts:86",
+      "params": [
+        "data"
+      ],
+      "param_specs": [
+        {
+          "name": "data",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "data"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "clipboard.writeText"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "computer.getArch",
+      "namespace": "computer",
+      "name": "getArch",
+      "source": "src/api/computer.ts:19",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "computer.getArch"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "computer.getCPUInfo",
+      "namespace": "computer",
+      "name": "getCPUInfo",
+      "source": "src/api/computer.ts:31",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "computer.getCPUInfo"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "computer.getDisks",
+      "namespace": "computer",
+      "name": "getDisks",
+      "source": "src/api/computer.ts:43",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "computer.getDisks"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "computer.getDisplays",
+      "namespace": "computer",
+      "name": "getDisplays",
+      "source": "src/api/computer.ts:39",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "computer.getDisplays"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "computer.getGPUs",
+      "namespace": "computer",
+      "name": "getGPUs",
+      "source": "src/api/computer.ts:35",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "computer.getGPUs"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "computer.getHostname",
+      "namespace": "computer",
+      "name": "getHostname",
+      "source": "src/api/computer.ts:48",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "computer.getHostname"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "computer.getKernelInfo",
+      "namespace": "computer",
+      "name": "getKernelInfo",
+      "source": "src/api/computer.ts:23",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "computer.getKernelInfo"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "computer.getMachineId",
+      "namespace": "computer",
+      "name": "getMachineId",
+      "source": "src/api/computer.ts:72",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "computer.getMachineId"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "computer.getMemoryInfo",
+      "namespace": "computer",
+      "name": "getMemoryInfo",
+      "source": "src/api/computer.ts:15",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "computer.getMemoryInfo"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "computer.getMousePosition",
+      "namespace": "computer",
+      "name": "getMousePosition",
+      "source": "src/api/computer.ts:52",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "computer.getMousePosition"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "computer.getNetworkInterfaces",
+      "namespace": "computer",
+      "name": "getNetworkInterfaces",
+      "source": "src/api/computer.ts:68",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "computer.getNetworkInterfaces"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "computer.getOSInfo",
+      "namespace": "computer",
+      "name": "getOSInfo",
+      "source": "src/api/computer.ts:27",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "computer.getOSInfo"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "computer.sendKey",
+      "namespace": "computer",
+      "name": "sendKey",
+      "source": "src/api/computer.ts:64",
+      "params": [
+        "key",
+        "state"
+      ],
+      "param_specs": [
+        {
+          "name": "key",
+          "type": "number",
+          "optional": false
+        },
+        {
+          "name": "state",
+          "type": "SendKeyState",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "key",
+          "state"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "computer.sendKey"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "computer.setMouseGrabbing",
+      "namespace": "computer",
+      "name": "setMouseGrabbing",
+      "source": "src/api/computer.ts:60",
+      "params": [
+        "grabbing"
+      ],
+      "param_specs": [
+        {
+          "name": "grabbing",
+          "type": "boolean",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "grabbing"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "computer.setMouseGrabbing"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "computer.setMousePosition",
+      "namespace": "computer",
+      "name": "setMousePosition",
+      "source": "src/api/computer.ts:56",
+      "params": [
+        "x",
+        "y"
+      ],
+      "param_specs": [
+        {
+          "name": "x",
+          "type": "number",
+          "optional": false
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "x",
+          "y"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "computer.setMousePosition"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "custom.getMethods",
+      "namespace": "custom",
+      "name": "getMethods",
+      "source": "src/api/custom.ts:3",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "custom.getMethods"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "debug.log",
+      "namespace": "debug",
+      "name": "log",
+      "source": "src/api/debug.ts:4",
+      "params": [
+        "message",
+        "type"
+      ],
+      "param_specs": [
+        {
+          "name": "message",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "type",
+          "type": "LoggerType",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "message",
+          "type"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "debug.log"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "events.broadcast",
+      "namespace": "events",
+      "name": "broadcast",
+      "source": "src/api/events.ts:5",
+      "params": [
+        "event",
+        "data"
+      ],
+      "param_specs": [
+        {
+          "name": "event",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "data",
+          "type": "any",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "event",
+          "data"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "events.broadcast"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "events.dispatch",
+      "namespace": "events",
+      "name": "dispatch",
+      "source": "src/browser/events.ts:19",
+      "params": [],
+      "param_specs": [],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": true,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "events.off",
+      "namespace": "events",
+      "name": "off",
+      "source": "src/browser/events.ts:11",
+      "params": [],
+      "param_specs": [],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": true,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "events.on",
+      "namespace": "events",
+      "name": "on",
+      "source": "src/browser/events.ts:3",
+      "params": [],
+      "param_specs": [],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": true,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "extensions.broadcast",
+      "namespace": "extensions",
+      "name": "broadcast",
+      "source": "src/api/extensions.ts:32",
+      "params": [
+        "event",
+        "data"
+      ],
+      "param_specs": [
+        {
+          "name": "event",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "data",
+          "type": "any",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "event",
+          "data"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "extensions.broadcast"
+      ],
+      "delegates": [
+        "websocket.sendMessage"
+      ],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "extensions.dispatch",
+      "namespace": "extensions",
+      "name": "dispatch",
+      "source": "src/api/extensions.ts:4",
+      "params": [
+        "extensionId",
+        "event",
+        "data"
+      ],
+      "param_specs": [
+        {
+          "name": "extensionId",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "event",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "data",
+          "type": "any",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "extensionId",
+          "event",
+          "data"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "extensions.dispatch"
+      ],
+      "delegates": [
+        "websocket.sendMessage",
+        "websocket.sendWhenExtReady"
+      ],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "extensions.getStats",
+      "namespace": "extensions",
+      "name": "getStats",
+      "source": "src/api/extensions.ts:36",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "extensions.getStats"
+      ],
+      "delegates": [
+        "websocket.sendMessage"
+      ],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.access",
+      "namespace": "filesystem",
+      "name": "access",
+      "source": "src/api/filesystem.ts:138",
+      "params": [
+        "path",
+        "mode"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "mode",
+          "type": "number",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path",
+          "mode"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.access"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.appendBinaryFile",
+      "namespace": "filesystem",
+      "name": "appendBinaryFile",
+      "source": "src/api/filesystem.ts:39",
+      "params": [
+        "path",
+        "data"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "data",
+          "type": "ArrayBuffer",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path",
+          "data"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.appendBinaryFile"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": true
+    },
+    {
+      "export": "filesystem.appendFile",
+      "namespace": "filesystem",
+      "name": "appendFile",
+      "source": "src/api/filesystem.ts:28",
+      "params": [
+        "path",
+        "data"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "data",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path",
+          "data"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.appendFile"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.chmod",
+      "namespace": "filesystem",
+      "name": "chmod",
+      "source": "src/api/filesystem.ts:142",
+      "params": [
+        "path",
+        "mode"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "mode",
+          "type": "number",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path",
+          "mode"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.chmod"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.chown",
+      "namespace": "filesystem",
+      "name": "chown",
+      "source": "src/api/filesystem.ts:146",
+      "params": [
+        "path",
+        "uid",
+        "gid"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "uid",
+          "type": "number",
+          "optional": false
+        },
+        {
+          "name": "gid",
+          "type": "number",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path",
+          "uid",
+          "gid"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.chown"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.copy",
+      "namespace": "filesystem",
+      "name": "copy",
+      "source": "src/api/filesystem.ts:94",
+      "params": [
+        "source",
+        "destination",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "source",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "destination",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "options",
+          "type": "CopyOptions",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "source",
+          "destination"
+        ],
+        "spreads": [
+          "options"
+        ]
+      },
+      "native_methods": [
+        "filesystem.copy"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.createDirectory",
+      "namespace": "filesystem",
+      "name": "createDirectory",
+      "source": "src/api/filesystem.ts:16",
+      "params": [
+        "path"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.createDirectory"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.createWatcher",
+      "namespace": "filesystem",
+      "name": "createWatcher",
+      "source": "src/api/filesystem.ts:66",
+      "params": [
+        "path"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.createWatcher"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.getAbsolutePath",
+      "namespace": "filesystem",
+      "name": "getAbsolutePath",
+      "source": "src/api/filesystem.ts:106",
+      "params": [
+        "path"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.getAbsolutePath"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.getJoinedPath",
+      "namespace": "filesystem",
+      "name": "getJoinedPath",
+      "source": "src/api/filesystem.ts:126",
+      "params": [
+        "paths"
+      ],
+      "param_specs": [
+        {
+          "name": "paths",
+          "type": "string[]",
+          "optional": true,
+          "rest": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "paths"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.getJoinedPath"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.getNormalizedPath",
+      "namespace": "filesystem",
+      "name": "getNormalizedPath",
+      "source": "src/api/filesystem.ts:130",
+      "params": [
+        "path"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.getNormalizedPath"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.getOpenedFileInfo",
+      "namespace": "filesystem",
+      "name": "getOpenedFileInfo",
+      "source": "src/api/filesystem.ts:86",
+      "params": [
+        "id"
+      ],
+      "param_specs": [
+        {
+          "name": "id",
+          "type": "number",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "id"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.getOpenedFileInfo"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.getOpenedFiles",
+      "namespace": "filesystem",
+      "name": "getOpenedFiles",
+      "source": "src/api/filesystem.ts:82",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.getOpenedFiles"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.getPathParts",
+      "namespace": "filesystem",
+      "name": "getPathParts",
+      "source": "src/api/filesystem.ts:114",
+      "params": [
+        "path"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.getPathParts"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.getPermissions",
+      "namespace": "filesystem",
+      "name": "getPermissions",
+      "source": "src/api/filesystem.ts:118",
+      "params": [
+        "path"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.getPermissions"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.getRelativePath",
+      "namespace": "filesystem",
+      "name": "getRelativePath",
+      "source": "src/api/filesystem.ts:110",
+      "params": [
+        "path",
+        "base"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "base",
+          "type": "string",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path",
+          "base"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.getRelativePath"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.getStats",
+      "namespace": "filesystem",
+      "name": "getStats",
+      "source": "src/api/filesystem.ts:102",
+      "params": [
+        "path"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.getStats"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.getUnnormalizedPath",
+      "namespace": "filesystem",
+      "name": "getUnnormalizedPath",
+      "source": "src/api/filesystem.ts:134",
+      "params": [
+        "path"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.getUnnormalizedPath"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.getWatchers",
+      "namespace": "filesystem",
+      "name": "getWatchers",
+      "source": "src/api/filesystem.ts:74",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.getWatchers"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.move",
+      "namespace": "filesystem",
+      "name": "move",
+      "source": "src/api/filesystem.ts:98",
+      "params": [
+        "source",
+        "destination"
+      ],
+      "param_specs": [
+        {
+          "name": "source",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "destination",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "source",
+          "destination"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.move"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.openFile",
+      "namespace": "filesystem",
+      "name": "openFile",
+      "source": "src/api/filesystem.ts:62",
+      "params": [
+        "path"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.openFile"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.readBinaryFile",
+      "namespace": "filesystem",
+      "name": "readBinaryFile",
+      "source": "src/api/filesystem.ts:50",
+      "params": [
+        "path",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "options",
+          "type": "FileReaderOptions",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": [
+          "options"
+        ]
+      },
+      "native_methods": [
+        "filesystem.readBinaryFile"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": true,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.readDirectory",
+      "namespace": "filesystem",
+      "name": "readDirectory",
+      "source": "src/api/filesystem.ts:90",
+      "params": [
+        "path",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "options",
+          "type": "DirectoryReaderOptions",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": [
+          "options"
+        ]
+      },
+      "native_methods": [
+        "filesystem.readDirectory"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.readFile",
+      "namespace": "filesystem",
+      "name": "readFile",
+      "source": "src/api/filesystem.ts:46",
+      "params": [
+        "path",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "options",
+          "type": "FileReaderOptions",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": [
+          "options"
+        ]
+      },
+      "native_methods": [
+        "filesystem.readFile"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.remove",
+      "namespace": "filesystem",
+      "name": "remove",
+      "source": "src/api/filesystem.ts:20",
+      "params": [
+        "path"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.remove"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.removeWatcher",
+      "namespace": "filesystem",
+      "name": "removeWatcher",
+      "source": "src/api/filesystem.ts:70",
+      "params": [
+        "id"
+      ],
+      "param_specs": [
+        {
+          "name": "id",
+          "type": "number",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "id"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.removeWatcher"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.setPermissions",
+      "namespace": "filesystem",
+      "name": "setPermissions",
+      "source": "src/api/filesystem.ts:122",
+      "params": [
+        "path",
+        "permissions",
+        "mode"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "permissions",
+          "type": "Permissions",
+          "optional": false
+        },
+        {
+          "name": "mode",
+          "type": "PermissionsMode",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path",
+          "mode"
+        ],
+        "spreads": [
+          "permissions"
+        ]
+      },
+      "native_methods": [
+        "filesystem.setPermissions"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.updateOpenedFile",
+      "namespace": "filesystem",
+      "name": "updateOpenedFile",
+      "source": "src/api/filesystem.ts:78",
+      "params": [
+        "id",
+        "event",
+        "data"
+      ],
+      "param_specs": [
+        {
+          "name": "id",
+          "type": "number",
+          "optional": false
+        },
+        {
+          "name": "event",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "data",
+          "type": "any",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "id",
+          "event",
+          "data"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.updateOpenedFile"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "filesystem.writeBinaryFile",
+      "namespace": "filesystem",
+      "name": "writeBinaryFile",
+      "source": "src/api/filesystem.ts:32",
+      "params": [
+        "path",
+        "data"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "data",
+          "type": "ArrayBuffer",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path",
+          "data"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.writeBinaryFile"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": true
+    },
+    {
+      "export": "filesystem.writeFile",
+      "namespace": "filesystem",
+      "name": "writeFile",
+      "source": "src/api/filesystem.ts:24",
+      "params": [
+        "path",
+        "data"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "data",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path",
+          "data"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "filesystem.writeFile"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "init",
+      "namespace": "init",
+      "name": "init",
+      "source": "src/api/init.ts:9",
+      "params": [],
+      "param_specs": [],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [
+        "websocket.init"
+      ],
+      "uses_fetch": false,
+      "uses_dom": true,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "net.delete",
+      "namespace": "net",
+      "name": "delete",
+      "source": "src/api/net.ts:25",
+      "params": [
+        "url",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "url",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "options",
+          "type": "NetRequestOptions",
+          "optional": true
+        }
+      ],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "net.get",
+      "namespace": "net",
+      "name": "get",
+      "source": "src/api/net.ts:9",
+      "params": [
+        "url",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "url",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "options",
+          "type": "NetRequestOptions",
+          "optional": true
+        }
+      ],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "net.head",
+      "namespace": "net",
+      "name": "head",
+      "source": "src/api/net.ts:17",
+      "params": [
+        "url",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "url",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "options",
+          "type": "NetRequestOptions",
+          "optional": true
+        }
+      ],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "net.options",
+      "namespace": "net",
+      "name": "options",
+      "source": "src/api/net.ts:34",
+      "params": [
+        "url",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "url",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "options",
+          "type": "NetRequestOptions",
+          "optional": true
+        }
+      ],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "net.patch",
+      "namespace": "net",
+      "name": "patch",
+      "source": "src/api/net.ts:30",
+      "params": [
+        "url",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "url",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "options",
+          "type": "NetRequestOptions",
+          "optional": true
+        }
+      ],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "net.post",
+      "namespace": "net",
+      "name": "post",
+      "source": "src/api/net.ts:13",
+      "params": [
+        "url",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "url",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "options",
+          "type": "NetRequestOptions",
+          "optional": true
+        }
+      ],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "net.put",
+      "namespace": "net",
+      "name": "put",
+      "source": "src/api/net.ts:21",
+      "params": [
+        "url",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "url",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "options",
+          "type": "NetRequestOptions",
+          "optional": true
+        }
+      ],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "net.request",
+      "namespace": "net",
+      "name": "request",
+      "source": "src/api/net.ts:4",
+      "params": [
+        "url",
+        "method",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "url",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "method",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "options",
+          "type": "NetRequestOptions",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "url",
+          "method"
+        ],
+        "spreads": [
+          "options"
+        ]
+      },
+      "native_methods": [
+        "net.request"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.execCommand",
+      "namespace": "os",
+      "name": "execCommand",
+      "source": "src/api/os.ts:17",
+      "params": [
+        "command",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "command",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "options",
+          "type": "ExecCommandOptions",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "command"
+        ],
+        "spreads": [
+          "options"
+        ]
+      },
+      "native_methods": [
+        "os.execCommand"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.getEnv",
+      "namespace": "os",
+      "name": "getEnv",
+      "source": "src/api/os.ts:33",
+      "params": [
+        "key"
+      ],
+      "param_specs": [
+        {
+          "name": "key",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "key"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "os.getEnv"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.getEnvs",
+      "namespace": "os",
+      "name": "getEnvs",
+      "source": "src/api/os.ts:41",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "os.getEnvs"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.getLocaleInfo",
+      "namespace": "os",
+      "name": "getLocaleInfo",
+      "source": "src/api/os.ts:82",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "os.getLocaleInfo"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.getPath",
+      "namespace": "os",
+      "name": "getPath",
+      "source": "src/api/os.ts:74",
+      "params": [
+        "name"
+      ],
+      "param_specs": [
+        {
+          "name": "name",
+          "type": "KnownPath",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "name"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "os.getPath"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.getSpawnedProcesses",
+      "namespace": "os",
+      "name": "getSpawnedProcesses",
+      "source": "src/api/os.ts:29",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "os.getSpawnedProcesses"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.open",
+      "namespace": "os",
+      "name": "open",
+      "source": "src/api/os.ts:70",
+      "params": [
+        "url"
+      ],
+      "param_specs": [
+        {
+          "name": "url",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "url"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "os.open"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.setEnv",
+      "namespace": "os",
+      "name": "setEnv",
+      "source": "src/api/os.ts:37",
+      "params": [
+        "key",
+        "value"
+      ],
+      "param_specs": [
+        {
+          "name": "key",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "key",
+          "value"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "os.setEnv"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.setTray",
+      "namespace": "os",
+      "name": "setTray",
+      "source": "src/api/os.ts:66",
+      "params": [
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "options",
+          "type": "TrayOptions",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [],
+        "spreads": [],
+        "object": "options"
+      },
+      "native_methods": [
+        "os.setTray"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.showFolderDialog",
+      "namespace": "os",
+      "name": "showFolderDialog",
+      "source": "src/api/os.ts:49",
+      "params": [
+        "title",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "title",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "options",
+          "type": "FolderDialogOptions",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "title"
+        ],
+        "spreads": [
+          "options"
+        ]
+      },
+      "native_methods": [
+        "os.showFolderDialog"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.showMessageBox",
+      "namespace": "os",
+      "name": "showMessageBox",
+      "source": "src/api/os.ts:61",
+      "params": [
+        "title",
+        "content",
+        "choice",
+        "icon"
+      ],
+      "param_specs": [
+        {
+          "name": "title",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "choice",
+          "type": "MessageBoxChoice",
+          "optional": true
+        },
+        {
+          "name": "icon",
+          "type": "Icon",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "title",
+          "content",
+          "choice",
+          "icon"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "os.showMessageBox"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.showNotification",
+      "namespace": "os",
+      "name": "showNotification",
+      "source": "src/api/os.ts:57",
+      "params": [
+        "title",
+        "content",
+        "icon"
+      ],
+      "param_specs": [
+        {
+          "name": "title",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "icon",
+          "type": "Icon",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "title",
+          "content",
+          "icon"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "os.showNotification"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.showOpenDialog",
+      "namespace": "os",
+      "name": "showOpenDialog",
+      "source": "src/api/os.ts:45",
+      "params": [
+        "title",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "title",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "options",
+          "type": "OpenDialogOptions",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "title"
+        ],
+        "spreads": [
+          "options"
+        ]
+      },
+      "native_methods": [
+        "os.showOpenDialog"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.showSaveDialog",
+      "namespace": "os",
+      "name": "showSaveDialog",
+      "source": "src/api/os.ts:53",
+      "params": [
+        "title",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "title",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "options",
+          "type": "SaveDialogOptions",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "title"
+        ],
+        "spreads": [
+          "options"
+        ]
+      },
+      "native_methods": [
+        "os.showSaveDialog"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.spawnProcess",
+      "namespace": "os",
+      "name": "spawnProcess",
+      "source": "src/api/os.ts:21",
+      "params": [
+        "command",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "command",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "options",
+          "type": "SpawnedProcessOptions",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "command"
+        ],
+        "spreads": [
+          "options"
+        ]
+      },
+      "native_methods": [
+        "os.spawnProcess"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.trashItem",
+      "namespace": "os",
+      "name": "trashItem",
+      "source": "src/api/os.ts:78",
+      "params": [
+        "path"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "os.trashItem"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "os.updateSpawnedProcess",
+      "namespace": "os",
+      "name": "updateSpawnedProcess",
+      "source": "src/api/os.ts:25",
+      "params": [
+        "id",
+        "event",
+        "data"
+      ],
+      "param_specs": [
+        {
+          "name": "id",
+          "type": "number",
+          "optional": false
+        },
+        {
+          "name": "event",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "data",
+          "type": "any",
+          "optional": true
+        }
+      ],
+      "payload": {
+        "keys": [
+          "id",
+          "event",
+          "data"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "os.updateSpawnedProcess"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "resources.extractDirectory",
+      "namespace": "resources",
+      "name": "extractDirectory",
+      "source": "src/api/resources.ts:17",
+      "params": [
+        "path",
+        "destination"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "destination",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path",
+          "destination"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "resources.extractDirectory"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "resources.extractFile",
+      "namespace": "resources",
+      "name": "extractFile",
+      "source": "src/api/resources.ts:13",
+      "params": [
+        "path",
+        "destination"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "destination",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path",
+          "destination"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "resources.extractFile"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "resources.getFiles",
+      "namespace": "resources",
+      "name": "getFiles",
+      "source": "src/api/resources.ts:5",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "resources.getFiles"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "resources.getStats",
+      "namespace": "resources",
+      "name": "getStats",
+      "source": "src/api/resources.ts:9",
+      "params": [
+        "path"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "resources.getStats"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "resources.readBinaryFile",
+      "namespace": "resources",
+      "name": "readBinaryFile",
+      "source": "src/api/resources.ts:25",
+      "params": [
+        "path"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "resources.readBinaryFile"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": true,
+      "base64_encode": false
+    },
+    {
+      "export": "resources.readFile",
+      "namespace": "resources",
+      "name": "readFile",
+      "source": "src/api/resources.ts:21",
+      "params": [
+        "path"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "resources.readFile"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "server.getMounts",
+      "namespace": "server",
+      "name": "getMounts",
+      "source": "src/api/server.ts:11",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "server.getMounts"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "server.mount",
+      "namespace": "server",
+      "name": "mount",
+      "source": "src/api/server.ts:3",
+      "params": [
+        "path",
+        "target"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path",
+          "target"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "server.mount"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "server.unmount",
+      "namespace": "server",
+      "name": "unmount",
+      "source": "src/api/server.ts:7",
+      "params": [
+        "path"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "server.unmount"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "storage.clear",
+      "namespace": "storage",
+      "name": "clear",
+      "source": "src/api/storage.ts:19",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "storage.clear"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "storage.getData",
+      "namespace": "storage",
+      "name": "getData",
+      "source": "src/api/storage.ts:7",
+      "params": [
+        "key"
+      ],
+      "param_specs": [
+        {
+          "name": "key",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "key"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "storage.getData"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "storage.getKeys",
+      "namespace": "storage",
+      "name": "getKeys",
+      "source": "src/api/storage.ts:15",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "storage.getKeys"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "storage.removeData",
+      "namespace": "storage",
+      "name": "removeData",
+      "source": "src/api/storage.ts:11",
+      "params": [
+        "key"
+      ],
+      "param_specs": [
+        {
+          "name": "key",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "key"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "storage.removeData"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "storage.setData",
+      "namespace": "storage",
+      "name": "setData",
+      "source": "src/api/storage.ts:3",
+      "params": [
+        "key",
+        "data"
+      ],
+      "param_specs": [
+        {
+          "name": "key",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "data",
+          "type": "string | null",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "key",
+          "data"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "storage.setData"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "updater.checkForUpdates",
+      "namespace": "updater",
+      "name": "checkForUpdates",
+      "source": "src/api/updater.ts:7",
+      "params": [
+        "url"
+      ],
+      "param_specs": [
+        {
+          "name": "url",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [],
+      "uses_fetch": true,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "updater.install",
+      "namespace": "updater",
+      "name": "install",
+      "source": "src/api/updater.ts:47",
+      "params": [],
+      "param_specs": [],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [
+        "filesystem.writeBinaryFile"
+      ],
+      "uses_fetch": true,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.beginDrag",
+      "namespace": "window",
+      "name": "beginDrag",
+      "source": "src/api/window.ts:88",
+      "params": [
+        "screenX",
+        "screenY"
+      ],
+      "param_specs": [
+        {
+          "name": "screenX",
+          "type": "number",
+          "optional": true,
+          "default": 0
+        },
+        {
+          "name": "screenY",
+          "type": "number",
+          "optional": true,
+          "default": 0
+        }
+      ],
+      "payload": {
+        "keys": [
+          "screenX",
+          "screenY"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.beginDrag"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": true,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.center",
+      "namespace": "window",
+      "name": "center",
+      "source": "src/api/window.ts:84",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.center"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.create",
+      "namespace": "window",
+      "name": "create",
+      "source": "src/api/window.ts:308",
+      "params": [
+        "url",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "url",
+          "type": "string",
+          "optional": false
+        },
+        {
+          "name": "options",
+          "type": "WindowOptions",
+          "optional": true
+        }
+      ],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [
+        "os.execCommand"
+      ],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.exitFullScreen",
+      "namespace": "window",
+      "name": "exitFullScreen",
+      "source": "src/api/window.ts:52",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.exitFullScreen"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.focus",
+      "namespace": "window",
+      "name": "focus",
+      "source": "src/api/window.ts:72",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.focus"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.getPosition",
+      "namespace": "window",
+      "name": "getPosition",
+      "source": "src/api/window.ts:296",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.getPosition"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.getSize",
+      "namespace": "window",
+      "name": "getSize",
+      "source": "src/api/window.ts:292",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.getSize"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.getTitle",
+      "namespace": "window",
+      "name": "getTitle",
+      "source": "src/api/window.ts:20",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.getTitle"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.hide",
+      "namespace": "window",
+      "name": "hide",
+      "source": "src/api/window.ts:64",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.hide"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.isFullScreen",
+      "namespace": "window",
+      "name": "isFullScreen",
+      "source": "src/api/window.ts:56",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.isFullScreen"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.isMaximized",
+      "namespace": "window",
+      "name": "isMaximized",
+      "source": "src/api/window.ts:32",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.isMaximized"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.isMinimized",
+      "namespace": "window",
+      "name": "isMinimized",
+      "source": "src/api/window.ts:44",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.isMinimized"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.isVisible",
+      "namespace": "window",
+      "name": "isVisible",
+      "source": "src/api/window.ts:68",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.isVisible"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.maximize",
+      "namespace": "window",
+      "name": "maximize",
+      "source": "src/api/window.ts:24",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.maximize"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.minimize",
+      "namespace": "window",
+      "name": "minimize",
+      "source": "src/api/window.ts:36",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.minimize"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.move",
+      "namespace": "window",
+      "name": "move",
+      "source": "src/api/window.ts:80",
+      "params": [
+        "x",
+        "y"
+      ],
+      "param_specs": [
+        {
+          "name": "x",
+          "type": "number",
+          "optional": false
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "x",
+          "y"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.move"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.print",
+      "namespace": "window",
+      "name": "print",
+      "source": "src/api/window.ts:368",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.print"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.setAlwaysOnTop",
+      "namespace": "window",
+      "name": "setAlwaysOnTop",
+      "source": "src/api/window.ts:300",
+      "params": [
+        "onTop"
+      ],
+      "param_specs": [
+        {
+          "name": "onTop",
+          "type": "boolean",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "onTop"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.setAlwaysOnTop"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.setBorderless",
+      "namespace": "window",
+      "name": "setBorderless",
+      "source": "src/api/window.ts:304",
+      "params": [
+        "borderless"
+      ],
+      "param_specs": [
+        {
+          "name": "borderless",
+          "type": "boolean",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "borderless"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.setBorderless"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.setDraggableRegion",
+      "namespace": "window",
+      "name": "setDraggableRegion",
+      "source": "src/api/window.ts:111",
+      "params": [
+        "DOMElementOrId",
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "DOMElementOrId",
+          "type": "string | HTMLElement",
+          "optional": false
+        },
+        {
+          "name": "options",
+          "type": "{ exclude?: Array<string | HTMLElement>; }",
+          "optional": true
+        }
+      ],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": true,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.setFullScreen",
+      "namespace": "window",
+      "name": "setFullScreen",
+      "source": "src/api/window.ts:48",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.setFullScreen"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.setIcon",
+      "namespace": "window",
+      "name": "setIcon",
+      "source": "src/api/window.ts:76",
+      "params": [
+        "icon"
+      ],
+      "param_specs": [
+        {
+          "name": "icon",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "icon"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.setIcon"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.setMainMenu",
+      "namespace": "window",
+      "name": "setMainMenu",
+      "source": "src/api/window.ts:364",
+      "params": [
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "options",
+          "type": "WindowMenu",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [],
+        "spreads": [],
+        "object": "options"
+      },
+      "native_methods": [
+        "window.setMainMenu"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.setSize",
+      "namespace": "window",
+      "name": "setSize",
+      "source": "src/api/window.ts:276",
+      "params": [
+        "options"
+      ],
+      "param_specs": [
+        {
+          "name": "options",
+          "type": "WindowSizeOptions",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [],
+        "spreads": [],
+        "object": "options"
+      },
+      "native_methods": [
+        "window.setSize"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.setTitle",
+      "namespace": "window",
+      "name": "setTitle",
+      "source": "src/api/window.ts:16",
+      "params": [
+        "title"
+      ],
+      "param_specs": [
+        {
+          "name": "title",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "title"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.setTitle"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.show",
+      "namespace": "window",
+      "name": "show",
+      "source": "src/api/window.ts:60",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.show"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.snapshot",
+      "namespace": "window",
+      "name": "snapshot",
+      "source": "src/api/window.ts:360",
+      "params": [
+        "path"
+      ],
+      "param_specs": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "payload": {
+        "keys": [
+          "path"
+        ],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.snapshot"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.unmaximize",
+      "namespace": "window",
+      "name": "unmaximize",
+      "source": "src/api/window.ts:28",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.unmaximize"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.unminimize",
+      "namespace": "window",
+      "name": "unminimize",
+      "source": "src/api/window.ts:40",
+      "params": [],
+      "param_specs": [],
+      "payload": {
+        "keys": [],
+        "spreads": []
+      },
+      "native_methods": [
+        "window.unminimize"
+      ],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": false,
+      "base64_decode": false,
+      "base64_encode": false
+    },
+    {
+      "export": "window.unsetDraggableRegion",
+      "namespace": "window",
+      "name": "unsetDraggableRegion",
+      "source": "src/api/window.ts:233",
+      "params": [
+        "DOMElementOrId"
+      ],
+      "param_specs": [
+        {
+          "name": "DOMElementOrId",
+          "type": "string | HTMLElement",
+          "optional": false
+        }
+      ],
+      "payload": null,
+      "native_methods": [],
+      "delegates": [],
+      "uses_fetch": false,
+      "uses_dom": true,
+      "base64_decode": false,
+      "base64_encode": false
+    }
+  ],
+  "events": [
+    {
+      "event": "appClientConnect",
+      "sources": [
+        "core:server/neuserver.cpp:269",
+        "client:src/types/events.ts (Builtin type)"
+      ]
+    },
+    {
+      "event": "appClientDisconnect",
+      "sources": [
+        "core:server/neuserver.cpp:290",
+        "client:src/types/events.ts (Builtin type)"
+      ]
+    },
+    {
+      "event": "clientConnect",
+      "sources": [
+        "core:server/neuserver.cpp:271",
+        "client:src/types/events.ts (Builtin type)"
+      ]
+    },
+    {
+      "event": "clientDisconnect",
+      "sources": [
+        "core:server/neuserver.cpp:292",
+        "client:src/types/events.ts (Builtin type)"
+      ]
+    },
+    {
+      "event": "extClientConnect",
+      "sources": [
+        "core:server/neuserver.cpp:265",
+        "client:src/types/events.ts (Builtin type)"
+      ]
+    },
+    {
+      "event": "extClientDisconnect",
+      "sources": [
+        "core:server/neuserver.cpp:282",
+        "client:src/types/events.ts (Builtin type)"
+      ]
+    },
+    {
+      "event": "extensionReady",
+      "sources": [
+        "client:src/ws/websocket.ts:65",
+        "client:src/ws/websocket.ts:70",
+        "client:src/types/events.ts (Builtin type)"
+      ]
+    },
+    {
+      "event": "filesDropped",
+      "sources": [
+        "core:api/window/window.cpp:671"
+      ]
+    },
+    {
+      "event": "mainMenuItemClicked",
+      "sources": [
+        "core:api/window/window.cpp:361"
+      ]
+    },
+    {
+      "event": "neuDev_reloadApp",
+      "sources": [
+        "client:src/types/events.ts (Builtin type)"
+      ]
+    },
+    {
+      "event": "newWindowRequest",
+      "sources": [
+        "core:api/window/window.cpp:160"
+      ]
+    },
+    {
+      "event": "openedFile",
+      "sources": [
+        "core:api/fs/fs.cpp:58"
+      ]
+    },
+    {
+      "event": "ready",
+      "sources": [
+        "client:src/ws/websocket.ts:115",
+        "client:src/types/events.ts (Builtin type)"
+      ]
+    },
+    {
+      "event": "serverOffline",
+      "sources": [
+        "client:src/ws/websocket.ts:123",
+        "client:src/types/events.ts (Builtin type)"
+      ]
+    },
+    {
+      "event": "spawnedProcess",
+      "sources": [
+        "core:api/os/os.cpp:88"
+      ]
+    },
+    {
+      "event": "trayMenuItemClicked",
+      "sources": [
+        "core:api/os/os.cpp:832",
+        "client:src/types/events.ts (Builtin type)"
+      ]
+    },
+    {
+      "event": "watchFile",
+      "sources": [
+        "core:api/fs/fs.cpp:85"
+      ]
+    },
+    {
+      "event": "windowBlur",
+      "sources": [
+        "core:api/window/window.cpp:111"
+      ]
+    },
+    {
+      "event": "windowClose",
+      "sources": [
+        "core:api/window/window.cpp:104",
+        "client:src/types/events.ts (Builtin type)"
+      ]
+    },
+    {
+      "event": "windowFocus",
+      "sources": [
+        "core:api/window/window.cpp:108"
+      ]
+    },
+    {
+      "event": "windowFullScreenEnter",
+      "sources": [
+        "core:api/window/window.cpp:117"
+      ]
+    },
+    {
+      "event": "windowFullScreenExit",
+      "sources": [
+        "core:api/window/window.cpp:123"
+      ]
+    },
+    {
+      "event": "windowHide",
+      "sources": [
+        "core:api/window/window.cpp:141"
+      ]
+    },
+    {
+      "event": "windowMaximize",
+      "sources": [
+        "core:api/window/window.cpp:144"
+      ]
+    },
+    {
+      "event": "windowMinimize",
+      "sources": [
+        "core:api/window/window.cpp:129"
+      ]
+    },
+    {
+      "event": "windowRestore",
+      "sources": [
+        "core:api/window/window.cpp:135"
+      ]
+    },
+    {
+      "event": "windowShow",
+      "sources": [
+        "core:api/window/window.cpp:138"
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": "NE_CF_UNBLDCF",
+      "sources": [
+        "core:errors.cpp:84"
+      ]
+    },
+    {
+      "code": "NE_CF_UNBLWCF",
+      "sources": [
+        "core:errors.cpp:87"
+      ]
+    },
+    {
+      "code": "NE_CF_UNBPRCF",
+      "sources": [
+        "core:errors.cpp:85"
+      ]
+    },
+    {
+      "code": "NE_CF_UNSUPMD",
+      "sources": [
+        "core:errors.cpp:86"
+      ]
+    },
+    {
+      "code": "NE_CL_IVCTOKN",
+      "sources": [
+        "client:src/ws/websocket.ts:161"
+      ]
+    },
+    {
+      "code": "NE_CL_NSEROFF",
+      "sources": [
+        "client:src/types/api/protocol.ts:19",
+        "client:src/ws/websocket.ts:120"
+      ]
+    },
+    {
+      "code": "NE_CO_UNLTODI",
+      "sources": [
+        "core:errors.cpp:36"
+      ]
+    },
+    {
+      "code": "NE_CO_UNLTOMG",
+      "sources": [
+        "core:errors.cpp:33"
+      ]
+    },
+    {
+      "code": "NE_CO_UNLTONI",
+      "sources": [
+        "core:errors.cpp:34"
+      ]
+    },
+    {
+      "code": "NE_CO_UNLTOSC",
+      "sources": [
+        "core:errors.cpp:32"
+      ]
+    },
+    {
+      "code": "NE_CO_UNLTOSK",
+      "sources": [
+        "core:errors.cpp:35"
+      ]
+    },
+    {
+      "code": "NE_EX_EXTNOTC",
+      "sources": [
+        "core:errors.cpp:38",
+        "client:src/types/api/protocol.ts:20"
+      ]
+    },
+    {
+      "code": "NE_EX_EXTNOTL",
+      "sources": [
+        "client:src/api/extensions.ts:9"
+      ]
+    },
+    {
+      "code": "NE_FS_ACSFAIL",
+      "sources": [
+        "core:errors.cpp:54"
+      ]
+    },
+    {
+      "code": "NE_FS_CHMDERR",
+      "sources": [
+        "core:errors.cpp:55"
+      ]
+    },
+    {
+      "code": "NE_FS_CHWNERR",
+      "sources": [
+        "core:errors.cpp:56"
+      ]
+    },
+    {
+      "code": "NE_FS_COPYERR",
+      "sources": [
+        "core:errors.cpp:46"
+      ]
+    },
+    {
+      "code": "NE_FS_COPYFER",
+      "sources": [
+        "client:src/types/api/protocol.ts:8"
+      ]
+    },
+    {
+      "code": "NE_FS_DIRCRER",
+      "sources": [
+        "core:errors.cpp:41",
+        "client:src/types/api/protocol.ts:2"
+      ]
+    },
+    {
+      "code": "NE_FS_FILOPER",
+      "sources": [
+        "core:errors.cpp:48"
+      ]
+    },
+    {
+      "code": "NE_FS_FILRDER",
+      "sources": [
+        "core:errors.cpp:43",
+        "client:src/types/api/protocol.ts:4"
+      ]
+    },
+    {
+      "code": "NE_FS_FILRMER",
+      "sources": [
+        "client:src/types/api/protocol.ts:6"
+      ]
+    },
+    {
+      "code": "NE_FS_FILWRER",
+      "sources": [
+        "core:errors.cpp:40",
+        "client:src/types/api/protocol.ts:5"
+      ]
+    },
+    {
+      "code": "NE_FS_MOVEERR",
+      "sources": [
+        "core:errors.cpp:47"
+      ]
+    },
+    {
+      "code": "NE_FS_MOVEFER",
+      "sources": [
+        "client:src/types/api/protocol.ts:9"
+      ]
+    },
+    {
+      "code": "NE_FS_NOPATHE",
+      "sources": [
+        "core:errors.cpp:44",
+        "client:src/types/api/protocol.ts:7"
+      ]
+    },
+    {
+      "code": "NE_FS_NOTADIR",
+      "sources": [
+        "core:errors.cpp:45"
+      ]
+    },
+    {
+      "code": "NE_FS_NOWATID",
+      "sources": [
+        "core:errors.cpp:52"
+      ]
+    },
+    {
+      "code": "NE_FS_REMVERR",
+      "sources": [
+        "core:errors.cpp:42"
+      ]
+    },
+    {
+      "code": "NE_FS_RMDIRER",
+      "sources": [
+        "client:src/types/api/protocol.ts:3"
+      ]
+    },
+    {
+      "code": "NE_FS_SCOPERR",
+      "sources": [
+        "core:errors.cpp:57"
+      ]
+    },
+    {
+      "code": "NE_FS_UNLCWAT",
+      "sources": [
+        "core:errors.cpp:51"
+      ]
+    },
+    {
+      "code": "NE_FS_UNLSTPR",
+      "sources": [
+        "core:errors.cpp:53"
+      ]
+    },
+    {
+      "code": "NE_FS_UNLTFOP",
+      "sources": [
+        "core:errors.cpp:50"
+      ]
+    },
+    {
+      "code": "NE_FS_UNLTOUP",
+      "sources": [
+        "core:errors.cpp:49"
+      ]
+    },
+    {
+      "code": "NE_NW_HTTPERR",
+      "sources": [
+        "core:errors.cpp:82"
+      ]
+    },
+    {
+      "code": "NE_NW_SSLCONN",
+      "sources": [
+        "core:errors.cpp:78"
+      ]
+    },
+    {
+      "code": "NE_NW_SSLHOST",
+      "sources": [
+        "core:errors.cpp:81"
+      ]
+    },
+    {
+      "code": "NE_NW_SSLLOAD",
+      "sources": [
+        "core:errors.cpp:79"
+      ]
+    },
+    {
+      "code": "NE_NW_SSLVERI",
+      "sources": [
+        "core:errors.cpp:80"
+      ]
+    },
+    {
+      "code": "NE_OS_CMDNALW",
+      "sources": [
+        "core:errors.cpp:30"
+      ]
+    },
+    {
+      "code": "NE_OS_INVKNPT",
+      "sources": [
+        "core:errors.cpp:27",
+        "client:src/types/api/protocol.ts:11"
+      ]
+    },
+    {
+      "code": "NE_OS_INVMSGA",
+      "sources": [
+        "core:errors.cpp:25",
+        "client:src/types/api/protocol.ts:10"
+      ]
+    },
+    {
+      "code": "NE_OS_INVNOTA",
+      "sources": [
+        "core:errors.cpp:24"
+      ]
+    },
+    {
+      "code": "NE_OS_TRAYIER",
+      "sources": [
+        "core:errors.cpp:26"
+      ]
+    },
+    {
+      "code": "NE_OS_UNLTOUP",
+      "sources": [
+        "core:errors.cpp:23"
+      ]
+    },
+    {
+      "code": "NE_OS_UNLTOUV",
+      "sources": [
+        "core:errors.cpp:29"
+      ]
+    },
+    {
+      "code": "NE_OS_UNLTRAS",
+      "sources": [
+        "core:errors.cpp:28"
+      ]
+    },
+    {
+      "code": "NE_RS_DIREXTF",
+      "sources": [
+        "core:errors.cpp:71"
+      ]
+    },
+    {
+      "code": "NE_RS_FILEXTF",
+      "sources": [
+        "core:errors.cpp:70"
+      ]
+    },
+    {
+      "code": "NE_RS_NOPATHE",
+      "sources": [
+        "core:errors.cpp:69"
+      ]
+    },
+    {
+      "code": "NE_RS_TREEGER",
+      "sources": [
+        "core:errors.cpp:67"
+      ]
+    },
+    {
+      "code": "NE_RS_UNBLDRE",
+      "sources": [
+        "core:errors.cpp:68"
+      ]
+    },
+    {
+      "code": "NE_RT_APIPRME",
+      "sources": [
+        "core:errors.cpp:62",
+        "client:src/types/api/protocol.ts:16"
+      ]
+    },
+    {
+      "code": "NE_RT_INVTOKN",
+      "sources": [
+        "core:errors.cpp:61",
+        "client:src/types/api/protocol.ts:14",
+        "client:src/ws/websocket.ts:93",
+        "client:src/ws/websocket.ts:154"
+      ]
+    },
+    {
+      "code": "NE_RT_NATNTIM",
+      "sources": [
+        "core:errors.cpp:65",
+        "client:src/types/api/protocol.ts:18"
+      ]
+    },
+    {
+      "code": "NE_RT_NATPRME",
+      "sources": [
+        "core:errors.cpp:63",
+        "client:src/types/api/protocol.ts:15"
+      ]
+    },
+    {
+      "code": "NE_RT_NATRTER",
+      "sources": [
+        "core:errors.cpp:64",
+        "client:src/api/updater.ts:19",
+        "client:src/types/api/protocol.ts:17"
+      ]
+    },
+    {
+      "code": "NE_SR_MPINUSE",
+      "sources": [
+        "core:errors.cpp:75"
+      ]
+    },
+    {
+      "code": "NE_SR_NOMTPTH",
+      "sources": [
+        "core:errors.cpp:76"
+      ]
+    },
+    {
+      "code": "NE_SR_UNBPARS",
+      "sources": [
+        "core:errors.cpp:74"
+      ]
+    },
+    {
+      "code": "NE_SR_UNBSEND",
+      "sources": [
+        "core:errors.cpp:73"
+      ]
+    },
+    {
+      "code": "NE_ST_INVSTKY",
+      "sources": [
+        "core:errors.cpp:17",
+        "client:src/types/api/protocol.ts:12"
+      ]
+    },
+    {
+      "code": "NE_ST_NOSTDIR",
+      "sources": [
+        "core:errors.cpp:21"
+      ]
+    },
+    {
+      "code": "NE_ST_NOSTKEX",
+      "sources": [
+        "core:errors.cpp:18"
+      ]
+    },
+    {
+      "code": "NE_ST_NOTOK",
+      "sources": [
+        "core:errors.cpp:89"
+      ]
+    },
+    {
+      "code": "NE_ST_OK",
+      "sources": [
+        "core:errors.cpp:15"
+      ]
+    },
+    {
+      "code": "NE_ST_STKEYRE",
+      "sources": [
+        "core:errors.cpp:20"
+      ]
+    },
+    {
+      "code": "NE_ST_STKEYWE",
+      "sources": [
+        "core:errors.cpp:19",
+        "client:src/types/api/protocol.ts:13"
+      ]
+    },
+    {
+      "code": "NE_UP_CUPDERR",
+      "sources": [
+        "client:src/api/updater.ts:39",
+        "client:src/types/api/protocol.ts:22"
+      ]
+    },
+    {
+      "code": "NE_UP_CUPDMER",
+      "sources": [
+        "client:src/api/updater.ts:32",
+        "client:src/types/api/protocol.ts:21"
+      ]
+    },
+    {
+      "code": "NE_UP_UPDINER",
+      "sources": [
+        "client:src/api/updater.ts:68",
+        "client:src/types/api/protocol.ts:24"
+      ]
+    },
+    {
+      "code": "NE_UP_UPDNOUF",
+      "sources": [
+        "client:src/api/updater.ts:51",
+        "client:src/types/api/protocol.ts:23"
+      ]
+    },
+    {
+      "code": "NE_WD_ALRDREL",
+      "sources": [
+        "client:src/api/window.ts:141"
+      ]
+    },
+    {
+      "code": "NE_WD_DOMNOTF",
+      "sources": [
+        "client:src/api/window.ts:134",
+        "client:src/api/window.ts:247"
+      ]
+    },
+    {
+      "code": "NE_WD_NOTDRRE",
+      "sources": [
+        "client:src/api/window.ts:175",
+        "client:src/api/window.ts:198",
+        "client:src/api/window.ts:214",
+        "client:src/api/window.ts:254"
+      ]
+    },
+    {
+      "code": "NE_WI_UNBSWSR",
+      "sources": [
+        "core:errors.cpp:59"
+      ]
+    }
+  ],
+  "globals": [
+    {
+      "global": "NL_<globalVariables key>",
+      "sources": [
+        "core:settings.cpp:167"
+      ]
+    },
+    {
+      "global": "NL_APPID",
+      "sources": [
+        "core:settings.cpp:144",
+        "client:src/index.ts:17"
+      ]
+    },
+    {
+      "global": "NL_APPVERSION",
+      "sources": [
+        "core:settings.cpp:146",
+        "client:src/index.ts:19"
+      ]
+    },
+    {
+      "global": "NL_ARCH",
+      "sources": [
+        "core:settings.cpp:141",
+        "client:src/index.ts:33"
+      ]
+    },
+    {
+      "global": "NL_ARGS",
+      "sources": [
+        "core:settings.cpp:152",
+        "client:src/index.ts:11"
+      ]
+    },
+    {
+      "global": "NL_CCOMMIT",
+      "sources": [
+        "client:src/index.ts:43",
+        "client-sets:src/api/init.ts:43"
+      ]
+    },
+    {
+      "global": "NL_CINJECTED",
+      "sources": [
+        "client:src/index.ts:29"
+      ]
+    },
+    {
+      "global": "NL_CMETHODS",
+      "sources": [
+        "core:settings.cpp:158",
+        "client:src/index.ts:45"
+      ]
+    },
+    {
+      "global": "NL_COMMIT",
+      "sources": [
+        "core:settings.cpp:143"
+      ]
+    },
+    {
+      "global": "NL_COMPDATA",
+      "sources": [
+        "core:settings.cpp:162"
+      ]
+    },
+    {
+      "global": "NL_CONFIGFILE",
+      "sources": [
+        "core:settings.cpp:160"
+      ]
+    },
+    {
+      "global": "NL_CVERSION",
+      "sources": [
+        "client:src/index.ts:15",
+        "client-sets:src/api/init.ts:42"
+      ]
+    },
+    {
+      "global": "NL_CWD",
+      "sources": [
+        "core:settings.cpp:151",
+        "client:src/index.ts:37"
+      ]
+    },
+    {
+      "global": "NL_DATAPATH",
+      "sources": [
+        "core:settings.cpp:154",
+        "client:src/index.ts:23"
+      ]
+    },
+    {
+      "global": "NL_EXTENABLED",
+      "sources": [
+        "core:settings.cpp:157",
+        "client:src/index.ts:25"
+      ]
+    },
+    {
+      "global": "NL_GINJECTED",
+      "sources": [
+        "client:src/index.ts:27"
+      ]
+    },
+    {
+      "global": "NL_LOCALE",
+      "sources": [
+        "core:settings.cpp:161"
+      ]
+    },
+    {
+      "global": "NL_MODE",
+      "sources": [
+        "core:settings.cpp:149",
+        "client:src/index.ts:7"
+      ]
+    },
+    {
+      "global": "NL_OS",
+      "sources": [
+        "core:settings.cpp:140",
+        "client:src/index.ts:31"
+      ]
+    },
+    {
+      "global": "NL_PATH",
+      "sources": [
+        "core:settings.cpp:153",
+        "client:src/index.ts:21"
+      ]
+    },
+    {
+      "global": "NL_PID",
+      "sources": [
+        "core:settings.cpp:155",
+        "client:src/index.ts:39"
+      ]
+    },
+    {
+      "global": "NL_PORT",
+      "sources": [
+        "core:settings.cpp:148",
+        "client:src/index.ts:9"
+      ]
+    },
+    {
+      "global": "NL_RESMODE",
+      "sources": [
+        "core:settings.cpp:156",
+        "client:src/index.ts:41"
+      ]
+    },
+    {
+      "global": "NL_TOKEN",
+      "sources": [
+        "core:settings.cpp:150",
+        "client:src/index.ts:13"
+      ]
+    },
+    {
+      "global": "NL_VERSION",
+      "sources": [
+        "core:settings.cpp:142",
+        "client:src/index.ts:35"
+      ]
+    },
+    {
+      "global": "NL_WSAVSTLOADED",
+      "sources": [
+        "core:settings.cpp:159"
+      ]
+    }
+  ],
+  "cli_flags": [
+    {
+      "flag": "--load-dir-res",
+      "config_pointer": null,
+      "type": "special",
+      "source": "settings.cpp:200"
+    },
+    {
+      "flag": "--res-mode",
+      "config_pointer": null,
+      "type": "special",
+      "source": "settings.cpp:206"
+    },
+    {
+      "flag": "--path",
+      "config_pointer": null,
+      "type": "special",
+      "source": "settings.cpp:220"
+    },
+    {
+      "flag": "--config-file",
+      "config_pointer": null,
+      "type": "special",
+      "source": "settings.cpp:226"
+    },
+    {
+      "flag": "--neu-dev-extension",
+      "config_pointer": null,
+      "type": "special",
+      "source": "settings.cpp:233"
+    },
+    {
+      "flag": "--mode",
+      "config_pointer": "/defaultMode",
+      "type": "string",
+      "source": "settings.cpp:271"
+    },
+    {
+      "flag": "--try-fallback-modes",
+      "config_pointer": "/tryFallbackModes",
+      "type": "bool",
+      "source": "settings.cpp:272"
+    },
+    {
+      "flag": "--url",
+      "config_pointer": "/url",
+      "type": "string",
+      "source": "settings.cpp:273"
+    },
+    {
+      "flag": "--document-root",
+      "config_pointer": "/documentRoot",
+      "type": "string",
+      "source": "settings.cpp:274"
+    },
+    {
+      "flag": "--port",
+      "config_pointer": "/port",
+      "type": "int",
+      "source": "settings.cpp:275"
+    },
+    {
+      "flag": "--logging-enabled",
+      "config_pointer": "/logging/enabled",
+      "type": "bool",
+      "source": "settings.cpp:276"
+    },
+    {
+      "flag": "--logging-write-to-log-file",
+      "config_pointer": "/logging/writeToLogFile",
+      "type": "bool",
+      "source": "settings.cpp:277"
+    },
+    {
+      "flag": "--enable-server",
+      "config_pointer": "/enableServer",
+      "type": "bool",
+      "source": "settings.cpp:278"
+    },
+    {
+      "flag": "--enable-native-api",
+      "config_pointer": "/enableNativeAPI",
+      "type": "bool",
+      "source": "settings.cpp:279"
+    },
+    {
+      "flag": "--single-page-serve",
+      "config_pointer": "/singlePageServe",
+      "type": "bool",
+      "source": "settings.cpp:280"
+    },
+    {
+      "flag": "--enable-extensions",
+      "config_pointer": "/enableExtensions",
+      "type": "bool",
+      "source": "settings.cpp:281"
+    },
+    {
+      "flag": "--export-auth-info",
+      "config_pointer": "/exportAuthInfo",
+      "type": "bool",
+      "source": "settings.cpp:282"
+    },
+    {
+      "flag": "--data-location",
+      "config_pointer": "/dataLocation",
+      "type": "string",
+      "source": "settings.cpp:283"
+    },
+    {
+      "flag": "--storage-location",
+      "config_pointer": "/storageLocation",
+      "type": "string",
+      "source": "settings.cpp:284"
+    },
+    {
+      "flag": "--window-title",
+      "config_pointer": "/modes/window/title",
+      "type": "string",
+      "source": "settings.cpp:286"
+    },
+    {
+      "flag": "--window-width",
+      "config_pointer": "/modes/window/width",
+      "type": "int",
+      "source": "settings.cpp:287"
+    },
+    {
+      "flag": "--window-height",
+      "config_pointer": "/modes/window/height",
+      "type": "int",
+      "source": "settings.cpp:288"
+    },
+    {
+      "flag": "--window-min-width",
+      "config_pointer": "/modes/window/minWidth",
+      "type": "int",
+      "source": "settings.cpp:289"
+    },
+    {
+      "flag": "--window-min-height",
+      "config_pointer": "/modes/window/minHeight",
+      "type": "int",
+      "source": "settings.cpp:290"
+    },
+    {
+      "flag": "--window-max-width",
+      "config_pointer": "/modes/window/maxWidth",
+      "type": "int",
+      "source": "settings.cpp:291"
+    },
+    {
+      "flag": "--window-max-height",
+      "config_pointer": "/modes/window/maxHeight",
+      "type": "int",
+      "source": "settings.cpp:292"
+    },
+    {
+      "flag": "--window-x",
+      "config_pointer": "/modes/window/x",
+      "type": "int",
+      "source": "settings.cpp:293"
+    },
+    {
+      "flag": "--window-y",
+      "config_pointer": "/modes/window/y",
+      "type": "int",
+      "source": "settings.cpp:294"
+    },
+    {
+      "flag": "--window-full-screen",
+      "config_pointer": "/modes/window/fullScreen",
+      "type": "bool",
+      "source": "settings.cpp:295"
+    },
+    {
+      "flag": "--window-always-on-top",
+      "config_pointer": "/modes/window/alwaysOnTop",
+      "type": "bool",
+      "source": "settings.cpp:296"
+    },
+    {
+      "flag": "--window-enable-inspector",
+      "config_pointer": "/modes/window/enableInspector",
+      "type": "bool",
+      "source": "settings.cpp:297"
+    },
+    {
+      "flag": "--window-open-inspector-on-startup",
+      "config_pointer": "/modes/window/openInspectorOnStartup",
+      "type": "bool",
+      "source": "settings.cpp:298"
+    },
+    {
+      "flag": "--window-borderless",
+      "config_pointer": "/modes/window/borderless",
+      "type": "bool",
+      "source": "settings.cpp:299"
+    },
+    {
+      "flag": "--window-maximize",
+      "config_pointer": "/modes/window/maximize",
+      "type": "bool",
+      "source": "settings.cpp:300"
+    },
+    {
+      "flag": "--window-hidden",
+      "config_pointer": "/modes/window/hidden",
+      "type": "bool",
+      "source": "settings.cpp:301"
+    },
+    {
+      "flag": "--window-resizable",
+      "config_pointer": "/modes/window/resizable",
+      "type": "bool",
+      "source": "settings.cpp:302"
+    },
+    {
+      "flag": "--window-maximizable",
+      "config_pointer": "/modes/window/maximizable",
+      "type": "bool",
+      "source": "settings.cpp:303"
+    },
+    {
+      "flag": "--window-center",
+      "config_pointer": "/modes/window/center",
+      "type": "bool",
+      "source": "settings.cpp:304"
+    },
+    {
+      "flag": "--window-transparent",
+      "config_pointer": "/modes/window/transparent",
+      "type": "bool",
+      "source": "settings.cpp:305"
+    },
+    {
+      "flag": "--window-skip-taskbar",
+      "config_pointer": "/modes/window/skipTaskbar",
+      "type": "bool",
+      "source": "settings.cpp:306"
+    },
+    {
+      "flag": "--window-exit-process-on-close",
+      "config_pointer": "/modes/window/exitProcessOnClose",
+      "type": "bool",
+      "source": "settings.cpp:307"
+    },
+    {
+      "flag": "--window-use-saved-state",
+      "config_pointer": "/modes/window/useSavedState",
+      "type": "bool",
+      "source": "settings.cpp:308"
+    },
+    {
+      "flag": "--window-icon",
+      "config_pointer": "/modes/window/icon",
+      "type": "string",
+      "source": "settings.cpp:309"
+    },
+    {
+      "flag": "--window-extend-user-agent-with",
+      "config_pointer": "/modes/window/extendUserAgentWith",
+      "type": "string",
+      "source": "settings.cpp:310"
+    },
+    {
+      "flag": "--window-inject-globals",
+      "config_pointer": "/modes/window/injectGlobals",
+      "type": "bool",
+      "source": "settings.cpp:311"
+    },
+    {
+      "flag": "--window-inject-client-library",
+      "config_pointer": "/modes/window/injectClientLibrary",
+      "type": "bool",
+      "source": "settings.cpp:312"
+    },
+    {
+      "flag": "--window-inject-script",
+      "config_pointer": "/modes/window/injectScript",
+      "type": "string",
+      "source": "settings.cpp:313"
+    },
+    {
+      "flag": "--chrome-width",
+      "config_pointer": "/modes/chrome/width",
+      "type": "int",
+      "source": "settings.cpp:315"
+    },
+    {
+      "flag": "--chrome-height",
+      "config_pointer": "/modes/chrome/height",
+      "type": "int",
+      "source": "settings.cpp:316"
+    },
+    {
+      "flag": "--chrome-args",
+      "config_pointer": "/modes/chrome/args",
+      "type": "string",
+      "source": "settings.cpp:317"
+    },
+    {
+      "flag": "--chrome-browser-binary",
+      "config_pointer": "/modes/chrome/browserBinary",
+      "type": "string",
+      "source": "settings.cpp:318"
+    }
+  ],
+  "config_keys": [
+    {
+      "key": "applicationId",
+      "sources": [
+        "settings.cpp:126",
+        "settings.cpp:127"
+      ]
+    },
+    {
+      "key": "cli",
+      "sources": [
+        "api/res/res.cpp:86",
+        "api/window/window.cpp:612"
+      ]
+    },
+    {
+      "key": "commandAllowList",
+      "sources": [
+        "auth/permission.cpp:99"
+      ]
+    },
+    {
+      "key": "dataLocation",
+      "sources": [
+        "settings.cpp:111"
+      ]
+    },
+    {
+      "key": "defaultMode",
+      "sources": [
+        "settings.cpp:246",
+        "settings.cpp:247",
+        "settings.cpp:256"
+      ]
+    },
+    {
+      "key": "documentRoot",
+      "sources": [
+        "server/neuserver.cpp:363",
+        "server/router.cpp:393"
+      ]
+    },
+    {
+      "key": "enableExtensions",
+      "sources": [
+        "main.cpp:219"
+      ]
+    },
+    {
+      "key": "enableNativeAPI",
+      "sources": [
+        "auth/permission.cpp:159"
+      ]
+    },
+    {
+      "key": "enableServer",
+      "sources": [
+        "main.cpp:170"
+      ]
+    },
+    {
+      "key": "exportAuthInfo",
+      "sources": [
+        "main.cpp:223"
+      ]
+    },
+    {
+      "key": "extensions",
+      "sources": [
+        "extensions_loader.cpp:33"
+      ]
+    },
+    {
+      "key": "filesystemScopes",
+      "sources": [
+        "auth/permission.cpp:107"
+      ]
+    },
+    {
+      "key": "globalVariables",
+      "sources": [
+        "settings.cpp:164"
+      ]
+    },
+    {
+      "key": "height",
+      "sources": [
+        "api/window/window.cpp:311",
+        "api/window/window.cpp:334"
+      ]
+    },
+    {
+      "key": "injectScript",
+      "sources": [
+        "api/window/window.cpp:624"
+      ]
+    },
+    {
+      "key": "logging",
+      "sources": [
+        "main.cpp:140"
+      ]
+    },
+    {
+      "key": "maximize",
+      "sources": [
+        "api/window/window.cpp:304",
+        "api/window/window.cpp:332"
+      ]
+    },
+    {
+      "key": "modes",
+      "sources": [
+        "main.cpp:81",
+        "main.cpp:103",
+        "settings.cpp:374"
+      ]
+    },
+    {
+      "key": "nativeAllowList",
+      "sources": [
+        "auth/permission.cpp:80"
+      ]
+    },
+    {
+      "key": "nativeBlockList",
+      "sources": [
+        "auth/permission.cpp:61"
+      ]
+    },
+    {
+      "key": "port",
+      "sources": [
+        "auth/authbasic.cpp:23",
+        "extensions_loader.cpp:24",
+        "main.cpp:177",
+        "server/neuserver.cpp:111",
+        "settings.cpp:148",
+        "settings.cpp:260"
+      ]
+    },
+    {
+      "key": "serverHeaders",
+      "sources": [
+        "server/neuserver.cpp:74",
+        "server/neuserver.cpp:173"
+      ]
+    },
+    {
+      "key": "singlePageServe",
+      "sources": [
+        "server/router.cpp:391"
+      ]
+    },
+    {
+      "key": "storageLocation",
+      "sources": [
+        "api/storage/storage.cpp:31"
+      ]
+    },
+    {
+      "key": "systemEnvs",
+      "sources": [
+        "main.cpp:206"
+      ]
+    },
+    {
+      "key": "tokenSecurity",
+      "sources": [
+        "auth/authbasic.cpp:30"
+      ]
+    },
+    {
+      "key": "tryFallbackModes",
+      "sources": [
+        "main.cpp:76",
+        "main.cpp:77"
+      ]
+    },
+    {
+      "key": "url",
+      "sources": [
+        "server/neuserver.cpp:162",
+        "settings.cpp:135",
+        "settings.cpp:136"
+      ]
+    },
+    {
+      "key": "version",
+      "sources": [
+        "settings.cpp:145",
+        "settings.cpp:146"
+      ]
+    },
+    {
+      "key": "width",
+      "sources": [
+        "api/window/window.cpp:310",
+        "api/window/window.cpp:333"
+      ]
+    },
+    {
+      "key": "x",
+      "sources": [
+        "api/window/window.cpp:302",
+        "api/window/window.cpp:312",
+        "api/window/window.cpp:330"
+      ]
+    },
+    {
+      "key": "y",
+      "sources": [
+        "api/window/window.cpp:303",
+        "api/window/window.cpp:313",
+        "api/window/window.cpp:331"
+      ]
+    }
+  ]
+}

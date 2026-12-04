@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-04T07:49:46+0100",
+ "machine": "x86_64",
+ "cpus": 16,
+ "display": "private Xvfb (WebKitGTK 2.54)",
+ "delay_0ms": {
+  "click_to_render_ms": {
+   "p50": 51,
+   "p95": 62
+  },
+  "keystroke_frame_ms": {
+   "p50": 16,
+   "p95": 17,
+   "n": 60
+  }
+ },
+ "delay_100ms": {
+  "click_to_render_ms": {
+   "p50": 258,
+   "p95": 260
+  },
+  "keystroke_frame_ms": {
+   "p50": 16,
+   "p95": 18,
+   "n": 60
+  }
+ },
+ "props_1000": {
+  "seconds": 0.059,
+  "patches": 1
+ },
+ "chart_10k": {
+  "seconds": 0.745,
+  "patches": 1,
+  "points_kept": 2000
+ },
+ "memory_kb": {
+  "python": 51040,
+  "runtime_tree": 588780
+ },
+ "python_cpu_s": 0.83,
+ "assets": {
+  "renderer_bytes": 2082133,
+  "files": 11,
+  "build": "47e4d677514cd4ed",
+  "largest": [
+   1052970,
+   "assets/index-UMfI4R7R.js"
+  ]
+ }
+}

@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "globals": [
+    {
+      "global": "NL_<globalVariables key>",
+      "sources": [
+        "core:settings.cpp:167"
+      ],
+      "python": "app.get_config()['globalVariables']"
+    },
+    {
+      "global": "NL_APPID",
+      "sources": [
+        "core:settings.cpp:144",
+        "client:src/index.ts:17"
+      ],
+      "python": "app.get_config()['applicationId'] (runtime sanitises it)"
+    },
+    {
+      "global": "NL_APPVERSION",
+      "sources": [
+        "core:settings.cpp:146",
+        "client:src/index.ts:19"
+      ],
+      "python": "app.get_config()['version']"
+    },
+    {
+      "global": "NL_ARCH",
+      "sources": [
+        "core:settings.cpp:141",
+        "client:src/index.ts:33"
+      ],
+      "python": "computer.get_arch()"
+    },
+    {
+      "global": "NL_ARGS",
+      "sources": [
+        "core:settings.cpp:152",
+        "client:src/index.ts:11"
+      ],
+      "python": "Application.runtime_argv for SDK-launched runtimes only"
+    },
+    {
+      "global": "NL_CCOMMIT",
+      "sources": [
+        "client:src/index.ts:43",
+        "client-sets:src/api/init.ts:43"
+      ],
+      "python": "frontend-only (client sets it)"
+    },
+    {
+      "global": "NL_CINJECTED",
+      "sources": [
+        "client:src/index.ts:29"
+      ],
+      "python": "frontend-only"
+    },
+    {
+      "global": "NL_CMETHODS",
+      "sources": [
+        "core:settings.cpp:158",
+        "client:src/index.ts:45"
+      ],
+      "python": "custom.get_methods()"
+    },
+    {
+      "global": "NL_COMMIT",
+      "sources": [
+        "core:settings.cpp:143"
+      ],
+      "python": "not available over the extension protocol"
+    },
+    {
+      "global": "NL_COMPDATA",
+      "sources": [
+        "core:settings.cpp:162"
+      ],
+      "python": "not available over the extension protocol"
+    },
+    {
+      "global": "NL_CONFIGFILE",
+      "sources": [
+        "core:settings.cpp:160"
+      ],
+      "python": "not available over the extension protocol"
+    },
+    {
+      "global": "NL_CVERSION",
+      "sources": [
+        "client:src/index.ts:15",
+        "client-sets:src/api/init.ts:42"
+      ],
+      "python": "frontend-only (client sets it)"
+    },
+    {
+      "global": "NL_CWD",
+      "sources": [
+        "core:settings.cpp:151",
+        "client:src/index.ts:37"
+      ],
+      "python": "not available over the extension protocol"
+    },
+    {
+      "global": "NL_DATAPATH",
+      "sources": [
+        "core:settings.cpp:154",
+        "client:src/index.ts:23"
+      ],
+      "python": "not available over the extension protocol"
+    },
+    {
+      "global": "NL_EXTENABLED",
+      "sources": [
+        "core:settings.cpp:157",
+        "client:src/index.ts:25"
+      ],
+      "python": "always true for a connected extension"
+    },
+    {
+      "global": "NL_GINJECTED",
+      "sources": [
+        "client:src/index.ts:27"
+      ],
+      "python": "frontend-only"
+    },
+    {
+      "global": "NL_LOCALE",
+      "sources": [
+        "core:settings.cpp:161"
+      ],
+      "python": "os.get_locale_info()['locale']"
+    },
+    {
+      "global": "NL_MODE",
+      "sources": [
+        "core:settings.cpp:149",
+        "client:src/index.ts:7"
+      ],
+      "python": "app.get_config()['defaultMode']"
+    },
+    {
+      "global": "NL_OS",
+      "sources": [
+        "core:settings.cpp:140",
+        "client:src/index.ts:31"
+      ],
+      "python": "computer.get_os_info()/platform; not sent to extensions"
+    },
+    {
+      "global": "NL_PATH",
+      "sources": [
+        "core:settings.cpp:153",
+        "client:src/index.ts:21"
+      ],
+      "python": "Application.app_path for SDK-launched runtimes only"
+    },
+    {
+      "global": "NL_PID",
+      "sources": [
+        "core:settings.cpp:155",
+        "client:src/index.ts:39"
+      ],
+      "python": "app.get_process_id()"
+    },
+    {
+      "global": "NL_PORT",
+      "sources": [
+        "core:settings.cpp:148",
+        "client:src/index.ts:9"
+      ],
+      "python": "credentials.port"
+    },
+    {
+      "global": "NL_RESMODE",
+      "sources": [
+        "core:settings.cpp:156",
+        "client:src/index.ts:41"
+      ],
+      "python": "not available over the extension protocol"
+    },
+    {
+      "global": "NL_TOKEN",
+      "sources": [
+        "core:settings.cpp:150",
+        "client:src/index.ts:13"
+      ],
+      "python": "credentials.token (secret: never logged, never in repr)",
+      "secret": true
+    },
+    {
+      "global": "NL_VERSION",
+      "sources": [
+        "core:settings.cpp:142",
+        "client:src/index.ts:35"
+      ],
+      "python": "pinned runtime version known to the SDK lock; not on the wire"
+    },
+    {
+      "global": "NL_WSAVSTLOADED",
+      "sources": [
+        "core:settings.cpp:159"
+      ],
+      "python": "not available over the extension protocol"
+    }
+  ]
+}

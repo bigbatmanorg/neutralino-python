@@ -1,0 +1,13 @@
+tests/integration/test_packaging_native.py::test_template_portable_build_renders_without_node_or_network[python-ui] PASSED [  8%]
+tests/integration/test_packaging_native.py::test_template_portable_build_renders_without_node_or_network[hybrid] PASSED [ 16%]
+tests/integration/test_packaging_native.py::test_template_portable_build_renders_without_node_or_network[react] PASSED [ 25%]
+tests/integration/test_packaging_native.py::test_managed_numpy_install_offline_and_run PASSED [ 33%]
+tests/integration/test_tooling_native.py::test_hot_restart_invalidates_generation_and_settles_calls PASSED [ 41%]
+tests/integration/test_tooling_native.py::test_watch_reloads_frontend_and_restarts_backend PASSED [ 50%]
+tests/integration/test_tooling_native.py::test_built_app_runs_offline_without_node PASSED [ 58%]
+tests/integration/test_tooling_native.py::test_doctor_smoke_uses_loopback_hidden_window PASSED [ 66%]
+tests/integration/test_tooling_native.py::test_bundle_build_runs_the_verified_neu_and_the_built_app PASSED [ 75%]
+tests/ui/test_hybrid_native.py::test_js_and_react_adapters_css_and_html PASSED [ 83%]
+tests/frontend/test_react_template_widget.py::test_committed_widget_matches_a_fresh_vite_build PASSED [ 91%]
+tests/unit/test_cli_wheel.py::test_fresh_wheel_offline_cli PASSED        [100%]
+============================= 12 passed in 30.29s ==============================

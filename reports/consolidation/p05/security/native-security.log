@@ -1,0 +1,23 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- ~/projects/neutralino-python-project/wt/security/.venv/bin/python
+rootdir: ~/projects/neutralino-python-project/wt/security
+configfile: pyproject.toml
+plugins: asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 13 items
+
+tests/ui/test_security_native.py::test_restricted_profile_runs_the_ui_and_refuses_other_native_routes PASSED [  7%]
+tests/ui/test_security_native.py::test_csp_blocks_injected_inline_script_and_token_is_one_time PASSED [ 15%]
+tests/ui/test_security_native.py::test_untrusted_markup_is_sanitised PASSED [ 23%]
+tests/ui/test_security_native.py::test_schema_actions_dispatch_only_registered_names PASSED [ 30%]
+tests/ui/test_security_native.py::test_second_window_cannot_drive_another_windows_components PASSED [ 38%]
+tests/ui/test_security_native.py::test_path_traversal_against_app_assets_and_staging PASSED [ 46%]
+tests/ui/test_security_native.py::test_logs_never_contain_the_token_or_payload_secrets PASSED [ 53%]
+tests/ui/test_security_native.py::test_adr016_runtime_http_server_window_mode PASSED [ 61%]
+tests/ui/test_security_native.py::test_adr016_token_is_served_to_the_first_requester_in_browser_mode PASSED [ 69%]
+tests/ui/test_security_native.py::test_adr016_bundle_mode_does_not_serve_files_outside_the_bundle PASSED [ 76%]
+tests/ui/test_engine_native.py::test_hash_routing_back_forward_reload PASSED [ 84%]
+tests/ui/test_engine_native.py::test_malformed_oversized_and_spoofed_messages PASSED [ 92%]
+tests/ui/test_engine_native.py::test_theme_switch_and_focus_restoration PASSED [100%]
+
+============================= 13 passed in 18.50s ==============================

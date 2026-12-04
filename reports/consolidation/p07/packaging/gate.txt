@@ -1,0 +1,4 @@
+.s...................                                                    [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/unit/test_devtools_security.py:262: NTFS junctions exist on Windows only
+164 passed, 1 skipped, 1600 deselected in 50.46s

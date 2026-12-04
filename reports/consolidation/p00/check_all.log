@@ -1,0 +1,113 @@
+All checks passed!
+169 files already formatted
+0 errors, 0 warnings, 0 informations
+api inventory matches its author script
+generated API matches inventory
+explorer assets match inventory
+.....ssssssssssssssssssssss..sssssssssssssssssssssssssssssssssssssssssss [  6%]
+ssssssssssssssssssssssssssssssssss...................................... [ 12%]
+........................................................................ [ 19%]
+........................................................................ [ 25%]
+........................................................................ [ 32%]
+........................................................................ [ 38%]
+........................................................................ [ 45%]
+.......s.ss.......s.......ss.......s...................sssssssssssss.sss [ 51%]
+ssssssssssssssssssss.ssss............................................... [ 58%]
+..................................................s..................... [ 64%]
+........................................................................ [ 70%]
+........................................................................ [ 77%]
+........................................................................ [ 83%]
+.......................................................................s [ 90%]
+.........ss............................................................. [ 96%]
+....................................                                     [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/test_example_explorer.py:208: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/e2e/test_example_explorer.py:310: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/e2e/test_example_react.py: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [4] tests/e2e/test_examples.py:203: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [10] tests/e2e/test_examples.py: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [4] tests/e2e/test_rpc_page.py: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/e2e/test_wayland_smoke.py: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_core.py:35: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_core.py:53: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_core.py:71: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_core.py:79: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_core.py:105: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_core.py:200: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_core.py:236: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [3] tests/integration/test_api_native_core.py: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_core.py:257: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_core.py:382: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_core.py:410: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_core.py:421: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_core.py:448: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_core.py:472: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_io.py:33: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_io.py:96: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_io.py:127: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_io.py:182: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_io.py:213: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [3] tests/integration/test_api_native_io.py: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_io.py:296: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_io.py:354: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_io.py:402: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_io.py:471: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_io.py:491: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_io.py:510: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_io.py:554: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_io.py:584: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_io.py:606: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_api_native_io.py:659: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [8] tests/integration/test_application_native.py: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_events_native.py:17: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [5] tests/integration/test_events_native.py: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [3] tests/integration/test_extension_window_gate.py:35: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [4] tests/integration/test_lifecycle_native.py: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [2] tests/integration/test_lifecycle_native.py:147: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_resources_bundle_native.py:52: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_resources_bundle_native.py:103: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_resources_bundle_native.py:154: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [2] tests/integration/test_resources_bundle_native.py: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [4] tests/integration/test_tooling_native.py: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_tooling_native.py:158: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [6] tests/integration/test_transport_native.py: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_windows_native.py:49: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_windows_native.py:114: no window manager on the private Xvfb: GTK takes X input focus for the first focused window only (observed 2026-12-03), so per-window focus is not observable here; it stays in the manual checklist (MC-ICON)
+SKIPPED [1] tests/integration/test_windows_native.py:177: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/integration/test_windows_native.py:215: native: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests/unit/test_cli.py:112: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_cli.py:175: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_cli.py:200: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_cli.py:384: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_cli.py:681: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_cli.py:728: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_cli.py:864: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:120: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:131: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:148: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:165: pinned runtime binary missing
+SKIPPED [3] tests/unit/test_devtools_security.py:177: pinned runtime binary missing
+SKIPPED [3] tests/unit/test_devtools_security.py:188: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:201: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:209: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:232: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:262: NTFS junctions exist on Windows only
+SKIPPED [10] tests/unit/test_devtools_security.py:295: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:326: pinned runtime binary missing
+SKIPPED [5] tests/unit/test_devtools_security.py:342: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:349: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:368: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:379: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:413: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:463: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:479: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:589: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:604: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:629: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_devtools_security.py:639: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_inventory_tools.py:263: pinned sources not in .upstream
+SKIPPED [1] tests/unit/test_runtime_install.py:71: official archive not in .upstream (tools/fetch_upstream.py)
+SKIPPED [1] tests/unit/test_runtime_install.py:142: official archive not in .upstream (tools/fetch_upstream.py)
+SKIPPED [1] tests/unit/test_runtime_install.py:156: official archive not in .upstream (tools/fetch_upstream.py)
+966 passed, 150 skipped in 81.96s (0:01:21)
+exit=0

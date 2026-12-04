@@ -1,0 +1,20 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- /tmp/claude-1000/s/456361273833/cleanroom/a/crud/../../venv/bin/python
+rootdir: /tmp/claude-1000/s/456361273833/cleanroom/a/crud
+collecting ... collected 13 items
+
+test_crud.py::test_seeded_with_many_rows PASSED                          [  7%]
+test_crud.py::test_add_row PASSED                                        [ 15%]
+test_crud.py::test_add_validation_rejects_short_name PASSED              [ 23%]
+test_crud.py::test_search_is_sent_to_python_and_filters PASSED           [ 30%]
+test_crud.py::test_search_escapes_like_wildcards PASSED                  [ 38%]
+test_crud.py::test_category_filter_select PASSED                         [ 46%]
+test_crud.py::test_sort_by_clicking_header PASSED                        [ 53%]
+test_crud.py::test_edit_name_cell PASSED                                 [ 61%]
+test_crud.py::test_edit_qty_cell_and_reject_out_of_range PASSED          [ 69%]
+test_crud.py::test_delete_requires_confirmation_then_deletes PASSED      [ 76%]
+test_crud.py::test_delete_cancel_keeps_row PASSED                        [ 84%]
+test_crud.py::test_persists_across_restart PASSED                        [ 92%]
+test_crud.py::test_screenshot PASSED                                     [100%]
+
+============================= 13 passed in 29.25s ==============================

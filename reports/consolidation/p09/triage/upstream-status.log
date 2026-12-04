@@ -1,0 +1,65 @@
+# Upstream status, read only (gh api, anonymous reads of public neutralinojs repositories), 2026-12-04T14:04Z
+## releases core
+Neutralinojs nightly release	Pre-release	nightly	2026-12-03T00:35:00Z
+Neutralinojs v6.11.0 released!	Latest	v6.11.0	2026-11-30T09:59:53Z
+Neutralinojs v6.10.0 released!		v6.10.0	2026-10-06T08:22:31Z
+## releases client
+Neutralino.js nightly release	Pre-release	nightly	2026-12-04T12:00:56Z
+Neutralino.js v6.11.0 released!	Latest	v6.11.0	2026-11-30T10:03:40Z
+Neutralino.js v6.10.0 released!		v6.10.0	2026-10-06T08:23:27Z
+## published security advisories core (count)
+0
+## published security advisories client (count)
+0
+## issue #1846
+{"closed_at":null,"comments":1,"created_at":"2026-09-18T16:28:17Z","number":1846,"state":"open","title":"Bug: HTTP server serves files outside documentRoot via relative path segments in directory mode","updated_at":"2026-09-26T06:11:35Z"}
+## issue #1835
+{"closed_at":null,"comments":0,"created_at":"2026-09-11T15:58:57Z","number":1835,"state":"open","title":"Security: commandAllowList bypass via command substitution in double quotes in helpers::tokenizeCommand","updated_at":"2026-09-11T15:58:57Z"}
+## issue #1829
+{"closed_at":"2026-09-11T11:18:19Z","comments":1,"created_at":"2026-09-08T13:17:06Z","number":1829,"state":"closed","title":"Security: commandAllowList bypass via single-quote backslash parsing in helpers::tokenizeCommand","updated_at":"2026-09-11T11:18:19Z"}
+## issue #1824
+{"closed_at":null,"comments":1,"created_at":"2026-08-28T13:11:04Z","number":1824,"state":"open","title":"app.exit() crashes on macOS due to std::exit() racing with [NSApp terminate:]","updated_at":"2026-09-01T01:05:18Z"}
+## PR #1847
+{"merged":false,"merged_at":null,"number":1847,"state":"open","title":"Fix HTTP server path traversal outside documentRoot (#1846)","updated_at":"2026-10-16T05:29:03Z"}
+## PR #1854
+{"merged":false,"merged_at":null,"number":1854,"state":"open","title":"Security Fix: Prevent directory traversal in static HTTP file server","updated_at":"2026-11-10T10:12:23Z"}
+## PR #1855
+{"merged":false,"merged_at":null,"number":1855,"state":"open","title":"Security Fix: Prevent symlink traversal out of app documentRoot in static HTTP server","updated_at":"2026-10-16T05:12:32Z"}
+## PR #1856
+{"merged":false,"merged_at":null,"number":1856,"state":"open","title":"Security Fix: Prevent path traversal and enforce boundary checks in server.mount()","updated_at":"2026-11-15T07:57:24Z"}
+## PR #1836
+{"merged":false,"merged_at":null,"number":1836,"state":"open","title":"Fix commandAllowList bypass via command substitution in double quotes","updated_at":"2026-09-12T17:31:43Z"}
+## PR #1830
+{"merged":true,"merged_at":"2026-09-11T11:18:17Z","number":1830,"state":"closed","title":"Fix commandAllowList bypass via single-quote backslash parsing","updated_at":"2026-09-11T11:18:18Z"}
+## last commits touching the HTTP static server on the default branch
+### server/router.cpp
+d934246e4 2026-11-20T13:23:36Z Implement filesystem.getOpenedFiles() (#1887)
+4361b63eb 2026-09-28T10:32:55Z Rename getGPUInfo() to getGPUs() (#1850)
+### server/neuserver.cpp
+45adbde4f 2026-05-18T08:20:27Z websocket with binary (#1528)
+e08ddf96a 2026-05-18T07:54:41Z Add HTTP 206 Partial Content support for Range requests (video streaming) (#1520)
+### resources.cpp
+e08ddf96a 2026-05-18T07:54:41Z Add HTTP 206 Partial Content support for Range requests (video streaming) (#1520)
+2e9c1ac95 2026-05-02T11:43:34Z Remove unused include directives (#1575)
+## default-branch router.cpp: platforms that marshal window.* to the main thread (UPS-THREAD-001)
+33:#if defined(__APPLE__)
+224:            #if defined(__APPLE__)
+231:                dispatch_sync(dispatch_get_main_queue(), ^{
+## issue searches (state of matching items)
+### q=setSize+linux
+#1419 closed feat: add native dragging operation (for usage with the SDK)
+#1083 closed Fix window title bar not respecting system theme (dark mode) on Windows 10 and 11
+#165 closed set window size?
+#358 closed Can't run my app in "window" mode
+### q=%22main+thread%22+gtk
+#1824 open app.exit() crashes on macOS due to std::exit() racing with [NSApp terminate:]
+### q=TCP_NODELAY
+### q=commandAllowList
+#1835 open Security: commandAllowList bypass via command substitution in double quotes in helpers::tokenizeCommand
+#1836 open Fix commandAllowList bypass via command substitution in double quotes
+#1830 closed Fix commandAllowList bypass via single-quote backslash parsing
+#1829 closed Security: commandAllowList bypass via single-quote backslash parsing in helpers::tokenizeCommand
+#1820 closed Add ability to set a whitelist of allowed commands
+## tokenizeCommand: default branch vs pinned v6.11.0 (.upstream/core/helpers.cpp); empty diff = unchanged
+diff exit: 0
+## licence texts (LIC-002): see licence-compare.log

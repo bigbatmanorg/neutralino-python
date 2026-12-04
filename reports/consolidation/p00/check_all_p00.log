@@ -1,0 +1,32 @@
+All checks passed!
+194 files already formatted
+0 errors, 0 warnings, 0 informations
+api inventory matches its author script
+generated API matches inventory
+explorer assets match inventory
+generated UI contracts: 14 components (no changes)
+renderer assets OK (11 files, build a345edaf5c6e)
+upstream scan matches
+contracts match the upstream scan
+..........................s............................................. [  6%]
+...............................s........................................ [ 12%]
+........................................................................ [ 19%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 38%]
+........................................................................ [ 44%]
+........................................................................ [ 51%]
+........s............................................................... [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 70%]
+........................................................................ [ 76%]
+........................................................................ [ 83%]
+........................................................................ [ 89%]
+........................................................................ [ 95%]
+...............................................                          [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/test_wayland_smoke.py: live Wayland smoke is opt-in (NEUTRALINO_TEST_WAYLAND=1)
+SKIPPED [1] tests/integration/test_windows_native.py:114: no window manager on the private Xvfb: GTK takes X input focus for the first focused window only (observed 2026-12-03), so per-window focus is not observable here; it stays in the manual checklist (MC-ICON)
+SKIPPED [1] tests/unit/test_devtools_security.py:262: NTFS junctions exist on Windows only
+1124 passed, 3 skipped in 219.76s (0:03:39)
+exit=0

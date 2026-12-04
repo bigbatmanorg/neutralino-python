@@ -1,0 +1,12 @@
+All checks passed!
+546 files already formatted
+0 errors, 0 warnings, 0 informations
+api inventory matches its author script
+generated API matches inventory
+explorer assets match inventory
+Explorer catalogue up to date
+docs, skills and examples up to date
+bridge copy differs from canonical: examples/react/frontend/src/bridge/python-bridge.mjs
+bridge copy differs from canonical: examples/react/frontend/src/bridge/python-bridge.d.mts
+nice -n 10 ./tools/check_all.sh -p no:cacheprovider  39.91s user 1.00s system 149% cpu 27.432 total
+exit=1

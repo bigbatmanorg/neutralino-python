@@ -1,0 +1,38 @@
+[
+  {
+    "description": "Proven application patterns for neutralino-python apps - paged data tables, CRUD with forms, dashboards with live updates, background and long tasks, scheduled jobs, persistence and settings, multi-window state. Use it when building a real app screen and you want the tested shape and a runnable exam",
+    "name": "neutralino-app-patterns"
+  },
+  {
+    "description": "Connect HTML/CSS/JS, React, Vue or Svelte frontends to Python through the canonical python-bridge.mjs, or add custom JavaScript/React components to a Python UI with ui.CustomComponent. Use it when the interface is web code, a control is missing from neutralino.ui, or a page must call Python.",
+    "name": "neutralino-frontend"
+  },
+  {
+    "description": "Maintain the neutralino-python toolkit itself - run the periodic review, track upstream runtime and dependency releases and issues, keep the issue register and compatibility matrix honest, update pins only when tests pass, and avoid scope expansion. Use it for a monthly review, an upstream bump, a d",
+    "name": "neutralino-maintenance"
+  },
+  {
+    "description": "Call the Neutralino native API (filesystem, window, os, storage, clipboard, computer, net, events, updater) from Python with typed, snake_case wrappers, and set the allow list, permission profile and window/desktop rules they need. Use it when Python must touch files, windows, dialogs, clipboard, pr",
+    "name": "neutralino-native"
+  },
+  {
+    "description": "Scaffold templates, write app.toml, and build neutralino-python apps as a portable directory or a managed installer with an app-specific venv, hashed wheelhouse, offline install and clean uninstall. Use it when you must ship, install, or uninstall an app, add compiled dependencies, or diagnose a bui",
+    "name": "neutralino-packaging"
+  },
+  {
+    "description": "Entry point for neutralino-python, a Python SDK that drives the stock Neutralinojs runtime (pinned 6.11.0) and builds desktop apps with a Python UI or any web frontend. Use it first to install the package, choose a mode (Python UI, hybrid, own frontend, extension) and run the right CLI command; then",
+    "name": "neutralino-python"
+  },
+  {
+    "description": "Expose Python functions to a page or to another process with app.expose, read the RpcContext (progress, cancellation, native client), stream results with credit, raise RpcError, and run Python as a runtime-started Extension. Use it for any page-to-Python call, long task, stream, or Python-to-page ca",
+    "name": "neutralino-rpc"
+  },
+  {
+    "description": "Build a desktop UI in pure Python with neutralino.ui - typed components, page routes, State and bindings, forms and validators, events, themes, ui.blocks, permission profiles and local assets. Use it when writing or reviewing any Python-defined window; no Node.js or JavaScript is needed.",
+    "name": "neutralino-ui"
+  },
+  {
+    "description": "Add optional per-application updates with neutralino.updates - app.toml configuration, public or private GitHub releases, staged versions, trial start and automatic rollback - and build and publish releases safely. Use it when an installed app must update itself or when you must produce release asse",
+    "name": "neutralino-updates"
+  }
+]

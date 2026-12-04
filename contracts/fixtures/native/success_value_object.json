@@ -1,0 +1,18 @@
+{
+  "frame": "text",
+  "message": {
+    "data": {
+      "returnValue": {
+        "connected": [
+          "org.neutralinopython.probe.backend"
+        ],
+        "loaded": [
+          "org.neutralinopython.probe.backend"
+        ]
+      },
+      "success": true
+    },
+    "id": "<UUID>",
+    "method": "extensions.getStats"
+  }
+}

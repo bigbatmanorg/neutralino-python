@@ -1,0 +1,61 @@
+{
+ "recorded_at": "2026-12-03T20:52:41+0100",
+ "exit_status": 0,
+ "command": [
+  "./.venv/bin/pytest",
+  "-q",
+  "-rs",
+  "-p",
+  "no:cacheprovider"
+ ],
+ "git_commit": "91b7b9ca2af47b84783539edda30354f1c528dfd",
+ "git_dirty": false,
+ "python": "3.13.5",
+ "platform": {
+  "system": "Linux",
+  "release": "6.12.118+deb13-amd64",
+  "machine": "x86_64",
+  "platform": "Linux-6.12.118+deb13-amd64-x86_64-with-glibc2.41"
+ },
+ "by_category": {
+  "e2e": {
+   "passed": 5
+  },
+  "frontend": {
+   "passed": 1
+  },
+  "native": {
+   "passed": 92,
+   "skipped": 1
+  },
+  "protocol": {
+   "passed": 51
+  },
+  "unit": {
+   "passed": 676
+  },
+  "wayland": {
+   "skipped": 1
+  }
+ },
+ "skips": [
+  {
+   "test": "tests/e2e/test_wayland_smoke.py::test_live_wayland_smoke",
+   "reason": "Skipped: live Wayland smoke is opt-in (NEUTRALINO_TEST_WAYLAND=1)"
+  },
+  {
+   "test": "tests/integration/test_windows_native.py::test_window_focus_is_per_window",
+   "reason": "Skipped: no window manager on the private Xvfb: GTK takes X input focus for the first focused window only (observed 2026-12-03), so per-window focus is not observable here; it stays in the manual checklist (MC-ICON)"
+  }
+ ],
+ "live_wayland": {
+  "recorded_at": "2026-12-03T20:55:30+0100",
+  "git_commit": "91b7b9ca2af47b84783539edda30354f1c528dfd",
+  "results": [
+   [
+    "tests/e2e/test_wayland_smoke.py::test_live_wayland_smoke",
+    "passed"
+   ]
+  ]
+ }
+}

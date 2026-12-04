@@ -1,0 +1,4 @@
+$ uv run ruff check .
+# date: 2026-12-04T11:28:15+01:00  cwd: wt/assets  commit: af290fc
+All checks passed!
+# exit: 0

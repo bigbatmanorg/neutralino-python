@@ -1,0 +1,9 @@
+# Diagnostic after the serial pass with the 5 window.focus() tests failed (3 of 3 full runs: 2 gates + 1 repro)
+## full parallel pass, then serial pass WITH the 5 tests (repro, DEBUG logs)
+4016 passed, 3 skipped, 2437 warnings in 260.26s (0:04:20)
+FAILED tests/ui/test_native_examples_native.py::test_window_events_icon_menu_snapshot_states
+1 failed, 11 passed, 4019 deselected, 149 warnings in 52.96s
+## full parallel pass, then serial pass WITHOUT the 5 tests
+4016 passed, 3 skipped, 2438 warnings in 261.06s (0:04:21)
+7 passed, 4024 deselected, 137 warnings in 32.79s
+## serial pass alone WITH the 5 tests (no parallel pass first): 12 passed, 4 of 4 runs

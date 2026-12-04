@@ -1,0 +1,4 @@
+$ uv run pyright
+# date: 2026-12-04T11:28:15+01:00  cwd: wt/assets  commit: af290fc
+0 errors, 0 warnings, 0 informations
+# exit: 0

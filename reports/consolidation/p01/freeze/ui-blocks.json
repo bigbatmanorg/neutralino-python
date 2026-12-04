@@ -1,0 +1,878 @@
+{
+ "ui.application.app-cards.actions-grid": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.DashboardGrid"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Grid of icon action tiles with label/badge; click emits action id. Covered by ui.blocks.DashboardGrid(variant=\"actions\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "DashboardGrid"
+  ]
+ },
+ "ui.application.app-cards.badge-card": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.InfoCard"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Image card with country badge, description, badge list and favourite ActionIcon. Covered by ui.blocks.InfoCard(variant=\"badge\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.app-cards.card-with-stats": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.InfoCard"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Image card with stat row and RingProgress. Covered by ui.blocks.InfoCard(variant=\"stats\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.app-cards.features-card": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.InfoCard"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Image card with feature badges and CTA. Covered by ui.blocks.InfoCard(variant=\"features\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.app-cards.stats-ring-card": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.StatsCard"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Card with RingProgress and button; values pushed from Python. Covered by ui.blocks.StatsCard(variant=\"ring\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "StatsCard"
+  ]
+ },
+ "ui.application.app-cards.switches-card": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.SettingsPanel"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Card of titled toggle rows with descriptions; state in Python. Covered by ui.blocks.SettingsPanel(variant=\"switches\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "SettingsPanel"
+  ]
+ },
+ "ui.application.app-cards.task-card": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.InfoCard"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Task card: title, assignee Avatar, progress and due badge. Covered by ui.blocks.InfoCard(variant=\"task\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.buttons.action-toggle": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.ActionButton"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Icon button flipping light/dark; uses app.color_scheme behaviour. Covered by ui.blocks.ActionButton(variant=\"color-scheme-toggle\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.buttons.button-copy": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.ActionButton"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Button with copied feedback via CopyButton/app.clipboard. Covered by ui.blocks.ActionButton(variant=\"copy\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.buttons.button-menu": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.SplitButton"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Button opening a Menu whose items come from a Python list. Covered by ui.blocks.SplitButton(variant=\"menu\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.buttons.button-progress": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.ActionButton"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Button showing stream progress; cancel-able long-running task. Covered by ui.blocks.ActionButton(variant=\"progress\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.buttons.social-buttons": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.ActionButton"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Branded provider buttons (Google/Twitter/...); emits provider id, no real sign-in. Covered by ui.blocks.ActionButton(variant=\"social\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.buttons.split-button": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.SplitButton"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Send button joined to ActionIcon opening a Menu. Covered by ui.blocks.SplitButton(variant=\"split\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.carousels.cards-carousel": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.CardCarousel"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Carousel of Paper cards with title and CTA. Covered by ui.blocks.CardCarousel(variant=\"cards\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.carousels.carousel-card": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.CardCarousel"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Image carousel in a Card with details and select/quantity controls. Covered by ui.blocks.CardCarousel(variant=\"card\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.dnd.dnd-list": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.SortableList"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Reorderable list of item cards. Covered by ui.blocks.SortableList(variant=\"list\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.dnd.dnd-list-handle": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.SortableList"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Reorderable list with drag handle. Covered by ui.blocks.SortableList(variant=\"handle\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.dnd.dnd-table": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.SortableList"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Reorderable table rows with accessible hidden labels. Covered by ui.blocks.SortableList(variant=\"table\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.dropzones.dropzone-button": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.UploadPanel"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Dropzone + Browse button; reports safe file metadata and rejections. Covered by ui.blocks.UploadPanel(variant=\"dropzone-button\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.footers.footer-centered": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Footer"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Centered logo, link row and social ActionIcons. Covered by ui.blocks.Footer(variant=\"centered\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.footers.footer-links": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Footer"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Brand with description and grouped link columns. Covered by ui.blocks.Footer(variant=\"links\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.footers.footer-simple": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Footer"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Single row with logo and inline links. Covered by ui.blocks.Footer(variant=\"simple\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.footers.footer-social": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Footer"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Brand with social icon actions and subscribe input. Covered by ui.blocks.Footer(variant=\"social\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.grids.grid-asymmetrical": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.DashboardGrid"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Grid with columns spanning 4/8/8/4 etc. around Skeleton placeholders. Covered by ui.blocks.DashboardGrid(variant=\"asymmetrical\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "DashboardGrid"
+  ]
+ },
+ "ui.application.grids.lead-grid": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.DashboardGrid"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "One large lead tile beside a 2x2 SimpleGrid. Covered by ui.blocks.DashboardGrid(variant=\"lead\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "DashboardGrid"
+  ]
+ },
+ "ui.application.grids.subgrid": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.DashboardGrid"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Tall lead tile beside stacked rows (nested grid). Covered by ui.blocks.DashboardGrid(variant=\"subgrid\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "DashboardGrid"
+  ]
+ },
+ "ui.application.headers.double-header": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Header"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Two stacked rows: brand/secondary links and primary links. Covered by ui.blocks.Header(variant=\"double\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "Header"
+  ]
+ },
+ "ui.application.headers.header-mega-menu": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Header"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Mega-menu via HoverCard grid of links with icons and CTA buttons. Covered by ui.blocks.Header(variant=\"mega-menu\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "Header"
+  ]
+ },
+ "ui.application.headers.header-menu": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Header"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Links where some open dropdown Menu items (nested links as data). Covered by ui.blocks.Header(variant=\"menu\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "Header"
+  ]
+ },
+ "ui.application.headers.header-search": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Header"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Links plus search Autocomplete; selection emits an event. Covered by ui.blocks.Header(variant=\"search\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "Header"
+  ]
+ },
+ "ui.application.headers.header-simple": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Header"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Logo plus flat links, burger opens drawer when narrow. Covered by ui.blocks.Header(variant=\"simple\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "Header"
+  ]
+ },
+ "ui.application.headers.header-tabs": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Header"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Brand/user menu row over a Tabs row; user Menu with actions. Covered by ui.blocks.Header(variant=\"tabs\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "Header"
+  ]
+ },
+ "ui.application.inputs.autocomplete-loading": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.InputBlock"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Autocomplete showing a Loader while options are fetched from Python. Covered by ui.blocks.InputBlock(variant=\"autocomplete-loading\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.inputs.checkbox-card": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.ChoiceCard"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Checkbox in a clickable card with title/description. Covered by ui.blocks.ChoiceCard(variant=\"checkbox\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.inputs.contained-inputs": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.InputBlock"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Inputs in a filled container with variant styling. Covered by ui.blocks.InputBlock(variant=\"contained\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.inputs.currency-input": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.InputBlock"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Amount TextInput with NativeSelect currency addon. Covered by ui.blocks.InputBlock(variant=\"currency\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.inputs.custom-switch": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.SettingsPanel"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Switch with custom on/off labels and icons, emitted as a setting. Covered by ui.blocks.SettingsPanel(variant=\"custom-switch\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "SettingsPanel"
+  ]
+ },
+ "ui.application.inputs.floating-label-input": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.InputBlock"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Input with floating label behaviour (label prop/styles). Covered by ui.blocks.InputBlock(variant=\"floating-label\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.inputs.forgot-password-input": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.InputBlock"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "PasswordInput with Forgot link in label row; link emits an event. Covered by ui.blocks.InputBlock(variant=\"forgot-password\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.inputs.gradient-segmented-control": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.ChoiceCard"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "SegmentedControl with gradient indicator and badges. Covered by ui.blocks.ChoiceCard(variant=\"segmented\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.inputs.image-checkboxes": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.ChoiceCard"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Grid of image cards each with a checkbox. Covered by ui.blocks.ChoiceCard(variant=\"image\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.inputs.input-tooltip": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.InputBlock"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Password/text inputs with Tooltip listing requirements. Covered by ui.blocks.InputBlock(variant=\"tooltip\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.inputs.input-validation": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.InputBlock"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "TextInput with server-authoritative validation error and success state. Covered by ui.blocks.InputBlock(variant=\"validation\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.inputs.input-with-button": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.InputBlock"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "TextInput with right-section ActionIcon submitting. Covered by ui.blocks.InputBlock(variant=\"with-button\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.inputs.language-picker": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.LanguagePicker"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Menu button of languages; emits selected locale code. Covered by ui.blocks.LanguagePicker(variant=\"default\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.inputs.password-strength": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.InputBlock"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "PasswordInput with Popover strength Progress and requirement checklist. Covered by ui.blocks.InputBlock(variant=\"password-strength\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.navbars.double-navbar": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Sidebar"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Two-column navbar: icon rail selects a section, second column lists its links. Covered by ui.blocks.Sidebar(variant=\"double\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "Sidebar"
+  ]
+ },
+ "ui.application.navbars.navbar-links-group": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Sidebar"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Collapsible group of links with chevron; the group row is the NavLink children tree. Covered by ui.blocks.Sidebar(variant=\"links-group\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "Sidebar"
+  ]
+ },
+ "ui.application.navbars.navbar-minimal": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Sidebar"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Narrow icon-only rail with tooltips and logo slot. Covered by ui.blocks.Sidebar(variant=\"minimal\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "Sidebar"
+  ]
+ },
+ "ui.application.navbars.navbar-minimal-colored": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Sidebar"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Icon rail with filled active state (colour variant). Covered by ui.blocks.Sidebar(variant=\"minimal-colored\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "Sidebar"
+  ]
+ },
+ "ui.application.navbars.navbar-nested": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Sidebar"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Collapsible link groups with nested links, user button footer and search/scroll area. Covered by ui.blocks.Sidebar(variant=\"nested\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "Sidebar"
+  ]
+ },
+ "ui.application.navbars.navbar-search": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Sidebar"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Navbar with a filter TextInput, badges and sections. Covered by ui.blocks.Sidebar(variant=\"search\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "Sidebar"
+  ]
+ },
+ "ui.application.navbars.navbar-segmented": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Sidebar"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Navbar whose link set switches via a SegmentedControl at the top. Covered by ui.blocks.Sidebar(variant=\"segmented\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "Sidebar"
+  ]
+ },
+ "ui.application.navbars.navbar-simple": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Sidebar"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Flat link list with header and footer links; active link tracked server-side. Covered by ui.blocks.Sidebar(variant=\"simple\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "Sidebar"
+  ]
+ },
+ "ui.application.navbars.navbar-simple-colored": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.Sidebar"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Same as simple with solid primary background; colour variant of the same block. Covered by ui.blocks.Sidebar(variant=\"simple-colored\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "Sidebar"
+  ]
+ },
+ "ui.application.sliders.slider-hover": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.LabeledSlider"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Thumb visible only on hover (styles). Covered by ui.blocks.LabeledSlider(variant=\"hover\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.sliders.slider-icon": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.LabeledSlider"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Slider/RangeSlider with icon in the thumb. Covered by ui.blocks.LabeledSlider(variant=\"icon\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.sliders.slider-input": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.LabeledSlider"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "NumberInput kept in sync with a thin Slider (shared State). Covered by ui.blocks.LabeledSlider(variant=\"input\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.sliders.slider-label": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.LabeledSlider"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "RangeSlider with always-visible labels. Covered by ui.blocks.LabeledSlider(variant=\"label\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.sliders.slider-marks": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.LabeledSlider"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "RangeSlider with marks and grip thumb icon. Covered by ui.blocks.LabeledSlider(variant=\"marks\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.sliders.slider-white": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.LabeledSlider"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Slider with white rectangular thumb. Covered by ui.blocks.LabeledSlider(variant=\"white\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.stats.progress-card": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.StatsCard"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Goal card: progress towards an editable goal with validation; goal is Python state. Covered by ui.blocks.StatsCard(variant=\"progress\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "StatsCard"
+  ]
+ },
+ "ui.application.stats.progress-card-colored": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.StatsCard"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Coloured goal card, choose metric; goal derived by Python rule. Covered by ui.blocks.StatsCard(variant=\"progress-colored\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "StatsCard"
+  ]
+ },
+ "ui.application.stats.stats-card": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.StatsCard"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Challenge card: delivered value vs goal with days-left badge and period selector. Covered by ui.blocks.StatsCard(variant=\"challenge\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "StatsCard"
+  ]
+ },
+ "ui.application.stats.stats-controls": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.StatsCard"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Date stepper over three metric cards against daily goals. Covered by ui.blocks.StatsCard(variant=\"stepper\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "StatsCard"
+  ]
+ },
+ "ui.application.stats.stats-grid": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.StatsGrid"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Four KPI cards on a Paper grid with trend arrows; numbers computed in Python. Covered by ui.blocks.StatsGrid(variant=\"plain\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.stats.stats-grid-icons": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.StatsGrid"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "KPI cards with trend ThemeIcon (up/down colours). Covered by ui.blocks.StatsGrid(variant=\"icons\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.stats.stats-group": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.StatsGrid"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Blue gradient group of headline numbers with generated captions. Covered by ui.blocks.StatsGrid(variant=\"group\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.stats.stats-ring": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.StatsGrid"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "RingProgress cards: value/goal with colour and caption. Covered by ui.blocks.StatsGrid(variant=\"ring\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.stats.stats-segments": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.StatsGrid"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Segmented Progress of shares by category with total and change. Covered by ui.blocks.StatsGrid(variant=\"segments\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.tables.table-reviews": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.TableBlock"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Review rows with title, year, progress split bar and rating counts. Covered by ui.blocks.TableBlock(variant=\"reviews\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.tables.table-scroll-area": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.TableBlock"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Table in ScrollArea with sticky header and row-count input. Covered by ui.blocks.TableBlock(variant=\"scroll\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.tables.table-selection": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.TableBlock"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Table with per-row and select-all Checkboxes. Covered by ui.blocks.TableBlock(variant=\"selection\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.tables.table-sort": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.TableBlock"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Sortable columns plus search and Pagination via page provider. Covered by ui.blocks.TableBlock(variant=\"sort\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.users.user-button": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.UserMenu"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "User identity button with chevron, emits click. Covered by ui.blocks.UserMenu(variant=\"button\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "UserMenu"
+  ]
+ },
+ "ui.application.users.user-card-image": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.UserCard"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Card with banner image, avatar overlap, stats and follow button. Covered by ui.blocks.UserCard(variant=\"image\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.users.user-info-action": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.UserCard"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Avatar, name, role with action button and optional Textarea/Collapse. Covered by ui.blocks.UserCard(variant=\"action\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.users.user-info-icons": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.UserCard"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Avatar with name and phone/email icon rows. Covered by ui.blocks.UserCard(variant=\"icons\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.users.user-menu": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.UserMenu"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "User identity button opening a Menu of actions with labels, dividers and danger items. Covered by ui.blocks.UserMenu(variant=\"menu\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": [
+   "UserMenu"
+  ]
+ },
+ "ui.application.users.users-roles-table": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.UsersTable"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Table with role Select per row, pagination and filter. Covered by ui.blocks.UsersTable(variant=\"roles\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.users.users-stack": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.UsersTable"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Stacked list/table with row Menu, add/edit Modal and pagination. Covered by ui.blocks.UsersTable(variant=\"stack\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ },
+ "ui.application.users.users-table": {
+  "classification": "compound-block",
+  "targets": [
+   "ui.blocks.UsersTable"
+  ],
+  "implementation_phase": "P04",
+  "adapter": "none",
+  "freeze_notes": "Sortable, searchable table with avatar, role, status and row actions via modal editing. Covered by ui.blocks.UsersTable(variant=\"table\") composed from existing components; no separate runtime or backend engine, data comes from application callbacks/State.",
+  "seed": []
+ }
+}

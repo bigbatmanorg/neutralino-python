@@ -1,0 +1,42 @@
+{
+ "recorded_at": "2026-12-03T20:55:30+0100",
+ "exit_status": 0,
+ "command": [
+  "./.venv/bin/pytest",
+  "-q",
+  "-p",
+  "no:cacheprovider",
+  "tests/e2e/test_wayland_smoke.py"
+ ],
+ "cwd": ".",
+ "git_commit": "91b7b9ca2af47b84783539edda30354f1c528dfd",
+ "git_dirty": true,
+ "python": {
+  "version": "3.13.5",
+  "implementation": "CPython",
+  "executable": "./.venv/bin/python"
+ },
+ "platform": {
+  "system": "Linux",
+  "release": "6.12.118+deb13-amd64",
+  "machine": "x86_64",
+  "platform": "Linux-6.12.118+deb13-amd64-x86_64-with-glibc2.41"
+ },
+ "webkitgtk": "2.54.3-1~deb13u1",
+ "mode": {
+  "native": true,
+  "native_skip_reason": null,
+  "wayland": true
+ },
+ "results": [
+  {
+   "nodeid": "tests/e2e/test_wayland_smoke.py::test_live_wayland_smoke",
+   "category": "wayland",
+   "outcome": "passed",
+   "skip_reason": null,
+   "covers": [],
+   "route_only": {},
+   "duration": 0.809
+  }
+ ]
+}

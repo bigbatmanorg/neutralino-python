@@ -1,0 +1,6 @@
+{
+  "nlConnectToken": "<CONNECT_TOKEN>",
+  "nlExtensionId": "org.neutralinopython.probe.backend",
+  "nlPort": "<PORT>",
+  "nlToken": "<TOKEN>"
+}

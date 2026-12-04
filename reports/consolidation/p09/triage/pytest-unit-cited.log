@@ -1,0 +1,10 @@
+$ nice -n 10 uv run pytest -q -p no:cacheprovider -n 4 tests/unit/updates tests/unit/ui/test_ui_security.py tests/unit/test_supervisor_lifecycle.py tests/unit/test_lifecycle_regressions.py tests/unit/test_process_ownership.py tests/unit/test_close_coverage.py tests/unit/test_licences.py tests/unit/test_devtools_security.py::test_vendor_refuses_compiled_distributions tests/unit/test_api_mapping.py::test_command_allow_list_note_states_real_semantics tests/frontend/test_node_companion.py tests/frontend/test_react_calls.py
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 61%]
+........................................................................ [ 81%]
+.................................................................        [100%]
+353 passed in 28.39s

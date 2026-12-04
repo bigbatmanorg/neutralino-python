@@ -1,0 +1,88 @@
+{
+ "tasks": [
+  "P04.01",
+  "P04.02",
+  "P04.08",
+  "P04 seed FieldList",
+  "P04 seed FilterPanel"
+ ],
+ "environment": {
+  "os": "Linux 6.12.118+deb13-amd64",
+  "python": "3.13.5",
+  "node": "v22.23.5",
+  "runtime": "pinned stock neutralino (tests/support/native.py private Xvfb via -displayfd)",
+  "worktree_branch": "p04-data"
+ },
+ "commits": {
+  "61baf0a": "engine: per-instance sync policy for value components",
+  "5d4732f": "engine: form snapshot command, cancel and reset in the form adapter",
+  "ae07045": "P04.01 forms",
+  "f879f48": "P04.02 tables",
+  "678963b": "P04.08 server-driven schemas",
+  "c44ba35": "P04 seed FilterPanel",
+  "03df4f6": "ADR-018 amendment 3"
+ },
+ "gates": [
+  {
+   "cmd": "uv run python tools/generate_ui.py",
+   "exit": 0,
+   "result": "174 components (no changes)"
+  },
+  {
+   "cmd": "npm run --silent typecheck:renderer",
+   "exit": 0
+  },
+  {
+   "cmd": "uv run python tools/build_assets.py",
+   "exit": 0,
+   "result": "renderer staged: 12 files, 2.26 MB"
+  },
+  {
+   "cmd": "nice -n 10 uv run pytest -q -p no:cacheprovider tests/unit/ui tests/ui/test_contracts_native.py tests/ui/test_forms_native.py tests/ui/test_tables_native.py tests/ui/test_schema_native.py",
+   "exit": 0,
+   "result": "1464 passed in 37.01s"
+  },
+  {
+   "cmd": "uv run python tools/close_coverage.py --phases P04",
+   "exit": 0,
+   "result": "closable 16, gaps 151 (all phases' P04 rows); data rows: 15 closable, 3 GAP (cross-agent targets)"
+  },
+  {
+   "cmd": "uv run ruff check .",
+   "exit": 0
+  },
+  {
+   "cmd": "uv run ruff format --check .",
+   "exit": 0,
+   "result": "300 files already formatted"
+  },
+  {
+   "cmd": "uv run pyright",
+   "exit": 0,
+   "result": "0 errors"
+  }
+ ],
+ "new_tests": {
+  "tests/unit/ui/test_ui_forms_p04.py": 27,
+  "tests/unit/ui/test_ui_tables_p04.py": "24 (with parametrize)",
+  "tests/unit/ui/test_ui_schema_p04.py": 55,
+  "tests/unit/ui/test_ui_filters_p04.py": 18,
+  "tests/ui/test_forms_native.py": 2,
+  "tests/ui/test_tables_native.py": 3,
+  "tests/ui/test_schema_native.py": 1
+ },
+ "wire_measurements": "test_tables_native: 100k provider, burst scroll -> 1-3 queries limit 100, each response < 20 KB, <= 1000 rows total; dynamic table pages limit 20, < 5 KB each",
+ "remaining_gaps": [
+  "hooks.state.use-list-state: ui.DragDropList not in public API (P04.06)",
+  "patterns.server-driven.content-blocks: ui.Markdown not in public API (P04.05)",
+  "patterns.server-driven.dynamic-dashboard: ui.DashboardGrid; ui.StatsCard not in public API (P04.07)"
+ ],
+ "limitations": [
+  "sync on_submit handlers cannot be interrupted; cancel discards their result",
+  "content_blocks example falls back to Text when ui.Markdown is absent",
+  "FilterPanel date range uses ISO TextInputs until DatePickerInput (P04.04) lands; exported as ui.FilterPanel, not ui.blocks.FilterPanel",
+  "DataTable moved from renderer/src/adapters/data.tsx to datatable.tsx: possible merge conflict with the charts branch",
+  "behaviour changes: Form reset restores initial values; DataTable event selection -> selection_change; stricter table query/event validation",
+  "pre-existing timing test test_debounced_handler_in_a_real_window_session failed 1/3 runs under parallel load (not in this change set)"
+ ]
+}

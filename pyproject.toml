@@ -1,0 +1,131 @@
+[project]
+name = "neutralino-python"
+version = "0.1.0"
+description = "Desktop apps in Python on the unmodified Neutralinojs runtime: typed native SDK, Python-only UI toolkit, RPC bridge, packaging and updates"
+readme = "README.md"
+license = "MIT"
+# The renderer's licence manifest (its bundled npm packages and their licences)
+# exists only after tools/build_assets.py, so a build without the renderer fails
+# here (PEP 639: a pattern matching nothing is an error) instead of producing an
+# incomplete wheel. Build with tools/build_dist.py. Only the manifest is listed:
+# the licence texts stay package data (their LICENSE file names would collide).
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "src/neutralino/_data/renderer/LICENSES/packages.json"]
+requires-python = ">=3.11"
+authors = [{ name = "neutralino-python contributors" }]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+    "Framework :: AsyncIO",
+]
+# tzdata: Windows has no IANA zone database for zoneinfo (ui.DateTimePicker time zones)
+dependencies = ["websockets>=15.0", "tzdata>=2024.1; sys_platform == 'win32'"]  # websockets 15.0 added `proxy`
+
+[project.scripts]
+neutralino = "neutralino.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bigbatmanorg/neutralino-python"
+Documentation = "https://github.com/bigbatmanorg/neutralino-python/tree/main/docs"
+Issues = "https://github.com/bigbatmanorg/neutralino-python/issues"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+    "pyright>=1.1.390",
+    "pytest-xdist>=3.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "neutralino"
+module-root = "src"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# The packaged Explorer's sources/ are copies of examples/, as is _data/examples
+# (checked there, under the examples rules).
+extend-exclude = ["src/neutralino/_data/explorer/sources", "src/neutralino/_data/examples", ".upstream", ".claude", "specs", "reports/independent-audit", "reports/consolidation/p10", "reports/consolidation/p11/audit", "reports/consolidation/p11/release", "examples/react/frontend/node_modules"]
+
+[tool.ruff.format]
+# specs/12 examples 1 and 3 are kept exactly as written in the specification.
+exclude = ["examples/hello_world/app.py", "examples/extension_mode/backend/main.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "ASYNC", "S", "PTH"]
+# SIM117: nested `with` blocks are the UI composition style (page > container > ...).
+ignore = ["S101", "S603", "S607", "RUF012", "PTH123", "ASYNC109", "SIM117"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B011", "PTH", "ASYNC", "E501", "RUF006"]
+"tools/**" = ["S", "PTH", "E501", "ASYNC", "E741"]
+"examples/**" = ["S"]
+"examples/hello_world/app.py" = ["E302", "E305", "I001"]
+"examples/extension_mode/backend/main.py" = ["E302", "E305", "I001"]
+
+[tool.pyright]
+include = ["src", "tests", "tools", "examples"]
+exclude = ["**/node_modules", ".upstream", ".claude", "reports/independent-audit", "**/__pycache__", ".venv", "src/neutralino/_data/explorer/sources", "src/neutralino/_data/examples"]
+pythonVersion = "3.11"
+typeCheckingMode = "strict"
+reportMissingTypeStubs = false
+
+[[tool.pyright.executionEnvironments]]
+root = "tests"
+extraPaths = ["."]
+reportPrivateUsage = false
+reportUnknownMemberType = false
+reportUnknownVariableType = false
+reportUnknownArgumentType = false
+reportUnknownParameterType = false
+reportMissingParameterType = false
+reportUnknownLambdaType = false
+reportMissingTypeArgument = false
+reportArgumentType = false
+reportDeprecated = false
+reportOptionalMemberAccess = false
+reportOptionalSubscript = false
+reportAttributeAccessIssue = false
+reportIndexIssue = false
+reportCallIssue = false
+reportTypedDictNotRequiredAccess = false
+
+[[tool.pyright.executionEnvironments]]
+root = "tools"
+reportDeprecated = false
+reportAttributeAccessIssue = false
+reportArgumentType = false
+reportUnknownMemberType = false
+reportUnknownVariableType = false
+reportUnknownArgumentType = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "native: runs the real pinned Neutralino runtime under a private Xvfb display",
+    "wayland: opt-in smoke on the live Wayland session (NEUTRALINO_TEST_WAYLAND=1)",
+    "frontend: runs the JS companion tests under Node",
+    "slow: long-running test",
+    "covers(*ids): inventory entry ids this test exercises (feeds reports/api-coverage.json)",
+    "manual: documents a manual-only check; always skipped in automated runs",
+    "e2e: end-to-end test through a real page in the runtime webview",
+    "network: downloads from the internet at build time (skipped with a reason when offline)",
+    "serial: asserts window geometry/state set by window.* calls, which the pinned runtime runs off the GTK main thread on Linux (maintenance UPS-THREAD-001); the gate runs these without parallel load",
+]
+addopts = "-ra --strict-markers"
+# Effective with PYTHONWARNDEFAULTENCODING=1 (set by tools/check_all.sh): package
+# text I/O must name its encoding, or Windows reads and writes cp1252.
+filterwarnings = ["error::EncodingWarning:neutralino([.].*)?$"]  # the package, not neutralino_*

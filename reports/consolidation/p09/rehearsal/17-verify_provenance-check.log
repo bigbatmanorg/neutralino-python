@@ -1,0 +1,8 @@
+pmo: identical=2594, modified=7, original_copy_ok=2
+sdk: identical=248, modified=50, original_copy_ok=7
+forbidden=0 git_deps=0 protected_missing=0
+PASS original_copies_ok
+PASS no_forbidden_entries
+PASS no_git_dependencies
+PASS no_missing_sdk_src_or_tests
+exit 0

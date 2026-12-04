@@ -1,0 +1,17 @@
+$ nice -n 10 uv run pytest -p no:cacheprovider -v tests/frontend/test_bridge_consumer_types.py tests/frontend/test_renderer_reproducible.py tests/frontend/test_types.py tests/frontend/test_react_template_widget.py
+# date: 2026-12-04T11:31:30+01:00  cwd: wt/assets  commit: af290fc
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- ~/projects/neutralino-python-project/wt/assets/.venv/bin/python
+rootdir: ~/projects/neutralino-python-project/wt/assets
+configfile: pyproject.toml
+plugins: asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 4 items
+
+tests/frontend/test_bridge_consumer_types.py::test_framework_consumer_type_checks PASSED [ 25%]
+tests/frontend/test_renderer_reproducible.py::test_two_builds_are_identical PASSED [ 50%]
+tests/frontend/test_types.py::test_declarations_compile_with_strict_tsc PASSED [ 75%]
+tests/frontend/test_react_template_widget.py::test_committed_widget_matches_a_fresh_vite_build PASSED [100%]
+
+============================== 4 passed in 6.41s ===============================
+# exit: 0

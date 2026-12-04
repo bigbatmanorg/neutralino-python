@@ -1,0 +1,43 @@
+{
+ "$defs": {
+  "components": {
+   "items": {
+    "required": [
+     "name",
+     "family",
+     "description",
+     "props",
+     "events",
+     "slots"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "examples": {
+   "items": {
+    "required": [
+     "name",
+     "description",
+     "export"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "native": {
+   "items": {
+    "required": [
+     "id",
+     "status",
+     "python",
+     "args"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "neutralino-python offline manifests"
+}

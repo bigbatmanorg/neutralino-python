@@ -1,0 +1,38 @@
+OK   docs/ui.md block 0 
+OK   docs/ui.md block 1 
+OK   docs/ui.md block 2 
+OK   docs/ui.md block 3 
+OK   docs/ui.md block 4 
+OK   docs/ui.md block 5 
+FAIL docs/ui.md block 6 neutralino.errors.ValidationError: asset root '../shared' is not a directory
+OK   skills/neutralino-app-patterns/SKILL.md block 0 
+OK   skills/neutralino-app-patterns/references/dashboards-and-background-work.md block 0 
+OK   skills/neutralino-app-patterns/references/storage-and-settings.md block 0 
+OK   skills/neutralino-app-patterns/references/tables-and-crud.md block 0 
+FAIL skills/neutralino-app-patterns/references/tables-and-crud.md block 1 NameError: name 'ui' is not defined
+OK   skills/neutralino-frontend/SKILL.md block 0 
+OK   skills/neutralino-frontend/SKILL.md block 1 
+OK   skills/neutralino-frontend/references/bridge.md block 0 
+FAIL skills/neutralino-frontend/references/custom-components.md block 0 neutralino.errors.ValidationError: CSS file 'web/app.css' does not exist
+FAIL skills/neutralino-maintenance/SKILL.md block 0 FileNotFoundError: [Errno 2] No such file or directory: 'maintenance/issues.json'
+OK   skills/neutralino-native/SKILL.md block 0 
+OK   skills/neutralino-native/references/api-conventions.md block 0 
+OK   skills/neutralino-native/references/desktop-helpers.md block 0 
+OK   skills/neutralino-packaging/SKILL.md block 0 
+OK   skills/neutralino-python/SKILL.md block 0 
+OK   skills/neutralino-python/references/architecture.md block 0 
+OK   skills/neutralino-rpc/SKILL.md block 0 
+FAIL skills/neutralino-rpc/SKILL.md block 1 neutralino.errors.CredentialsError: stdin bootstrap is not a single valid JSON document
+FAIL skills/neutralino-rpc/references/expose-and-context.md block 0 NameError: name 'app' is not defined
+FAIL skills/neutralino-rpc/references/streams-and-cancellation.md block 0 NameError: name 'app' is not defined
+OK   skills/neutralino-ui/SKILL.md block 0 
+OK   skills/neutralino-ui/references/components-and-tree.md block 0 
+OK   skills/neutralino-ui/references/state-forms-events.md block 0 
+OK   skills/neutralino-ui/references/state-forms-events.md block 1 
+OK   skills/neutralino-ui/references/themes-profiles-assets.md block 0 
+OK   skills/neutralino-ui/references/themes-profiles-assets.md block 1 
+OK   skills/neutralino-ui/references/themes-profiles-assets.md block 2 
+FAIL skills/neutralino-ui/references/themes-profiles-assets.md block 3 neutralino.errors.ValidationError: asset root '../shared' is not a directory
+OK   skills/neutralino-ui/references/themes-profiles-assets.md block 4 
+FAIL skills/neutralino-updates/SKILL.md block 0 neutralino.errors.ValidationError: resources path frontend does not exist
+OK   skills/neutralino-updates/references/config-and-api.md block 0 

@@ -1,0 +1,11 @@
+# Application metadata read by neutralino build and neutralino.updates.
+# Schema: docs/packaging.md (unknown keys are errors).
+[app]
+id = "org.cleanroom.hybridchart"
+name = "Hybrid Chart"
+version = "0.1.0"
+entry = "app.py"
+
+[package]
+requirements = "requirements.txt"
+python = ">=3.11"

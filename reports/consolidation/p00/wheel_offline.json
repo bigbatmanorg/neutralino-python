@@ -1,0 +1,222 @@
+{
+ "date": "2026-12-04T07:42:00+0100",
+ "tmp": "/tmp/neu-consumer-e27_vxgv",
+ "python": "~/.local/bin/python3.11",
+ "platform": "Linux-6.12.118+deb13-amd64-x86_64-with-glibc2.41",
+ "commands": [
+  {
+   "cmd": [
+    "uv",
+    "build",
+    "--wheel",
+    "--out-dir",
+    "/tmp/neu-consumer-e27_vxgv/dist"
+   ],
+   "exit": 0,
+   "seconds": 0.05,
+   "stdout_tail": "",
+   "stderr_tail": "Building wheel...\nSuccessfully built /tmp/neu-consumer-e27_vxgv/dist/neutralino_python-0.1.0rc1-py3-none-any.whl\n"
+  },
+  {
+   "cmd": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "venv",
+    "/tmp/neu-consumer-e27_vxgv/venv"
+   ],
+   "exit": 0,
+   "seconds": 1.91,
+   "stdout_tail": "",
+   "stderr_tail": ""
+  },
+  {
+   "cmd": [
+    "/tmp/neu-consumer-e27_vxgv/venv/bin/python",
+    "-m",
+    "pip",
+    "download",
+    "--quiet",
+    "--dest",
+    "/tmp/neu-consumer-e27_vxgv/wheelhouse",
+    "/tmp/neu-consumer-e27_vxgv/dist/neutralino_python-0.1.0rc1-py3-none-any.whl"
+   ],
+   "exit": 0,
+   "seconds": 0.35,
+   "stdout_tail": "",
+   "stderr_tail": ""
+  },
+  {
+   "cmd": [
+    "unshare",
+    "-rn",
+    "sh",
+    "-c",
+    "ip link set lo up && exec \"$@\"",
+    "offline",
+    "env",
+    "-i",
+    "HOME=/tmp/neu-consumer-e27_vxgv/home",
+    "XDG_CACHE_HOME=/tmp/neu-consumer-e27_vxgv/home/.cache",
+    "XDG_CONFIG_HOME=/tmp/neu-consumer-e27_vxgv/home/.config",
+    "XDG_DATA_HOME=/tmp/neu-consumer-e27_vxgv/home/.local/share",
+    "XDG_STATE_HOME=/tmp/neu-consumer-e27_vxgv/home/.local/state",
+    "XDG_RUNTIME_DIR=/tmp/neu-consumer-e27_vxgv/home/run",
+    "PATH=/tmp/neu-consumer-e27_vxgv/venv/bin:/tmp/neu-consumer-e27_vxgv/sysbin",
+    "LANG=C.UTF-8",
+    "DBUS_SESSION_BUS_ADDRESS=disabled:",
+    "NO_AT_BRIDGE=1",
+    "GDK_BACKEND=x11",
+    "/tmp/neu-consumer-e27_vxgv/venv/bin/python",
+    "-m",
+    "pip",
+    "install",
+    "--quiet",
+    "--no-index",
+    "--find-links",
+    "/tmp/neu-consumer-e27_vxgv/wheelhouse",
+    "/tmp/neu-consumer-e27_vxgv/dist/neutralino_python-0.1.0rc1-py3-none-any.whl"
+   ],
+   "exit": 0,
+   "seconds": 0.4,
+   "stdout_tail": "",
+   "stderr_tail": ""
+  },
+  {
+   "cmd": [
+    "/tmp/neu-consumer-e27_vxgv/venv/bin/python",
+    "-c",
+    "import neutralino,os;print(os.path.dirname(neutralino.__file__))"
+   ],
+   "exit": 0,
+   "seconds": 0.09,
+   "stdout_tail": "/tmp/neu-consumer-e27_vxgv/venv/lib/python3.11/site-packages/neutralino\n",
+   "stderr_tail": ""
+  },
+  {
+   "cmd": [
+    "unshare",
+    "-rn",
+    "sh",
+    "-c",
+    "ip link set lo up && exec \"$@\"",
+    "offline",
+    "env",
+    "-i",
+    "HOME=/tmp/neu-consumer-e27_vxgv/home",
+    "XDG_CACHE_HOME=/tmp/neu-consumer-e27_vxgv/home/.cache",
+    "XDG_CONFIG_HOME=/tmp/neu-consumer-e27_vxgv/home/.config",
+    "XDG_DATA_HOME=/tmp/neu-consumer-e27_vxgv/home/.local/share",
+    "XDG_STATE_HOME=/tmp/neu-consumer-e27_vxgv/home/.local/state",
+    "XDG_RUNTIME_DIR=/tmp/neu-consumer-e27_vxgv/home/run",
+    "PATH=/tmp/neu-consumer-e27_vxgv/venv/bin:/tmp/neu-consumer-e27_vxgv/sysbin",
+    "LANG=C.UTF-8",
+    "DBUS_SESSION_BUS_ADDRESS=disabled:",
+    "NO_AT_BRIDGE=1",
+    "GDK_BACKEND=x11",
+    "/tmp/neu-consumer-e27_vxgv/venv/bin/neutralino",
+    "runtime",
+    "install",
+    "--archive",
+    "$REPO/.upstream/dl/neutralinojs-v6.11.0.zip",
+    "--offline"
+   ],
+   "exit": 0,
+   "seconds": 0.14,
+   "stdout_tail": "installed Neutralino 6.11.0 for linux-x86_64: /tmp/neu-consumer-e27_vxgv/home/.cache/neutralino-python/runtime/6.11.0/linux-x86_64/neutralino-linux_x64\nsha256 b6ac7dec872810037a74cb64dcb3671c3cc955ecec4511fda22e9b57b4228a1e (matches the pinned release lock)\n",
+   "stderr_tail": ""
+  },
+  {
+   "cmd": [
+    "unshare",
+    "-rn",
+    "sh",
+    "-c",
+    "ip link set lo up && exec \"$@\"",
+    "offline",
+    "env",
+    "-i",
+    "HOME=/tmp/neu-consumer-e27_vxgv/home",
+    "XDG_CACHE_HOME=/tmp/neu-consumer-e27_vxgv/home/.cache",
+    "XDG_CONFIG_HOME=/tmp/neu-consumer-e27_vxgv/home/.config",
+    "XDG_DATA_HOME=/tmp/neu-consumer-e27_vxgv/home/.local/share",
+    "XDG_STATE_HOME=/tmp/neu-consumer-e27_vxgv/home/.local/state",
+    "XDG_RUNTIME_DIR=/tmp/neu-consumer-e27_vxgv/home/run",
+    "PATH=/tmp/neu-consumer-e27_vxgv/venv/bin:/tmp/neu-consumer-e27_vxgv/sysbin",
+    "LANG=C.UTF-8",
+    "DBUS_SESSION_BUS_ADDRESS=disabled:",
+    "NO_AT_BRIDGE=1",
+    "GDK_BACKEND=x11",
+    "sh",
+    "-c",
+    "command -v node || echo NO_NODE; command -v npm || echo NO_NPM"
+   ],
+   "exit": 0,
+   "seconds": 0.0,
+   "stdout_tail": "NO_NODE\nNO_NPM\n",
+   "stderr_tail": ""
+  },
+  {
+   "cmd": [
+    "unshare",
+    "-rn",
+    "sh",
+    "-c",
+    "ip link set lo up && exec \"$@\"",
+    "offline",
+    "env",
+    "-i",
+    "HOME=/tmp/neu-consumer-e27_vxgv/home",
+    "XDG_CACHE_HOME=/tmp/neu-consumer-e27_vxgv/home/.cache",
+    "XDG_CONFIG_HOME=/tmp/neu-consumer-e27_vxgv/home/.config",
+    "XDG_DATA_HOME=/tmp/neu-consumer-e27_vxgv/home/.local/share",
+    "XDG_STATE_HOME=/tmp/neu-consumer-e27_vxgv/home/.local/state",
+    "XDG_RUNTIME_DIR=/tmp/neu-consumer-e27_vxgv/home/run",
+    "PATH=/tmp/neu-consumer-e27_vxgv/venv/bin:/tmp/neu-consumer-e27_vxgv/sysbin",
+    "LANG=C.UTF-8",
+    "DBUS_SESSION_BUS_ADDRESS=disabled:",
+    "NO_AT_BRIDGE=1",
+    "GDK_BACKEND=x11",
+    "DISPLAY=:2",
+    "/tmp/neu-consumer-e27_vxgv/venv/bin/python",
+    "/tmp/neu-consumer-e27_vxgv/my app ✓/app.py",
+    "/tmp/neu-consumer-e27_vxgv/result.json"
+   ],
+   "exit": 0,
+   "seconds": 1.04,
+   "stdout_tail": "",
+   "stderr_tail": ""
+  }
+ ],
+ "wheel": {
+  "name": "neutralino_python-0.1.0rc1-py3-none-any.whl",
+  "sha256": "d3247cf01b5cbf99a70b6951f0b01646ab545d2a2214aea192cf8310fbe9bf79",
+  "bytes": 830670
+ },
+ "node_absent": true,
+ "result": {
+  "ok": true,
+  "steps": [
+   {
+    "submit": [
+     {
+      "name": "offline"
+     }
+    ]
+   },
+   {
+    "rows": 10
+   },
+   {
+    "color": "rgb(0, 128, 0)"
+   }
+  ],
+  "errors": [],
+  "package_file": "/tmp/neu-consumer-e27_vxgv/venv/lib/python3.11/site-packages/neutralino/__init__.py"
+ },
+ "installed_package_unchanged": true,
+ "package_outside_repo": true,
+ "staging_dirs": [
+  "eabda10926ef332ab796db6bf6d9ab3d"
+ ],
+ "passed": true
+}

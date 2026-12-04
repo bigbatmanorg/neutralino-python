@@ -1,0 +1,148 @@
+# Native API reference
+
+Generated from the API inventory of this version.
+
+- `app.broadcast` (wrapped): `app.app.broadcast(event, data=...)` -> void
+- `app.exit` (wrapped): `app.app.exit(code=...)` -> void
+- `app.getConfig` (wrapped): `app.app.get_config()` -> JSONObject
+- `app.getProcessId` (wrapped): `app.app.get_process_id()` -> int
+- `app.killProcess` (wrapped): `app.app.kill_process()` -> void
+- `app.readProcessInput` (wrapped): `app.app.read_process_input(read_all=...)` -> str
+- `app.restartProcess` (wrapped): `app.app.restart_process(args=...)` -> void
+- `app.writeProcessError` (wrapped): `app.app.write_process_error(data)` -> void
+- `app.writeProcessOutput` (wrapped): `app.app.write_process_output(data)` -> void
+- `clipboard.clear` (wrapped): `app.clipboard.clear()` -> void
+- `clipboard.getFormat` (wrapped): `app.clipboard.get_format()` -> str
+- `clipboard.readHTML` (wrapped): `app.clipboard.read_html()` -> str
+- `clipboard.readImage` (wrapped): `app.clipboard.read_image(format=...)` -> ClipboardImage | None
+- `clipboard.readText` (wrapped): `app.clipboard.read_text()` -> str
+- `clipboard.writeHTML` (wrapped): `app.clipboard.write_html(data)` -> void
+- `clipboard.writeImage` (wrapped): `app.clipboard.write_image(image)` -> void
+- `clipboard.writeText` (wrapped): `app.clipboard.write_text(data)` -> void
+- `computer.getArch` (wrapped): `app.computer.get_arch()` -> str
+- `computer.getCPUInfo` (wrapped): `app.computer.get_cpu_info()` -> CPUInfo
+- `computer.getDisks` (wrapped): `app.computer.get_disks()` -> list[Disk]
+- `computer.getDisplays` (wrapped): `app.computer.get_displays()` -> list[Display]
+- `computer.getGPUs` (wrapped): `app.computer.get_gpus()` -> list[GPUInfo]
+- `computer.getHostname` (wrapped): `app.computer.get_hostname()` -> str
+- `computer.getKernelInfo` (wrapped): `app.computer.get_kernel_info()` -> KernelInfo
+- `computer.getMachineId` (wrapped): `app.computer.get_machine_id()` -> str
+- `computer.getMemoryInfo` (wrapped): `app.computer.get_memory_info()` -> MemoryInfo
+- `computer.getMousePosition` (wrapped): `app.computer.get_mouse_position()` -> MousePosition
+- `computer.getNetworkInterfaces` (wrapped): `app.computer.get_network_interfaces()` -> dict[str, list[NetworkInterface]]
+- `computer.getOSInfo` (wrapped): `app.computer.get_os_info()` -> OSInfo
+- `computer.sendKey` (wrapped): `app.computer.send_key(key, state=...)` -> void
+- `computer.setMouseGrabbing` (wrapped): `app.computer.set_mouse_grabbing(grabbing)` -> void
+- `computer.setMousePosition` (wrapped): `app.computer.set_mouse_position(x, y)` -> void
+- `custom.getMethods` (wrapped): `app.custom.get_methods()` -> list[str]
+- `debug.log` (wrapped): `app.debug.log(message, type=...)` -> void
+- `events.broadcast` (wrapped): `app.events.broadcast(event, data=...)` -> void
+- `events.dispatch` (sdk-equivalent): `app.events.dispatch()` -> void
+- `events.off` (sdk-equivalent): `app.events.off()` -> void
+- `events.on` (sdk-equivalent): `app.events.on()` -> void
+- `extensions.broadcast` (wrapped): `app.extensions.broadcast(event, data=...)` -> void
+- `extensions.dispatch` (wrapped): `app.extensions.dispatch(extension_id, event, data=...)` -> void
+- `extensions.getStats` (wrapped): `app.extensions.get_stats()` -> ExtensionStats
+- `filesystem.access` (wrapped): `app.filesystem.access(path, mode=...)` -> void
+- `filesystem.appendBinaryFile` (wrapped): `app.filesystem.append_binary_file(path, data)` -> void
+- `filesystem.appendFile` (wrapped): `app.filesystem.append_file(path, data)` -> void
+- `filesystem.chmod` (wrapped): `app.filesystem.chmod(path, mode)` -> void
+- `filesystem.chown` (wrapped): `app.filesystem.chown(path, uid, gid)` -> void
+- `filesystem.copy` (wrapped): `app.filesystem.copy(source, destination, recursive=..., overwrite=..., skip=...)` -> void
+- `filesystem.createDirectory` (wrapped): `app.filesystem.create_directory(path)` -> void
+- `filesystem.createWatcher` (wrapped): `app.filesystem.create_watcher(path)` -> int
+- `filesystem.getAbsolutePath` (wrapped): `app.filesystem.get_absolute_path(path)` -> str
+- `filesystem.getJoinedPath` (wrapped): `app.filesystem.get_joined_path(paths)` -> str
+- `filesystem.getNormalizedPath` (wrapped): `app.filesystem.get_normalized_path(path)` -> str
+- `filesystem.getOpenedFileInfo` (wrapped): `app.filesystem.get_opened_file_info(file_id)` -> OpenedFileInfo
+- `filesystem.getOpenedFiles` (wrapped): `app.filesystem.get_opened_files()` -> list[int]
+- `filesystem.getPathParts` (wrapped): `app.filesystem.get_path_parts(path)` -> PathParts
+- `filesystem.getPermissions` (wrapped): `app.filesystem.get_permissions(path)` -> Permissions
+- `filesystem.getRelativePath` (wrapped): `app.filesystem.get_relative_path(path, base=...)` -> str
+- `filesystem.getStats` (wrapped): `app.filesystem.get_stats(path)` -> Stats
+- `filesystem.getUnnormalizedPath` (wrapped): `app.filesystem.get_unnormalized_path(path)` -> str
+- `filesystem.getWatchers` (wrapped): `app.filesystem.get_watchers()` -> list[Watcher]
+- `filesystem.move` (wrapped): `app.filesystem.move(source, destination)` -> void
+- `filesystem.openFile` (wrapped): `app.filesystem.open_file(path)` -> int
+- `filesystem.readBinaryFile` (wrapped): `app.filesystem.read_binary_file(path, pos=..., size=...)` -> bytes
+- `filesystem.readDirectory` (wrapped): `app.filesystem.read_directory(path, recursive=...)` -> list[DirectoryEntry]
+- `filesystem.readFile` (wrapped): `app.filesystem.read_file(path, pos=..., size=...)` -> str
+- `filesystem.remove` (wrapped): `app.filesystem.remove(path)` -> void
+- `filesystem.removeWatcher` (wrapped): `app.filesystem.remove_watcher(watcher_id)` -> int
+- `filesystem.setPermissions` (wrapped): `app.filesystem.set_permissions(path, permissions, mode=...)` -> int
+- `filesystem.updateOpenedFile` (wrapped): `app.filesystem.update_opened_file(file_id, event, data=...)` -> void
+- `filesystem.writeBinaryFile` (wrapped): `app.filesystem.write_binary_file(path, data)` -> void
+- `filesystem.writeFile` (wrapped): `app.filesystem.write_file(path, data)` -> void
+- `init` (sdk-equivalent): `app.init.None()` -> void
+- `net.delete` (wrapped): `app.net.delete(url, timeout_ms=..., params=..., headers=..., auth=..., body=..., allow_redirects=..., encode_path=..., keep_alive=..., content_type=...)` -> NetResponse
+- `net.get` (wrapped): `app.net.get(url, timeout_ms=..., params=..., headers=..., auth=..., body=..., allow_redirects=..., encode_path=..., keep_alive=..., content_type=...)` -> NetResponse
+- `net.head` (wrapped): `app.net.head(url, timeout_ms=..., params=..., headers=..., auth=..., body=..., allow_redirects=..., encode_path=..., keep_alive=..., content_type=...)` -> NetResponse
+- `net.options` (wrapped): `app.net.options(url, timeout_ms=..., params=..., headers=..., auth=..., body=..., allow_redirects=..., encode_path=..., keep_alive=..., content_type=...)` -> NetResponse
+- `net.patch` (wrapped): `app.net.patch(url, timeout_ms=..., params=..., headers=..., auth=..., body=..., allow_redirects=..., encode_path=..., keep_alive=..., content_type=...)` -> NetResponse
+- `net.post` (wrapped): `app.net.post(url, timeout_ms=..., params=..., headers=..., auth=..., body=..., allow_redirects=..., encode_path=..., keep_alive=..., content_type=...)` -> NetResponse
+- `net.put` (wrapped): `app.net.put(url, timeout_ms=..., params=..., headers=..., auth=..., body=..., allow_redirects=..., encode_path=..., keep_alive=..., content_type=...)` -> NetResponse
+- `net.request` (wrapped): `app.net.request(url, method=..., timeout_ms=..., params=..., headers=..., auth=..., body=..., allow_redirects=..., encode_path=..., keep_alive=..., content_type=...)` -> NetResponse
+- `os.execCommand` (wrapped): `app.os.exec_command(command, stdin=..., background=..., cwd=..., envs=...)` -> ExecCommandResult
+- `os.getEnv` (wrapped): `app.os.get_env(key)` -> str
+- `os.getEnvs` (wrapped): `app.os.get_envs()` -> dict[str, str]
+- `os.getLocaleInfo` (wrapped): `app.os.get_locale_info()` -> LocaleInfo
+- `os.getPath` (wrapped): `app.os.get_path(name)` -> str
+- `os.getSpawnedProcesses` (wrapped): `app.os.get_spawned_processes()` -> list[SpawnedProcess]
+- `os.open` (wrapped): `app.os.open(url)` -> void
+- `os.setEnv` (wrapped): `app.os.set_env(key, value)` -> void
+- `os.setTray` (wrapped): `app.os.set_tray(icon=..., menu_items=..., use_template_icon=...)` -> void
+- `os.showFolderDialog` (wrapped): `app.os.show_folder_dialog(title=..., default_path=...)` -> str
+- `os.showMessageBox` (wrapped): `app.os.show_message_box(title, content, choice=..., icon=...)` -> str
+- `os.showNotification` (wrapped): `app.os.show_notification(title, content, icon=...)` -> void
+- `os.showOpenDialog` (wrapped): `app.os.show_open_dialog(title=..., multi_selections=..., filters=..., default_path=...)` -> list[str]
+- `os.showSaveDialog` (wrapped): `app.os.show_save_dialog(title=..., force_overwrite=..., filters=..., default_path=...)` -> str
+- `os.spawnProcess` (wrapped): `app.os.spawn_process(command, cwd=..., envs=...)` -> SpawnedProcess
+- `os.trashItem` (wrapped): `app.os.trash_item(path)` -> void
+- `os.updateSpawnedProcess` (wrapped): `app.os.update_spawned_process(process_id, event, data=...)` -> void
+- `resources.extractDirectory` (wrapped): `app.resources.extract_directory(path, destination)` -> void
+- `resources.extractFile` (wrapped): `app.resources.extract_file(path, destination)` -> void
+- `resources.getFiles` (wrapped): `app.resources.get_files()` -> list[str]
+- `resources.getStats` (wrapped): `app.resources.get_stats(path)` -> ResourceStats
+- `resources.readBinaryFile` (wrapped): `app.resources.read_binary_file(path)` -> bytes
+- `resources.readFile` (wrapped): `app.resources.read_file(path)` -> str
+- `server.getMounts` (wrapped): `app.server.get_mounts()` -> dict[str, str]
+- `server.mount` (wrapped): `app.server.mount(path, target)` -> void
+- `server.unmount` (wrapped): `app.server.unmount(path)` -> void
+- `storage.clear` (wrapped): `app.storage.clear()` -> void
+- `storage.getData` (wrapped): `app.storage.get_data(key)` -> str
+- `storage.getKeys` (wrapped): `app.storage.get_keys()` -> list[str]
+- `storage.removeData` (wrapped): `app.storage.remove_data(key)` -> void
+- `storage.setData` (wrapped): `app.storage.set_data(key, data)` -> void
+- `updater.checkForUpdates` (wrapped): `app.updater.check_for_updates(url)` -> UpdateManifest
+- `updater.install` (wrapped): `app.updater.install()` -> void
+- `window.beginDrag` (wrapped): `app.window.begin_drag(screen_x=..., screen_y=...)` -> void
+- `window.center` (wrapped): `app.window.center()` -> void
+- `window.create` (wrapped): `app.window.create(url, options=...)` -> void
+- `window.exitFullScreen` (wrapped): `app.window.exit_full_screen()` -> void
+- `window.focus` (wrapped): `app.window.focus()` -> void
+- `window.getPosition` (wrapped): `app.window.get_position()` -> WindowPosition
+- `window.getSize` (wrapped): `app.window.get_size()` -> WindowSize
+- `window.getTitle` (wrapped): `app.window.get_title()` -> str
+- `window.hide` (wrapped): `app.window.hide()` -> void
+- `window.isFullScreen` (wrapped): `app.window.is_full_screen()` -> bool
+- `window.isMaximized` (wrapped): `app.window.is_maximized()` -> bool
+- `window.isMinimized` (wrapped): `app.window.is_minimized()` -> bool
+- `window.isVisible` (wrapped): `app.window.is_visible()` -> bool
+- `window.maximize` (wrapped): `app.window.maximize()` -> void
+- `window.minimize` (wrapped): `app.window.minimize()` -> void
+- `window.move` (wrapped): `app.window.move(x, y)` -> void
+- `window.print` (wrapped): `app.window.print()` -> void
+- `window.setAlwaysOnTop` (wrapped): `app.window.set_always_on_top(on_top)` -> void
+- `window.setBadge` (wrapped): `app.window.set_badge(count)` -> void
+- `window.setBorderless` (wrapped): `app.window.set_borderless(borderless)` -> void
+- `window.setDraggableRegion` (js-only): `app.window.None()` -> void
+- `window.setFullScreen` (wrapped): `app.window.set_full_screen()` -> void
+- `window.setIcon` (wrapped): `app.window.set_icon(icon)` -> void
+- `window.setMainMenu` (wrapped): `app.window.set_main_menu(menu)` -> void
+- `window.setSize` (wrapped): `app.window.set_size(width=..., height=..., min_width=..., min_height=..., max_width=..., max_height=..., resizable=...)` -> void
+- `window.setTitle` (wrapped): `app.window.set_title(title)` -> void
+- `window.show` (wrapped): `app.window.show()` -> void
+- `window.snapshot` (wrapped): `app.window.snapshot(path)` -> void
+- `window.unmaximize` (wrapped): `app.window.unmaximize()` -> void
+- `window.unminimize` (wrapped): `app.window.unminimize()` -> void
+- `window.unsetDraggableRegion` (js-only): `app.window.None()` -> void

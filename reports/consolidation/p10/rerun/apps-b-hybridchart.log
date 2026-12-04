@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- /tmp/claude-1000/s/456361273833/scratchpad/rerun2/venv/bin/python
+rootdir: /tmp/claude-1000/s/456361273833/scratchpad/rerun2/b/hybridchart
+collecting ... collected 2 items
+
+tests/test_hybridchart.py::test_source_app Xvfb pid=2362619 display=:2
+
+PASSED
+tests/test_hybridchart.py::test_portable_build_runs built /tmp/claude-1000/s/456361273833/scratchpad/rerun2/tmp-hybridchart/test_portable_build_runs0/dist (590 files)
+run with: /tmp/claude-1000/s/456361273833/scratchpad/rerun2/tmp-hybridchart/test_portable_build_runs0/dist/run.sh
+ 
+
+PASSED
+
+============================== 2 passed in 3.82s ===============================

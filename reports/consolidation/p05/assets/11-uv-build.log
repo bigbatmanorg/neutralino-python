@@ -1,0 +1,7 @@
+$ nice -n 10 uv build --out-dir /tmp/claude-1000/s/456361273833/scratchpad/dist2
+# date: 2026-12-04T11:32:34+01:00  cwd: wt/assets  commit: af290fc
+Building source distribution...
+Building wheel from source distribution...
+Successfully built /tmp/claude-1000/s/456361273833/scratchpad/dist2/neutralino_python-0.1.0rc1.tar.gz
+Successfully built /tmp/claude-1000/s/456361273833/scratchpad/dist2/neutralino_python-0.1.0rc1-py3-none-any.whl
+# exit: 0

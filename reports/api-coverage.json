@@ -1,0 +1,2811 @@
+{
+ "schema_version": 2,
+ "source_run": {
+  "recorded_at": "2026-12-03T20:52:41+0100",
+  "exit_status": 0,
+  "git_commit": "91b7b9ca2af47b84783539edda30354f1c528dfd"
+ },
+ "run_valid": true,
+ "totals": {
+  "inventory_entries": 144,
+  "native_routes_in_core": 127,
+  "client_exports": 143,
+  "wrapped": 138,
+  "by_verdict": {
+   "js-only": 2,
+   "manual-only": 1,
+   "native-route-exercised": 37,
+   "native-verified": 101,
+   "sdk-equivalent": 1,
+   "sdk-equivalent-tested": 2
+  },
+  "native_category_entries_verified": 87,
+  "native_category_entries_route_exercised": 37,
+  "native_category_entries": 125
+ },
+ "verdicts": {
+  "native-verified": "a native test passed and every covering manual check is verified",
+  "native-route-exercised": "a native test passed (route fires under Xvfb, recording stubs or a contained fixture) but a covering manual check is unverified, or every passing test marks it route_only: behaviour unverified",
+  "native-unverified-run-invalid": "a native test passed, but the recorded run exited non-zero, so nothing from it counts as verified",
+  "native-failing": "a covering native test failed, errored, unexpectedly passed (xpass) or did not finish",
+  "sdk-equivalent-tested": "documented SDK equivalent with passing non-native tests",
+  "sdk-equivalent": "documented SDK equivalent without tests",
+  "manual-only": "only a manual check covers it",
+  "mapping-only": "only mapping/unit tests cover it",
+  "untested": "nothing covers it",
+  "js-only": "browser-only, not callable from Python"
+ },
+ "unknown_cover_ids": [],
+ "entries": [
+  {
+   "id": "app.broadcast",
+   "category": "native",
+   "status": "wrapped",
+   "python": "app.broadcast",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_app_info_and_broadcast_reaches_page"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "app.exit",
+   "category": "native",
+   "status": "wrapped",
+   "python": "app.exit",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_app_exit_browser_mode_returns_on_disconnect"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "app.getConfig",
+   "category": "native",
+   "status": "wrapped",
+   "python": "app.get_config",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_app_info_and_broadcast_reaches_page"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "app.getProcessId",
+   "category": "native",
+   "status": "wrapped",
+   "python": "app.get_process_id",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_app_info_and_broadcast_reaches_page"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "app.killProcess",
+   "category": "native",
+   "status": "wrapped",
+   "python": "app.kill_process",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_app_kill_process_window_mode"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "app.readProcessInput",
+   "category": "native",
+   "status": "wrapped",
+   "python": "app.read_process_input",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_app_process_stdio"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "app.restartProcess",
+   "category": "client-helper",
+   "status": "wrapped",
+   "python": "app.restart_process",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_windows_native.py::test_raw_restart_process_browser_mode"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "app.writeProcessError",
+   "category": "native",
+   "status": "wrapped",
+   "python": "app.write_process_error",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_app_process_stdio"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "app.writeProcessOutput",
+   "category": "native",
+   "status": "wrapped",
+   "python": "app.write_process_output",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_app_process_stdio"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "clipboard.clear",
+   "category": "native",
+   "status": "wrapped",
+   "python": "clipboard.clear",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_clipboard_contained_in_xvfb"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-CLIPBOARD-LIVE"
+   ],
+   "manual_checks_unverified": [
+    "MC-CLIPBOARD-LIVE"
+   ]
+  },
+  {
+   "id": "clipboard.getFormat",
+   "category": "native",
+   "status": "wrapped",
+   "python": "clipboard.get_format",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_clipboard_contained_in_xvfb"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-CLIPBOARD-LIVE"
+   ],
+   "manual_checks_unverified": [
+    "MC-CLIPBOARD-LIVE"
+   ]
+  },
+  {
+   "id": "clipboard.readHTML",
+   "category": "native",
+   "status": "wrapped",
+   "python": "clipboard.read_html",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_clipboard_contained_in_xvfb"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-CLIPBOARD-LIVE"
+   ],
+   "manual_checks_unverified": [
+    "MC-CLIPBOARD-LIVE"
+   ]
+  },
+  {
+   "id": "clipboard.readImage",
+   "category": "native",
+   "status": "wrapped",
+   "python": "clipboard.read_image",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_clipboard_contained_in_xvfb"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [
+    "MC-CLIPBOARD-LIVE"
+   ],
+   "manual_checks_unverified": [
+    "MC-CLIPBOARD-LIVE"
+   ]
+  },
+  {
+   "id": "clipboard.readText",
+   "category": "native",
+   "status": "wrapped",
+   "python": "clipboard.read_text",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_clipboard_contained_in_xvfb"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-CLIPBOARD-LIVE"
+   ],
+   "manual_checks_unverified": [
+    "MC-CLIPBOARD-LIVE"
+   ]
+  },
+  {
+   "id": "clipboard.writeHTML",
+   "category": "native",
+   "status": "wrapped",
+   "python": "clipboard.write_html",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_clipboard_contained_in_xvfb"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-CLIPBOARD-LIVE"
+   ],
+   "manual_checks_unverified": [
+    "MC-CLIPBOARD-LIVE"
+   ]
+  },
+  {
+   "id": "clipboard.writeImage",
+   "category": "native",
+   "status": "wrapped",
+   "python": "clipboard.write_image",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_clipboard_contained_in_xvfb"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [
+    "MC-CLIPBOARD-LIVE"
+   ],
+   "manual_checks_unverified": [
+    "MC-CLIPBOARD-LIVE"
+   ]
+  },
+  {
+   "id": "clipboard.writeText",
+   "category": "native",
+   "status": "wrapped",
+   "python": "clipboard.write_text",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_clipboard_contained_in_xvfb"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-CLIPBOARD-LIVE"
+   ],
+   "manual_checks_unverified": [
+    "MC-CLIPBOARD-LIVE"
+   ]
+  },
+  {
+   "id": "computer.getArch",
+   "category": "native",
+   "status": "wrapped",
+   "python": "computer.get_arch",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_computer_info_shapes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "computer.getCPUInfo",
+   "category": "native",
+   "status": "wrapped",
+   "python": "computer.get_cpu_info",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_computer_info_shapes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "computer.getDisks",
+   "category": "native",
+   "status": "wrapped",
+   "python": "computer.get_disks",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_computer_info_shapes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "computer.getDisplays",
+   "category": "native",
+   "status": "wrapped",
+   "python": "computer.get_displays",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_computer_info_shapes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "computer.getGPUs",
+   "category": "native",
+   "status": "wrapped",
+   "python": "computer.get_gpus",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_computer_info_shapes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "computer.getHostname",
+   "category": "native",
+   "status": "wrapped",
+   "python": "computer.get_hostname",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_computer_info_shapes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "computer.getKernelInfo",
+   "category": "native",
+   "status": "wrapped",
+   "python": "computer.get_kernel_info",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_computer_info_shapes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "computer.getMachineId",
+   "category": "native",
+   "status": "wrapped",
+   "python": "computer.get_machine_id",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_computer_info_shapes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "computer.getMemoryInfo",
+   "category": "native",
+   "status": "wrapped",
+   "python": "computer.get_memory_info",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_computer_info_shapes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "computer.getMousePosition",
+   "category": "native",
+   "status": "wrapped",
+   "python": "computer.get_mouse_position",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_computer_input_simulation_contained_in_xvfb"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "computer.getNetworkInterfaces",
+   "category": "native",
+   "status": "wrapped",
+   "python": "computer.get_network_interfaces",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_computer_info_shapes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "computer.getOSInfo",
+   "category": "native",
+   "status": "wrapped",
+   "python": "computer.get_os_info",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_computer_info_shapes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "computer.sendKey",
+   "category": "native",
+   "status": "wrapped",
+   "python": "computer.send_key",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_computer_input_simulation_contained_in_xvfb"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-INPUT-LIVE"
+   ],
+   "manual_checks_unverified": [
+    "MC-INPUT-LIVE"
+   ]
+  },
+  {
+   "id": "computer.setMouseGrabbing",
+   "category": "native",
+   "status": "wrapped",
+   "python": "computer.set_mouse_grabbing",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_computer_input_simulation_contained_in_xvfb"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-INPUT-LIVE"
+   ],
+   "manual_checks_unverified": [
+    "MC-INPUT-LIVE"
+   ]
+  },
+  {
+   "id": "computer.setMousePosition",
+   "category": "native",
+   "status": "wrapped",
+   "python": "computer.set_mouse_position",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_computer_input_simulation_contained_in_xvfb"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-INPUT-LIVE"
+   ],
+   "manual_checks_unverified": [
+    "MC-INPUT-LIVE"
+   ]
+  },
+  {
+   "id": "custom.getMethods",
+   "category": "native",
+   "status": "wrapped",
+   "python": "custom.get_methods",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_custom_methods"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "debug.log",
+   "category": "native",
+   "status": "wrapped",
+   "python": "debug.log",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_debug_log"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "events.broadcast",
+   "category": "native",
+   "status": "wrapped",
+   "python": "events.broadcast",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_events_and_extensions_routing",
+    "tests/integration/test_events_native.py::test_handler_calls_native_without_deadlock"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "events.dispatch",
+   "category": "browser-only",
+   "status": "sdk-equivalent",
+   "python": "events.dispatch",
+   "verdict": "sdk-equivalent-tested",
+   "native_tests_passed": [],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [
+    "tests/unit/test_events.py::test_local_dispatch_does_not_use_wire"
+   ],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "events.off",
+   "category": "browser-only",
+   "status": "sdk-equivalent",
+   "python": "events.off",
+   "verdict": "sdk-equivalent-tested",
+   "native_tests_passed": [],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [
+    "tests/unit/test_events.py::test_on_off_and_ordering",
+    "tests/unit/test_events.py::test_off_from_plain_handler_stops_queued_events"
+   ],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "events.on",
+   "category": "browser-only",
+   "status": "sdk-equivalent",
+   "python": "events.on",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_events_native.py::test_handler_calls_native_without_deadlock",
+    "tests/integration/test_windows_native.py::test_managed_windows_are_independent"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [
+    "tests/unit/test_events.py::test_on_off_and_ordering"
+   ],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "extensions.broadcast",
+   "category": "native",
+   "status": "wrapped",
+   "python": "extensions.broadcast",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_events_and_extensions_routing"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "extensions.dispatch",
+   "category": "client-helper",
+   "status": "wrapped",
+   "python": "extensions.dispatch",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_events_and_extensions_routing"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "extensions.getStats",
+   "category": "native",
+   "status": "wrapped",
+   "python": "extensions.get_stats",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_events_and_extensions_routing"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.access",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.access",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_permissions"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.appendBinaryFile",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.append_binary_file",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_files_and_directories"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.appendFile",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.append_file",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_files_and_directories"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.chmod",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.chmod",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_permissions"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.chown",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.chown",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_permissions"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.copy",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.copy",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_files_and_directories"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.createDirectory",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.create_directory",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_files_and_directories"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.createWatcher",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.create_watcher",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_watcher_events"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.getAbsolutePath",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.get_absolute_path",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_path_helpers"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.getJoinedPath",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.get_joined_path",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_path_helpers"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.getNormalizedPath",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.get_normalized_path",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_path_helpers"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.getOpenedFileInfo",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.get_opened_file_info",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_file_streams"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.getOpenedFiles",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.get_opened_files",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_file_streams"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.getPathParts",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.get_path_parts",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_path_helpers"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.getPermissions",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.get_permissions",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_permissions"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.getRelativePath",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.get_relative_path",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_path_helpers"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.getStats",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.get_stats",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_files_and_directories"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.getUnnormalizedPath",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.get_unnormalized_path",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_path_helpers"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.getWatchers",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.get_watchers",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_watcher_events"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.move",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.move",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_files_and_directories"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.openFile",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.open_file",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_file_streams"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.readBinaryFile",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.read_binary_file",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_files_and_directories"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.readDirectory",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.read_directory",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_files_and_directories"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.readFile",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.read_file",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_files_and_directories"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.remove",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.remove",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_files_and_directories"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.removeWatcher",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.remove_watcher",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_watcher_events"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.setPermissions",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.set_permissions",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_permissions"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.updateOpenedFile",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.update_opened_file",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_file_streams"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.writeBinaryFile",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.write_binary_file",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_files_and_directories"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "filesystem.writeFile",
+   "category": "native",
+   "status": "wrapped",
+   "python": "filesystem.write_file",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_filesystem_files_and_directories"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "init",
+   "category": "browser-only",
+   "status": "sdk-equivalent",
+   "python": null,
+   "verdict": "sdk-equivalent",
+   "native_tests_passed": [],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "net.delete",
+   "category": "client-helper",
+   "status": "wrapped",
+   "python": "net.delete",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_net_against_loopback"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "net.get",
+   "category": "client-helper",
+   "status": "wrapped",
+   "python": "net.get",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_net_against_loopback"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "net.head",
+   "category": "client-helper",
+   "status": "wrapped",
+   "python": "net.head",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_net_against_loopback"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "net.options",
+   "category": "client-helper",
+   "status": "wrapped",
+   "python": "net.options",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_net_against_loopback"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "net.patch",
+   "category": "client-helper",
+   "status": "wrapped",
+   "python": "net.patch",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_net_against_loopback"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "net.post",
+   "category": "client-helper",
+   "status": "wrapped",
+   "python": "net.post",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_net_against_loopback"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "net.put",
+   "category": "client-helper",
+   "status": "wrapped",
+   "python": "net.put",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_net_against_loopback"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "net.request",
+   "category": "native",
+   "status": "wrapped",
+   "python": "net.request",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_net_against_loopback"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "os.execCommand",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.exec_command",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_processes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "os.getEnv",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.get_env",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_environment_and_paths"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "os.getEnvs",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.get_envs",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_environment_and_paths"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "os.getLocaleInfo",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.get_locale_info",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_environment_and_paths"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "os.getPath",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.get_path",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_environment_and_paths"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "os.getSpawnedProcesses",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.get_spawned_processes",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_processes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "os.open",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.open",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_desktop_helpers_fire_through_recording_stubs"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-OPEN"
+   ],
+   "manual_checks_unverified": [
+    "MC-OPEN"
+   ]
+  },
+  {
+   "id": "os.setEnv",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.set_env",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_environment_and_paths"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "os.setTray",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.set_tray",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_set_tray_contained"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-TRAY"
+   ],
+   "manual_checks_unverified": [
+    "MC-TRAY"
+   ]
+  },
+  {
+   "id": "os.showFolderDialog",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.show_folder_dialog",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_desktop_helpers_fire_through_recording_stubs"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-DIALOGS"
+   ],
+   "manual_checks_unverified": [
+    "MC-DIALOGS"
+   ]
+  },
+  {
+   "id": "os.showMessageBox",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.show_message_box",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_desktop_helpers_fire_through_recording_stubs"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-DIALOGS"
+   ],
+   "manual_checks_unverified": [
+    "MC-DIALOGS"
+   ]
+  },
+  {
+   "id": "os.showNotification",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.show_notification",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_desktop_helpers_fire_through_recording_stubs"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-NOTIFY"
+   ],
+   "manual_checks_unverified": [
+    "MC-NOTIFY"
+   ]
+  },
+  {
+   "id": "os.showOpenDialog",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.show_open_dialog",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_desktop_helpers_fire_through_recording_stubs"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-DIALOGS"
+   ],
+   "manual_checks_unverified": [
+    "MC-DIALOGS"
+   ]
+  },
+  {
+   "id": "os.showSaveDialog",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.show_save_dialog",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_desktop_helpers_fire_through_recording_stubs"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-DIALOGS"
+   ],
+   "manual_checks_unverified": [
+    "MC-DIALOGS"
+   ]
+  },
+  {
+   "id": "os.spawnProcess",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.spawn_process",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_processes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "os.trashItem",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.trash_item",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_trash_item_stays_in_sandbox"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-TRASH-HOME"
+   ],
+   "manual_checks_unverified": [
+    "MC-TRASH-HOME"
+   ]
+  },
+  {
+   "id": "os.updateSpawnedProcess",
+   "category": "native",
+   "status": "wrapped",
+   "python": "os.update_spawned_process",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_os_processes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "resources.extractDirectory",
+   "category": "native",
+   "status": "wrapped",
+   "python": "resources.extract_directory",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_resources_directory_mode",
+    "tests/integration/test_resources_bundle_native.py::test_resources_bundle_mode"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "resources.extractFile",
+   "category": "native",
+   "status": "wrapped",
+   "python": "resources.extract_file",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_resources_directory_mode",
+    "tests/integration/test_resources_bundle_native.py::test_resources_bundle_mode"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "resources.getFiles",
+   "category": "native",
+   "status": "wrapped",
+   "python": "resources.get_files",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_resources_directory_mode",
+    "tests/integration/test_resources_bundle_native.py::test_resources_bundle_mode"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "resources.getStats",
+   "category": "native",
+   "status": "wrapped",
+   "python": "resources.get_stats",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_resources_directory_mode",
+    "tests/integration/test_resources_bundle_native.py::test_resources_bundle_mode"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "resources.readBinaryFile",
+   "category": "native",
+   "status": "wrapped",
+   "python": "resources.read_binary_file",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_resources_directory_mode",
+    "tests/integration/test_resources_bundle_native.py::test_resources_bundle_mode"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "resources.readFile",
+   "category": "native",
+   "status": "wrapped",
+   "python": "resources.read_file",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_resources_directory_mode",
+    "tests/integration/test_resources_bundle_native.py::test_resources_bundle_mode"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "server.getMounts",
+   "category": "native",
+   "status": "wrapped",
+   "python": "server.get_mounts",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_server_mounts"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "server.mount",
+   "category": "native",
+   "status": "wrapped",
+   "python": "server.mount",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_server_mounts"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "server.unmount",
+   "category": "native",
+   "status": "wrapped",
+   "python": "server.unmount",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_server_mounts"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "storage.clear",
+   "category": "native",
+   "status": "wrapped",
+   "python": "storage.clear",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_storage_roundtrip"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "storage.getData",
+   "category": "native",
+   "status": "wrapped",
+   "python": "storage.get_data",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_storage_roundtrip"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "storage.getKeys",
+   "category": "native",
+   "status": "wrapped",
+   "python": "storage.get_keys",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_storage_roundtrip"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "storage.removeData",
+   "category": "native",
+   "status": "wrapped",
+   "python": "storage.remove_data",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_storage_roundtrip"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "storage.setData",
+   "category": "native",
+   "status": "wrapped",
+   "python": "storage.set_data",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_storage_roundtrip"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "updater.checkForUpdates",
+   "category": "client-helper",
+   "status": "wrapped",
+   "python": "updater.check_for_updates",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_updater_with_loopback_manifest",
+    "tests/integration/test_resources_bundle_native.py::test_application_with_packed_bundle_loads_page_and_updates_it",
+    "tests/integration/test_resources_bundle_native.py::test_directory_app_updater_needs_no_get_config_and_refuses_install"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "updater.install",
+   "category": "client-helper",
+   "status": "wrapped",
+   "python": "updater.install",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_io.py::test_updater_with_loopback_manifest",
+    "tests/integration/test_resources_bundle_native.py::test_application_with_packed_bundle_loads_page_and_updates_it"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "window.beginDrag",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.begin_drag",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-DRAG"
+   ],
+   "manual_checks_unverified": [
+    "MC-DRAG"
+   ]
+  },
+  {
+   "id": "window.center",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.center",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-WM-STATES"
+   ],
+   "manual_checks_unverified": [
+    "MC-WM-STATES"
+   ]
+  },
+  {
+   "id": "window.create",
+   "category": "client-helper",
+   "status": "wrapped",
+   "python": "window.create",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_windows_native.py::test_raw_window_create_spawns_independent_runtime"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "window.exitFullScreen",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.exit_full_screen",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_state_routes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-WM-STATES"
+   ],
+   "manual_checks_unverified": [
+    "MC-WM-STATES"
+   ]
+  },
+  {
+   "id": "window.focus",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.focus",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [
+    "tests/integration/test_windows_native.py::test_window_focus_is_per_window"
+   ],
+   "native_tests_route_only": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "route_only_reasons": [
+    "only called here; focus is asserted in test_windows_native::test_window_focus_is_per_window"
+   ],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-ICON"
+   ],
+   "manual_checks_unverified": [
+    "MC-ICON"
+   ]
+  },
+  {
+   "id": "window.getPosition",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.get_position",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "window.getSize",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.get_size",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "window.getTitle",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.get_title",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "window.hide",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.hide",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_state_routes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "window.isFullScreen",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.is_full_screen",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_state_routes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-WM-STATES"
+   ],
+   "manual_checks_unverified": [
+    "MC-WM-STATES"
+   ]
+  },
+  {
+   "id": "window.isMaximized",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.is_maximized",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_state_routes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-WM-STATES"
+   ],
+   "manual_checks_unverified": [
+    "MC-WM-STATES"
+   ]
+  },
+  {
+   "id": "window.isMinimized",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.is_minimized",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_state_routes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-WM-STATES"
+   ],
+   "manual_checks_unverified": [
+    "MC-WM-STATES"
+   ]
+  },
+  {
+   "id": "window.isVisible",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.is_visible",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_state_routes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "window.maximize",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.maximize",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_state_routes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-WM-STATES"
+   ],
+   "manual_checks_unverified": [
+    "MC-WM-STATES"
+   ]
+  },
+  {
+   "id": "window.minimize",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.minimize",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_state_routes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-WM-STATES"
+   ],
+   "manual_checks_unverified": [
+    "MC-WM-STATES"
+   ]
+  },
+  {
+   "id": "window.move",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.move",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-WM-STATES"
+   ],
+   "manual_checks_unverified": [
+    "MC-WM-STATES"
+   ]
+  },
+  {
+   "id": "window.print",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.print",
+   "verdict": "manual-only",
+   "native_tests_passed": [],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-PRINT"
+   ],
+   "manual_checks_unverified": [
+    "MC-PRINT"
+   ]
+  },
+  {
+   "id": "window.setAlwaysOnTop",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.set_always_on_top",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-WM-STATES"
+   ],
+   "manual_checks_unverified": [
+    "MC-WM-STATES"
+   ]
+  },
+  {
+   "id": "window.setBadge",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.set_badge",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "route_only_reasons": [
+    "the Linux upstream implementation is a no-op ((void)count; window.cpp:1023)"
+   ],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "window.setBorderless",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.set_borderless",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-WM-STATES"
+   ],
+   "manual_checks_unverified": [
+    "MC-WM-STATES"
+   ]
+  },
+  {
+   "id": "window.setDraggableRegion",
+   "category": "browser-only",
+   "status": "js-only",
+   "python": null,
+   "verdict": "js-only",
+   "native_tests_passed": [],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [
+    "MC-DRAG"
+   ],
+   "manual_checks_unverified": [
+    "MC-DRAG"
+   ]
+  },
+  {
+   "id": "window.setFullScreen",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.set_full_screen",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_state_routes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-WM-STATES"
+   ],
+   "manual_checks_unverified": [
+    "MC-WM-STATES"
+   ]
+  },
+  {
+   "id": "window.setIcon",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.set_icon",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "route_only_reasons": [
+    "no _NET_WM_ICON observed on the private Xvfb (MC-ICON)"
+   ],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-ICON"
+   ],
+   "manual_checks_unverified": [
+    "MC-ICON"
+   ]
+  },
+  {
+   "id": "window.setMainMenu",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.set_main_menu",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-MENU-MACOS",
+    "MC-MENU-LINUX"
+   ],
+   "manual_checks_unverified": [
+    "MC-MENU-MACOS",
+    "MC-MENU-LINUX"
+   ]
+  },
+  {
+   "id": "window.setSize",
+   "category": "client-helper",
+   "status": "wrapped",
+   "python": "window.set_size",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "window.setTitle",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.set_title",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_properties"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "window.show",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.show",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_state_routes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "window.snapshot",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.snapshot",
+   "verdict": "native-verified",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_snapshot_writes_png"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [],
+   "manual_checks_unverified": []
+  },
+  {
+   "id": "window.unmaximize",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.unmaximize",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_state_routes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-WM-STATES"
+   ],
+   "manual_checks_unverified": [
+    "MC-WM-STATES"
+   ]
+  },
+  {
+   "id": "window.unminimize",
+   "category": "native",
+   "status": "wrapped",
+   "python": "window.unminimize",
+   "verdict": "native-route-exercised",
+   "native_tests_passed": [
+    "tests/integration/test_api_native_core.py::test_window_state_routes"
+   ],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": true,
+   "manual_checks": [
+    "MC-WM-STATES"
+   ],
+   "manual_checks_unverified": [
+    "MC-WM-STATES"
+   ]
+  },
+  {
+   "id": "window.unsetDraggableRegion",
+   "category": "browser-only",
+   "status": "js-only",
+   "python": null,
+   "verdict": "js-only",
+   "native_tests_passed": [],
+   "native_tests_failed": [],
+   "native_tests_skipped": [],
+   "native_tests_route_only": [],
+   "route_only_reasons": [],
+   "other_tests_passed": [],
+   "mapping_test": false,
+   "manual_checks": [
+    "MC-DRAG"
+   ],
+   "manual_checks_unverified": [
+    "MC-DRAG"
+   ]
+  }
+ ]
+}

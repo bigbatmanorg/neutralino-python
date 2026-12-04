@@ -1,0 +1,101 @@
+All checks passed!
+169 files already formatted
+0 errors, 0 warnings, 0 informations
+api inventory matches its author script
+generated API matches inventory
+explorer assets match inventory
+upstream scan matches
+contracts match the upstream scan
+..........................s............................................. [  6%]
+...............................s........................................ [ 12%]
+........................................................................ [ 19%]
+........................................................................ [ 25%]
+........................................................................ [ 32%]
+........................................................................ [ 38%]
+........................................................................ [ 45%]
+.....................................................................s.. [ 51%]
+........................................................................ [ 58%]
+..............................F......................................... [ 64%]
+........................................................................ [ 70%]
+........................................................................ [ 77%]
+........................................................................ [ 83%]
+........................................................................ [ 90%]
+....................F................................................... [ 96%]
+....................................                                     [100%]
+=================================== FAILURES ===================================
+_______________ test_off_from_plain_handler_stops_queued_events ________________
+
+    @pytest.mark.covers("events.off")
+    async def test_off_from_plain_handler_stops_queued_events() -> None:
+        errors: list[BaseException] = []
+        bus = EventBus(on_error=lambda s, e: errors.append(e))
+        got: list[int] = []
+        removed: list[int] = []
+    
+        def h(ev: Event) -> None:  # runs on a worker thread
+            got.append(ev.data)
+            removed.append(bus.off("x", h))
+    
+        sub = bus.on("x", h)
+        for i in range(3):
+            feed(bus, "x", i)
+        await _finished(sub)
+>       assert got == [0] and removed == [1] and errors == []
+E       assert ([0] == [0]
+E         
+E         Use -v to get more diff and [] == [1]
+E         
+E         Right contains one more item: 1
+E         Use -v to get more diff)
+
+tests/unit/test_events.py:229: AssertionError
+_______ test_signal_handlers_installed_once_and_restored_after_last_stop _______
+
+fake_runtime = PosixPath('/tmp/pytest-of-USER/pytest-168/test_signal_handlers_installed0/fake-runtime')
+
+    async def test_signal_handlers_installed_once_and_restored_after_last_stop(
+        fake_runtime: Path,
+    ) -> None:
+        # Earlier tests may have left them installed (stopped off the main thread).
+        assert supervisor.restore_signal_handlers()
+        before = _fatal_handlers()
+        wakeup_before = signal.set_wakeup_fd(-1)
+        signal.set_wakeup_fd(wakeup_before)
+        for _ in range(3):  # repeated start/stop: nothing stacks or leaks
+            a = RuntimeProcess(_info(fake_runtime), {}, extension_id="org.test.ext", resources=None)
+            b = RuntimeProcess(_info(fake_runtime), {}, extension_id="org.test.ext", resources=None)
+            await a.start()
+            await b.start()
+            installed = _fatal_handlers()
+            for s, prev in before.items():
+                if prev is signal.SIG_DFL:
+                    assert installed[s] is supervisor._on_fatal_signal
+            await a.stop()
+            assert _fatal_handlers() == installed, "restored while another runtime is owned"
+            await b.stop()
+            assert _fatal_handlers() == before
+            current = signal.set_wakeup_fd(-1)
+            signal.set_wakeup_fd(current)
+            assert current == wakeup_before
+        await asyncio.sleep(0.2)
+        ours = [
+            t.name
+            for t in threading.enumerate()
+            if t.name.startswith("neutralino-") and t.name != "neutralino-spawner"
+        ]
+>       assert ours == [], "reader, waiter or relay threads leaked"
+E       AssertionError: reader, waiter or relay threads leaked
+E       assert ['neutralino-ev-0'] == []
+E         
+E         Left contains one more item: 'neutralino-ev-0'
+E         Use -v to get more diff
+
+tests/unit/test_supervisor_lifecycle.py:173: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/test_wayland_smoke.py: live Wayland smoke is opt-in (NEUTRALINO_TEST_WAYLAND=1)
+SKIPPED [1] tests/integration/test_windows_native.py:114: no window manager on the private Xvfb: GTK takes X input focus for the first focused window only (observed 2026-12-03), so per-window focus is not observable here; it stays in the manual checklist (MC-ICON)
+SKIPPED [1] tests/unit/test_devtools_security.py:262: NTFS junctions exist on Windows only
+FAILED tests/unit/test_events.py::test_off_from_plain_handler_stops_queued_events
+FAILED tests/unit/test_supervisor_lifecycle.py::test_signal_handlers_installed_once_and_restored_after_last_stop
+2 failed, 1111 passed, 3 skipped in 186.46s (0:03:06)
+exit=1

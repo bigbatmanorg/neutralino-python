@@ -1,0 +1,315 @@
+# `neutralino` command line
+
+Installed with the `neutralino-python` package (`neutralino = neutralino.cli:main`;
+also `python -m neutralino.cli`). Every command works offline except
+`runtime install` without `--archive`, `build --bundle` without `--offline`,
+`build`/`release --mode managed` without `--wheelhouse` (they download pinned or
+hash-locked artefacts), and `updates check`, which asks the release source
+configured in `app.toml`. Nothing is downloaded on import, and nothing is ever
+published or uploaded.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | success |
+| 1 | operation failed (a command it ran failed, an app run by `neutralino run`/`explorer` exited non-zero, I/O error, Ctrl-C) |
+| 2 | usage error (unknown command/option, missing argument, options that need each other) |
+| 3 | validation error (project, config, `app.toml`, requirements, wheelhouse, archive, name or path input; a file that would be overwritten without `--force`) |
+| 4 | environment error (runtime missing or not the pinned build, unsupported platform, missing tool such as pip, no network for a download, missing UI assets or Explorer) |
+
+`--help` on any command prints its exact options; `neutralino --version` prints
+the SDK and pinned runtime versions.
+
+## `neutralino init`
+
+```
+neutralino init [PATH] [--name NAME] [--force]
+                [--template {python-ui,hybrid,vanilla,react}]
+                [--app-id APP_ID] [--updates github --repo OWNER/NAME]
+```
+
+Scaffolds an app in `PATH` (default `.`; created if missing).
+
+* No `--template`: the original scaffold, unchanged (`app.py` with
+  `neutralino.Application`, `neutralino.config.json`, `frontend/` with
+  `index.html`, `app.js`, `styles.css`, the pinned `neutralino.js`,
+  `python-bridge.mjs` and its `.d.ts`). It writes no `app.toml`.
+* `--template python-ui`: a pure Python `neutralino.ui` app — `app.py`,
+  `app.toml`, `requirements.txt` (empty; for `build --mode managed`),
+  `README.md`, `.gitignore`. No Node files.
+* `--template hybrid`: `python-ui` plus `components/counter.mjs` (a custom
+  component in plain JavaScript, loaded with `app.add_js_module`) and
+  `styles.css` (`app.add_css_file`). No Node files, no build step.
+* `--template react`: `python-ui` plus a React custom component:
+  `widget/src/Widget.jsx`, `widget/vite.config.mjs`, `widget/package.json`
+  (exact React/Mantine/Vite versions from the repository lock) and the
+  compiled `components/widget.mjs`, which is committed in the template, so
+  running and building need no Node. Node is needed only to change the widget
+  (`cd widget && npm install && npm run build`).
+* `--template vanilla`: the original scaffold, byte for byte, plus `app.toml`.
+
+Options:
+
+* `--name NAME` — display name (1-200 characters, no control characters;
+  default: the folder name in title case). It is escaped for each file type
+  it lands in (TOML/JSON/Python/JS string, HTML text).
+* `--app-id APP_ID` — application id written to `app.toml` (letters, digits,
+  `_`, `.`; starts with a letter or digit; at most 128 characters; no `..`;
+  not a reserved Windows device name). Default `org.example.<name>`.
+* `--updates github --repo OWNER/NAME` — also write an `[updates]` section
+  (provider `github`, the repository, and the documented defaults). Without
+  `--updates` no update section is written and no update code runs.
+* `--force` — replace files that exist and differ.
+
+`--app-id`, `--updates` and `--repo` need `--template` (exit 2); `--updates`
+needs `--repo` and `--repo` needs `--updates` (exit 2). An invalid id, name or
+repository is exit 3.
+
+Safety (all templates): an existing file with different content is a
+*conflict* — reported with a unified diff and left untouched (exit 3) unless
+`--force`; identical files are reported `unchanged`. A symlink or junction
+among the targets or their parent folders, or a non-regular file, is refused
+even with `--force` (exit 3). Writes are atomic (temp file + rename).
+
+## `neutralino components`
+
+```
+neutralino components list [--json]
+neutralino components describe NAME [--json]
+```
+
+Reads the UI component contracts bundled in the package
+(`neutralino/_data/ui/contracts.json`). `list` prints name, family and
+description (`--json`: a sorted array of `{name, family, base, description}`).
+`describe` prints props (kind, allowed values), events, slots and examples
+(`--json`: the full contract object). An unknown name is exit 3 (with a
+case-insensitive suggestion); a missing or unreadable registry is exit 4.
+
+## `neutralino examples`
+
+```
+neutralino examples list [--json]
+neutralino examples export NAME DEST [--force]
+```
+
+Examples are the subfolders of the installed `neutralino/_data/examples/`
+(each folder's `README.md` first line is its description). `export` copies one
+to `DEST` with the `init` no-overwrite rules; an unknown name (including any
+path such as `../x`) is exit 3. Hidden files and `__pycache__` are skipped; a
+symlink or special file in the installed data fails the export (exit 3).
+`--json`: `[{"name": ..., "description": ...}]`.
+
+## `neutralino skills`
+
+```
+neutralino skills list [--json]
+neutralino skills export DEST [--skill NAME]... [--force]
+```
+
+Skills are the subfolders of `neutralino/_data/skills/` holding a `SKILL.md`
+(description from its front matter). `export` writes `DEST/<skill>/...` for
+every skill, or only the `--skill` ones; same safety rules as `examples export`.
+
+## `neutralino docs`
+
+```
+neutralino docs export DEST [--force]
+```
+
+Copies the offline docs shipped in `neutralino/_data/docs/`: `llms.txt` (index),
+`llms-full.txt` (all docs in one file), the guides, `reference/` and `manifests/`
+(JSON component, native, example and schema manifests). Same safety rules as
+`examples export`; exit 4 when the package carries no docs.
+
+## `neutralino explorer`
+
+```
+neutralino explorer
+```
+
+Runs the installed Explorer (`neutralino/_data/explorer/app.py`) with the
+current Python, like `neutralino run`. If the package was built without the
+Explorer, exit 4 with a message saying so; if the Explorer exits non-zero,
+exit 1.
+
+Each entry page shows the row's status, a live preview built with the real
+component or block, its source, props/events/slots, tests and evidence. On an
+entry with a component preview:
+
+* **Edit properties** has one control per contract prop of the first preview
+  (switch for booleans, select for enums and sizes, number, text, or a JSON
+  field for the other kinds). A change is set on the real component; an
+  invalid value shows its error under the control and the preview keeps its
+  last valid value. **Reset** restores the example's props.
+* **Source** has tabs: the example file (when the row has one), `preview.py`
+  (the preview's Python with the current props) and `Example.jsx`, the
+  equivalent React + Mantine code (component and prop names as the renderer
+  passes them). Native-API rows get `frontend.js` with the equivalent
+  `neutralino.js` calls and the routes their `native_allow_list` needs; rows
+  where a frontend equivalent is not meaningful say so instead.
+* **Standalone example**: "Export example" writes a runnable `app.py` with the
+  current props into the directory typed above it (default
+  `~/neutralino-examples/<entry id>/`); it never overwrites an existing
+  `app.py` and refuses relative paths and paths that are not directories it
+  can create. "Run" then starts that file as its own process.
+
+**RPC log** (header) opens a drawer with the last 200 calls between the
+Explorer's window and Python: time, direction, method, status, duration and a
+payload preview cut to 200 characters, with the values of keys such as token,
+password, secret, authorization, api_key and cookie shown as `[redacted]`.
+"Clear" empties it. The Explorer reads calls through the opt-in
+`RpcEndpoint.observer` hook (`neutralino.rpc`), which costs nothing when unset.
+
+## `neutralino runtime`
+
+```
+neutralino runtime install [--version VERSION] [--archive ZIP] [--offline]
+neutralino runtime path [--version VERSION]
+```
+
+`install` downloads (or takes `--archive`, a local copy of the official
+release zip), verifies the SHA-256 from the pinned lock and caches the binary;
+`--offline` never uses the network. A bad `--archive` is exit 3; a download
+that fails its integrity check, size limit or deadline is exit 4; another
+network error (no route, DNS) is exit 1. `path` prints the binary
+the SDK will use (exit 4 if none; a warning on stderr for an override that is
+not the pinned build).
+
+The SDK looks for the runtime in this order: an explicit `runtime=` argument,
+the `NEUTRALINO_RUNTIME` environment variable (a path to the binary, used as
+given and reported with its real hash), then the per-user cache
+(`$XDG_CACHE_HOME/neutralino-python/...`, where `install` puts it). Tests
+that use a private `XDG_CACHE_HOME` either run `install --archive ZIP
+--offline` there or set `NEUTRALINO_RUNTIME` to an installed binary
+(`neutralino runtime path` prints it).
+
+## `neutralino doctor`
+
+```
+neutralino doctor [--json] [--config CONFIG] [--smoke]
+```
+
+Read-only checks: `python` (3.11+), `platform`, `runtime` (pinned hash),
+`webview` (WebKitGTK on Linux, WebView2 note on Windows), `display`,
+`libayatana-appindicator3`, `dialog-helper`, `ui-renderer` (every file listed
+in the packaged renderer `manifest.json` present and matching its SHA-256),
+`venv` (ensurepip available, needed by managed installs), `node`/`npm`
+(optional), `cache`, and with `--config` the given `neutralino.config.json`;
+`--smoke` starts the runtime with a hidden window bound to 127.0.0.1 and makes
+one call. `--json` prints `{"sdk", "platform", "ok", "checks": [{check,
+status ok|warn|fail, detail, fix}], "error"?}`. Exit 0 when nothing failed,
+3 for an invalid `--config`, 4 when another check failed. No secrets are
+printed.
+
+## `neutralino run`
+
+```
+neutralino run [--project DIR] [--app ENTRY] [--frontend DIR] [--watch] [--debounce MS]
+```
+
+Runs `ENTRY` (default `app.py`) of the project with the current Python
+(missing entry: exit 3; the app exiting non-zero: exit 1). `--watch` restarts
+the backend on Python/config changes and reloads the page on `--frontend`
+changes (debounce in milliseconds, default 250, must be >= 0).
+
+## `neutralino build`
+
+```
+neutralino build [--project DIR] [--app ENTRY] [--out DIR] [--frontend DIR]
+                 [--frontend-cmd CMD ...] [--bundle [--offline]] [--vendor NAME]...
+                 [--mode {portable,managed}]
+                 [--requirements FILE] [--wheelhouse DIR]
+                 [--python-version X.Y] [--platform TAG]...
+```
+
+* `--mode portable` (default; the original behaviour): a self-contained
+  directory (default `DIR/dist/<slug>`) run with the target machine's Python
+  3.11+, no Node, no network. `--app` defaults to `app.py`.
+* `--mode managed`: the portable layout plus a wheelhouse, installer and
+  uninstaller (default output `DIR/dist/<slug>-managed`). Needs `app.toml`;
+  `--app` defaults to its `[app].entry`.
+* `--frontend-cmd`, `--bundle`, `--offline`, `--vendor`: unchanged (see
+  `--help`). `--bundle` needs Node at build time and is refused with
+  `--mode managed` (exit 2).
+* Managed only (exit 2 with `--mode portable`): `--requirements FILE`
+  (default `[package].requirements` of `app.toml`, else `requirements.txt` if
+  present; every line `name==version --hash=sha256:...`), `--wheelhouse DIR`
+  (use these wheels, no network; default: `pip download` for the target),
+  `--python-version X.Y` (target CPython, >= 3.11; default: the running
+  interpreter), `--platform TAG` (repeatable; default: this machine's
+  manylinux tags).
+
+Exit 3: invalid project input (entry outside the project, unsafe files such as
+links leaving the project, invalid `app.toml`, unpinned/unhashed requirement,
+wrong-ABI/platform or hash-mismatched wheel, building the home directory or
+`/`). Exit 4: no pinned runtime, missing pip for a download, no network for a
+download, modified UI renderer assets. Details, layouts and installed paths:
+[packaging.md](packaging.md).
+
+## `neutralino release`
+
+```
+neutralino release --out DIR [--project DIR] [--version X.Y.Z] [--platform KEY]
+                   [--base-url URL] [--frontend DIR] [--vendor NAME]...
+                   [--mode {portable,managed}] [--requirements FILE]
+                   [--wheelhouse DIR] [--python-version X.Y] [--wheel-platform TAG]...
+```
+
+Builds the release assets of a project with `app.toml` for
+`neutralino.updates` into `DIR` (outside the project, or under its `dist/`):
+`<app id>-<version>-<platform>.tar.gz`, `manifest.json`, `install.sh` and
+`SHA256SUMS` ([updates.md](updates.md#releases)). Local files only: nothing
+is uploaded, tagged or published (that is the owner's step, e.g.
+`gh release create`).
+
+* `--version` defaults to `[app] version` (portable mode writes another one
+  into the built copy only; managed mode refuses a different one, exit 3).
+* `--platform` is the release platform key; only this machine's is accepted
+  (the archive ships its pinned runtime).
+* `--base-url` makes the manifest's asset URLs absolute (https, or http for
+  loopback hosts).
+* `--mode managed` builds with `build --mode managed`: wheelhouse, lock and
+  offline installer inside the archive; updates then build each version's
+  venv offline from it (compiled dependencies survive updates). The
+  managed-only options are those of `build` (`--wheel-platform` is `build`'s
+  `--platform`); with `--mode portable` they are a usage error (exit 2).
+
+Exit 3 for invalid input (unknown platform, non-https `--base-url`, output
+inside the project, invalid `app.toml`, wheelhouse problems), 4 for a missing
+pinned runtime or (managed, without `--wheelhouse`) no network/pip.
+
+## `neutralino updates check`
+
+```
+neutralino updates check (--config APP_TOML | --app-id APP_ID) [--stage] [--json]
+```
+
+A manual update check. `--config` checks the project whose `app.toml` is
+given (running version: its `[app] version`; install root: the app's data
+directory). `--app-id` checks an installed application: the version named by
+`<data>/<app id>/current.json` and that version's `app/app.toml`. `--stage`
+also downloads, verifies and stages a newer version (activated at the next
+launch, or after the app's consent with `activation = "prompt"`); the running
+app is never restarted.
+
+Prints one line (`version 1.3.0 is available (running 1.2.0)`, `1.2.0 is up
+to date`, `... is ready and starts at the next launch`, `... failed to start
+before and is skipped`, `updates are disabled in app.toml`); `--json` prints
+`{"status", "current", "latest", "message", "root"}`. Exit 0 for every such
+outcome. A failed check prints `error: update check failed: <reason>
+(<what to do>)` on stderr (`--json`: `{"status": "error", "error": <type>,
+"message", "hint"}` on stdout) and exits 1 (network, not found, refused
+credentials, rate limit, checksum, unsafe archive, staging failure), 4 when
+credentials are needed but neither a token nor `gh` is available, 3 for a
+missing or invalid `app.toml` or an app id that is not installed.
+
+## `neutralino frontend export`
+
+```
+neutralino frontend export [DEST] [--with-client] [--force]
+```
+
+Copies `python-bridge.mjs`, `python-bridge.d.ts` and `python-bridge.d.mts`
+(and with `--with-client` the pinned `neutralino.js`) to `DEST` (default
+`frontend`), with the `init` no-overwrite rules.

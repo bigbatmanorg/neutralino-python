@@ -1,0 +1,49 @@
+# Changelog
+
+## 0.1.0 (2026-12-04)
+
+First stable release on PyPI: `pip install neutralino-python`. Verified on Linux x86_64
+against the stock Neutralinojs runtime 6.11.0.
+
+- `neutralino.ui`: desktop UIs written only in Python, rendered by prebuilt React/Mantine
+  assets shipped in the wheel (no Node at runtime); hybrid apps; custom React or vanilla
+  frontends over the RPC bridge.
+- CLI: `init` (templates `python-ui`, `hybrid`, `react`, `vanilla`, `default`), `run`,
+  portable and managed `build` (compiled wheel dependencies included), `release`,
+  `components`, `examples`, `explorer`, `skills`, `docs`, `runtime`, `doctor`.
+- `neutralino.updates`: updater with public or private GitHub and URL sources, SHA-256
+  checks, trial start and rollback.
+- Offline component Explorer, agent skills and docs (`llms.txt`).
+- Known limits: Windows is secondary and macOS/ARM are not verified (`docs/platforms.md`);
+  upstream runtime security limits are listed in `docs/security.md`; update manifests are
+  not signed.
+
+Changes since 0.1.0rc1: licence texts of two bundled npm packages are exact upstream copies;
+`install.sh` passes `OWNER/REPO` to `gh` for github.com; the repository no longer carries the
+archived PMO sources.
+
+## 0.1.0rc1 (2026-12-03)
+
+First release candidate, verified on Linux x86_64 against Neutralinojs core/client v6.11.0.
+
+- Typed async and blocking wrappers for every native route, generated from a reviewed inventory of all 127 routes and 143 client exports.
+- Authenticated extension transport with strict correlation, bounded queues and explicit lifecycle; raw `invoke_native` escape hatch.
+- Event subscriptions with ordered per-subscription dispatch and explicit overflow.
+- RPC v1 between pages and Python in both directions, with streaming, progress and cancellation; dependency-free JS companion with TypeScript declarations.
+- Backend-owned (`Application`) and extension-hosted (`Extension`) launch modes; managed multi-window sessions.
+- CLI: runtime install/cache, doctor, init, run --watch, build, frontend export.
+- Workarounds for upstream behaviour found while verifying (ADR-005, ADR-011, ADR-012, ADR-013).
+- Known upstream limitations, documented in `docs/security.md`: the runtime's HTTP server has no Host check, allows `..%2f` path traversal and serves the one-time token to its first requester (ADR-016); `commandAllowList` matches only the first token and is not a shell filter (ADR-006); `os.spawn_process` children outlive `Application.shutdown()`. Without a config the SDK sets no `nativeAllowList` (ADR-017); the scaffold template and every example page ship a restrictive CSP.
+
+### Final audit fixes
+
+- Lifecycle: a managed window closed from its own handler stops its runtime; `shutdown()`/`restart()` work from inside an exposed handler; the blocking `Application.restart()` rebinds `app.window`, `app.computer`, ...; on Linux a SIGKILLed Python process takes its runtimes down and stale instance directories are swept on the next start; a forked child no longer stops the parent's runtimes; exiting without `shutdown()` no longer hangs.
+- Config: any `tokenSecurity` other than `"one-time"` is refused; runtime arguments that bypass the instance config (`--path`, `--config-file`, `--mode`, ...) are refused; mode-level `extensions`/`globalVariables` get the SDK's entries; managed windows always use port 0; explicit cloud mode logs a warning.
+- Transport and events: an extension connects even when `app.getConfig` is blocked (warning; window calls wait for a window event); closing the session yourself ends event streams cleanly; `off()`/`unsubscribe()` work from any thread; plain event handlers run on daemon threads and stuck ones are reported at close; `from_auth_file` refuses unsafe files (symlinks, other owners, writable by others); tokens are kept out of traceback locals.
+- Companion: calls settle at their deadline, on abort and on `dispose()` even when `extensions.dispatch()` never settles; `emit()` rejects with `TIMEOUT`/`DISCONNECTED`; strings with lone surrogates are rejected before sending; integral floats are accepted as integers (both languages).
+- Updater: incomplete or malformed downloads are rejected before anything is written; downloads refuse redirects away from https.
+- `run --watch` never leaves the app running (a second Ctrl-C escalates); the watcher prunes excluded trees, ignores virtualenvs and survives directories vanishing mid-scan.
+- `build`: a failed build keeps the previous build; `--frontend-cmd` no longer swallows later options; missing build tools (`npx`, the frontend command) exit 4.
+- `frontend export` also writes `python-bridge.d.mts`; `doctor --json` prints JSON on unsupported platforms too.
+- Packaging: `websockets>=15.0`; classifiers list Linux and Python 3.11/3.13 only.
+- Docs: corrected security claims (ADR-006 amendment, ADR-016, ADR-017); example pages ship a CSP; the API Explorer runs fixtures by absolute path with a fixed environment and gates `os.setEnv` and other state-changing routes.

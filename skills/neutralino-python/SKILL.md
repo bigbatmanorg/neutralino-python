@@ -1,0 +1,109 @@
+---
+name: neutralino-python
+description: Entry point for neutralino-python, a Python SDK that drives the stock Neutralinojs runtime (pinned 6.11.0) and builds desktop apps with a Python UI or any web frontend. Use it first to install the package, choose a mode (Python UI, hybrid, own frontend, extension) and run the right CLI command; then move to the focused neutralino-* skills.
+---
+
+# neutralino-python
+
+One package (`neutralino-python`, import name `neutralino`) with a CLI (`neutralino`).
+Python launches the pinned official Neutralinojs runtime in a private instance
+directory, connects to it as an extension and serves a window. Nothing is downloaded
+on import and nothing is ever published by the CLI. Linux x86_64 is the tested
+platform; Windows is secondary (test suite and a window smoke pass) and macOS is not
+verified (see `references/platforms-security.md`).
+
+## 1. Install and check
+
+```bash
+neutralino --version
+neutralino runtime install          # downloads and hash-checks the pinned runtime once
+neutralino doctor                   # read-only checks: python, runtime, webview, display, renderer
+```
+
+`neutralino runtime install --archive ZIP` or `--offline` never uses the network.
+Linux needs the WebView libraries (`libwebkit2gtk-4.1-0`, a desktop session). Python 3.11+.
+
+## 2. Choose a mode (decision rules)
+
+| You want | Use | Skill |
+|---|---|---|
+| A desktop UI written only in Python, no Node | `neutralino.ui` (`--template python-ui`) | neutralino-ui |
+| Python UI plus one custom control in JS or React | `--template hybrid` or `react` | neutralino-ui, neutralino-frontend |
+| Your own HTML/JS/React/Vue/Svelte frontend calling Python | `neutralino.Application(resources=...)` + `python-bridge.mjs` | neutralino-frontend, neutralino-rpc |
+| Python calling the native API (files, window, clipboard, ...) | `app.native.<namespace>` | neutralino-native |
+| The runtime starts your Python program | `neutralino.Extension` | neutralino-rpc |
+
+Default to `python-ui`: it needs no Node, no build step and has a permission profile.
+Use an own frontend only when the UI already exists as web code.
+
+## 3. Scaffold, run, build
+
+```bash
+neutralino init myapp --template python-ui --name "My App"
+cd myapp
+neutralino run --watch              # restarts on Python/config change
+neutralino build                    # portable directory in dist/
+neutralino build --mode managed     # installer with its own venv (see neutralino-packaging)
+```
+
+`init` never overwrites a differing file without `--force` (exit 3, unified diff shown).
+Templates: `python-ui`, `hybrid`, `react`, `vanilla`; no `--template` writes the original
+scaffold (`neutralino.Application` + `frontend/`, no `app.toml`).
+
+Discover what ships with the package, offline:
+
+```bash
+neutralino components list           # UI component contracts; `components describe NAME`
+neutralino examples list             # runnable examples; `examples export NAME DEST`
+neutralino skills list               # these skills; `skills export DEST`
+neutralino docs export DEST          # offline docs: llms.txt index, guides, reference, manifests
+```
+
+## 4. Minimal working app
+
+```python
+from neutralino import ui
+
+app = ui.Application(title="Hello", width=480, height=240, profile="restricted")
+
+
+@app.page("/")
+def home() -> None:
+    with ui.Stack(gap="md", p="lg"):
+        name = ui.TextInput(label="Your name", value="")
+        out = ui.Text("Type a name and press Greet.")
+
+        def greet() -> None:
+            out.text = f"Hello, {name.value or 'world'}!"
+
+        ui.Button("Greet", on_click=greet)
+
+
+if __name__ == "__main__":
+    app.run()
+```
+
+Source: the `neutralino init --template python-ui` template (its `app.py`). `app.run()` blocks until the window closes or Ctrl-C.
+
+## 5. Rules that avoid the common failures
+
+- Exit codes: 0 ok, 1 operation failed, 2 usage, 3 validation (project, config, name, would-overwrite),
+  4 environment (runtime missing, no display, missing tool). `--help` on any command is exact.
+- Permissions are one list for the page and for Python (`native_allow_list`, or `profile=`). Without it
+  Python's own native calls (`app.native.os...`) fail with `NE_RT_NATPRME`. See neutralino-native.
+- Never call a blocking method from the event-loop thread: sync callbacks run on worker threads,
+  async callbacks on the loop. The blocking facades raise `RuntimeError` instead of deadlocking.
+- Shutdown stops runtimes the SDK launched, not processes your app spawned through them.
+- The runtime's local HTTP server is an upstream limitation (traversal, token exposure, ADR-016):
+  keep window mode, do not run on shared multi-user machines with private data.
+- Do not invent API: check `neutralino components describe NAME`, the signature in the installed
+  package, or the generated reference before using a name.
+
+## References
+
+- [references/cli.md](references/cli.md): every command with options and exit codes.
+- [references/architecture.md](references/architecture.md): the objects (Application, Extension, Client), lifecycle, config rules, limits.
+- [references/platforms-security.md](references/platforms-security.md): platform status, security model, what a profile is and is not.
+
+Next skills: neutralino-ui, neutralino-native, neutralino-frontend, neutralino-rpc,
+neutralino-app-patterns, neutralino-packaging, neutralino-updates, neutralino-maintenance.

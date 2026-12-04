@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/v6.11.0/schemas/neutralino.config.schema.json",
+  "applicationId": "__APP_ID__",
+  "version": "0.1.0",
+  "defaultMode": "window",
+  "documentRoot": "/frontend/",
+  "url": "/",
+  "enableServer": true,
+  "enableNativeAPI": true,
+  "tokenSecurity": "one-time",
+  "nativeAllowList": ["app.*", "window.*", "events.*", "extensions.*", "os.showMessageBox", "debug.log"],
+  "logging": {"enabled": true, "writeToLogFile": false},
+  "modes": {
+    "window": {
+      "title": "__TITLE__",
+      "width": 900,
+      "height": 640,
+      "minWidth": 400,
+      "minHeight": 300,
+      "center": true,
+      "enableInspector": false
+    }
+  },
+  "cli": {"binaryName": "__SLUG__", "resourcesPath": "/frontend/", "clientLibrary": "/frontend/neutralino.js"}
+}

@@ -1,0 +1,60 @@
+# `neutralino` command line
+
+Installed with the package (`neutralino`, or `python -m neutralino.cli`). Offline except:
+`runtime install` without `--archive`, `build --bundle` without `--offline`, `build`/`release
+--mode managed` without `--wheelhouse`, and `updates check`. `--help` on any command is exact.
+
+| Exit | Meaning |
+|---|---|
+| 0 | success |
+| 1 | operation failed (a command it ran failed, the app exited non-zero, I/O error, Ctrl-C) |
+| 2 | usage error (unknown option, options that need each other) |
+| 3 | validation (project, `app.toml`, requirements, wheelhouse, archive, name/path; file that would be overwritten without `--force`) |
+| 4 | environment (runtime missing or not the pinned build, unsupported platform, missing tool, no network for a download, missing UI assets) |
+
+## Scaffold and discover
+
+```text
+neutralino init [PATH] [--name NAME] [--force] [--template {python-ui,hybrid,vanilla,react}] [--app-id ID] [--updates github --repo OWNER/NAME]
+```
+
+```bash
+neutralino init myapp --template python-ui --name "My App"
+neutralino components list --json
+neutralino components describe Button
+neutralino examples list --json
+neutralino examples export NAME DEST
+neutralino skills list --json
+neutralino skills export DEST --skill neutralino-ui
+neutralino docs export DEST
+neutralino frontend export src/bridge --with-client
+```
+
+- `--app-id`, `--updates`, `--repo` need `--template`; `--updates` and `--repo` need each other (exit 2).
+- Writes are atomic. A symlink among the targets is refused even with `--force`.
+- `examples export`, `skills export` and `docs export` use the same no-overwrite rules; an unknown name is exit 3.
+- `components describe` prints props, events, slots and examples of one component contract.
+
+## Run and diagnose
+
+```bash
+neutralino run --project . --app app.py --watch --debounce 250
+neutralino explorer                  # the installed API/component explorer
+neutralino doctor --json --smoke     # --smoke starts a hidden window and makes one call
+neutralino runtime path
+```
+
+`run` uses the current Python; a missing entry is exit 3. `--watch` restarts the backend on
+Python/config changes and reloads the page on `--frontend` changes. `doctor` exits 4 when a
+check failed and prints no secrets.
+
+## Build and release (see neutralino-packaging, neutralino-updates)
+
+```bash
+neutralino build                                   # portable, dist/<slug>/
+neutralino build --mode managed --python-version 3.12 --wheelhouse ./wheels
+neutralino release --out ../release --mode managed # local files only, never uploads
+neutralino updates check --config app.toml --json
+```
+
+`--bundle` (resources.neu) needs Node at build time and is refused with `--mode managed`.

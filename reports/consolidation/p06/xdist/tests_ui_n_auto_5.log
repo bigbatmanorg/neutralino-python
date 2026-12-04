@@ -1,0 +1,106 @@
+bringing up nodes...
+bringing up nodes...
+
+...................................F..............................F..... [ 51%]
+...................................................................      [100%]
+=================================== FAILURES ===================================
+______________________ test_sortable_list_list_and_table _______________________
+[gw4] linux -- Python 3.13.5 $REPO/.venv/bin/python
+
+sandbox = Sandbox(display=':7', home=PosixPath('/tmp/neu-sdk-test-home-h_bapdqu'), stub_dir=PosixPath('/tmp/neu-sdk-test-home-h_bapdqu/stubs'), stub_log=PosixPath('/tmp/neu-sdk-test-home-h_bapdqu/stub.log'))
+runtime_bin = PosixPath('/tmp/neu-sdk-test-home-h_bapdqu/bin/neutralino-linux_x64')
+
+    async def test_sortable_list_list_and_table(sandbox: native.Sandbox, runtime_bin: Path) -> None:
+        title = "blocks sortable"
+        app = make_app(sandbox, runtime_bin, title)
+        got: list[ui.ReorderEvent] = []
+        tgot: list[ui.ReorderEvent] = []
+        with app.page("/"), ui.Stack():
+            lst = ui.blocks.SortableList(
+                [{"key": k, "label": k.upper()} for k in ("x", "y", "z")],
+                title="Chores",
+                on_reorder=got.append,
+            )
+            tbl = ui.blocks.SortableList(
+                [
+                    {"key": "r1", "label": "Row 1", "cells": ["Row 1", "10"]},
+                    {"key": "r2", "label": "Row 2", "cells": ["Row 2", "20"]},
+                    {"key": "r3", "label": "Row 3", "cells": ["Row 3", "30"]},
+                ],
+                variant="table",
+                columns=["Name", "Value"],
+                title="Hidden table title",
+                on_reorder=tgot.append,
+            )
+        s = await mount(app)
+        try:
+            lid, tid = lst.list.id, tbl.list.id
+            await until(lambda: drive(s, "ext_dndOrder", id=lid), timeout=15)
+            await until(lambda: drive(s, "ext_dndOrder", id=tid), timeout=15)
+    
+            # list variant: drag the whole row (real pointer), x below z
+            start = await drive(s, "ext_center", selector=f'[data-ui-id="{lid}"] [data-dnd-key="x"]')
+            end = await drive(s, "ext_center", selector=f'[data-ui-id="{lid}"] [data-dnd-key="z"]')
+            pointer_drag(sandbox, title, [start[0] + 60, start[1]], [start[0] + 60, end[1] + 8])
+>           await until(lambda: got, timeout=10)
+
+tests/ui/test_blocks_interactive_native.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fn = <function test_sortable_list_list_and_table.<locals>.<lambda> at 0x7f4a40f680e0>
+timeout = 10, interval = 0.02
+
+    async def until(fn: Any, timeout: float = 10.0, interval: float = 0.02) -> Any:
+        deadline = asyncio.get_running_loop().time() + timeout
+        while True:
+            v = fn()
+            if asyncio.iscoroutine(v):
+                v = await v
+            if v:
+                return v
+            if asyncio.get_running_loop().time() > deadline:
+>               raise TimeoutError("condition not met")
+E               TimeoutError: condition not met
+
+tests/ui/support.py:45: TimeoutError
+____________________________ test_filesystem_binary ____________________________
+[gw9] linux -- Python 3.13.5 $REPO/.venv/bin/python
+
+sandbox = Sandbox(display=':8', home=PosixPath('/tmp/neu-sdk-test-home-s2t0fc75'), stub_dir=PosixPath('/tmp/neu-sdk-test-home-s2t0fc75/stubs'), stub_log=PosixPath('/tmp/neu-sdk-test-home-s2t0fc75/stub.log'))
+runtime_bin = PosixPath('/tmp/neu-sdk-test-home-s2t0fc75/bin/neutralino-linux_x64')
+tmp_path = PosixPath('/tmp/pytest-of-USER/pytest-592/popen-gw9/test_filesystem_binary0')
+
+    async def test_filesystem_binary(
+        sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
+    ) -> None:
+        ex = load_example("binary")
+        app = make_app(sandbox, runtime_bin, "binary", ex)
+        root = tmp_path / "bin"
+        root.mkdir()
+        c = ex.build(app, root, "/binary")
+        async with running(app) as w:
+            await goto(w, "/binary", c["write"])
+            await click(w, c["write"])
+            await wait_shown(w, c["status"], "wrote 256 bytes")
+            assert (root / "bytes.bin").read_bytes() == bytes(range(256))
+            await click(w, c["append"])
+            await wait_shown(w, c["status"], "appended 4 bytes")
+            assert (root / "bytes.bin").read_bytes() == bytes(range(256)) + ex.TAIL
+            await click(w, c["read"])
+            await wait_shown(w, c["status"], "read 260 bytes, identical: True")
+            await click(w, c["png"])
+            await wait_shown(w, c["status"], "identical: True")
+            png = (root / "gradient.png").read_bytes()
+            assert png == ex.make_png() and png[:8] == b"\x89PNG\r\n\x1a\n"
+            src = await drive(w.session, "attr", id=c["preview"].id, name="src")
+>           assert src.startswith("data:image/png;base64,")
+                   ^^^^^^^^^^^^^^
+E           AttributeError: 'NoneType' object has no attribute 'startswith'
+
+tests/ui/test_native_examples_native.py:258: AttributeError
+=========================== short test summary info ============================
+FAILED tests/ui/test_blocks_interactive_native.py::test_sortable_list_list_and_table
+FAILED tests/ui/test_native_examples_native.py::test_filesystem_binary - Attr...
+2 failed, 137 passed in 61.26s (0:01:01)
+nice -n 10 uv run pytest -q -p no:cacheprovider -n auto tests/ui >  2>&1  203.67s user 33.94s system 384% cpu 1:01.78 total
+exit=1

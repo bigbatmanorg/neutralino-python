@@ -1,0 +1,5 @@
+$ nice -n 10 timeout 600 uv run pytest -p no:cacheprovider -q tests/ui/test_custom_adapters_native.py
+# date: 2026-12-04T11:32:21+01:00  cwd: wt/assets  commit: af290fc
+.                                                                        [100%]
+1 passed in 12.75s
+# exit: 0

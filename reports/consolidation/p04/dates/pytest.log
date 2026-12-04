@@ -1,0 +1,67 @@
+$ nice -n 10 uv run pytest -q -p no:cacheprovider tests/unit/ui tests/ui/test_contracts_native.py tests/ui/test_dates_native.py tests/ui/test_schedule_native.py
+........................................................................ [ 95%]
+..................................................................       [100%]
+1506 passed in 43.32s
+exit=0
+
+$ nice -n 10 uv run pytest -v -p no:cacheprovider tests/ui/test_dates_native.py tests/ui/test_schedule_native.py tests/unit/ui/test_ui_dates.py (family tests)
+tests/ui/test_dates_native.py::test_date_pickers_typed_values_and_python_updates PASSED
+tests/ui/test_dates_native.py::test_calendar_keyboard_navigation PASSED
+tests/ui/test_dates_native.py::test_picker_inputs_and_lists PASSED
+tests/ui/test_dates_native.py::test_datetime_time_zone_and_dst PASSED
+tests/ui/test_dates_native.py::test_time_components PASSED
+tests/ui/test_schedule_native.py::test_provider_sends_only_the_visible_range PASSED
+tests/ui/test_schedule_native.py::test_day_view_click_drag_resize_and_slots PASSED
+tests/ui/test_schedule_native.py::test_dst_event_placement_and_drop PASSED
+tests/ui/test_schedule_native.py::test_month_resources_and_recurrence PASSED
+tests/ui/test_schedule_native.py::test_other_views PASSED
+tests/ui/test_schedule_native.py::test_recurring_events_example PASSED
+tests/unit/ui/test_ui_dates.py::test_to_wall_and_from_wall_across_dst PASSED
+tests/unit/ui/test_ui_dates.py::test_zone_rejects_unknown_names[] PASSED
+tests/unit/ui/test_ui_dates.py::test_zone_rejects_unknown_names[Nowhere/City] PASSED
+tests/unit/ui/test_ui_dates.py::test_zone_rejects_unknown_names[../etc/passwd] PASSED
+tests/unit/ui/test_ui_dates.py::test_zone_rejects_unknown_names[3] PASSED
+tests/unit/ui/test_ui_dates.py::test_zone_rejects_unknown_names[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED
+tests/unit/ui/test_ui_dates.py::test_visible_range[day-day0-1-True-want0] PASSED
+tests/unit/ui/test_ui_dates.py::test_visible_range[week-day1-1-True-want1] PASSED
+tests/unit/ui/test_ui_dates.py::test_visible_range[week-day2-0-True-want2] PASSED
+tests/unit/ui/test_ui_dates.py::test_visible_range[month-day3-1-True-want3] PASSED
+tests/unit/ui/test_ui_dates.py::test_visible_range[month-day4-1-False-want4] PASSED
+tests/unit/ui/test_ui_dates.py::test_visible_range[month-day5-0-False-want5] PASSED
+tests/unit/ui/test_ui_dates.py::test_visible_range[year-day6-1-False-want6] PASSED
+tests/unit/ui/test_ui_dates.py::test_visible_range[year-day7-1-True-want7] PASSED
+tests/unit/ui/test_ui_dates.py::test_date_picker_shapes_and_typed_values PASSED
+tests/unit/ui/test_ui_dates.py::test_date_picker_rejects_bad_shapes[kw0-bad0] PASSED
+tests/unit/ui/test_ui_dates.py::test_date_picker_rejects_bad_shapes[kw1-bad1] PASSED
+tests/unit/ui/test_ui_dates.py::test_date_picker_rejects_bad_shapes[kw2-bad2] PASSED
+tests/unit/ui/test_ui_dates.py::test_date_picker_rejects_bad_shapes[kw3-bad3] PASSED
+tests/unit/ui/test_ui_dates.py::test_date_picker_rejects_bad_shapes[kw4-not a date] PASSED
+tests/unit/ui/test_ui_dates.py::test_min_max_and_excluded_dates_rechecked PASSED
+tests/unit/ui/test_ui_dates.py::test_type_and_timezone_are_fixed PASSED
+tests/unit/ui/test_ui_dates.py::test_datetime_picker_time_zone_policy PASSED
+tests/unit/ui/test_ui_dates.py::test_time_components PASSED
+tests/unit/ui/test_ui_dates.py::test_locale_is_allowlisted PASSED
+tests/unit/ui/test_ui_dates.py::test_parse_rrule_subset PASSED
+tests/unit/ui/test_ui_dates.py::test_parse_rrule_rejects_outside_subset[FREQ=HOURLY] PASSED
+tests/unit/ui/test_ui_dates.py::test_parse_rrule_rejects_outside_subset[FREQ=WEEKLY;BYSETPOS=1] PASSED
+tests/unit/ui/test_ui_dates.py::test_parse_rrule_rejects_outside_subset[FREQ=WEEKLY;COUNT=2;UNTIL=20260101] PASSED
+tests/unit/ui/test_ui_dates.py::test_parse_rrule_rejects_outside_subset[FREQ=WEEKLY;BYDAY=1MO] PASSED
+tests/unit/ui/test_ui_dates.py::test_parse_rrule_rejects_outside_subset[FREQ=YEARLY;BYDAY=MO] PASSED
+tests/unit/ui/test_ui_dates.py::test_parse_rrule_rejects_outside_subset[FREQ=MONTHLY;BYMONTHDAY=0] PASSED
+tests/unit/ui/test_ui_dates.py::test_parse_rrule_rejects_outside_subset[FREQ=DAILY;INTERVAL=0] PASSED
+tests/unit/ui/test_ui_dates.py::test_parse_rrule_rejects_outside_subset[FREQ=DAILY;COUNT=100000] PASSED
+tests/unit/ui/test_ui_dates.py::test_parse_rrule_rejects_outside_subset[INTERVAL=2] PASSED
+tests/unit/ui/test_ui_dates.py::test_parse_rrule_rejects_outside_subset[FREQ=DAILY;FREQ=WEEKLY] PASSED
+tests/unit/ui/test_ui_dates.py::test_parse_rrule_rejects_outside_subset[] PASSED
+tests/unit/ui/test_ui_dates.py::test_expand_daily_weekly_monthly_yearly PASSED
+tests/unit/ui/test_ui_dates.py::test_expand_exdates_overrides_and_ids PASSED
+tests/unit/ui/test_ui_dates.py::test_expand_keeps_wall_time_across_dst PASSED
+tests/unit/ui/test_ui_dates.py::test_event_records_wire_and_validation PASSED
+tests/unit/ui/test_ui_dates.py::test_event_change_payloads_and_accept PASSED
+tests/unit/ui/test_ui_dates.py::test_occurrence_click_and_accept_creates_override PASSED
+tests/unit/ui/test_ui_dates.py::test_range_change_and_provider_bounding PASSED
+tests/unit/ui/test_ui_dates.py::test_stale_provider_result_loses_to_newer_navigation PASSED
+tests/unit/ui/test_ui_dates.py::test_async_provider_loads_on_refresh PASSED
+tests/unit/ui/test_ui_dates.py::test_resources_and_groups_validated PASSED
+============================= 58 passed in 23.64s ==============================
+exit=0

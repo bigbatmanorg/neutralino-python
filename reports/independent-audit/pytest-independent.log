@@ -1,0 +1,25 @@
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+........................................................................ [ 49%]
+..s.ss.......s.......ss.......s..................................s...... [ 58%]
+...s.................................................................... [ 68%]
+........................................................................ [ 78%]
+........................................................................ [ 88%]
+.............................................................s.........s [ 98%]
+s............                                                            [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/unit/test_cli.py:112: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_cli.py:175: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_cli.py:200: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_cli.py:384: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_cli.py:682: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_cli.py:729: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_cli.py:865: pinned runtime binary missing
+SKIPPED [1] tests/unit/test_examples_companion_sync.py:19: not a git checkout
+SKIPPED [1] tests/unit/test_inventory_tools.py:263: pinned sources not in .upstream
+SKIPPED [1] tests/unit/test_runtime_install.py:71: official archive not in .upstream (tools/fetch_upstream.py)
+SKIPPED [1] tests/unit/test_runtime_install.py:142: official archive not in .upstream (tools/fetch_upstream.py)
+SKIPPED [1] tests/unit/test_runtime_install.py:156: official archive not in .upstream (tools/fetch_upstream.py)
+721 passed, 12 skipped, 94 deselected in 86.39s (0:01:26)

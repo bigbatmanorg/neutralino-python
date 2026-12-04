@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "tracked": [
+    {
+      "project": "Neutralinojs core",
+      "pin": "6.11.0",
+      "source": "src/neutralino/_data/upstream-lock.json",
+      "issues": [
+        "SEC-001",
+        "SEC-002",
+        "SEC-003",
+        "NATIVE-001",
+        "PERF-001"
+      ],
+      "url": "https://github.com/neutralinojs/neutralinojs",
+      "latest_seen": "6.11.0",
+      "checked": "2026-12-04",
+      "advisories": "none"
+    },
+    {
+      "project": "Neutralino client",
+      "pin": "6.11.0",
+      "source": "src/neutralino/_data/upstream-lock.json",
+      "url": "https://github.com/neutralinojs/neutralino.js",
+      "latest_seen": "6.11.0",
+      "checked": "2026-12-04",
+      "advisories": "none"
+    },
+    {
+      "project": "Mantine and frontend dependencies",
+      "source": "package-lock.json",
+      "url": "https://github.com/mantinedev/mantine",
+      "latest_seen": "9.9.0 (pinned 9.8.3; @types/node 26.6.11 vs 22.20.7)",
+      "checked": "2026-12-04",
+      "advisories": "npm audit --omit=dev: 0"
+    },
+    {
+      "project": "Python dependencies",
+      "source": "uv.lock",
+      "url": "https://pypi.org/",
+      "latest_seen": "no newer versions (uv lock --upgrade --dry-run)",
+      "checked": "2026-12-04",
+      "advisories": "not scanned"
+    }
+  ],
+  "last_review": {
+    "date": "2026-12-04",
+    "kind": "dry rehearsal, no pins changed",
+    "record": "maintenance/reviews/2026-12-04-rehearsal.md",
+    "next_due": "2027-01-04"
+  }
+}

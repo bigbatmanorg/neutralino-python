@@ -1,0 +1,52 @@
+[
+ {
+  "description": "Settings app: validated profile, password, notifications, theme and raw config, persisted to a JSON file",
+  "export": "neutralino examples export settings <dir>",
+  "name": "settings"
+ },
+ {
+  "description": "Multi-window file manager: browse, edit, create and delete files under one root, one folder per window",
+  "export": "neutralino examples export file-manager <dir>",
+  "name": "file-manager"
+ },
+ {
+  "description": "SQLite CRUD: an editable, filterable, virtualized table over 100 000 synthetic rows",
+  "export": "neutralino examples export crud <dir>",
+  "name": "crud"
+ },
+ {
+  "description": "System monitor: live CPU and memory charts, progress rings, cancellable jobs and the Python log",
+  "export": "neutralino examples export monitor <dir>",
+  "name": "monitor"
+ },
+ {
+  "description": "Editor: rich-text documents, highlighted code and Markdown with live preview, saved as files",
+  "export": "neutralino examples export editor <dir>",
+  "name": "editor"
+ },
+ {
+  "description": "Project dashboard: an AppShell with a sidebar, stat cards, charts, rings and a live order feed",
+  "export": "neutralino examples export dashboard <dir>",
+  "name": "dashboard"
+ },
+ {
+  "description": "Hybrid components: a Python UI page with a plain-JavaScript component and a compiled React component",
+  "export": "neutralino examples export hybrid <dir>",
+  "name": "hybrid"
+ },
+ {
+  "description": "React frontend: a compiled Vite + React + TypeScript page whose logic lives in Python",
+  "export": "neutralino examples export react <dir>",
+  "name": "react"
+ },
+ {
+  "description": "Vanilla frontend: a plain HTML/JS page running a blocking Python job with progress and cancel",
+  "export": "neutralino examples export vanilla <dir>",
+  "name": "vanilla"
+ },
+ {
+  "description": "Auto-updating app: managed install with NumPy, staged updates and rollback of a broken release",
+  "export": "neutralino examples export updater <dir>",
+  "name": "updater"
+ }
+]

@@ -1,0 +1,2 @@
+# Architecture decision records
+Use ADR-NNN-title.md for departures or verified upstream constraints. Include context, alternatives, evidence (source commit/test), decision, consequences, requirement impact and verification. Baseline decisions: independent SDKs; direct upstream IPC; stock runtime; no Node runtime; explicit RPC registration; native window process isolation; version pin; no fabricated parity.

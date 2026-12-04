@@ -1,0 +1,1921 @@
+{
+  "hooks.lifecycle.use-did-update": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Demo calls a Python log function whenever a value changes after mount. Python equivalent is State.subscribe, which already fires only on change; the hook is a React effect variant.",
+    "seed": [],
+    "exclusion_reason": "React effect helper with no serialisable surface. Alternative: ui.State.subscribe(fn) (fires on change only) or component event handlers; React custom adapters (spec 17) can import useDidUpdate directly and the Explorer keeps the demo."
+  },
+  "hooks.lifecycle.use-force-update": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Pure frontend: forces a React re-render after a ref mutation.",
+    "seed": [],
+    "exclusion_reason": "Forces a React re-render; the Python tree is rendered from retained state. Alternative: assign the property (component.update(...)) or ui.State.set; custom React adapters may use the hook."
+  },
+  "hooks.lifecycle.use-is-first-render": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Pure frontend: true only on the first React render.",
+    "seed": [],
+    "exclusion_reason": "Render-phase flag of a React component. Alternative: Python runs page builders once per page build; use ordinary Python control flow. Custom React adapters may use the hook."
+  },
+  "hooks.lifecycle.use-isomorphic-effect": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Pure frontend: useLayoutEffect in browsers, used to apply a measured height before paint.",
+    "seed": [],
+    "exclusion_reason": "Effect-timing primitive for React authors. Alternative: none needed from Python; renderer adapters import it from @mantine/hooks."
+  },
+  "hooks.lifecycle.use-logger": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Pure frontend: console.log on mount/update/unmount.",
+    "seed": [],
+    "exclusion_reason": "Debug logging of React props. Alternative: Python logging plus the logging pattern (patterns.desktop.logging) and the renderer error boundary/Application.on_error."
+  },
+  "hooks.lifecycle.use-mounted": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Pure frontend: false on the first render, true afterwards.",
+    "seed": [],
+    "exclusion_reason": "React render flag. Alternative: Window readiness (Application.wait_for_window / page builder runs after mount); custom adapters may use the hook."
+  },
+  "hooks.lifecycle.use-shallow-effect": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Pure frontend: effect that re-runs only when a shallow dependency changes.",
+    "seed": [],
+    "exclusion_reason": "React effect dependency helper. Alternative: State equality semantics (no event on equal assignment); custom adapters may use the hook."
+  },
+  "hooks.state.use-counter": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Counter with min/max (stock) plus a Python-validated add-to-cart call. Python State[int] holds the counter and NumberInput min/max bounds cover it; the hook stays renderer-internal.",
+    "seed": []
+  },
+  "hooks.state.use-debounced-callback": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.debounce"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Debounced search call counting keystrokes versus Python calls, with flush and cancel. Python gets ui.debounce(fn, delay=) for event handlers; input events use the sync policy below.",
+    "seed": []
+  },
+  "hooks.state.use-debounced-state": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "prop:ValueComponent.debounce_ms",
+      "ui.State.debounced"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Debounced setter drives a Python search with call counters and a leading option. Covered by the existing debounce sync policy (debounce_ms prop on inputs) and a derived ui.State.debounced(delay).",
+    "seed": []
+  },
+  "hooks.state.use-debounced-value": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "prop:ValueComponent.debounce_ms",
+      "ui.State.debounced"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Debounced text value plus an immediate select filter drive one Python search; flush/cancel shown. Same API as use-debounced-state: debounce_ms on the input and State.debounced for derived values.",
+    "seed": []
+  },
+  "hooks.state.use-disclosure": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.State"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Open/close/toggle booleans driving a Collapse and a Modal. Python State[bool] bound to the opened prop of Modal/Collapse/Drawer covers it; no wrapper.",
+    "seed": []
+  },
+  "hooks.state.use-id": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Generated ids link labels to inputs. The renderer generates ids and ARIA wiring itself; Python components already have a stable read-only id, so no API is needed.",
+    "seed": []
+  },
+  "hooks.state.use-input-state": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "One setter used as onChange for TextInput, NumberInput and Slider. Python ValueComponent.value / ui.State.bind_value cover value synchronisation; the setter polymorphism is React-specific.",
+    "seed": []
+  },
+  "hooks.state.use-list-state": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.State",
+      "ui.DragDropList"
+    ],
+    "implementation_phase": "P04",
+    "adapter": "none",
+    "freeze_notes": "List handlers (reorder, remove, append, setItemProp, filter) with Save order to Python. Python State[list] holds the list and ui.DragDropList provides the reorder event; handler helpers are plain list operations.",
+    "seed": [
+      "DragDropList"
+    ]
+  },
+  "hooks.state.use-local-storage": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.State.persist"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Compares browser localStorage (instant, per profile) with Python-owned validated prefs. Python persists via an optional ui.State.persist(key) backed by atomic app settings or app.storage.set_data; WebView localStorage is not the source of truth.",
+    "seed": []
+  },
+  "hooks.state.use-map": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.State"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Map cache of fetched users with hit/miss counters. A Python dict in State or functools cache covers it; the Map subclass re-render trick is React-only.",
+    "seed": []
+  },
+  "hooks.state.use-pagination": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.Pagination",
+      "ui.TableQuery"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "mantine",
+    "freeze_notes": "Custom pagination control with server-side paging (Python clamps pages) and siblings/boundaries options. ui.Pagination (Mantine) carries page/total/siblings/boundaries; DataTable uses TableQuery for server paging.",
+    "seed": []
+  },
+  "hooks.state.use-previous": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Shows the previous render value with up/down indicator. Python State.subscribe receives new values and can keep its own previous value; render-history is React-only.",
+    "seed": []
+  },
+  "hooks.state.use-queue": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Job queue limited to 3 visible slots; one job processed at a time in Python (max_parallel stays 1). Python asyncio.Queue/semaphore and the long-tasks pattern cover serialisation; the React limit/queue split is renderer-only.",
+    "seed": []
+  },
+  "hooks.state.use-selection": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.DataTable",
+      "event:DataTable.selection_change"
+    ],
+    "implementation_phase": "P04",
+    "adapter": "datatable",
+    "freeze_notes": "Row selection with select-all/some, bulk action sent to Python. DataTable selection (stable row keys) with a selection_change event covers it.",
+    "seed": [
+      "DataTable"
+    ]
+  },
+  "hooks.state.use-set": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.State"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Tag set with add/delete/clear and Python-side normalisation. Python State[set] plus TagsInput value covers it.",
+    "seed": []
+  },
+  "hooks.state.use-set-state": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.State"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Partial object state merge. Python State[dict] with explicit update, or component.update(**props), covers it.",
+    "seed": []
+  },
+  "hooks.state.use-state-history": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.State"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Undo/redo history per keystroke with Python-validated save. Python State holds the value and any history list; editors (CodeEditor/RichTextEditor) provide their own undo/redo, so no generic API.",
+    "seed": []
+  },
+  "hooks.state.use-throttled-callback": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.throttle"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Throttled slider callback; Python counter stays below event count. Python gets ui.throttle(fn, interval=) for event handlers.",
+    "seed": []
+  },
+  "hooks.state.use-throttled-state": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.State.throttled",
+      "prop:ValueComponent.throttle_ms"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Throttled mouse x reported to Python. Covered by a derived ui.State.throttled(interval) and a throttle_ms option on value inputs.",
+    "seed": []
+  },
+  "hooks.state.use-throttled-value": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.State.throttled",
+      "prop:ValueComponent.throttle_ms"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Slider value throttled before pushing to Python. Same API as use-throttled-state.",
+    "seed": []
+  },
+  "hooks.state.use-toggle": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.State"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Boolean toggle and cycling through a list of values. Python State with a trivial toggle in the handler; no wrapper.",
+    "seed": []
+  },
+  "hooks.state.use-uncontrolled": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Controlled/uncontrolled switching for a custom input. ValueComponent already defines the Python value / default-value contract; the hook is for React component authors.",
+    "seed": []
+  },
+  "hooks.state.use-validated-state": {
+    "classification": "form-pattern",
+    "targets": [
+      "ui.Form",
+      "prop:ValueComponent.validator"
+    ],
+    "implementation_phase": "P04",
+    "adapter": "form",
+    "freeze_notes": "Validated value with lastValidValue, Commit enabled only when valid, Python re-validates and reports field errors. Covered by ValueComponent.validator (server authoritative) and ui.Form field errors.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-active-element": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Pure frontend: shows document.activeElement tag/id. No Python need; focus restoration is built into overlays.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-click-outside": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "prop:Popover.close_on_click_outside"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Click-outside saves an inline title edit in Python. Overlays expose close_on_click_outside; inline edit uses the blur sync policy / on_blur event, the generic hook stays renderer-internal.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-collapse": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.Collapse"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "mantine",
+    "freeze_notes": "Pure frontend expand/collapse with transition state. ui.Collapse (Mantine) with opened prop covers it.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-color-scheme": {
+    "classification": "theme",
+    "targets": [
+      "ui.theme",
+      "event:Window.environment_change"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Mirrors OS prefers-color-scheme (distinct from app theme). Python reads Window.environment['color_scheme'] and receives environment_change; ui.theme(color_scheme='system') applies it.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-drag": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Draggable square whose position is saved to Python on release.",
+    "seed": [],
+    "exclusion_reason": "Raw pointer-gesture primitive that returns handlers for a React element. Alternative: ui.DragDropList for reordering, ui.Slider for value dragging, or a ui.CustomComponent adapter (spec 17) with Python persistence through its events."
+  },
+  "hooks.ui-dom.use-element-size": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Pure frontend element size via ResizeObserver. Components that need sizes (charts, ScrollArea) use it internally; Python gets window viewport via Window.environment.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-event-listener": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Pure frontend: attaches a DOM listener to an element ref.",
+    "seed": [],
+    "exclusion_reason": "Raw DOM listener on a React ref cannot be serialised (no JS callbacks in schemas). Alternative: typed component events (on_click etc.), ui.Hotkeys for keys, or a ui.CustomComponent adapter."
+  },
+  "hooks.ui-dom.use-file-dialog": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "Window.pick_files",
+      "ui.FileInput"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Web file input yields {name,size,type} records sent to Python. Desktop apps should use the native dialog: Window.pick_files wraps app.os.show_open_dialog (real paths, filters); ui.FileInput covers in-page selection.",
+    "seed": [
+      "FileInput"
+    ]
+  },
+  "hooks.ui-dom.use-floating-window": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.FloatingWindow"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "mantine",
+    "freeze_notes": "Draggable fixed-position panel with position callback. Mantine FloatingWindow is a serialisable component (position/handle props), so it is a direct wrapper.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-focus-return": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "prop:Modal.return_focus"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Refocuses the previously focused element after close. Overlay components expose return_focus; the hook is renderer-internal.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-focus-trap": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "prop:Modal.trap_focus"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Tab cycling inside a container with data-autofocus. Overlays expose trap_focus; a standalone FocusTrap wrapper is not needed.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-focus-within": {
+    "classification": "form-pattern",
+    "targets": [
+      "ui.Form",
+      "prop:ValueComponent.sync"
+    ],
+    "implementation_phase": "P04",
+    "adapter": "form",
+    "freeze_notes": "Section autosave when focus leaves the whole section, Python validates email and stores a draft. Covered by Form dirty/touched plus the blur sync policy and server validator.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-fullscreen": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "Window.set_fullscreen"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Fullscreen toggle for an element or document; WebKitGTK may reject the DOM API. Window.set_fullscreen delegates to native window.set_full_screen/exit_full_screen which works in the desktop window.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-hotkeys": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.Hotkeys",
+      "event:Hotkeys.hotkey"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "custom",
+    "freeze_notes": "Alt+N creates a task, Alt+R refreshes; input-scoped handler for Enter/Escape. ui.Hotkeys (non-visual) takes bindings with 'mod' semantics and an ignore_inputs flag and emits typed hotkey events to Python.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-hover": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Hover boolean changes a card colour. Pure styling; use CSS :hover via classes/add_css_file, or ui.HoverCard when content must appear on hover.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-in-viewport": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Cards lazy-load details when first visible. DataTable virtualisation and Image lazy loading cover viewport-driven loading; Python lazy detail loading uses a query event.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-intersection": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Sentinel triggers next-page load (infinite scroll). DataTable server paging via TableQuery covers paged loading; the observer is renderer-internal.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-long-press": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Long press opens a confirm modal that deletes an item in Python.",
+    "seed": [],
+    "exclusion_reason": "Gesture handler spread onto a React element; no serialisable callback. Alternative: ui.Menu / RowAction with a confirm Modal (explicit Python-handled click), or a ui.CustomComponent adapter emitting a long_press event."
+  },
+  "hooks.ui-dom.use-mask": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.MaskInput"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "input",
+    "freeze_notes": "Masked input (phone, date, card) whose complete raw value is validated by Python. Covered by Mantine 9 MaskInput wrapper with mask/value/raw value and server validator.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-media-query": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "prop:Box.visible_from",
+      "prop:Box.hidden_from",
+      "event:Window.environment_change"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Boolean for a media query switches a table layout. Responsive props (visible_from/hidden_from, responsive values) cover layout; Python can read Window.environment viewport for logic.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-mouse": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Pure frontend dot following the pointer inside a box.",
+    "seed": [],
+    "exclusion_reason": "High-rate pointer coordinates are not meaningful to send to Python. Alternative: app.computer.get_mouse_position for screen position, or a ui.CustomComponent adapter for in-page tracking."
+  },
+  "hooks.ui-dom.use-move": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "2D scrub control reporting x/y in 0..1; saved to Python on scrub end.",
+    "seed": [],
+    "exclusion_reason": "Pointer gesture primitive used inside Slider/ColorPicker. Alternative: ui.Slider/ui.RangeSlider/ui.ColorPicker, or a ui.CustomComponent adapter emitting a final value event."
+  },
+  "hooks.ui-dom.use-mutation-observer": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Pure frontend: logs DOM mutation records.",
+    "seed": [],
+    "exclusion_reason": "Observes raw DOM; meaningless to a Python-defined tree. Alternative: Python component tree events (Component.on) or a custom frontend adapter."
+  },
+  "hooks.ui-dom.use-orientation": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "Window.environment",
+      "event:Window.environment_change"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Reads screen.orientation (angle/type); desktop webviews rarely change it. Exposed as part of Window.environment (orientation, aspect ratio from viewport).",
+    "seed": []
+  },
+  "hooks.ui-dom.use-radial-move": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Dial control reporting a 0..1 angle, Python validates 0-360 and keeps a history.",
+    "seed": [],
+    "exclusion_reason": "Pointer gesture primitive. Alternative: ui.Slider/ui.RingProgress for display or a ui.CustomComponent adapter (dial) emitting a value event."
+  },
+  "hooks.ui-dom.use-reduced-motion": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "Window.environment",
+      "event:Window.environment_change"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "prefers-reduced-motion boolean stops a CSS animation. Exposed as Window.environment['reduced_motion']; the renderer also honours it for its own transitions.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-resize-observer": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Pure frontend DOMRect of a resizable box. Used internally; Python only needs window size (Window.environment viewport).",
+    "seed": []
+  },
+  "hooks.ui-dom.use-roving-index": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Arrow-key roving focus in toolbars and lists with Python-loaded details. Menu/Tabs/RadioGroup/SegmentedControl implement roving focus internally; row activation is a normal click/select event.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-scroll-into-view": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "Component.scroll_into_view"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Scrolls a container to the row for an order number found by Python. Component.scroll_into_view() command (target element, smooth, align) provides it as a typed renderer command.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-scroll-spy": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.TableOfContents"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "mantine",
+    "freeze_notes": "Highlights the nav entry of the heading nearest the top. Mantine TableOfContents wraps scroll-spy; container selector/offset are serialisable props.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-scroller": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Pure frontend horizontal scroller with start/end affordances and drag scroll.",
+    "seed": [],
+    "exclusion_reason": "Returns DOM handlers for a React element. Alternative: ui.ScrollArea (scroll position events) or ui.Carousel for horizontal paging."
+  },
+  "hooks.ui-dom.use-splitter": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.Splitter",
+      "prop:Splitter.sizes",
+      "event:Splitter.sizes_change"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "mantine",
+    "freeze_notes": "Three-pane horizontal and vertical splitters with controlled sizes restored from Python, keyboard and double-click reset. Mantine Splitter wrapper with sizes prop and change event; seed name SplitPane is satisfied by it.",
+    "seed": [
+      "SplitPane"
+    ]
+  },
+  "hooks.ui-dom.use-viewport-size": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "Window.environment",
+      "event:Window.environment_change"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Window width/height and matching breakpoint. Window.environment viewport {width,height} with debounced environment_change events.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-window-event": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "event:Window.environment_change",
+      "ui.Hotkeys"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Tracks keydown, click, online/offline and a custom event. Keys go to ui.Hotkeys, online/offline to Window.environment; arbitrary window listeners are intentionally not exposed.",
+    "seed": []
+  },
+  "hooks.ui-dom.use-window-scroll": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "Window.scroll_to"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Window scroll position and scrollTo buttons. Window.scroll_to(y) command; scroll position streaming is renderer-internal.",
+    "seed": []
+  },
+  "hooks.utilities.use-browser-language": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "Window.environment",
+      "app.os.get_locale_info"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Reads navigator.language(s). Window.environment['languages'] mirrors it and native os.get_locale_info gives the OS locale.",
+    "seed": []
+  },
+  "hooks.utilities.use-clipboard": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "ui.CopyButton",
+      "Window.copy_text"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "mantine",
+    "freeze_notes": "Generate a token in Python and copy it, copied flag for 1.5 s. ui.CopyButton for in-page copy; Window.copy_text(text) writes through native clipboard.write_text (no user-gesture limit).",
+    "seed": []
+  },
+  "hooks.utilities.use-document-title": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "Window.set_title"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Sets document.title on change. Window.set_title delegates to native window.set_title (the visible title of the desktop window).",
+    "seed": []
+  },
+  "hooks.utilities.use-document-visibility": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "Window.environment",
+      "event:Window.environment_change"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Shows document.visibilityState and logs changes. Exposed as Window.environment['visibility'] and change event; native windowHide/windowShow events cover OS-level state.",
+    "seed": []
+  },
+  "hooks.utilities.use-eye-dropper": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "prop:ColorInput.with_eye_dropper"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "EyeDropper button (Chromium only, disabled on WebKitGTK). ColorInput exposes with_eye_dropper; availability is a documented platform limitation.",
+    "seed": []
+  },
+  "hooks.utilities.use-favicon": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "Window.set_icon"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Rewrites the favicon link tag; desktop windows do not show it. Window.set_icon delegates to native window.set_icon (real window icon).",
+    "seed": []
+  },
+  "hooks.utilities.use-fetch": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "app.net.get"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Browser fetch compared with a Python echo call; no HTTP server. Python makes HTTP requests with app.net.request/get (no CORS), see the http-from-python pattern; renderer fetch stays internal.",
+    "seed": []
+  },
+  "hooks.utilities.use-hash": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "Window.navigate"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Reads and sets location hash (shell uses a hash router). Window.navigate(route) covers route changes; raw hash access stays renderer-internal.",
+    "seed": []
+  },
+  "hooks.utilities.use-headroom": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Header pins/releases from window scroll direction. AppShell header collapse is handled by the renderer; Python only sees no events (cosmetic behaviour).",
+    "seed": []
+  },
+  "hooks.utilities.use-idle": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "event:Window.idle_change",
+      "Window.set_idle_timeout"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "useIdle(3000) reports idle state to a Python log. Window.set_idle_timeout(seconds) opts in and Window emits idle_change {idle}; privacy-preserving (no input contents).",
+    "seed": []
+  },
+  "hooks.utilities.use-interval": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Start/stop polling that calls a Python tick every second. Python owns timers via asyncio tasks / the scheduled-jobs pattern; page-side timers are renderer-internal.",
+    "seed": []
+  },
+  "hooks.utilities.use-merged-ref": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Pure frontend: merges two React refs into one callback ref.",
+    "seed": [],
+    "exclusion_reason": "React ref plumbing. Alternative: none needed from Python; adapters import mergeRefs from @mantine/hooks."
+  },
+  "hooks.utilities.use-network": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "Window.environment",
+      "event:Window.environment_change"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "navigator.onLine and connection info with unsupported fields shown. Window.environment['online'] and change event; richer connection fields are webview dependent and not exposed.",
+    "seed": []
+  },
+  "hooks.utilities.use-os": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "app.computer.get_os_info"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Parses the user agent into an OS name. Python uses native computer.get_os_info / platform; UA parsing stays renderer-internal.",
+    "seed": []
+  },
+  "hooks.utilities.use-page-leave": {
+    "classification": "excluded",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Pure frontend: callback when the pointer leaves the document.",
+    "seed": [],
+    "exclusion_reason": "Pointer-leave of the webview document has no Python-relevant semantics. Alternative: native events windowBlur/windowClose via Application events (see native.window.events)."
+  },
+  "hooks.utilities.use-scroll-direction": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Window scroll direction up/down/unknown. Cosmetic; used with headroom behaviour in the renderer, no Python API.",
+    "seed": []
+  },
+  "hooks.utilities.use-text-selection": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Selected text word-count sent to Python. Editors (CodeEditor/Markdown/RichText) expose selection events; generic document selection is not exposed for privacy.",
+    "seed": []
+  },
+  "hooks.utilities.use-timeout": {
+    "classification": "frontend-behaviour",
+    "targets": [
+      "renderer-internal"
+    ],
+    "implementation_phase": "P03",
+    "adapter": "none",
+    "freeze_notes": "Delayed echo with cancel. Python asyncio call_later / tasks cover timers; page-side timeout is renderer-internal.",
+    "seed": []
+  },
+  "native.app.broadcast": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/broadcast.py",
+      "app.app.broadcast",
+      "app.events.broadcast"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Sends app.broadcast and events.broadcast and logs who receives each (app windows only versus app plus extensions). Example subscribes in Python and shows the routing table from contracts/events.json. Runnable example at examples/native/broadcast.py using the existing SDK.",
+    "seed": []
+  },
+  "native.app.config": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/config.py",
+      "app.app.get_config"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Reads the effective runtime config and compares it with neutralino.config.json. Read-only; secrets keys are redacted in the output. Runnable example at examples/native/config.py using the existing SDK.",
+    "seed": []
+  },
+  "native.app.lifecycle": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/lifecycle.py",
+      "app.app.get_process_id",
+      "app.app.restart_process",
+      "app.app.exit"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Shows pids, version and port; Restart and Exit run only after an explicit confirm (opt-in flag) so the smoke test cannot kill the app. Runnable example at examples/native/lifecycle.py using the existing SDK.",
+    "seed": []
+  },
+  "native.app.resources": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/resources.py",
+      "app.resources_api.get_files",
+      "app.resources_api.read_file",
+      "app.resources_api.get_stats",
+      "app.resources_api.extract_file"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Lists bundled resources, reads a head, shows size and extracts to a sandbox directory. Needs a bundled (resources.neu) run for non-empty output; documented fallback in dev mode. Runnable example at examples/native/resources.py using the existing SDK.",
+    "seed": []
+  },
+  "native.app.server-mount": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/server_mount.py",
+      "app.server.mount",
+      "app.server.unmount",
+      "app.server.get_mounts"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Mounts a sandbox folder at a virtual path, shows it in an iframe/img and unmounts. Path must stay inside the sandbox directory (traversal check). Runnable example at examples/native/server_mount.py using the existing SDK.",
+    "seed": []
+  },
+  "native.app.storage": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/storage.py",
+      "app.storage.set_data",
+      "app.storage.get_data",
+      "app.storage.get_keys",
+      "app.storage.remove_data"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Key-value editor over Neutralino storage (plus a JSON file written by Python). Keys validated; test uses an isolated app data directory. Runnable example at examples/native/storage.py using the existing SDK.",
+    "seed": []
+  },
+  "native.clipboard.image": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/image.py",
+      "app.clipboard.write_image",
+      "app.clipboard.read_image"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Writes a Python-generated gradient and reads an image back as PNG data URI. Desktop effect: touches the real clipboard, so the example is opt-in and the test is gated on clipboard availability. Runnable example at examples/native/image.py using the existing SDK.",
+    "seed": []
+  },
+  "native.clipboard.text": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/text.py",
+      "app.clipboard.write_text",
+      "app.clipboard.write_html",
+      "app.clipboard.read_text",
+      "app.clipboard.read_html",
+      "app.clipboard.get_format",
+      "app.clipboard.clear"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Round-trips text and HTML and shows get_format; clear is a destructive-looking opt-in step. Runnable example at examples/native/text.py using the existing SDK.",
+    "seed": []
+  },
+  "native.computer.displays": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/displays.py",
+      "app.computer.get_displays",
+      "app.window.center"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Cards for each display (resolution, dpi, refresh) and a Center button; read-only except window centring. Runnable example at examples/native/displays.py using the existing SDK.",
+    "seed": []
+  },
+  "native.computer.mouse": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/mouse.py",
+      "app.computer.get_mouse_position"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Polls the screen pointer position while a switch is on. set_mouse_position/set_mouse_grabbing are deliberately not used in the example. Runnable example at examples/native/mouse.py using the existing SDK.",
+    "seed": []
+  },
+  "native.computer.system-info": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/system_info.py",
+      "app.computer.get_os_info",
+      "app.computer.get_cpu_info",
+      "app.computer.get_memory_info",
+      "app.computer.get_kernel_info",
+      "app.computer.get_arch",
+      "app.computer.get_disks"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "System information tables plus a live CPU/memory stream using RingProgress and AreaChart; machine id and hostname are excluded from logs. Runnable example at examples/native/system_info.py using the existing SDK.",
+    "seed": []
+  },
+  "native.dialogs.folder": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/folder.py",
+      "app.os.show_folder_dialog",
+      "app.filesystem.read_directory"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Pick a folder with the native dialog and list it in a Table. Real dialog needs a display; the test uses a stub-free headless skip with documented reason. Runnable example at examples/native/folder.py using the existing SDK.",
+    "seed": []
+  },
+  "native.dialogs.message-box": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/message_box.py",
+      "app.os.show_message_box"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "All choice sets and icons plus a delete-confirm flow. Modal native dialog; opt-in in tests. Runnable example at examples/native/message_box.py using the existing SDK.",
+    "seed": []
+  },
+  "native.dialogs.open-file": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/open_file.py",
+      "app.os.show_open_dialog"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Single/multiple selection with filters and default path; shows what to do with returned paths (read via filesystem). Runnable example at examples/native/open_file.py using the existing SDK.",
+    "seed": []
+  },
+  "native.dialogs.save-file": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/save_file.py",
+      "app.os.show_save_dialog",
+      "app.filesystem.write_file"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Save dialog then Python writes a CSV/JSON export from app data. Writes only to the chosen path. Runnable example at examples/native/save_file.py using the existing SDK.",
+    "seed": []
+  },
+  "native.filesystem.binary": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/binary.py",
+      "app.filesystem.write_binary_file",
+      "app.filesystem.read_binary_file",
+      "app.filesystem.append_binary_file"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Writes a stdlib-generated PNG/BMP and bytes 0..255 in a sandbox, reads them back and displays them. Byte fidelity asserted. Runnable example at examples/native/binary.py using the existing SDK.",
+    "seed": []
+  },
+  "native.filesystem.directory": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/directory.py",
+      "app.filesystem.read_directory",
+      "app.filesystem.create_directory",
+      "app.filesystem.get_stats",
+      "app.filesystem.copy",
+      "app.filesystem.move",
+      "app.filesystem.remove"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Lazy Tree over a sandbox with one-level loads, recursive size, create/copy/move/remove. All paths confined to the sandbox. Runnable example at examples/native/directory.py using the existing SDK.",
+    "seed": []
+  },
+  "native.filesystem.read-write": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/read_write.py",
+      "app.filesystem.read_file",
+      "app.filesystem.write_file",
+      "app.filesystem.append_file",
+      "app.filesystem.move",
+      "app.filesystem.remove"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Text editor over a sandbox: open, save, append, create (no overwrite), rename, delete, encoding and chunked read with progress and cancel. Runnable example at examples/native/read_write.py using the existing SDK.",
+    "seed": []
+  },
+  "native.filesystem.stats-permissions": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/stats_permissions.py",
+      "app.filesystem.get_stats",
+      "app.filesystem.get_permissions",
+      "app.filesystem.set_permissions",
+      "app.filesystem.access"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Field-by-field stats and permission changes on sandbox files (run.sh mode 0755). POSIX-only permission changes documented. Runnable example at examples/native/stats_permissions.py using the existing SDK.",
+    "seed": []
+  },
+  "native.filesystem.trash": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/trash.py",
+      "app.os.trash_item",
+      "app.filesystem.remove"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Trash (recoverable) versus delete forever, both behind confirm. Sandbox only; trash needs a desktop trash on Linux (documented). Runnable example at examples/native/trash.py using the existing SDK.",
+    "seed": []
+  },
+  "native.filesystem.watcher": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/watcher.py",
+      "app.filesystem.create_watcher",
+      "app.filesystem.remove_watcher",
+      "app.filesystem.get_watchers",
+      "event:watchFile"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Starts independent watchers, performs create/append/rename/delete and logs events with source. Watchers removed on shutdown. Runnable example at examples/native/watcher.py using the existing SDK.",
+    "seed": []
+  },
+  "native.os.env": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/env.py",
+      "app.os.get_envs",
+      "app.os.get_env",
+      "app.os.set_env"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Filterable environment list and single lookup; sensitive-looking names (KEY, TOKEN, SECRET, PASSWORD) are masked. set_env only affects the runtime process. Runnable example at examples/native/env.py using the existing SDK.",
+    "seed": []
+  },
+  "native.os.exec-command": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/exec_command.py",
+      "app.os.exec_command"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Runs fixed allow-listed commands and shows stdout, stderr, exit code, duration and the timeout path. Allow-list is explicit; no free-form command input. Runnable example at examples/native/exec_command.py using the existing SDK.",
+    "seed": []
+  },
+  "native.os.locale": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/locale.py",
+      "app.os.get_locale_info"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Runtime locale versus Python locale/timezone info. Runnable example at examples/native/locale.py using the existing SDK.",
+    "seed": []
+  },
+  "native.os.notification": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/notification.py",
+      "app.os.show_notification"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Native notification with icon types, also fired from a background task. Runnable example at examples/native/notification.py using the existing SDK.",
+    "seed": []
+  },
+  "native.os.open-external": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/open_external.py",
+      "app.os.open"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Hands a URL or path to the OS. Example validates schemes (http/https/file paths in sandbox) before calling; opt-in for real launches. Runnable example at examples/native/open_external.py using the existing SDK.",
+    "seed": []
+  },
+  "native.os.paths": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/paths.py",
+      "app.os.get_path"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Table of every name get_path accepts, with guidance on where an app should keep its own files. Runnable example at examples/native/paths.py using the existing SDK.",
+    "seed": []
+  },
+  "native.os.sound": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/sound.py"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Neutralino has no audio API. Example generates a WAV in Python and plays it via an HTML audio element (ui.Html / CustomComponent), plus a Web Audio beep; documents this as the supported alternative rather than a native call. Runnable example at examples/native/sound.py using the existing SDK.",
+    "seed": []
+  },
+  "native.os.spawn-process": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/spawn_process.py",
+      "app.os.spawn_process",
+      "app.os.update_spawned_process",
+      "app.os.get_spawned_processes",
+      "event:spawnedProcess"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Starts an allow-listed ticker script, streams output through spawnedProcess events, sends stdin and kills it. Runnable example at examples/native/spawn_process.py using the existing SDK.",
+    "seed": []
+  },
+  "native.os.tray": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/tray.py",
+      "app.os.set_tray",
+      "event:trayMenuItemClicked"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Tray icon with menu from Python data; clicks handled via trayMenuItemClicked. Linux needs a tray host (documented). Runnable example at examples/native/tray.py using the existing SDK.",
+    "seed": []
+  },
+  "native.window.always-on-top": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/always_on_top.py",
+      "app.window.set_always_on_top"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Pin and unpin the window; example restores state on exit. Runnable example at examples/native/always_on_top.py using the existing SDK.",
+    "seed": []
+  },
+  "native.window.borderless": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/borderless.py",
+      "app.window.set_borderless",
+      "app.window.begin_drag"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Removes the native frame with a safety auto-revert and drags via a custom Mantine title bar. Runnable example at examples/native/borderless.py using the existing SDK.",
+    "seed": []
+  },
+  "native.window.controls": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/controls.py",
+      "app.window.get_title",
+      "app.window.set_title",
+      "app.window.get_size",
+      "app.window.set_size",
+      "app.window.get_position",
+      "app.window.move",
+      "app.window.center"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Reads and edits title, size (with limits) and position, centres and restores the original. Runnable example at examples/native/controls.py using the existing SDK.",
+    "seed": []
+  },
+  "native.window.events": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/events.py",
+      "event:windowFocus",
+      "event:windowBlur",
+      "event:windowClose",
+      "event:windowMaximize",
+      "event:windowMinimize",
+      "event:windowRestore",
+      "event:windowHide",
+      "event:windowShow",
+      "event:windowFullScreenEnter",
+      "event:windowFullScreenExit"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Live log of runtime window events seen from Python; example subscribes through app.events.on and shows the page-side equivalent. Runnable example at examples/native/events.py using the existing SDK.",
+    "seed": []
+  },
+  "native.window.icon-badge": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/icon_badge.py",
+      "app.window.set_icon",
+      "app.window.set_badge"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Sets a Python-generated PNG as window icon and a badge count; platform support for badges is documented. Runnable example at examples/native/icon_badge.py using the existing SDK.",
+    "seed": []
+  },
+  "native.window.main-menu": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/main_menu.py",
+      "app.window.set_main_menu",
+      "event:mainMenuItemClicked"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Native File/Edit/View menu built from Python data, clicks via mainMenuItemClicked. Runnable example at examples/native/main_menu.py using the existing SDK.",
+    "seed": []
+  },
+  "native.window.multi-window": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/multi_window.py",
+      "app.windows.create",
+      "app.window.create"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Opens extra windows on routes, lists, focuses, renames and closes them from Python and relays messages child to main. Uses ManagedWindow/WindowManager and ui Application.window. Runnable example at examples/native/multi_window.py using the existing SDK.",
+    "seed": []
+  },
+  "native.window.print-snapshot": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/print_snapshot.py",
+      "app.window.print",
+      "app.window.snapshot"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Opens the webview print dialog and saves a PNG snapshot in a sandbox, then shows it. Print dialog is interactive and opt-in. Runnable example at examples/native/print_snapshot.py using the existing SDK.",
+    "seed": []
+  },
+  "native.window.states": {
+    "classification": "native-example",
+    "targets": [
+      "examples/native/states.py",
+      "app.window.maximize",
+      "app.window.unmaximize",
+      "app.window.minimize",
+      "app.window.unminimize",
+      "app.window.set_full_screen",
+      "app.window.exit_full_screen",
+      "app.window.hide",
+      "app.window.show",
+      "app.window.focus",
+      "app.window.is_maximized",
+      "app.window.is_minimized",
+      "app.window.is_full_screen",
+      "app.window.is_visible"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "State changes with live is_* readouts; hide/minimise have a timed auto-restore to avoid losing the window. Runnable example at examples/native/states.py using the existing SDK.",
+    "seed": []
+  },
+  "patterns.communication.errors-timeouts": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/errors_timeouts.py",
+      "Application.on_error",
+      "neutralino.RpcError"
+    ],
+    "implementation_phase": "P05",
+    "adapter": "none",
+    "freeze_notes": "Central mapping of RpcError codes (ApiError, TIMEOUT, DISCONNECTED) to UI messages, retries and Python error contract. Must prove typed errors and timeouts surface sanitised in ui and client. Example: examples/patterns/errors_timeouts.py.",
+    "seed": []
+  },
+  "patterns.communication.long-tasks": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/long_tasks.py",
+      "app.expose",
+      "RpcContext.progress",
+      "ui.Progress",
+      "Window.notify"
+    ],
+    "implementation_phase": "P05",
+    "adapter": "none",
+    "freeze_notes": "Long call with ctx.progress and cooperative cancel via ctx.cancelled. Must prove progress events, cancel before completion and no leaked task after cancel. Example: examples/patterns/long_tasks.py.",
+    "seed": []
+  },
+  "patterns.communication.multi-window-sync": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/multi_window_sync.py",
+      "Application.window",
+      "ui.State"
+    ],
+    "implementation_phase": "P05",
+    "adapter": "none",
+    "freeze_notes": "Python owns shared state and pushes it to every window; a second window opens/closes from Python. Must prove two real windows converge and closing one disposes subscriptions. Example: examples/patterns/multi_window_sync.py.",
+    "seed": []
+  },
+  "patterns.communication.optimistic-updates": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/optimistic_updates.py",
+      "ui.State",
+      "ui.Switch"
+    ],
+    "implementation_phase": "P05",
+    "adapter": "none",
+    "freeze_notes": "Update first, call Python second, roll back on failure. Must prove rollback on injected failure and that the server row replaces the optimistic one (revision handling). Example: examples/patterns/optimistic_updates.py.",
+    "seed": []
+  },
+  "patterns.communication.persistence": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/persistence.py",
+      "ui.State.persist",
+      "app.storage.set_data"
+    ],
+    "implementation_phase": "P05",
+    "adapter": "none",
+    "freeze_notes": "One settings object persisted to atomic JSON file and Neutralino storage, restored on load. Must prove restart round-trip using an isolated profile; browser localStorage is shown as non-authoritative. Example: examples/patterns/persistence.py.",
+    "seed": []
+  },
+  "patterns.communication.python-calls-page": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/python_calls_page.py",
+      "ui.CustomComponent.request",
+      "ui.CustomComponent.send"
+    ],
+    "implementation_phase": "P05",
+    "adapter": "none",
+    "freeze_notes": "Page registers named functions that Python awaits (confirm dialog, read state). Must prove call/response, timeout when page absent and cancellation. Example: examples/patterns/python_calls_page.py.",
+    "seed": []
+  },
+  "patterns.communication.python-push": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/python_push.py",
+      "Window.notify",
+      "app.events.broadcast",
+      "ui.State"
+    ],
+    "implementation_phase": "P05",
+    "adapter": "none",
+    "freeze_notes": "Python pushes from a background task by tree updates and native broadcast events without a page request. Must prove both channels deliver in order and stop on dispose. Example: examples/patterns/python_push.py.",
+    "seed": []
+  },
+  "patterns.communication.streaming": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/streaming.py",
+      "app.expose",
+      "RpcContext.progress",
+      "ui.Text"
+    ],
+    "implementation_phase": "P05",
+    "adapter": "none",
+    "freeze_notes": "Generator/async generator streaming over one call with backpressure and cancel. Must prove first item arrives before completion, cancel stops the generator and memory stays bounded. Example: examples/patterns/streaming.py.",
+    "seed": []
+  },
+  "patterns.config.feature-flags": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/feature_flags.py",
+      "ui.State",
+      "Component.visible"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Flags with percentage rollout resolved in Python (stable sha256 bucket) gate components via visible/enabled. Must prove deterministic rollout per user and live flag change. Example: examples/patterns/feature_flags.py.",
+    "seed": []
+  },
+  "patterns.config.live-config-reload": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/live_config_reload.py",
+      "ui.State",
+      "app.filesystem.create_watcher"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "A JSON config file is validated and pushed to the UI; a broken file keeps the last good config. Must prove reload on file change and error display without crash. Example: examples/patterns/live_config_reload.py.",
+    "seed": []
+  },
+  "patterns.config.navigation-from-backend": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/navigation_from_backend.py",
+      "ui.NavLink",
+      "ui.Menu",
+      "ui.Icon",
+      "Window.navigate"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Navigation/menu/toolbar are Python data rendered through components with a named Icon registry. Must prove unknown icons fall back and hidden/disabled/badge items update live. Example: examples/patterns/navigation_from_backend.py.",
+    "seed": [
+      "Sidebar",
+      "NavLink",
+      "Menu",
+      "Icon"
+    ]
+  },
+  "patterns.config.roles-permissions": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/roles_permissions.py",
+      "Component.visible",
+      "Component.enabled",
+      "neutralino.RpcError"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Python-authoritative permissions: UI hides/enables controls and every write handler re-checks (FORBIDDEN). Must prove a bypassed UI cannot perform a forbidden write. Example: examples/patterns/roles_permissions.py.",
+    "seed": []
+  },
+  "patterns.config.texts-i18n": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/texts_i18n.py",
+      "ui.State",
+      "ui.Text"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Per-locale dictionaries live in Python; components bind to translated State and switch live. Must prove locale switch re-renders without page reload and missing keys fall back. Example: examples/patterns/texts_i18n.py.",
+    "seed": []
+  },
+  "patterns.config.theme-from-backend": {
+    "classification": "theme",
+    "targets": [
+      "examples/patterns/theme_from_backend.py",
+      "ui.theme",
+      "Application.set_theme",
+      "Window.set_theme"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Theme tokens are Python data applied globally or to one window, including a palette generated from one colour. Must prove live theme change and invalid token rejection (scoped nested provider optional). Example: examples/patterns/theme_from_backend.py.",
+    "seed": []
+  },
+  "patterns.desktop.error-reporting": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/error_reporting.py",
+      "Application.on_error",
+      "app.filesystem.write_file"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Page and Python errors recorded in one list; Send report writes a local JSON bundle with environment info and redaction. Must prove both sources captured and no network use. Example: examples/patterns/error_reporting.py.",
+    "seed": []
+  },
+  "patterns.desktop.file-drop": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/file_drop.py",
+      "ui.Dropzone",
+      "event:filesDropped"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Drop files from the OS: use native filesDropped event paths (no byte streaming) and Dropzone for in-page drops with size/extension checks. Must prove path validation and large-file safety. Example: examples/patterns/file_drop.py.",
+    "seed": [
+      "Dropzone"
+    ]
+  },
+  "patterns.desktop.http-from-python": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/http_from_python.py",
+      "app.net.request",
+      "ui.Form"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Page asks Python to call an HTTP API (no CORS) with a secret added in Python. Must prove timeout, error shape, and the secret never reaching the page (local test server only). Example: examples/patterns/http_from_python.py.",
+    "seed": []
+  },
+  "patterns.desktop.keyboard-shortcuts": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/keyboard_shortcuts.py",
+      "ui.Hotkeys",
+      "ui.CommandPalette",
+      "ui.Kbd"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Python owns actions and key bindings with conflict rules; Hotkeys emits events and CommandPalette lists actions. Must prove rebind, conflict rejection and mod key mapping. Example: examples/patterns/keyboard_shortcuts.py.",
+    "seed": [
+      "CommandPalette"
+    ]
+  },
+  "patterns.desktop.logging": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/logging.py",
+      "app.expose",
+      "ui.ScrollArea",
+      "ui.Code"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Python logging handler streams records to the page with bounded queue plus rotating file. Must prove live delivery, bounded memory under burst and redaction. Example: examples/patterns/logging.py.",
+    "seed": []
+  },
+  "patterns.desktop.onboarding": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/onboarding.py",
+      "ui.Stepper",
+      "ui.State.persist"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "First-run onboarding steps and answers from Python, persisted across restarts. Must prove resume at step and skip after completion. Example: examples/patterns/onboarding.py.",
+    "seed": []
+  },
+  "patterns.desktop.scheduled-jobs": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/scheduled_jobs.py",
+      "ui.Table",
+      "ui.Switch",
+      "asyncio"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Recurring jobs on one asyncio scheduler with next-time computed before run and per-job outcome. Must prove no drift, disable/enable and clean cancellation on shutdown. Example: examples/patterns/scheduled_jobs.py.",
+    "seed": []
+  },
+  "patterns.desktop.settings-page": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/settings_page.py",
+      "ui.SettingsPanel",
+      "ui.Form",
+      "ui.State.persist"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Settings schema and values in Python rendered generically, validated, saved atomically and applied live. Must prove validation errors, reset and persistence. Example: examples/patterns/settings_page.py.",
+    "seed": [
+      "SettingsPanel",
+      "Form"
+    ]
+  },
+  "patterns.desktop.sqlite": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/sqlite.py",
+      "ui.DataTable",
+      "ui.Form"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "CRUD page over a stdlib sqlite3 file opened only by Python with server paging. Must prove CRUD and bounded pages over 100k rows without loading all rows. Example: examples/patterns/sqlite.py.",
+    "seed": [
+      "DataTable"
+    ]
+  },
+  "patterns.desktop.updater": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/updater.py",
+      "app.updater.check_for_updates",
+      "app.updater.install",
+      "ui.Progress"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Update flow UI over the real updater API against a local test manifest (no GitHub updater, no network). Must prove check, download progress, hash failure rejection; install only in an isolated copy. Example: examples/patterns/updater.py.",
+    "seed": []
+  },
+  "patterns.server-driven.content-blocks": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/content_blocks.py",
+      "ui.Markdown",
+      "ui.Html",
+      "ui.Alert",
+      "ui.Code"
+    ],
+    "implementation_phase": "P04",
+    "adapter": "none",
+    "freeze_notes": "Document from typed blocks mapped by Python to components; untrusted markdown/HTML sanitised. Must prove sanitisation and unknown block fallback. Example: examples/patterns/content_blocks.py.",
+    "seed": [
+      "Markdown",
+      "Html"
+    ]
+  },
+  "patterns.server-driven.dynamic-dashboard": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/dynamic_dashboard.py",
+      "ui.DashboardGrid",
+      "ui.StatsCard",
+      "ui.LineChart",
+      "ui.Table"
+    ],
+    "implementation_phase": "P04",
+    "adapter": "none",
+    "freeze_notes": "Layout and widgets from a validated Python schema with span and unknown-type placeholder. Must prove schema validation and live widget updates. Example: examples/patterns/dynamic_dashboard.py.",
+    "seed": [
+      "DashboardGrid"
+    ]
+  },
+  "patterns.server-driven.dynamic-form": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/dynamic_form.py",
+      "ui.Form",
+      "ui.Field",
+      "ui.FieldList"
+    ],
+    "implementation_phase": "P04",
+    "adapter": "none",
+    "freeze_notes": "Form generated from a validated schema (types, required, min/max, pattern, options, visible_when); server validates. Must prove no dynamic Python execution, conditional visibility and submit snapshot. Example: examples/patterns/dynamic_form.py.",
+    "seed": [
+      "Form",
+      "Field",
+      "FieldList"
+    ]
+  },
+  "patterns.server-driven.dynamic-table": {
+    "classification": "integration-pattern",
+    "targets": [
+      "examples/patterns/dynamic_table.py",
+      "ui.DataTable",
+      "ui.Column",
+      "ui.RowAction"
+    ],
+    "implementation_phase": "P04",
+    "adapter": "none",
+    "freeze_notes": "Columns/actions from Python config with server paging, sorting and search and confirmed row actions. Must prove only the visible page is sent and action confirm templates. Example: examples/patterns/dynamic_table.py.",
+    "seed": [
+      "DataTable",
+      "Column",
+      "RowAction"
+    ]
+  },
+  "workspace.calendar": {
+    "classification": "reference-application",
+    "targets": [
+      "examples/workspace/calendar/"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Schedule (day/week/month/year), resources view, mini DatePicker and a Python recurring series. Must prove event create/move/resize/delete persist in a real store, timezone policy and DST handling.",
+    "seed": [
+      "Scheduler",
+      "Calendar",
+      "DatePicker"
+    ]
+  },
+  "workspace.customers": {
+    "classification": "reference-application",
+    "targets": [
+      "examples/workspace/customers/"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Sortable, selectable customer table with debounced search, filters and edit drawer. Must prove server paging/sorting/filtering, selection, row actions and form validation against a real store.",
+    "seed": [
+      "DataTable",
+      "SearchInput",
+      "Select",
+      "MultiSelect"
+    ]
+  },
+  "workspace.dashboard": {
+    "classification": "reference-application",
+    "targets": [
+      "examples/workspace/dashboard/"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Stat cards with period comparison, charts and recent activity driven by a range filter. Must prove query-driven updates, chart streaming and empty/error/loading states.",
+    "seed": [
+      "StatsCard",
+      "DashboardGrid",
+      "LineChart",
+      "DatePickerInput"
+    ]
+  },
+  "workspace.documents": {
+    "classification": "reference-application",
+    "targets": [
+      "examples/workspace/documents/"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Files (folders, grid/table, upload) and articles with editor tabs. Must prove safe file ingest (size/extension), delete confirm and editor save with sanitised content.",
+    "seed": [
+      "Dropzone",
+      "DataTable",
+      "RichTextEditor",
+      "MarkdownEditor"
+    ]
+  },
+  "workspace.inbox": {
+    "classification": "reference-application",
+    "targets": [
+      "examples/workspace/inbox/"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Mail-style list/thread with unread, filters, search and reply. Must prove read/unread state sync, filter counts and keyboard navigation.",
+    "seed": [
+      "Sidebar",
+      "List",
+      "Badge",
+      "Avatar"
+    ]
+  },
+  "workspace.orders": {
+    "classification": "reference-application",
+    "targets": [
+      "examples/workspace/orders/"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Orders table with status filter and a New order wizard (async customer search, product lines). Must prove wizard validation, async search cancellation and totals computed in Python.",
+    "seed": [
+      "DataTable",
+      "Stepper",
+      "Autocomplete",
+      "Pagination"
+    ]
+  },
+  "workspace.reports": {
+    "classification": "reference-application",
+    "targets": [
+      "examples/workspace/reports/"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Board of 12 chart types with shared filters. Must prove every pinned chart variant used renders from Python data and updates on filter changes without console errors.",
+    "seed": [
+      "LineChart",
+      "BarChart",
+      "AreaChart",
+      "PieChart",
+      "CompositeChart"
+    ]
+  },
+  "workspace.settings": {
+    "classification": "reference-application",
+    "targets": [
+      "examples/workspace/settings/"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Tabs for profile, security (password strength), preferences and theme, all validated and stored by Python. Must prove server validation errors, persistence and live theme application.",
+    "seed": [
+      "SettingsPanel",
+      "Form",
+      "Tabs"
+    ]
+  },
+  "workspace.system": {
+    "classification": "reference-application",
+    "targets": [
+      "examples/workspace/system/"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Live CPU/memory stream, runtime info, processes and logs from Python. Must prove stream start/cancel on mount/unmount and bounded history.",
+    "seed": [
+      "RingProgress",
+      "AreaChart",
+      "Table"
+    ]
+  },
+  "workspace.tasks": {
+    "classification": "reference-application",
+    "targets": [
+      "examples/workspace/tasks/"
+    ],
+    "implementation_phase": "P06",
+    "adapter": "none",
+    "freeze_notes": "Kanban board with drag between columns, filters and edit drawer. Must prove drag-drop with keyboard alternative, persistence of order/status and concurrent edit handling.",
+    "seed": [
+      "DragDropList",
+      "Drawer",
+      "Card",
+      "Form"
+    ]
+  }
+}

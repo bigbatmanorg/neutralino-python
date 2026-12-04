@@ -1,0 +1,19 @@
+✔ stream log: a finished stream is recorded ok, not left running or cancelled (1.879767ms)
+✔ stream log: a failing stream is recorded as error with its code (0.447091ms)
+✔ stream log: a consumer that stops early, or an abort, is recorded cancelled (0.379678ms)
+✔ mutation: loading stays true until the last overlapping run settles (0.292969ms)
+✔ mutation: each run rejects with its own error and an old failure does not mask a newer success (0.998618ms)
+✔ mutation: the newest run failing shows its error; the next run clears it (0.183536ms)
+✔ query: a refetch aborts the previous request and a stale response never overwrites newer data (0.339504ms)
+✔ query: a stale failure does not set the error, and dispose aborts and discards (0.2339ms)
+✔ call log: keeps at most maxEntries, newest last (0.819142ms)
+✔ call log: params, results and errors are truncated (0.599585ms)
+✔ call log: secret-looking keys are masked at any depth (0.288656ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.759185

@@ -1,0 +1,25 @@
+{
+  "name": "neutralino-python-react-example",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "prepare-bridge": "node scripts/prepare-bridge.mjs",
+    "predev": "npm run prepare-bridge",
+    "dev": "vite",
+    "prebuild": "npm run prepare-bridge",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "typecheck": "npm run prepare-bridge && tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}

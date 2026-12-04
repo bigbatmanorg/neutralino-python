@@ -1,0 +1,99 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- $TMP/s/456361273833/scratchpad/rerun2/venv/bin/python
+rootdir: $TMP/s/456361273833/scratchpad/rerun2/b/numpyupd
+collecting ... collected 2 items
+
+tests/test_numpyupd.py::test_install_update_restart_rollback Collecting numpy==2.2.6
+  Using cached numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (62 kB)
+Using cached numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (16.5 MB)
+Saved $TMP/s/456361273833/scratchpad/rerun2/b/wheelhouse/numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+Successfully downloaded numpy
+Xvfb pid=2363165 display=:2
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/releases/1.0.0/org.cleanroom.numpyupd-1.0.0-linux-x86_64.tar.gz (20206927 bytes)
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/releases/1.0.0/manifest.json (378 bytes)
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/releases/1.0.0/install.sh (8954 bytes)
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/releases/1.0.0/SHA256SUMS (272 bytes)
+release 1.0.0 (managed) for linux-x86_64; nothing was published (upload these files yourself, e.g. gh release create)
+ 
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/releases/2.0.0/org.cleanroom.numpyupd-2.0.0-linux-x86_64.tar.gz (20206936 bytes)
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/releases/2.0.0/manifest.json (378 bytes)
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/releases/2.0.0/install.sh (8954 bytes)
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/releases/2.0.0/SHA256SUMS (272 bytes)
+release 2.0.0 (managed) for linux-x86_64; nothing was published (upload these files yourself, e.g. gh release create)
+ 
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/releases/3.0.0/org.cleanroom.numpyupd-3.0.0-linux-x86_64.tar.gz (20206935 bytes)
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/releases/3.0.0/manifest.json (378 bytes)
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/releases/3.0.0/install.sh (8954 bytes)
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/releases/3.0.0/SHA256SUMS (272 bytes)
+release 3.0.0 (managed) for linux-x86_64; nothing was published (upload these files yourself, e.g. gh release create)
+ 
+org.cleanroom.numpyupd-install: downloading from http://127.0.0.1:46151/site
+org.cleanroom.numpyupd-install: managed release: installing its bundled wheels (no network)
+installed Numpy Updates 1.0.0
+  files:     $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/home/.local/share/org.cleanroom.numpyupd/versions/1.0.0
+  pointer:   $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/home/.local/share/org.cleanroom.numpyupd/current.json
+  launcher:  $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/home/.local/bin/org.cleanroom.numpyupd
+  menu:      $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/home/.local/share/applications/org.cleanroom.numpyupd.desktop
+  uninstall: python3 $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/home/.local/share/org.cleanroom.numpyupd/uninstall.py [--purge]
+  note: $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/home/.local/bin is not on PATH
+ 
+$ org.cleanroom.numpyupd --auto -> 0
+
+$ org.cleanroom.numpyupd --auto --restart -> 0
+
+$ org.cleanroom.numpyupd --auto -> 0
+
+$ org.cleanroom.numpyupd --auto -> 1
+Traceback (most recent call last):
+  File "$TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/home/.local/share/org.cleanroom.numpyupd/versions/3.0.0/boot.py", line 56, in <module>
+    main()
+  File "$TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/home/.local/share/org.cleanroom.numpyupd/versions/3.0.0/boot.py", line 52, in main
+    runpy.run_path(rel, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "app.py", line 118, in <module>
+    main()
+  File "app.py", line 109, in main
+    restart = asyncio.run(main_async(argv))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "app.py", line 67, in main_async
+    stat = matrix_stat()
+           ^^^^^^^^^^^^^
+  File "app.py", line 36, in matrix_stat
+    return round(float(np.linalg.det(m)), 6)  # det([[2,2,3],[4,6,6],[7,8,10]]) = -2.0
+                       ^^^^^^^^^^^^^^^^
+  File "$TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/home/.local/share/org.cleanroom.numpyupd/versions/3.0.0/venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py", line 2380, in det
+    _assert_stacked_square(a)
+  File "$TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_install_update_restart_ro0/home/.local/share/org.cleanroom.numpyupd/versions/3.0.0/venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py", line 202, in _assert_stacked_square
+    raise LinAlgError('Last 2 dimensions of the array must be square')
+numpy.linalg.LinAlgError: Last 2 dimensions of the array must be square
+
+$ org.cleanroom.numpyupd --auto -> 0
+
+PASSED
+tests/test_numpyupd.py::test_github_private_auth wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_github_private_auth0/releases/1.0.0/org.cleanroom.numpyupd-1.0.0-linux-x86_64.tar.gz (20206932 bytes)
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_github_private_auth0/releases/1.0.0/manifest.json (378 bytes)
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_github_private_auth0/releases/1.0.0/install.sh (8945 bytes)
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_github_private_auth0/releases/1.0.0/SHA256SUMS (272 bytes)
+release 1.0.0 (managed) for linux-x86_64; nothing was published (upload these files yourself, e.g. gh release create)
+ 
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_github_private_auth0/releases/2.0.0/org.cleanroom.numpyupd-2.0.0-linux-x86_64.tar.gz (20206930 bytes)
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_github_private_auth0/releases/2.0.0/manifest.json (378 bytes)
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_github_private_auth0/releases/2.0.0/install.sh (8945 bytes)
+wrote $TMP/s/456361273833/scratchpad/rerun2/tmp-numpyupd/test_github_private_auth0/releases/2.0.0/SHA256SUMS (272 bytes)
+release 2.0.0 (managed) for linux-x86_64; nothing was published (upload these files yourself, e.g. gh release create)
+ 
+auto: [('/repos/owner/app/releases/latest', None), ('/repos/owner/app', None), ('/repos/owner/app/releases/latest', 'Bearer gh-cli-token'), ('/repos/owner/app/releases/assets/2.0.0/manifest.json', 'Bearer gh-cli-token')]
+PASSED
+
+============================== 2 passed in 41.10s ==============================

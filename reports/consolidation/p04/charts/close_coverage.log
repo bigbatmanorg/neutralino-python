@@ -1,0 +1,144 @@
+GAP core.typography.table: ui.Column: not in public API; ui.RowAction: not in public API
+GAP extensions.carousel.carousel: ui.Carousel: not in public API; ui.CarouselSlide: not in public API
+GAP extensions.code-highlight.code-highlight: ui.CodeHighlight: not in public API; ui.CodeHighlightTabs: not in public API
+GAP extensions.code-highlight.diff: ui.DiffViewer: not in public API
+GAP extensions.code-highlight.json-viewer: ui.JsonViewer: not in public API
+GAP extensions.dates.calendar: ui.Calendar: not in public API
+GAP extensions.dates.date-input: ui.DateInput: not in public API
+GAP extensions.dates.date-picker: ui.DatePicker: not in public API
+GAP extensions.dates.date-picker-input: ui.DatePickerInput: not in public API
+GAP extensions.dates.date-time-picker: ui.DateTimePicker: not in public API
+GAP extensions.dates.inline-date-time-picker: ui.InlineDateTimePicker: not in public API
+GAP extensions.dates.masked-date-input: ui.MaskedDateInput: not in public API
+GAP extensions.dates.mini-calendar: ui.MiniCalendar: not in public API
+GAP extensions.dates.month-picker: ui.MonthPicker: not in public API
+GAP extensions.dates.month-picker-input: ui.MonthPickerInput: not in public API
+GAP extensions.dates.quarter-picker: ui.QuarterPicker: not in public API
+GAP extensions.dates.quarter-picker-input: ui.QuarterPickerInput: not in public API
+GAP extensions.dates.time-grid: ui.TimeGrid: not in public API
+GAP extensions.dates.time-input: ui.TimeInput: not in public API
+GAP extensions.dates.time-picker: ui.TimePicker: not in public API
+GAP extensions.dates.time-value: ui.TimeValue: not in public API
+GAP extensions.dates.week-picker: ui.WeekPicker: not in public API
+GAP extensions.dates.week-picker-input: ui.WeekPickerInput: not in public API
+GAP extensions.dates.year-picker: ui.YearPicker: not in public API
+GAP extensions.dates.year-picker-input: ui.YearPickerInput: not in public API
+GAP extensions.dropzone.dropzone: ui.Dropzone: not in public API; ui.DropzoneFullScreen: not in public API
+GAP extensions.emoji.emoji-picker: ui.EmojiPicker: not in public API
+GAP extensions.emoji.emoji-picker-input: ui.EmojiPickerInput: not in public API
+GAP extensions.emoji.emoji-picker-popover: ui.EmojiPickerPopover: not in public API
+GAP extensions.form.form-context: ui.Field: not in public API
+GAP extensions.form.list-fields: ui.FieldList: not in public API
+GAP extensions.form.nested-fields: ui.Field: not in public API
+GAP extensions.form.schema-validation: ui.Field: not in public API; ui.Form.from_schema: not in public API; ui.validators: not in public API
+GAP extensions.form.server-validation: ui.Field: not in public API; ui.validators: not in public API
+GAP extensions.form.uncontrolled: ui.Form.snapshot: not in public API
+GAP extensions.form.use-form: ui.Field: not in public API; ui.validators: not in public API
+GAP extensions.form.validation: ui.validators: not in public API
+GAP extensions.lightbox.lightbox: ui.Lightbox: not in public API
+GAP extensions.notifications.notifications: ui.Notifications: not in public API
+GAP extensions.nprogress.navigation-progress: ui.NavigationProgress: no test references it
+GAP extensions.schedule.agenda-view: ui.AgendaView: not in public API
+GAP extensions.schedule.day-view: ui.DayView: not in public API
+GAP extensions.schedule.mobile-month-view: ui.MobileMonthView: not in public API
+GAP extensions.schedule.month-view: ui.MonthView: not in public API
+GAP extensions.schedule.recurring-events: examples/patterns/recurring_events.py: missing; prop:Scheduler.events: no ui.Scheduler
+GAP extensions.schedule.resources-day-view: ui.ResourcesDayView: not in public API
+GAP extensions.schedule.resources-month-view: ui.ResourcesMonthView: not in public API
+GAP extensions.schedule.resources-schedule: ui.ResourcesSchedule: not in public API
+GAP extensions.schedule.resources-week-view: ui.ResourcesWeekView: not in public API
+GAP extensions.schedule.schedule: ui.Scheduler: not in public API
+GAP extensions.schedule.week-view: ui.WeekView: not in public API
+GAP extensions.schedule.year-view: ui.YearView: not in public API
+GAP extensions.spotlight.spotlight: ui.Spotlight: not in public API; ui.Spotlight.open: not in public API
+GAP extensions.tiptap.rich-text-editor: ui.RichTextEditor: not in public API
+GAP hooks.state.use-list-state: ui.DragDropList: not in public API
+GAP hooks.state.use-selection: event:DataTable.selection_change: not declared
+GAP hooks.ui-dom.use-focus-within: prop:ValueComponent.sync: not declared
+GAP patterns.server-driven.content-blocks: examples/patterns/content_blocks.py: missing; ui.Markdown: not in public API
+GAP patterns.server-driven.dynamic-dashboard: examples/patterns/dynamic_dashboard.py: missing; ui.DashboardGrid: not in public API; ui.StatsCard: not in public API
+GAP patterns.server-driven.dynamic-form: examples/patterns/dynamic_form.py: missing; ui.Field: not in public API; ui.FieldList: not in public API
+GAP patterns.server-driven.dynamic-table: examples/patterns/dynamic_table.py: missing; ui.Column: not in public API; ui.RowAction: not in public API
+GAP ui.application.app-cards.actions-grid: ui.blocks.DashboardGrid: not in public API
+GAP ui.application.app-cards.badge-card: ui.blocks.InfoCard: not in public API
+GAP ui.application.app-cards.card-with-stats: ui.blocks.InfoCard: not in public API
+GAP ui.application.app-cards.features-card: ui.blocks.InfoCard: not in public API
+GAP ui.application.app-cards.stats-ring-card: ui.blocks.StatsCard: not in public API
+GAP ui.application.app-cards.switches-card: ui.blocks.SettingsPanel: not in public API
+GAP ui.application.app-cards.task-card: ui.blocks.InfoCard: not in public API
+GAP ui.application.buttons.action-toggle: ui.blocks.ActionButton: not in public API
+GAP ui.application.buttons.button-copy: ui.blocks.ActionButton: not in public API
+GAP ui.application.buttons.button-menu: ui.blocks.SplitButton: not in public API
+GAP ui.application.buttons.button-progress: ui.blocks.ActionButton: not in public API
+GAP ui.application.buttons.social-buttons: ui.blocks.ActionButton: not in public API
+GAP ui.application.buttons.split-button: ui.blocks.SplitButton: not in public API
+GAP ui.application.carousels.cards-carousel: ui.blocks.CardCarousel: not in public API
+GAP ui.application.carousels.carousel-card: ui.blocks.CardCarousel: not in public API
+GAP ui.application.dnd.dnd-list: ui.blocks.SortableList: not in public API
+GAP ui.application.dnd.dnd-list-handle: ui.blocks.SortableList: not in public API
+GAP ui.application.dnd.dnd-table: ui.blocks.SortableList: not in public API
+GAP ui.application.dropzones.dropzone-button: ui.blocks.UploadPanel: not in public API
+GAP ui.application.footers.footer-centered: ui.blocks.Footer: not in public API
+GAP ui.application.footers.footer-links: ui.blocks.Footer: not in public API
+GAP ui.application.footers.footer-simple: ui.blocks.Footer: not in public API
+GAP ui.application.footers.footer-social: ui.blocks.Footer: not in public API
+GAP ui.application.grids.grid-asymmetrical: ui.blocks.DashboardGrid: not in public API
+GAP ui.application.grids.lead-grid: ui.blocks.DashboardGrid: not in public API
+GAP ui.application.grids.subgrid: ui.blocks.DashboardGrid: not in public API
+GAP ui.application.headers.double-header: ui.blocks.Header: not in public API
+GAP ui.application.headers.header-mega-menu: ui.blocks.Header: not in public API
+GAP ui.application.headers.header-menu: ui.blocks.Header: not in public API
+GAP ui.application.headers.header-search: ui.blocks.Header: not in public API
+GAP ui.application.headers.header-simple: ui.blocks.Header: not in public API
+GAP ui.application.headers.header-tabs: ui.blocks.Header: not in public API
+GAP ui.application.inputs.autocomplete-loading: ui.blocks.InputBlock: not in public API
+GAP ui.application.inputs.checkbox-card: ui.blocks.ChoiceCard: not in public API
+GAP ui.application.inputs.contained-inputs: ui.blocks.InputBlock: not in public API
+GAP ui.application.inputs.currency-input: ui.blocks.InputBlock: not in public API
+GAP ui.application.inputs.custom-switch: ui.blocks.SettingsPanel: not in public API
+GAP ui.application.inputs.floating-label-input: ui.blocks.InputBlock: not in public API
+GAP ui.application.inputs.forgot-password-input: ui.blocks.InputBlock: not in public API
+GAP ui.application.inputs.gradient-segmented-control: ui.blocks.ChoiceCard: not in public API
+GAP ui.application.inputs.image-checkboxes: ui.blocks.ChoiceCard: not in public API
+GAP ui.application.inputs.input-tooltip: ui.blocks.InputBlock: not in public API
+GAP ui.application.inputs.input-validation: ui.blocks.InputBlock: not in public API
+GAP ui.application.inputs.input-with-button: ui.blocks.InputBlock: not in public API
+GAP ui.application.inputs.language-picker: ui.blocks.LanguagePicker: not in public API
+GAP ui.application.inputs.password-strength: ui.blocks.InputBlock: not in public API
+GAP ui.application.navbars.double-navbar: ui.blocks.Sidebar: not in public API
+GAP ui.application.navbars.navbar-links-group: ui.blocks.Sidebar: not in public API
+GAP ui.application.navbars.navbar-minimal: ui.blocks.Sidebar: not in public API
+GAP ui.application.navbars.navbar-minimal-colored: ui.blocks.Sidebar: not in public API
+GAP ui.application.navbars.navbar-nested: ui.blocks.Sidebar: not in public API
+GAP ui.application.navbars.navbar-search: ui.blocks.Sidebar: not in public API
+GAP ui.application.navbars.navbar-segmented: ui.blocks.Sidebar: not in public API
+GAP ui.application.navbars.navbar-simple: ui.blocks.Sidebar: not in public API
+GAP ui.application.navbars.navbar-simple-colored: ui.blocks.Sidebar: not in public API
+GAP ui.application.sliders.slider-hover: ui.blocks.LabeledSlider: not in public API
+GAP ui.application.sliders.slider-icon: ui.blocks.LabeledSlider: not in public API
+GAP ui.application.sliders.slider-input: ui.blocks.LabeledSlider: not in public API
+GAP ui.application.sliders.slider-label: ui.blocks.LabeledSlider: not in public API
+GAP ui.application.sliders.slider-marks: ui.blocks.LabeledSlider: not in public API
+GAP ui.application.sliders.slider-white: ui.blocks.LabeledSlider: not in public API
+GAP ui.application.stats.progress-card: ui.blocks.StatsCard: not in public API
+GAP ui.application.stats.progress-card-colored: ui.blocks.StatsCard: not in public API
+GAP ui.application.stats.stats-card: ui.blocks.StatsCard: not in public API
+GAP ui.application.stats.stats-controls: ui.blocks.StatsCard: not in public API
+GAP ui.application.stats.stats-grid: ui.blocks.StatsGrid: not in public API
+GAP ui.application.stats.stats-grid-icons: ui.blocks.StatsGrid: not in public API
+GAP ui.application.stats.stats-group: ui.blocks.StatsGrid: not in public API
+GAP ui.application.stats.stats-ring: ui.blocks.StatsGrid: not in public API
+GAP ui.application.stats.stats-segments: ui.blocks.StatsGrid: not in public API
+GAP ui.application.tables.table-reviews: ui.blocks.TableBlock: not in public API
+GAP ui.application.tables.table-scroll-area: ui.blocks.TableBlock: not in public API
+GAP ui.application.tables.table-selection: ui.blocks.TableBlock: not in public API
+GAP ui.application.tables.table-sort: ui.blocks.TableBlock: not in public API
+GAP ui.application.users.user-button: ui.blocks.UserMenu: not in public API
+GAP ui.application.users.user-card-image: ui.blocks.UserCard: not in public API
+GAP ui.application.users.user-info-action: ui.blocks.UserCard: not in public API
+GAP ui.application.users.user-info-icons: ui.blocks.UserCard: not in public API
+GAP ui.application.users.user-menu: ui.blocks.UserMenu: not in public API
+GAP ui.application.users.users-roles-table: ui.blocks.UsersTable: not in public API
+GAP ui.application.users.users-stack: ui.blocks.UsersTable: not in public API
+GAP ui.application.users.users-table: ui.blocks.UsersTable: not in public API
+phases ['P04']: closable 24, gaps 143

@@ -1,0 +1,2309 @@
+{
+ "schema_version": 1,
+ "family": "schedule",
+ "components": [
+  {
+   "name": "Scheduler",
+   "base": "Component",
+   "description": "All-in-one schedule (day/week/month/year views, optional agenda) bound to Python events: navigation reports the visible range (`range_change`, bounded loading with `set_provider`), clicks, drag-move, resize and slot selection arrive as typed events that Python accepts or ignores.",
+   "renderer": {
+    "adapter": "schedule",
+    "component": "Schedule"
+   },
+   "props": [
+    {
+     "name": "timezone",
+     "kind": "string",
+     "doc": "IANA time zone (e.g. 'Europe/Prague') of datetime values; aware datetimes are converted to it and values from the page come back aware in it. Python-side only; fixed after construction."
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown day/week/month/year (any day in it); committed when the user navigates."
+    },
+    {
+     "name": "events",
+     "kind": "schedule_events",
+     "doc": "ScheduleEvent objects (or mappings); use `set_provider` to load only the visible range."
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "mode",
+     "kind": "enum",
+     "values": [
+      "default",
+      "static"
+     ],
+     "doc": "static: no interactions."
+    },
+    {
+     "name": "with_header",
+     "kind": "boolean"
+    },
+    {
+     "name": "recurrence_expansion_limit",
+     "kind": "integer",
+     "min": 1,
+     "max": 10000
+    },
+    {
+     "name": "view",
+     "kind": "enum",
+     "values": [
+      "day",
+      "week",
+      "month",
+      "year"
+     ]
+    },
+    {
+     "name": "layout",
+     "kind": "enum",
+     "values": [
+      "default",
+      "responsive"
+     ]
+    },
+    {
+     "name": "with_agenda",
+     "kind": "boolean"
+    },
+    {
+     "name": "event_time_format",
+     "kind": "string"
+    },
+    {
+     "name": "first_day_of_week",
+     "kind": "integer",
+     "min": 0,
+     "max": 6,
+     "doc": "0 = Sunday ... 6 = Saturday (default 1)."
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "with_events_drag_and_drop",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_event_resize",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_drag_slot_select",
+     "kind": "boolean"
+    },
+    {
+     "name": "prevent_event_overlap",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_interactive_background_events",
+     "kind": "boolean"
+    },
+    {
+     "name": "start_time",
+     "kind": "time",
+     "doc": "Day/week views: first shown time."
+    },
+    {
+     "name": "end_time",
+     "kind": "time"
+    },
+    {
+     "name": "interval_minutes",
+     "kind": "integer",
+     "min": 1,
+     "max": 1440
+    }
+   ],
+   "events": [
+    {
+     "name": "range_change",
+     "class": "ScheduleRangeEvent",
+     "always": true,
+     "doc": "The user navigated (date/view); commits them; the provider (if any) loaded the range."
+    },
+    {
+     "name": "event_click",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "event_drop",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "event_resize",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "slot_click",
+     "class": "ScheduleSlotEvent"
+    },
+    {
+     "name": "day_click",
+     "class": "ScheduleSlotEvent"
+    },
+    {
+     "name": "slot_select",
+     "class": "ScheduleSlotEvent"
+    }
+   ],
+   "sources": [
+    "extensions.schedule.schedule",
+    "extensions.schedule.recurring-events"
+   ],
+   "examples": [
+    {
+     "props": {
+      "date": "2026-03-23",
+      "view": "week",
+      "events": [
+       {
+        "id": 1,
+        "title": "Stand-up",
+        "start": "2026-03-23 09:00:00",
+        "end": "2026-03-23 09:30:00",
+        "color": "blue"
+       },
+       {
+        "id": 2,
+        "title": "Review",
+        "start": "2026-03-24 13:00:00",
+        "end": "2026-03-24 14:30:00",
+        "color": "grape"
+       }
+      ],
+      "first_day_of_week": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "DayView",
+   "base": "Component",
+   "description": "One day as a time grid with an all-day row; click/drag on slots, drag to move and resize events (typed events, Python decides).",
+   "renderer": {
+    "adapter": "schedule",
+    "component": "DayView"
+   },
+   "props": [
+    {
+     "name": "timezone",
+     "kind": "string",
+     "doc": "IANA time zone (e.g. 'Europe/Prague') of datetime values; aware datetimes are converted to it and values from the page come back aware in it. Python-side only; fixed after construction."
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown day/week/month/year (any day in it); committed when the user navigates."
+    },
+    {
+     "name": "events",
+     "kind": "schedule_events",
+     "doc": "ScheduleEvent objects (or mappings); use `set_provider` to load only the visible range."
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "mode",
+     "kind": "enum",
+     "values": [
+      "default",
+      "static"
+     ],
+     "doc": "static: no interactions."
+    },
+    {
+     "name": "with_header",
+     "kind": "boolean"
+    },
+    {
+     "name": "recurrence_expansion_limit",
+     "kind": "integer",
+     "min": 1,
+     "max": 10000
+    },
+    {
+     "name": "start_time",
+     "kind": "time"
+    },
+    {
+     "name": "end_time",
+     "kind": "time"
+    },
+    {
+     "name": "interval_minutes",
+     "kind": "integer",
+     "min": 1,
+     "max": 1440
+    },
+    {
+     "name": "slot_label_format",
+     "kind": "string"
+    },
+    {
+     "name": "highlight_business_hours",
+     "kind": "boolean"
+    },
+    {
+     "name": "business_hours",
+     "kind": "string_list",
+     "doc": "[start, end] times (HH:MM[:SS])."
+    },
+    {
+     "name": "with_current_time_indicator",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_current_time_bubble",
+     "kind": "boolean"
+    },
+    {
+     "name": "event_drag_interval",
+     "kind": "integer",
+     "min": 1,
+     "max": 1440
+    },
+    {
+     "name": "event_resize_interval",
+     "kind": "integer",
+     "min": 1,
+     "max": 1440
+    },
+    {
+     "name": "with_events_drag_and_drop",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_event_resize",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_drag_slot_select",
+     "kind": "boolean"
+    },
+    {
+     "name": "prevent_event_overlap",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_interactive_background_events",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_all_day_slot",
+     "kind": "boolean"
+    },
+    {
+     "name": "header_format",
+     "kind": "string"
+    },
+    {
+     "name": "with_agenda",
+     "kind": "boolean"
+    },
+    {
+     "name": "event_time_format",
+     "kind": "string"
+    },
+    {
+     "name": "start_scroll_time",
+     "kind": "time"
+    }
+   ],
+   "events": [
+    {
+     "name": "range_change",
+     "class": "ScheduleRangeEvent",
+     "always": true,
+     "doc": "The user navigated (date/view); commits them; the provider (if any) loaded the range."
+    },
+    {
+     "name": "event_click",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "event_drop",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "event_resize",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "slot_click",
+     "class": "ScheduleSlotEvent"
+    },
+    {
+     "name": "day_click",
+     "class": "ScheduleSlotEvent"
+    },
+    {
+     "name": "slot_select",
+     "class": "ScheduleSlotEvent"
+    }
+   ],
+   "sources": [
+    "extensions.schedule.day-view"
+   ],
+   "examples": [
+    {
+     "props": {
+      "date": "2026-03-23",
+      "events": [
+       {
+        "id": 1,
+        "title": "Stand-up",
+        "start": "2026-03-23 09:00:00",
+        "end": "2026-03-23 09:30:00",
+        "color": "blue"
+       },
+       {
+        "id": 2,
+        "title": "Review",
+        "start": "2026-03-24 13:00:00",
+        "end": "2026-03-24 14:30:00",
+        "color": "grape"
+       }
+      ],
+      "start_time": "08:00",
+      "end_time": "18:00"
+     }
+    }
+   ]
+  },
+  {
+   "name": "WeekView",
+   "base": "Component",
+   "description": "Seven-day time grid with all-day row and optional week number.",
+   "renderer": {
+    "adapter": "schedule",
+    "component": "WeekView"
+   },
+   "props": [
+    {
+     "name": "timezone",
+     "kind": "string",
+     "doc": "IANA time zone (e.g. 'Europe/Prague') of datetime values; aware datetimes are converted to it and values from the page come back aware in it. Python-side only; fixed after construction."
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown day/week/month/year (any day in it); committed when the user navigates."
+    },
+    {
+     "name": "events",
+     "kind": "schedule_events",
+     "doc": "ScheduleEvent objects (or mappings); use `set_provider` to load only the visible range."
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "mode",
+     "kind": "enum",
+     "values": [
+      "default",
+      "static"
+     ],
+     "doc": "static: no interactions."
+    },
+    {
+     "name": "with_header",
+     "kind": "boolean"
+    },
+    {
+     "name": "recurrence_expansion_limit",
+     "kind": "integer",
+     "min": 1,
+     "max": 10000
+    },
+    {
+     "name": "start_time",
+     "kind": "time"
+    },
+    {
+     "name": "end_time",
+     "kind": "time"
+    },
+    {
+     "name": "interval_minutes",
+     "kind": "integer",
+     "min": 1,
+     "max": 1440
+    },
+    {
+     "name": "slot_label_format",
+     "kind": "string"
+    },
+    {
+     "name": "highlight_business_hours",
+     "kind": "boolean"
+    },
+    {
+     "name": "business_hours",
+     "kind": "string_list",
+     "doc": "[start, end] times (HH:MM[:SS])."
+    },
+    {
+     "name": "with_current_time_indicator",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_current_time_bubble",
+     "kind": "boolean"
+    },
+    {
+     "name": "event_drag_interval",
+     "kind": "integer",
+     "min": 1,
+     "max": 1440
+    },
+    {
+     "name": "event_resize_interval",
+     "kind": "integer",
+     "min": 1,
+     "max": 1440
+    },
+    {
+     "name": "with_events_drag_and_drop",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_event_resize",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_drag_slot_select",
+     "kind": "boolean"
+    },
+    {
+     "name": "prevent_event_overlap",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_interactive_background_events",
+     "kind": "boolean"
+    },
+    {
+     "name": "first_day_of_week",
+     "kind": "integer",
+     "min": 0,
+     "max": 6,
+     "doc": "0 = Sunday ... 6 = Saturday (default 1)."
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "with_weekend_days",
+     "kind": "boolean"
+    },
+    {
+     "name": "highlight_today",
+     "kind": "boolean"
+    },
+    {
+     "name": "weekday_format",
+     "kind": "string"
+    },
+    {
+     "name": "with_all_day_slots",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_week_number",
+     "kind": "boolean"
+    },
+    {
+     "name": "week_label_format",
+     "kind": "string"
+    },
+    {
+     "name": "with_agenda",
+     "kind": "boolean"
+    },
+    {
+     "name": "event_time_format",
+     "kind": "string"
+    },
+    {
+     "name": "start_scroll_time",
+     "kind": "time"
+    }
+   ],
+   "events": [
+    {
+     "name": "range_change",
+     "class": "ScheduleRangeEvent",
+     "always": true,
+     "doc": "The user navigated (date/view); commits them; the provider (if any) loaded the range."
+    },
+    {
+     "name": "event_click",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "event_drop",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "event_resize",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "slot_click",
+     "class": "ScheduleSlotEvent"
+    },
+    {
+     "name": "day_click",
+     "class": "ScheduleSlotEvent"
+    },
+    {
+     "name": "slot_select",
+     "class": "ScheduleSlotEvent"
+    }
+   ],
+   "sources": [
+    "extensions.schedule.week-view"
+   ],
+   "examples": [
+    {
+     "props": {
+      "date": "2026-03-23",
+      "events": [
+       {
+        "id": 1,
+        "title": "Stand-up",
+        "start": "2026-03-23 09:00:00",
+        "end": "2026-03-23 09:30:00",
+        "color": "blue"
+       },
+       {
+        "id": 2,
+        "title": "Review",
+        "start": "2026-03-24 13:00:00",
+        "end": "2026-03-24 14:30:00",
+        "color": "grape"
+       }
+      ],
+      "first_day_of_week": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "MonthView",
+   "base": "Component",
+   "description": "Month grid with '+N more', drag to move events between days and drag/click days to create.",
+   "renderer": {
+    "adapter": "schedule",
+    "component": "MonthView"
+   },
+   "props": [
+    {
+     "name": "timezone",
+     "kind": "string",
+     "doc": "IANA time zone (e.g. 'Europe/Prague') of datetime values; aware datetimes are converted to it and values from the page come back aware in it. Python-side only; fixed after construction."
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown day/week/month/year (any day in it); committed when the user navigates."
+    },
+    {
+     "name": "events",
+     "kind": "schedule_events",
+     "doc": "ScheduleEvent objects (or mappings); use `set_provider` to load only the visible range."
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "mode",
+     "kind": "enum",
+     "values": [
+      "default",
+      "static"
+     ],
+     "doc": "static: no interactions."
+    },
+    {
+     "name": "with_header",
+     "kind": "boolean"
+    },
+    {
+     "name": "recurrence_expansion_limit",
+     "kind": "integer",
+     "min": 1,
+     "max": 10000
+    },
+    {
+     "name": "with_events_drag_and_drop",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_drag_slot_select",
+     "kind": "boolean"
+    },
+    {
+     "name": "prevent_event_overlap",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_interactive_background_events",
+     "kind": "boolean"
+    },
+    {
+     "name": "first_day_of_week",
+     "kind": "integer",
+     "min": 0,
+     "max": 6,
+     "doc": "0 = Sunday ... 6 = Saturday (default 1)."
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "with_weekend_days",
+     "kind": "boolean"
+    },
+    {
+     "name": "highlight_today",
+     "kind": "boolean"
+    },
+    {
+     "name": "weekday_format",
+     "kind": "string"
+    },
+    {
+     "name": "with_week_numbers",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_week_days",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_outside_days",
+     "kind": "boolean"
+    },
+    {
+     "name": "max_events_per_day",
+     "kind": "integer",
+     "min": 1,
+     "max": 10
+    },
+    {
+     "name": "with_agenda",
+     "kind": "boolean"
+    },
+    {
+     "name": "event_time_format",
+     "kind": "string"
+    }
+   ],
+   "events": [
+    {
+     "name": "range_change",
+     "class": "ScheduleRangeEvent",
+     "always": true,
+     "doc": "The user navigated (date/view); commits them; the provider (if any) loaded the range."
+    },
+    {
+     "name": "event_click",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "event_drop",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "day_click",
+     "class": "ScheduleSlotEvent"
+    },
+    {
+     "name": "slot_select",
+     "class": "ScheduleSlotEvent"
+    }
+   ],
+   "sources": [
+    "extensions.schedule.month-view"
+   ],
+   "examples": [
+    {
+     "props": {
+      "date": "2026-03-01",
+      "events": [
+       {
+        "id": 1,
+        "title": "Stand-up",
+        "start": "2026-03-23 09:00:00",
+        "end": "2026-03-23 09:30:00",
+        "color": "blue"
+       },
+       {
+        "id": 2,
+        "title": "Review",
+        "start": "2026-03-24 13:00:00",
+        "end": "2026-03-24 14:30:00",
+        "color": "grape"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "YearView",
+   "base": "Component",
+   "description": "Twelve-month overview marking days with events; clicking a day reports it.",
+   "renderer": {
+    "adapter": "schedule",
+    "component": "YearView"
+   },
+   "props": [
+    {
+     "name": "timezone",
+     "kind": "string",
+     "doc": "IANA time zone (e.g. 'Europe/Prague') of datetime values; aware datetimes are converted to it and values from the page come back aware in it. Python-side only; fixed after construction."
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown day/week/month/year (any day in it); committed when the user navigates."
+    },
+    {
+     "name": "events",
+     "kind": "schedule_events",
+     "doc": "ScheduleEvent objects (or mappings); use `set_provider` to load only the visible range."
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "mode",
+     "kind": "enum",
+     "values": [
+      "default",
+      "static"
+     ],
+     "doc": "static: no interactions."
+    },
+    {
+     "name": "with_header",
+     "kind": "boolean"
+    },
+    {
+     "name": "recurrence_expansion_limit",
+     "kind": "integer",
+     "min": 1,
+     "max": 10000
+    },
+    {
+     "name": "first_day_of_week",
+     "kind": "integer",
+     "min": 0,
+     "max": 6,
+     "doc": "0 = Sunday ... 6 = Saturday (default 1)."
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "with_week_numbers",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_outside_days",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_weekend_days",
+     "kind": "boolean"
+    },
+    {
+     "name": "highlight_today",
+     "kind": "boolean"
+    },
+    {
+     "name": "month_label_format",
+     "kind": "string"
+    }
+   ],
+   "events": [
+    {
+     "name": "range_change",
+     "class": "ScheduleRangeEvent",
+     "always": true,
+     "doc": "The user navigated (date/view); commits them; the provider (if any) loaded the range."
+    },
+    {
+     "name": "day_click",
+     "class": "ScheduleSlotEvent"
+    }
+   ],
+   "sources": [
+    "extensions.schedule.year-view"
+   ],
+   "examples": [
+    {
+     "props": {
+      "date": "2026-01-01",
+      "events": [
+       {
+        "id": 1,
+        "title": "Stand-up",
+        "start": "2026-03-23 09:00:00",
+        "end": "2026-03-23 09:30:00",
+        "color": "blue"
+       },
+       {
+        "id": 2,
+        "title": "Review",
+        "start": "2026-03-24 13:00:00",
+        "end": "2026-03-24 14:30:00",
+        "color": "grape"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "AgendaView",
+   "base": "Component",
+   "description": "Events of a date range (`range_start`..`range_end`) listed by day.",
+   "renderer": {
+    "adapter": "schedule",
+    "component": "AgendaView"
+   },
+   "props": [
+    {
+     "name": "timezone",
+     "kind": "string",
+     "doc": "IANA time zone (e.g. 'Europe/Prague') of datetime values; aware datetimes are converted to it and values from the page come back aware in it. Python-side only; fixed after construction."
+    },
+    {
+     "name": "events",
+     "kind": "schedule_events",
+     "doc": "ScheduleEvent objects (or mappings); use `set_provider` to load only the visible range."
+    },
+    {
+     "name": "range_start",
+     "kind": "date"
+    },
+    {
+     "name": "range_end",
+     "kind": "date"
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "mode",
+     "kind": "enum",
+     "values": [
+      "default",
+      "static"
+     ]
+    },
+    {
+     "name": "date_header_format",
+     "kind": "string"
+    },
+    {
+     "name": "header_format",
+     "kind": "string"
+    },
+    {
+     "name": "event_time_format",
+     "kind": "string"
+    },
+    {
+     "name": "recurrence_expansion_limit",
+     "kind": "integer",
+     "min": 1,
+     "max": 10000
+    }
+   ],
+   "events": [
+    {
+     "name": "event_click",
+     "class": "ScheduleEventChange"
+    }
+   ],
+   "sources": [
+    "extensions.schedule.agenda-view"
+   ],
+   "examples": [
+    {
+     "props": {
+      "range_start": "2026-03-23",
+      "range_end": "2026-03-29",
+      "events": [
+       {
+        "id": 1,
+        "title": "Stand-up",
+        "start": "2026-03-23 09:00:00",
+        "end": "2026-03-23 09:30:00",
+        "color": "blue"
+       },
+       {
+        "id": 2,
+        "title": "Review",
+        "start": "2026-03-24 13:00:00",
+        "end": "2026-03-24 14:30:00",
+        "color": "grape"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "MobileMonthView",
+   "base": "Component",
+   "description": "Compact month for small screens with the selected day's event list; selecting a day commits `selected_date`.",
+   "renderer": {
+    "adapter": "schedule",
+    "component": "MobileMonthView"
+   },
+   "props": [
+    {
+     "name": "timezone",
+     "kind": "string",
+     "doc": "IANA time zone (e.g. 'Europe/Prague') of datetime values; aware datetimes are converted to it and values from the page come back aware in it. Python-side only; fixed after construction."
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown day/week/month/year (any day in it); committed when the user navigates."
+    },
+    {
+     "name": "events",
+     "kind": "schedule_events",
+     "doc": "ScheduleEvent objects (or mappings); use `set_provider` to load only the visible range."
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "mode",
+     "kind": "enum",
+     "values": [
+      "default",
+      "static"
+     ],
+     "doc": "static: no interactions."
+    },
+    {
+     "name": "with_header",
+     "kind": "boolean"
+    },
+    {
+     "name": "recurrence_expansion_limit",
+     "kind": "integer",
+     "min": 1,
+     "max": 10000
+    },
+    {
+     "name": "selected_date",
+     "kind": "date",
+     "nullable": true
+    },
+    {
+     "name": "first_day_of_week",
+     "kind": "integer",
+     "min": 0,
+     "max": 6,
+     "doc": "0 = Sunday ... 6 = Saturday (default 1)."
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "with_weekend_days",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_week_numbers",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_outside_days",
+     "kind": "boolean"
+    },
+    {
+     "name": "highlight_today",
+     "kind": "boolean"
+    },
+    {
+     "name": "events_header_format",
+     "kind": "string"
+    },
+    {
+     "name": "event_time_format",
+     "kind": "string"
+    }
+   ],
+   "events": [
+    {
+     "name": "range_change",
+     "class": "ScheduleRangeEvent",
+     "always": true,
+     "doc": "The user navigated (date/view); commits them; the provider (if any) loaded the range."
+    },
+    {
+     "name": "event_click",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "day_click",
+     "class": "ScheduleSlotEvent"
+    }
+   ],
+   "sources": [
+    "extensions.schedule.mobile-month-view"
+   ],
+   "examples": [
+    {
+     "props": {
+      "date": "2026-03-01",
+      "selected_date": "2026-03-23",
+      "events": [
+       {
+        "id": 1,
+        "title": "Stand-up",
+        "start": "2026-03-23 09:00:00",
+        "end": "2026-03-23 09:30:00",
+        "color": "blue"
+       },
+       {
+        "id": 2,
+        "title": "Review",
+        "start": "2026-03-24 13:00:00",
+        "end": "2026-03-24 14:30:00",
+        "color": "grape"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "ResourcesSchedule",
+   "base": "Component",
+   "description": "Resource schedule (rooms, people) switching day/week/month views; events carry `resource_id`, drops between resources report the target resource.",
+   "renderer": {
+    "adapter": "schedule",
+    "component": "ResourcesSchedule"
+   },
+   "props": [
+    {
+     "name": "timezone",
+     "kind": "string",
+     "doc": "IANA time zone (e.g. 'Europe/Prague') of datetime values; aware datetimes are converted to it and values from the page come back aware in it. Python-side only; fixed after construction."
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown day/week/month/year (any day in it); committed when the user navigates."
+    },
+    {
+     "name": "events",
+     "kind": "schedule_events",
+     "doc": "ScheduleEvent objects (or mappings); use `set_provider` to load only the visible range."
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "mode",
+     "kind": "enum",
+     "values": [
+      "default",
+      "static"
+     ],
+     "doc": "static: no interactions."
+    },
+    {
+     "name": "with_header",
+     "kind": "boolean"
+    },
+    {
+     "name": "recurrence_expansion_limit",
+     "kind": "integer",
+     "min": 1,
+     "max": 10000
+    },
+    {
+     "name": "resources",
+     "kind": "records",
+     "doc": "[{'id': str | int, 'label': str, 'color': str?}]"
+    },
+    {
+     "name": "groups",
+     "kind": "records",
+     "doc": "[{'label': str, 'resource_ids': [...]}] shown as a column."
+    },
+    {
+     "name": "group_label_width",
+     "kind": "size"
+    },
+    {
+     "name": "view",
+     "kind": "enum",
+     "values": [
+      "day",
+      "week",
+      "month"
+     ]
+    },
+    {
+     "name": "first_day_of_week",
+     "kind": "integer",
+     "min": 0,
+     "max": 6,
+     "doc": "0 = Sunday ... 6 = Saturday (default 1)."
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "with_events_drag_and_drop",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_event_resize",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_drag_slot_select",
+     "kind": "boolean"
+    },
+    {
+     "name": "prevent_event_overlap",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_interactive_background_events",
+     "kind": "boolean"
+    },
+    {
+     "name": "start_time",
+     "kind": "time"
+    },
+    {
+     "name": "end_time",
+     "kind": "time"
+    },
+    {
+     "name": "interval_minutes",
+     "kind": "integer",
+     "min": 1,
+     "max": 1440
+    }
+   ],
+   "events": [
+    {
+     "name": "range_change",
+     "class": "ScheduleRangeEvent",
+     "always": true,
+     "doc": "The user navigated (date/view); commits them; the provider (if any) loaded the range."
+    },
+    {
+     "name": "event_click",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "event_drop",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "event_resize",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "slot_click",
+     "class": "ScheduleSlotEvent"
+    },
+    {
+     "name": "day_click",
+     "class": "ScheduleSlotEvent"
+    },
+    {
+     "name": "slot_select",
+     "class": "ScheduleSlotEvent"
+    }
+   ],
+   "sources": [
+    "extensions.schedule.resources-schedule"
+   ],
+   "examples": [
+    {
+     "props": {
+      "date": "2026-03-23",
+      "view": "day",
+      "resources": [
+       {
+        "id": "a",
+        "label": "Room A"
+       },
+       {
+        "id": "b",
+        "label": "Room B",
+        "color": "teal"
+       }
+      ],
+      "events": [
+       {
+        "id": 1,
+        "title": "Stand-up",
+        "start": "2026-03-23 09:00:00",
+        "end": "2026-03-23 09:30:00",
+        "color": "blue",
+        "resource_id": "a"
+       },
+       {
+        "id": 2,
+        "title": "Review",
+        "start": "2026-03-24 13:00:00",
+        "end": "2026-03-24 14:30:00",
+        "color": "grape",
+        "resource_id": "a"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "ResourcesDayView",
+   "base": "Component",
+   "description": "One day with a row per resource; drag events between rooms and times.",
+   "renderer": {
+    "adapter": "schedule",
+    "component": "ResourcesDayView"
+   },
+   "props": [
+    {
+     "name": "timezone",
+     "kind": "string",
+     "doc": "IANA time zone (e.g. 'Europe/Prague') of datetime values; aware datetimes are converted to it and values from the page come back aware in it. Python-side only; fixed after construction."
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown day/week/month/year (any day in it); committed when the user navigates."
+    },
+    {
+     "name": "events",
+     "kind": "schedule_events",
+     "doc": "ScheduleEvent objects (or mappings); use `set_provider` to load only the visible range."
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "mode",
+     "kind": "enum",
+     "values": [
+      "default",
+      "static"
+     ],
+     "doc": "static: no interactions."
+    },
+    {
+     "name": "with_header",
+     "kind": "boolean"
+    },
+    {
+     "name": "recurrence_expansion_limit",
+     "kind": "integer",
+     "min": 1,
+     "max": 10000
+    },
+    {
+     "name": "resources",
+     "kind": "records",
+     "doc": "[{'id': str | int, 'label': str, 'color': str?}]"
+    },
+    {
+     "name": "groups",
+     "kind": "records",
+     "doc": "[{'label': str, 'resource_ids': [...]}] shown as a column."
+    },
+    {
+     "name": "group_label_width",
+     "kind": "size"
+    },
+    {
+     "name": "start_time",
+     "kind": "time"
+    },
+    {
+     "name": "end_time",
+     "kind": "time"
+    },
+    {
+     "name": "interval_minutes",
+     "kind": "integer",
+     "min": 1,
+     "max": 1440
+    },
+    {
+     "name": "slot_label_format",
+     "kind": "string"
+    },
+    {
+     "name": "highlight_business_hours",
+     "kind": "boolean"
+    },
+    {
+     "name": "business_hours",
+     "kind": "string_list",
+     "doc": "[start, end] times (HH:MM[:SS])."
+    },
+    {
+     "name": "with_current_time_indicator",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_current_time_bubble",
+     "kind": "boolean"
+    },
+    {
+     "name": "event_drag_interval",
+     "kind": "integer",
+     "min": 1,
+     "max": 1440
+    },
+    {
+     "name": "event_resize_interval",
+     "kind": "integer",
+     "min": 1,
+     "max": 1440
+    },
+    {
+     "name": "with_events_drag_and_drop",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_event_resize",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_drag_slot_select",
+     "kind": "boolean"
+    },
+    {
+     "name": "prevent_event_overlap",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_interactive_background_events",
+     "kind": "boolean"
+    },
+    {
+     "name": "slot_width",
+     "kind": "size"
+    },
+    {
+     "name": "row_height",
+     "kind": "size"
+    },
+    {
+     "name": "header_format",
+     "kind": "string"
+    },
+    {
+     "name": "max_events_per_time_slot",
+     "kind": "integer",
+     "min": 1,
+     "max": 20
+    }
+   ],
+   "events": [
+    {
+     "name": "range_change",
+     "class": "ScheduleRangeEvent",
+     "always": true,
+     "doc": "The user navigated (date/view); commits them; the provider (if any) loaded the range."
+    },
+    {
+     "name": "event_click",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "event_drop",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "event_resize",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "slot_click",
+     "class": "ScheduleSlotEvent"
+    },
+    {
+     "name": "slot_select",
+     "class": "ScheduleSlotEvent"
+    }
+   ],
+   "sources": [
+    "extensions.schedule.resources-day-view"
+   ],
+   "examples": [
+    {
+     "props": {
+      "date": "2026-03-23",
+      "resources": [
+       {
+        "id": "a",
+        "label": "Room A"
+       },
+       {
+        "id": "b",
+        "label": "Room B",
+        "color": "teal"
+       }
+      ],
+      "events": [
+       {
+        "id": 1,
+        "title": "Stand-up",
+        "start": "2026-03-23 09:00:00",
+        "end": "2026-03-23 09:30:00",
+        "color": "blue",
+        "resource_id": "a"
+       },
+       {
+        "id": 2,
+        "title": "Review",
+        "start": "2026-03-24 13:00:00",
+        "end": "2026-03-24 14:30:00",
+        "color": "grape",
+        "resource_id": "a"
+       }
+      ],
+      "start_time": "08:00",
+      "end_time": "18:00"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ResourcesWeekView",
+   "base": "Component",
+   "description": "A week with a row per resource, as a time grid or one cell per day (`layout='days'`).",
+   "renderer": {
+    "adapter": "schedule",
+    "component": "ResourcesWeekView"
+   },
+   "props": [
+    {
+     "name": "timezone",
+     "kind": "string",
+     "doc": "IANA time zone (e.g. 'Europe/Prague') of datetime values; aware datetimes are converted to it and values from the page come back aware in it. Python-side only; fixed after construction."
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown day/week/month/year (any day in it); committed when the user navigates."
+    },
+    {
+     "name": "events",
+     "kind": "schedule_events",
+     "doc": "ScheduleEvent objects (or mappings); use `set_provider` to load only the visible range."
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "mode",
+     "kind": "enum",
+     "values": [
+      "default",
+      "static"
+     ],
+     "doc": "static: no interactions."
+    },
+    {
+     "name": "with_header",
+     "kind": "boolean"
+    },
+    {
+     "name": "recurrence_expansion_limit",
+     "kind": "integer",
+     "min": 1,
+     "max": 10000
+    },
+    {
+     "name": "resources",
+     "kind": "records",
+     "doc": "[{'id': str | int, 'label': str, 'color': str?}]"
+    },
+    {
+     "name": "groups",
+     "kind": "records",
+     "doc": "[{'label': str, 'resource_ids': [...]}] shown as a column."
+    },
+    {
+     "name": "group_label_width",
+     "kind": "size"
+    },
+    {
+     "name": "start_time",
+     "kind": "time"
+    },
+    {
+     "name": "end_time",
+     "kind": "time"
+    },
+    {
+     "name": "interval_minutes",
+     "kind": "integer",
+     "min": 1,
+     "max": 1440
+    },
+    {
+     "name": "slot_label_format",
+     "kind": "string"
+    },
+    {
+     "name": "highlight_business_hours",
+     "kind": "boolean"
+    },
+    {
+     "name": "business_hours",
+     "kind": "string_list",
+     "doc": "[start, end] times (HH:MM[:SS])."
+    },
+    {
+     "name": "with_current_time_indicator",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_current_time_bubble",
+     "kind": "boolean"
+    },
+    {
+     "name": "event_drag_interval",
+     "kind": "integer",
+     "min": 1,
+     "max": 1440
+    },
+    {
+     "name": "event_resize_interval",
+     "kind": "integer",
+     "min": 1,
+     "max": 1440
+    },
+    {
+     "name": "with_events_drag_and_drop",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_event_resize",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_drag_slot_select",
+     "kind": "boolean"
+    },
+    {
+     "name": "prevent_event_overlap",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_interactive_background_events",
+     "kind": "boolean"
+    },
+    {
+     "name": "first_day_of_week",
+     "kind": "integer",
+     "min": 0,
+     "max": 6,
+     "doc": "0 = Sunday ... 6 = Saturday (default 1)."
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "with_weekend_days",
+     "kind": "boolean"
+    },
+    {
+     "name": "highlight_today",
+     "kind": "boolean"
+    },
+    {
+     "name": "weekday_format",
+     "kind": "string"
+    },
+    {
+     "name": "layout",
+     "kind": "enum",
+     "values": [
+      "time",
+      "days"
+     ]
+    },
+    {
+     "name": "day_width",
+     "kind": "size"
+    },
+    {
+     "name": "slot_width",
+     "kind": "size"
+    },
+    {
+     "name": "row_height",
+     "kind": "size"
+    },
+    {
+     "name": "week_label_format",
+     "kind": "string"
+    },
+    {
+     "name": "max_events_per_time_slot",
+     "kind": "integer",
+     "min": 1,
+     "max": 20
+    }
+   ],
+   "events": [
+    {
+     "name": "range_change",
+     "class": "ScheduleRangeEvent",
+     "always": true,
+     "doc": "The user navigated (date/view); commits them; the provider (if any) loaded the range."
+    },
+    {
+     "name": "event_click",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "event_drop",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "event_resize",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "slot_click",
+     "class": "ScheduleSlotEvent"
+    },
+    {
+     "name": "day_click",
+     "class": "ScheduleSlotEvent"
+    },
+    {
+     "name": "slot_select",
+     "class": "ScheduleSlotEvent"
+    }
+   ],
+   "sources": [
+    "extensions.schedule.resources-week-view"
+   ],
+   "examples": [
+    {
+     "props": {
+      "date": "2026-03-23",
+      "resources": [
+       {
+        "id": "a",
+        "label": "Room A"
+       },
+       {
+        "id": "b",
+        "label": "Room B",
+        "color": "teal"
+       }
+      ],
+      "events": [
+       {
+        "id": 1,
+        "title": "Stand-up",
+        "start": "2026-03-23 09:00:00",
+        "end": "2026-03-23 09:30:00",
+        "color": "blue",
+        "resource_id": "a"
+       },
+       {
+        "id": 2,
+        "title": "Review",
+        "start": "2026-03-24 13:00:00",
+        "end": "2026-03-24 14:30:00",
+        "color": "grape",
+        "resource_id": "a"
+       }
+      ],
+      "layout": "days"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ResourcesMonthView",
+   "base": "Component",
+   "description": "A month with a row per resource; click a day to create, drag to move.",
+   "renderer": {
+    "adapter": "schedule",
+    "component": "ResourcesMonthView"
+   },
+   "props": [
+    {
+     "name": "timezone",
+     "kind": "string",
+     "doc": "IANA time zone (e.g. 'Europe/Prague') of datetime values; aware datetimes are converted to it and values from the page come back aware in it. Python-side only; fixed after construction."
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown day/week/month/year (any day in it); committed when the user navigates."
+    },
+    {
+     "name": "events",
+     "kind": "schedule_events",
+     "doc": "ScheduleEvent objects (or mappings); use `set_provider` to load only the visible range."
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "mode",
+     "kind": "enum",
+     "values": [
+      "default",
+      "static"
+     ],
+     "doc": "static: no interactions."
+    },
+    {
+     "name": "with_header",
+     "kind": "boolean"
+    },
+    {
+     "name": "recurrence_expansion_limit",
+     "kind": "integer",
+     "min": 1,
+     "max": 10000
+    },
+    {
+     "name": "resources",
+     "kind": "records",
+     "doc": "[{'id': str | int, 'label': str, 'color': str?}]"
+    },
+    {
+     "name": "groups",
+     "kind": "records",
+     "doc": "[{'label': str, 'resource_ids': [...]}] shown as a column."
+    },
+    {
+     "name": "group_label_width",
+     "kind": "size"
+    },
+    {
+     "name": "with_events_drag_and_drop",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_event_resize",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_drag_slot_select",
+     "kind": "boolean"
+    },
+    {
+     "name": "prevent_event_overlap",
+     "kind": "boolean"
+    },
+    {
+     "name": "weekday_format",
+     "kind": "string"
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "with_weekend_days",
+     "kind": "boolean"
+    },
+    {
+     "name": "highlight_today",
+     "kind": "boolean"
+    },
+    {
+     "name": "day_width",
+     "kind": "size"
+    },
+    {
+     "name": "row_height",
+     "kind": "size"
+    },
+    {
+     "name": "max_events_per_time_slot",
+     "kind": "integer",
+     "min": 1,
+     "max": 20
+    }
+   ],
+   "events": [
+    {
+     "name": "range_change",
+     "class": "ScheduleRangeEvent",
+     "always": true,
+     "doc": "The user navigated (date/view); commits them; the provider (if any) loaded the range."
+    },
+    {
+     "name": "event_click",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "event_drop",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "event_resize",
+     "class": "ScheduleEventChange"
+    },
+    {
+     "name": "day_click",
+     "class": "ScheduleSlotEvent"
+    },
+    {
+     "name": "slot_select",
+     "class": "ScheduleSlotEvent"
+    }
+   ],
+   "sources": [
+    "extensions.schedule.resources-month-view"
+   ],
+   "examples": [
+    {
+     "props": {
+      "date": "2026-03-01",
+      "resources": [
+       {
+        "id": "a",
+        "label": "Room A"
+       },
+       {
+        "id": "b",
+        "label": "Room B",
+        "color": "teal"
+       }
+      ],
+      "events": [
+       {
+        "id": 1,
+        "title": "Stand-up",
+        "start": "2026-03-23 09:00:00",
+        "end": "2026-03-23 09:30:00",
+        "color": "blue",
+        "resource_id": "a"
+       },
+       {
+        "id": 2,
+        "title": "Review",
+        "start": "2026-03-24 13:00:00",
+        "end": "2026-03-24 14:30:00",
+        "color": "grape",
+        "resource_id": "a"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

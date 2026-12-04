@@ -1,0 +1,6 @@
+......                                                                   [100%]
+============================= slowest 3 durations ==============================
+79.96s call     tests/ui/test_explorer_native.py::test_every_route_opens_without_errors
+1.60s call     tests/ui/test_explorer_native.py::test_run_example_starts_its_own_process
+1.51s call     tests/ui/test_explorer_native.py::test_component_and_block_previews_render_real_components
+6 passed in 87.44s (0:01:27)

@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "wire_shape": {
+    "event": "<name>",
+    "data": "<payload or null>"
+  },
+  "routing": {
+    "events.broadcast": "every app and extension connection (probe: received by the sender)",
+    "extensions.broadcast": "extension connections only",
+    "app.broadcast": "app (frontend) connections only; not received by extensions (probe)",
+    "extensions.dispatch": "one extension connection by id",
+    "core events (events::dispatch)": "every app and extension connection"
+  },
+  "sdk_reserved": [
+    "neutralino.sdk.rpc.v1"
+  ],
+  "events": [
+    {
+      "event": "appClientConnect",
+      "sources": [
+        "core:server/neuserver.cpp:269",
+        "client:src/types/events.ts (Builtin type)"
+      ],
+      "origin": "core",
+      "payload": "number of app connections",
+      "python": "delivered"
+    },
+    {
+      "event": "appClientDisconnect",
+      "sources": [
+        "core:server/neuserver.cpp:290",
+        "client:src/types/events.ts (Builtin type)"
+      ],
+      "origin": "core",
+      "payload": "number of app connections",
+      "python": "delivered"
+    },
+    {
+      "event": "clientConnect",
+      "sources": [
+        "core:server/neuserver.cpp:271",
+        "client:src/types/events.ts (Builtin type)"
+      ],
+      "origin": "core",
+      "payload": "total connections",
+      "python": "delivered"
+    },
+    {
+      "event": "clientDisconnect",
+      "sources": [
+        "core:server/neuserver.cpp:292",
+        "client:src/types/events.ts (Builtin type)"
+      ],
+      "origin": "core",
+      "payload": "total connections",
+      "python": "delivered"
+    },
+    {
+      "event": "extClientConnect",
+      "sources": [
+        "core:server/neuserver.cpp:265",
+        "client:src/types/events.ts (Builtin type)"
+      ],
+      "origin": "core",
+      "payload": "extensionId (string)",
+      "python": "delivered"
+    },
+    {
+      "event": "extClientDisconnect",
+      "sources": [
+        "core:server/neuserver.cpp:282",
+        "client:src/types/events.ts (Builtin type)"
+      ],
+      "origin": "core",
+      "payload": "extensionId (string)",
+      "python": "delivered"
+    },
+    {
+      "event": "extensionReady",
+      "sources": [
+        "client:src/ws/websocket.ts:65",
+        "client:src/ws/websocket.ts:70",
+        "client:src/types/events.ts (Builtin type)"
+      ],
+      "origin": "client-local",
+      "payload": "extensionId (string)",
+      "python": "not delivered; derived by the client from extClientConnect"
+    },
+    {
+      "event": "filesDropped",
+      "sources": [
+        "core:api/window/window.cpp:671"
+      ],
+      "origin": "core window (emitDropEvents)",
+      "payload": "array of paths",
+      "python": "delivered"
+    },
+    {
+      "event": "mainMenuItemClicked",
+      "sources": [
+        "core:api/window/window.cpp:361"
+      ],
+      "origin": "core (macOS menus)",
+      "payload": "{id, text, isChecked, isDisabled}",
+      "python": "delivered"
+    },
+    {
+      "event": "neuDev_reloadApp",
+      "sources": [
+        "client:src/types/events.ts (Builtin type)"
+      ],
+      "origin": "neu dev tooling via extension broadcast",
+      "payload": "none",
+      "python": "delivered as a normal event if broadcast"
+    },
+    {
+      "event": "newWindowRequest",
+      "sources": [
+        "core:api/window/window.cpp:160"
+      ],
+      "origin": "core window (newWindowPolicy)",
+      "payload": "url (string)",
+      "python": "delivered"
+    },
+    {
+      "event": "openedFile",
+      "sources": [
+        "core:api/fs/fs.cpp:58"
+      ],
+      "origin": "core",
+      "payload": "{id, action: data|dataBinary|end, data}",
+      "python": "delivered; dataBinary payload decoded to bytes by the SDK as the client does (base64 -> bytes)"
+    },
+    {
+      "event": "ready",
+      "sources": [
+        "client:src/ws/websocket.ts:115",
+        "client:src/types/events.ts (Builtin type)"
+      ],
+      "origin": "client-local",
+      "payload": "none",
+      "python": "not delivered; SDK uses AsyncClient readiness"
+    },
+    {
+      "event": "serverOffline",
+      "sources": [
+        "client:src/ws/websocket.ts:123",
+        "client:src/types/events.ts (Builtin type)"
+      ],
+      "origin": "client-local",
+      "payload": "{code:'NE_CL_NSEROFF',message}",
+      "python": "SDK lifecycle: ConnectionError / client.closed"
+    },
+    {
+      "event": "spawnedProcess",
+      "sources": [
+        "core:api/os/os.cpp:88"
+      ],
+      "origin": "core",
+      "payload": "{id, action: stdOut|stdErr|exit, data}",
+      "python": "delivered"
+    },
+    {
+      "event": "trayMenuItemClicked",
+      "sources": [
+        "core:api/os/os.cpp:832",
+        "client:src/types/events.ts (Builtin type)"
+      ],
+      "origin": "core",
+      "payload": "{id, text, isChecked, isDisabled}",
+      "python": "delivered"
+    },
+    {
+      "event": "watchFile",
+      "sources": [
+        "core:api/fs/fs.cpp:85"
+      ],
+      "origin": "core",
+      "payload": "{id, dir, filename, timestamp, action: add|delete|modified|moved, oldFilename?}",
+      "python": "delivered"
+    },
+    {
+      "event": "windowBlur",
+      "sources": [
+        "core:api/window/window.cpp:111"
+      ],
+      "origin": "core window",
+      "payload": "null",
+      "python": "delivered"
+    },
+    {
+      "event": "windowClose",
+      "sources": [
+        "core:api/window/window.cpp:104",
+        "client:src/types/events.ts (Builtin type)"
+      ],
+      "origin": "core window",
+      "payload": "null",
+      "python": "delivered"
+    },
+    {
+      "event": "windowFocus",
+      "sources": [
+        "core:api/window/window.cpp:108"
+      ],
+      "origin": "core window",
+      "payload": "null",
+      "python": "delivered"
+    },
+    {
+      "event": "windowFullScreenEnter",
+      "sources": [
+        "core:api/window/window.cpp:117"
+      ],
+      "origin": "core window",
+      "payload": "null",
+      "python": "delivered"
+    },
+    {
+      "event": "windowFullScreenExit",
+      "sources": [
+        "core:api/window/window.cpp:123"
+      ],
+      "origin": "core window",
+      "payload": "null",
+      "python": "delivered",
+      "doc_discrepancy": "docs historically spell it windowFullScreenExit; the pinned source dispatches exactly this name"
+    },
+    {
+      "event": "windowHide",
+      "sources": [
+        "core:api/window/window.cpp:141"
+      ],
+      "origin": "core window",
+      "payload": "null",
+      "python": "delivered"
+    },
+    {
+      "event": "windowMaximize",
+      "sources": [
+        "core:api/window/window.cpp:144"
+      ],
+      "origin": "core window",
+      "payload": "null",
+      "python": "delivered"
+    },
+    {
+      "event": "windowMinimize",
+      "sources": [
+        "core:api/window/window.cpp:129"
+      ],
+      "origin": "core window",
+      "payload": "null",
+      "python": "delivered"
+    },
+    {
+      "event": "windowRestore",
+      "sources": [
+        "core:api/window/window.cpp:135"
+      ],
+      "origin": "core window",
+      "payload": "null",
+      "python": "delivered"
+    },
+    {
+      "event": "windowShow",
+      "sources": [
+        "core:api/window/window.cpp:138"
+      ],
+      "origin": "core window",
+      "payload": "null",
+      "python": "delivered"
+    }
+  ]
+}

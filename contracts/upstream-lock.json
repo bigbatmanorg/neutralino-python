@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "verified_on": "2026-12-03",
+  "verification": "git ls-remote/clone of the tag, `gh release view --json assets` (GitHub-reported digest), download and local sha256sum; all three agreed. A hash proves integrity relative to this acquisition, not authenticity: upstream publishes no signatures.",
+  "core": {
+    "repository": "https://github.com/neutralinojs/neutralinojs",
+    "tag": "v6.11.0",
+    "commit": "6bb1ec044ae25fa13bc1018fdc8b4ac7d12d3f4b",
+    "license": "MIT (core) with bundled third-party notices in LICENSE",
+    "release_published_at": "2026-11-30T09:59:53Z",
+    "archive": {
+      "name": "neutralinojs-v6.11.0.zip",
+      "url": "https://github.com/neutralinojs/neutralinojs/releases/download/v6.11.0/neutralinojs-v6.11.0.zip",
+      "size": 8030897,
+      "sha256": "6f79cd5ade98a2c8bf0aefcf6f598d33ef8b7a3687fcabbe862f07ccec34c39e"
+    },
+    "binaries": {
+      "neutralino-linux_x64": {
+        "sha256": "b6ac7dec872810037a74cb64dcb3671c3cc955ecec4511fda22e9b57b4228a1e"
+      },
+      "neutralino-linux_arm64": {
+        "sha256": "fb4fb9b916bf107408c375237a9cf53247915fef1e2f060cf5bfcdd6512af9ad"
+      },
+      "neutralino-linux_armhf": {
+        "sha256": "5fc7347d405cb2f14b2ae52cfc625d43289694c534f6bf25dda2d0c95b00801a"
+      },
+      "neutralino-mac_x64": {
+        "sha256": "d4ff11e6c79c9b3b0ec23c086a9eb4f194b10412e1f9380ccf1d0df6752755f9"
+      },
+      "neutralino-mac_arm64": {
+        "sha256": "6e2d6daa9e7c37cf474a6962142f4d381dc81ad166e15cb38f00bf08afb79f4a"
+      },
+      "neutralino-mac_universal": {
+        "sha256": "f55eff80e7bdea916e19bf6cc21115299d1011dfb681225e68961bc10ebcdcb8"
+      },
+      "neutralino-win_x64.exe": {
+        "sha256": "878d5a7c5057adfbdfdb5ae6ae410e06a3246cb5c5dec34b9990c058b1330fa6"
+      }
+    },
+    "platforms": {
+      "linux-x86_64": "neutralino-linux_x64",
+      "linux-aarch64": "neutralino-linux_arm64",
+      "linux-armv7l": "neutralino-linux_armhf",
+      "darwin-x86_64": "neutralino-mac_x64",
+      "darwin-arm64": "neutralino-mac_arm64",
+      "windows-amd64": "neutralino-win_x64.exe"
+    },
+    "unavailable_platforms": {
+      "windows-arm64": "no official binary in the v6.11.0 archive"
+    },
+    "archive_contains_license": false
+  },
+  "client": {
+    "repository": "https://github.com/neutralinojs/neutralino.js",
+    "tag": "v6.11.0",
+    "commit": "6821907e9a051a748a00510398ac8975db66b991",
+    "npm_package": "@neutralinojs/lib@6.11.0",
+    "license": "MIT",
+    "release_published_at": "2026-11-30T10:03:40Z",
+    "assets": {
+      "neutralino.js": {
+        "size": 17712,
+        "sha256": "d19626916ebe38515f789f26e05ebfec292b616cfa6e1e3b16397d2dfc4f3906"
+      },
+      "neutralino.mjs": {
+        "size": 17910,
+        "sha256": "40fa005ede707e73aaa8ca8331ad6e51622a48e2a4c57e8dfb8f80ca4cfa38a5"
+      },
+      "neutralino.d.ts": {
+        "size": 21514,
+        "sha256": "00901cd3c27b7283fc3b8ece07673e8356c5f2d556e985e3f1ec05d2a256f799"
+      },
+      "neutralino.d.mts": {
+        "size": 21481,
+        "sha256": "3eda049c414eb7792af58e139f92ca3dba2ddcf6f5bc000ee797c6f9af15db7e"
+      },
+      "index.js": {
+        "size": 17992,
+        "sha256": "392184cacb8fa1f51e89af03d3b4603ade9656c6269e5a04facb79958abebade"
+      },
+      "index.d.ts": {
+        "size": 21481,
+        "sha256": "3eda049c414eb7792af58e139f92ca3dba2ddcf6f5bc000ee797c6f9af15db7e"
+      }
+    },
+    "embedded_commit_constant": "425c526c318342e0e5d0f17caceef2a53049eda4",
+    "embedded_commit_note": "src/api/init.ts hard-codes NL_CCOMMIT; it does not equal the tag commit. Recorded, not used for verification."
+  },
+  "build_tools": {
+    "neu": {
+      "npm_package": "@neutralinojs/neu",
+      "version": "11.8.0",
+      "integrity": "sha512-igT30urQMsn+uSRQSMuFT+cdL/K14n4SsKaEmFU0+rDCPtTswyNWV1Cob+a0Cc7WDBU0nDQh9RKoo/ShSYVU/A==",
+      "role": "optional build-time resources.neu packer; never a runtime dependency"
+    }
+  }
+}

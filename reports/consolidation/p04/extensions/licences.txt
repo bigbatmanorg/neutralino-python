@@ -1,0 +1,8 @@
+# New npm packages added by P04.06 (name version licence; direct = pinned exactly in package.json)
+@emoji-mart/data 1.2.1 MIT direct
+# Only sets/15/native.json is used: bundled into the lazy emoji renderer chunk and,
+# via tools/emoji_data.py, into src/neutralino/_data/ui/emoji.json (ids -> characters,
+# categories) for Python-side validation. No CDN or network access.
+# Already-pinned packages used (no change): @mantine/carousel, @mantine/dropzone (react-dropzone 20.1.4),
+# @mantine/emoji, @mantine/lightbox, @mantine/spotlight 9.8.3, embla-carousel(-react) 8.6.0,
+# @dnd-kit/core 6.3.1, @dnd-kit/sortable 10.0.0, @dnd-kit/utilities 3.2.2.

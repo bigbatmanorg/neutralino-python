@@ -1,0 +1,58 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 51%]
+.........................................F.........................      [100%]
+=================================== FAILURES ===================================
+___________________________ test_filesystem_watcher ____________________________
+[gw1] linux -- Python 3.13.5 $REPO/.venv/bin/python
+
+sandbox = Sandbox(display=':11', home=PosixPath('/tmp/neu-sdk-test-home-5i6f81je'), stub_dir=PosixPath('/tmp/neu-sdk-test-home-5i6f81je/stubs'), stub_log=PosixPath('/tmp/neu-sdk-test-home-5i6f81je/stub.log'))
+runtime_bin = PosixPath('/tmp/neu-sdk-test-home-5i6f81je/bin/neutralino-linux_x64')
+tmp_path = PosixPath('/tmp/pytest-of-USER/pytest-588/popen-gw1/test_filesystem_watcher0')
+
+    async def test_filesystem_watcher(
+        sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
+    ) -> None:
+        ex = load_example("watcher")
+        app = make_app(sandbox, runtime_bin, "watcher", ex)
+        root = tmp_path / "watch"
+        root.mkdir()
+        c = ex.build(app, root, "/watch")
+        async with running(app) as w:
+            await goto(w, "/watch", c["start"])
+            raw = asyncio.ensure_future(app.native.events.wait_for("watchFile", timeout=20))
+            await click(w, c["start"])  # directory "a"
+            await wait_shown(w, c["status"], "watching a (watcher ")
+            id_a = int((await shown(w, c["status"])).rsplit("watcher ", 1)[1].rstrip(")"))
+            await click(w, c["change"])
+            await wait_shown(w, c["status"], "changed files in a")
+>           await wait_shown(w, c["log"], f"watcher {id_a} delete m.txt")
+
+tests/ui/test_native_examples_native.py:404: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = <ui.Window main>, comp = <Code n130>, want = 'watcher 1 delete m.txt'
+timeout = 15
+
+    async def wait_shown(w: ui.Window, comp: ui.Component, want: str, timeout: float = 15) -> None:
+        """Wait until the page shows a text containing ``want`` for ``comp``."""
+        last = ""
+    
+        async def seen() -> bool:
+            nonlocal last
+            last = await shown(w, comp)
+            return want in last
+    
+        try:
+            await until(seen, timeout=timeout)
+        except TimeoutError:
+>           raise AssertionError(f"{want!r} not shown; page has {last!r}") from None
+E           AssertionError: 'watcher 1 delete m.txt' not shown; page has ''
+
+tests/ui/test_native_examples_native.py:128: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ui/test_native_examples_native.py::test_filesystem_watcher - Ass...
+1 failed, 138 passed in 56.64s
+nice -n 10 uv run pytest -q -p no:cacheprovider -n auto tests/ui >  2>&1  193.10s user 33.01s system 395% cpu 57.103 total
+exit=1

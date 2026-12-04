@@ -1,0 +1,14 @@
+$ nice -n 10 timeout 600 uv run pytest -p no:cacheprovider -v tests/e2e/test_examples.py::test_react_main_as_written
+# date: 2026-12-04T11:32:14+01:00  cwd: wt/assets  commit: af290fc
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- ~/projects/neutralino-python-project/wt/assets/.venv/bin/python
+rootdir: ~/projects/neutralino-python-project/wt/assets
+configfile: pyproject.toml
+plugins: asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 1 item
+
+tests/e2e/test_examples.py::test_react_main_as_written PASSED            [100%]
+
+============================== 1 passed in 0.59s ===============================
+# exit: 0

@@ -1,0 +1,4 @@
+$ uv run python tools/build_assets.py --check
+# date: 2026-12-04T11:28:15+01:00  cwd: wt/assets  commit: af290fc
+renderer assets OK (194 files, build 6ea9c1c90022, 140 bundled packages with allowed licences)
+# exit: 0

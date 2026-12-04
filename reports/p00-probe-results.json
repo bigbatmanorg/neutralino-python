@@ -1,0 +1,360 @@
+{
+  "probe_version": 1,
+  "binary": "neutralino-linux_x64 v6.11.0",
+  "xvfb_display_private": true,
+  "auth_file": {
+    "path_relative_to_NL_PATH": ".tmp/auth_info.json",
+    "keys": [
+      "nlConnectToken",
+      "nlPort",
+      "nlToken"
+    ],
+    "types": {
+      "nlConnectToken": "str",
+      "nlPort": "int",
+      "nlToken": "str"
+    },
+    "file_mode": "0o664",
+    "tmp_dir_mode_precreated_0700": "0o700",
+    "trailing_newline": false,
+    "connect_token_is_token_suffix": true,
+    "seconds_until_written": 0.052
+  },
+  "admission": {
+    "unknown_extension_id": "rejected HTTP 400",
+    "wrong_connect_token": "rejected HTTP 400",
+    "missing_connect_token": "rejected HTTP 400",
+    "host_localhost": "accepted",
+    "host_header_spoofed": "rejected HTTP 400",
+    "origin_header_foreign": "accepted",
+    "app_connection_without_extension_id": "accepted"
+  },
+  "events_on_connect": [
+    "extClientConnect",
+    "clientConnect",
+    "windowFocus",
+    "appClientConnect",
+    "clientConnect"
+  ],
+  "webview_frontend_connected_under_xvfb": true,
+  "runtime_children_with_commandless_extension": [
+    "WebKitNetworkPr",
+    "WebKitWebProces"
+  ],
+  "binary_request_response_frame": "text",
+  "text_request_after_binary_response_frame": "text",
+  "binary_roundtrip_exact": true,
+  "text_with_nul_roundtrip": "a\u0000b ✓ 😀",
+  "invalid_utf8_file_readFile": {
+    "returnValue": "ok��end",
+    "success": true
+  },
+  "invalid_base64_written_bytes": "",
+  "malformed_json_frames": [],
+  "missing_id_frames": [],
+  "missing_access_token_frames": [],
+  "numeric_id_frames": [],
+  "invalid_utf8_frame": [],
+  "connection_open_after_malformed": true,
+  "concurrent_100_all_answered": true,
+  "concurrent_responses_in_request_order": true,
+  "events_received_by_extension": [
+    "probeEventsBroadcast",
+    "probeExtBroadcast",
+    "probeDispatch",
+    "probeNoData"
+  ],
+  "write_20MiB_ok": true,
+  "read_20MiB_ok": true,
+  "duplicate_id_connection": {
+    "old_connection_still_answers_calls": true,
+    "dispatch_goes_to_old": false,
+    "dispatch_goes_to_new": true,
+    "old_closed": false
+  },
+  "duplicate_id_after_second_closes_stats": {
+    "connected": [],
+    "loaded": [
+      "org.neutralinopython.probe.backend"
+    ]
+  },
+  "sigterm_window_mode": {
+    "process_exit_code": 143,
+    "close": {
+      "code": null,
+      "reason": null,
+      "sent_code": null
+    }
+  },
+  "runtime_stdout_tail": "2026-12-03 10:52:55,724 ERROR [default] NE_RS_TREEGER: Resource file tree generation error. <APP_PATH>/resources.neu is missing.\nINFO 2026-12-03 10:52:55,724 Auth info was exported to <APP_PATH>/.tmp/auth_info.json ../api/debug/debug.cpp:14 <USER>@unknown-host\nINFO 2026-12-03 10:52:56,829 probe ../api/debug/debug.cpp:14 <USER>@unknown-host\nERROR 2026-12-03 10:52:56,839 NE_SR_UNBPARS: Unable to parse native call payload ../api/debug/debug.cpp:17 <USER>@unknown-host\nERROR 2026-12-03 10:52:58,341 NE_SR_UNBPARS: Unable to parse native call payload ../api/debug/debug.cpp:17 <USER>@unknown-host\nERROR 2026-12-03 10:52:59,843 NE_SR_UNBPARS: Unable to parse native call payload ../api/debug/debug.cpp:17 <USER>@unknown-host\nERROR 2026-12-03 10:53:01,345 NE_SR_UNBPARS: Unable to parse native call payload ../api/debug/debug.cpp:17 <USER>@unknown-host\nERROR 2026-12-03 10:53:02,847 NE_SR_UNBPARS: Unable to parse native call payload ../api/debug/debug.cpp:17 <USER>@unknown-host\n",
+  "runtime_stderr_tail": "",
+  "auth_file_exists_after_exit": true,
+  "files_left_in_root": [
+    ".storage/k2.neustorage",
+    ".tmp/auth_info.json",
+    "bad.txt",
+    "bin ü.dat",
+    "inv.bin",
+    "neutralino-linux_x64",
+    "neutralino.config.json",
+    "resources/index.html",
+    "resources/neutralino.js",
+    "runtime.stderr",
+    "runtime.stdout",
+    "stream.bin",
+    "text.txt",
+    "watched/a.txt"
+  ],
+  "permission_policy_applies_to_extension_connection": {
+    "allowList_computer_getArch_only": {
+      "computer.getArch": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "computer.getMemoryInfo": {
+        "error": {
+          "code": "NE_RT_NATPRME",
+          "message": "Missing permission to execute the native method: computer.getMemoryInfo"
+        }
+      },
+      "os.getEnv {\"key\": \"HOME\"}": {
+        "error": {
+          "code": "NE_RT_NATPRME",
+          "message": "Missing permission to execute the native method: os.getEnv"
+        }
+      },
+      "os.execCommand {\"command\": \"echo ok\"}": {
+        "error": {
+          "code": "NE_RT_NATPRME",
+          "message": "Missing permission to execute the native method: os.execCommand"
+        }
+      },
+      "os.execCommand {\"command\": \"ls /\"}": {
+        "error": {
+          "code": "NE_RT_NATPRME",
+          "message": "Missing permission to execute the native method: os.execCommand"
+        }
+      },
+      "filesystem.readDirectory {\"path\": \"<APP_PATH>/scope\"}": {
+        "error": {
+          "code": "NE_RT_NATPRME",
+          "message": "Missing permission to execute the native method: filesystem.readDirectory"
+        }
+      },
+      "filesystem.readDirectory {\"path\": \"<APP_PATH>\"}": {
+        "error": {
+          "code": "NE_RT_NATPRME",
+          "message": "Missing permission to execute the native method: filesystem.readDirectory"
+        }
+      },
+      "filesystem.readDirectory {\"path\": \"<APP_PATH>/scope/..\"}": {
+        "error": {
+          "code": "NE_RT_NATPRME",
+          "message": "Missing permission to execute the native method: filesystem.readDirectory"
+        }
+      }
+    },
+    "blockList_computer_module": {
+      "computer.getArch": {
+        "error": {
+          "code": "NE_RT_NATPRME",
+          "message": "Missing permission to execute the native method: computer.getArch"
+        }
+      },
+      "computer.getMemoryInfo": {
+        "error": {
+          "code": "NE_RT_NATPRME",
+          "message": "Missing permission to execute the native method: computer.getMemoryInfo"
+        }
+      },
+      "os.getEnv {\"key\": \"HOME\"}": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "os.execCommand {\"command\": \"echo ok\"}": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "os.execCommand {\"command\": \"ls /\"}": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "filesystem.readDirectory {\"path\": \"<APP_PATH>/scope\"}": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "filesystem.readDirectory {\"path\": \"<APP_PATH>\"}": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "filesystem.readDirectory {\"path\": \"<APP_PATH>/scope/..\"}": {
+        "success": true,
+        "returnValue": "<omitted>"
+      }
+    },
+    "enableNativeAPI_false": {
+      "computer.getArch": {
+        "error": {
+          "code": "NE_RT_APIPRME",
+          "message": "Missing permission to access Native API"
+        }
+      },
+      "computer.getMemoryInfo": {
+        "error": {
+          "code": "NE_RT_APIPRME",
+          "message": "Missing permission to access Native API"
+        }
+      },
+      "os.getEnv {\"key\": \"HOME\"}": {
+        "error": {
+          "code": "NE_RT_APIPRME",
+          "message": "Missing permission to access Native API"
+        }
+      },
+      "os.execCommand {\"command\": \"echo ok\"}": {
+        "error": {
+          "code": "NE_RT_APIPRME",
+          "message": "Missing permission to access Native API"
+        }
+      },
+      "os.execCommand {\"command\": \"ls /\"}": {
+        "error": {
+          "code": "NE_RT_APIPRME",
+          "message": "Missing permission to access Native API"
+        }
+      },
+      "filesystem.readDirectory {\"path\": \"<APP_PATH>/scope\"}": {
+        "error": {
+          "code": "NE_RT_APIPRME",
+          "message": "Missing permission to access Native API"
+        }
+      },
+      "filesystem.readDirectory {\"path\": \"<APP_PATH>\"}": {
+        "error": {
+          "code": "NE_RT_APIPRME",
+          "message": "Missing permission to access Native API"
+        }
+      },
+      "filesystem.readDirectory {\"path\": \"<APP_PATH>/scope/..\"}": {
+        "error": {
+          "code": "NE_RT_APIPRME",
+          "message": "Missing permission to access Native API"
+        }
+      }
+    },
+    "commandAllowList_echo": {
+      "computer.getArch": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "computer.getMemoryInfo": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "os.getEnv {\"key\": \"HOME\"}": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "os.execCommand {\"command\": \"echo ok\"}": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "os.execCommand {\"command\": \"ls /\"}": {
+        "error": {
+          "code": "NE_OS_CMDNALW",
+          "message": "Shell command \"ls /\" is not allowed"
+        }
+      },
+      "filesystem.readDirectory {\"path\": \"<APP_PATH>/scope\"}": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "filesystem.readDirectory {\"path\": \"<APP_PATH>\"}": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "filesystem.readDirectory {\"path\": \"<APP_PATH>/scope/..\"}": {
+        "success": true,
+        "returnValue": "<omitted>"
+      }
+    },
+    "filesystemScopes_tmp_only": {
+      "computer.getArch": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "computer.getMemoryInfo": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "os.getEnv {\"key\": \"HOME\"}": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "os.execCommand {\"command\": \"echo ok\"}": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "os.execCommand {\"command\": \"ls /\"}": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "filesystem.readDirectory {\"path\": \"<APP_PATH>/scope\"}": {
+        "success": true,
+        "returnValue": "<omitted>"
+      },
+      "filesystem.readDirectory {\"path\": \"<APP_PATH>\"}": {
+        "error": {
+          "code": "NE_FS_SCOPERR",
+          "message": "Cannot access path <APP_PATH> outside configured filesystem scopes"
+        },
+        "returnValue": "<omitted>"
+      },
+      "filesystem.readDirectory {\"path\": \"<APP_PATH>/scope/..\"}": {
+        "error": {
+          "code": "NE_FS_SCOPERR",
+          "message": "Cannot access path <APP_PATH>/scope/.. outside configured filesystem scopes"
+        },
+        "returnValue": "<omitted>"
+      }
+    }
+  },
+  "stdin_bootstrap": {
+    "keys": [
+      "nlConnectToken",
+      "nlExtensionId",
+      "nlPort",
+      "nlToken"
+    ],
+    "types": {
+      "nlConnectToken": "str",
+      "nlExtensionId": "str",
+      "nlPort": "str",
+      "nlToken": "str"
+    },
+    "ends_with_newline": false,
+    "stdin_closed_after_payload": true,
+    "argv": [
+      "<APP_PATH>/ext_probe.py",
+      "--flag"
+    ],
+    "cwd_is_app_path": true,
+    "cwd": "<APP_PATH>",
+    "env_has_NL_TOKEN": false,
+    "auth_file_written_when_exportAuthInfo_false": false
+  },
+  "path_semantics_no_path_flag": {
+    "auth_in_binary_dir": true,
+    "auth_in_cwd": false
+  },
+  "path_semantics_path_flag": {
+    "auth_in_path_dir": true,
+    "config_read_from_path_dir": true
+  },
+  "sigterm_exit_code": 143,
+  "close_on_runtime_sigterm": {
+    "code": null,
+    "reason": null,
+    "sent_code": null
+  }
+}

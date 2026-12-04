@@ -1,0 +1,170 @@
+$ uv run python tools/close_coverage.py --phases P04
+GAP core.typography.table: ui.Column: not in public API; ui.RowAction: not in public API
+GAP extensions.carousel.carousel: ui.Carousel: not in public API; ui.CarouselSlide: not in public API
+GAP extensions.charts.area-chart: ui.AreaChart: not in public API
+GAP extensions.charts.bar-chart: ui.BarChart: not in public API
+GAP extensions.charts.bars-list: ui.BarsList: not in public API
+GAP extensions.charts.bubble-chart: ui.BubbleChart: not in public API
+GAP extensions.charts.bullet-chart: ui.BulletChart: not in public API
+GAP extensions.charts.candlestick-chart: ui.CandlestickChart: not in public API
+GAP extensions.charts.composite-chart: ui.CompositeChart: not in public API
+GAP extensions.charts.donut-chart: ui.DonutChart: not in public API
+GAP extensions.charts.funnel-chart: ui.FunnelChart: not in public API
+GAP extensions.charts.gauge-chart: ui.GaugeChart: not in public API
+GAP extensions.charts.heatmap: ui.Heatmap: not in public API
+GAP extensions.charts.matrix-chart: ui.MatrixChart: not in public API
+GAP extensions.charts.pie-chart: ui.PieChart: not in public API
+GAP extensions.charts.radar-chart: ui.RadarChart: not in public API
+GAP extensions.charts.radial-bar-chart: ui.RadialBarChart: not in public API
+GAP extensions.charts.sankey-chart: ui.SankeyChart: not in public API
+GAP extensions.charts.scatter-chart: ui.ScatterChart: not in public API
+GAP extensions.charts.sparkline: ui.Sparkline: not in public API
+GAP extensions.charts.sunburst-chart: ui.SunburstChart: not in public API
+GAP extensions.charts.treemap: ui.Treemap: not in public API
+GAP extensions.charts.waffle-chart: ui.WaffleChart: not in public API
+GAP extensions.code-highlight.code-highlight: ui.CodeHighlight: not in public API; ui.CodeHighlightTabs: not in public API
+GAP extensions.code-highlight.diff: ui.DiffViewer: not in public API
+GAP extensions.code-highlight.json-viewer: ui.JsonViewer: not in public API
+GAP extensions.dropzone.dropzone: ui.Dropzone: not in public API; ui.DropzoneFullScreen: not in public API
+GAP extensions.emoji.emoji-picker: ui.EmojiPicker: not in public API
+GAP extensions.emoji.emoji-picker-input: ui.EmojiPickerInput: not in public API
+GAP extensions.emoji.emoji-picker-popover: ui.EmojiPickerPopover: not in public API
+GAP extensions.form.form-context: ui.Field: not in public API
+GAP extensions.form.list-fields: ui.FieldList: not in public API
+GAP extensions.form.nested-fields: ui.Field: not in public API
+GAP extensions.form.schema-validation: ui.Field: not in public API; ui.Form.from_schema: not in public API; ui.validators: not in public API
+GAP extensions.form.server-validation: ui.Field: not in public API; ui.validators: not in public API
+GAP extensions.form.uncontrolled: ui.Form.snapshot: not in public API
+GAP extensions.form.use-form: ui.Field: not in public API; ui.validators: not in public API
+GAP extensions.form.validation: ui.validators: not in public API
+GAP extensions.lightbox.lightbox: ui.Lightbox: not in public API
+GAP extensions.notifications.notifications: ui.Notifications: not in public API
+GAP extensions.nprogress.navigation-progress: ui.NavigationProgress: no test references it
+GAP extensions.spotlight.spotlight: ui.Spotlight: not in public API; ui.Spotlight.open: not in public API
+GAP extensions.tiptap.rich-text-editor: ui.RichTextEditor: not in public API
+GAP hooks.state.use-list-state: ui.DragDropList: not in public API
+GAP hooks.state.use-selection: event:DataTable.selection_change: not declared
+GAP hooks.ui-dom.use-focus-within: prop:ValueComponent.sync: not declared
+GAP patterns.server-driven.content-blocks: examples/patterns/content_blocks.py: missing; ui.Markdown: not in public API
+GAP patterns.server-driven.dynamic-dashboard: examples/patterns/dynamic_dashboard.py: missing; ui.DashboardGrid: not in public API; ui.StatsCard: not in public API
+GAP patterns.server-driven.dynamic-form: examples/patterns/dynamic_form.py: missing; ui.Field: not in public API; ui.FieldList: not in public API
+GAP patterns.server-driven.dynamic-table: examples/patterns/dynamic_table.py: missing; ui.Column: not in public API; ui.RowAction: not in public API
+GAP ui.application.app-cards.actions-grid: ui.blocks.DashboardGrid: not in public API
+GAP ui.application.app-cards.badge-card: ui.blocks.InfoCard: not in public API
+GAP ui.application.app-cards.card-with-stats: ui.blocks.InfoCard: not in public API
+GAP ui.application.app-cards.features-card: ui.blocks.InfoCard: not in public API
+GAP ui.application.app-cards.stats-ring-card: ui.blocks.StatsCard: not in public API
+GAP ui.application.app-cards.switches-card: ui.blocks.SettingsPanel: not in public API
+GAP ui.application.app-cards.task-card: ui.blocks.InfoCard: not in public API
+GAP ui.application.buttons.action-toggle: ui.blocks.ActionButton: not in public API
+GAP ui.application.buttons.button-copy: ui.blocks.ActionButton: not in public API
+GAP ui.application.buttons.button-menu: ui.blocks.SplitButton: not in public API
+GAP ui.application.buttons.button-progress: ui.blocks.ActionButton: not in public API
+GAP ui.application.buttons.social-buttons: ui.blocks.ActionButton: not in public API
+GAP ui.application.buttons.split-button: ui.blocks.SplitButton: not in public API
+GAP ui.application.carousels.cards-carousel: ui.blocks.CardCarousel: not in public API
+GAP ui.application.carousels.carousel-card: ui.blocks.CardCarousel: not in public API
+GAP ui.application.dnd.dnd-list: ui.blocks.SortableList: not in public API
+GAP ui.application.dnd.dnd-list-handle: ui.blocks.SortableList: not in public API
+GAP ui.application.dnd.dnd-table: ui.blocks.SortableList: not in public API
+GAP ui.application.dropzones.dropzone-button: ui.blocks.UploadPanel: not in public API
+GAP ui.application.footers.footer-centered: ui.blocks.Footer: not in public API
+GAP ui.application.footers.footer-links: ui.blocks.Footer: not in public API
+GAP ui.application.footers.footer-simple: ui.blocks.Footer: not in public API
+GAP ui.application.footers.footer-social: ui.blocks.Footer: not in public API
+GAP ui.application.grids.grid-asymmetrical: ui.blocks.DashboardGrid: not in public API
+GAP ui.application.grids.lead-grid: ui.blocks.DashboardGrid: not in public API
+GAP ui.application.grids.subgrid: ui.blocks.DashboardGrid: not in public API
+GAP ui.application.headers.double-header: ui.blocks.Header: not in public API
+GAP ui.application.headers.header-mega-menu: ui.blocks.Header: not in public API
+GAP ui.application.headers.header-menu: ui.blocks.Header: not in public API
+GAP ui.application.headers.header-search: ui.blocks.Header: not in public API
+GAP ui.application.headers.header-simple: ui.blocks.Header: not in public API
+GAP ui.application.headers.header-tabs: ui.blocks.Header: not in public API
+GAP ui.application.inputs.autocomplete-loading: ui.blocks.InputBlock: not in public API
+GAP ui.application.inputs.checkbox-card: ui.blocks.ChoiceCard: not in public API
+GAP ui.application.inputs.contained-inputs: ui.blocks.InputBlock: not in public API
+GAP ui.application.inputs.currency-input: ui.blocks.InputBlock: not in public API
+GAP ui.application.inputs.custom-switch: ui.blocks.SettingsPanel: not in public API
+GAP ui.application.inputs.floating-label-input: ui.blocks.InputBlock: not in public API
+GAP ui.application.inputs.forgot-password-input: ui.blocks.InputBlock: not in public API
+GAP ui.application.inputs.gradient-segmented-control: ui.blocks.ChoiceCard: not in public API
+GAP ui.application.inputs.image-checkboxes: ui.blocks.ChoiceCard: not in public API
+GAP ui.application.inputs.input-tooltip: ui.blocks.InputBlock: not in public API
+GAP ui.application.inputs.input-validation: ui.blocks.InputBlock: not in public API
+GAP ui.application.inputs.input-with-button: ui.blocks.InputBlock: not in public API
+GAP ui.application.inputs.language-picker: ui.blocks.LanguagePicker: not in public API
+GAP ui.application.inputs.password-strength: ui.blocks.InputBlock: not in public API
+GAP ui.application.navbars.double-navbar: ui.blocks.Sidebar: not in public API
+GAP ui.application.navbars.navbar-links-group: ui.blocks.Sidebar: not in public API
+GAP ui.application.navbars.navbar-minimal: ui.blocks.Sidebar: not in public API
+GAP ui.application.navbars.navbar-minimal-colored: ui.blocks.Sidebar: not in public API
+GAP ui.application.navbars.navbar-nested: ui.blocks.Sidebar: not in public API
+GAP ui.application.navbars.navbar-search: ui.blocks.Sidebar: not in public API
+GAP ui.application.navbars.navbar-segmented: ui.blocks.Sidebar: not in public API
+GAP ui.application.navbars.navbar-simple: ui.blocks.Sidebar: not in public API
+GAP ui.application.navbars.navbar-simple-colored: ui.blocks.Sidebar: not in public API
+GAP ui.application.sliders.slider-hover: ui.blocks.LabeledSlider: not in public API
+GAP ui.application.sliders.slider-icon: ui.blocks.LabeledSlider: not in public API
+GAP ui.application.sliders.slider-input: ui.blocks.LabeledSlider: not in public API
+GAP ui.application.sliders.slider-label: ui.blocks.LabeledSlider: not in public API
+GAP ui.application.sliders.slider-marks: ui.blocks.LabeledSlider: not in public API
+GAP ui.application.sliders.slider-white: ui.blocks.LabeledSlider: not in public API
+GAP ui.application.stats.progress-card: ui.blocks.StatsCard: not in public API
+GAP ui.application.stats.progress-card-colored: ui.blocks.StatsCard: not in public API
+GAP ui.application.stats.stats-card: ui.blocks.StatsCard: not in public API
+GAP ui.application.stats.stats-controls: ui.blocks.StatsCard: not in public API
+GAP ui.application.stats.stats-grid: ui.blocks.StatsGrid: not in public API
+GAP ui.application.stats.stats-grid-icons: ui.blocks.StatsGrid: not in public API
+GAP ui.application.stats.stats-group: ui.blocks.StatsGrid: not in public API
+GAP ui.application.stats.stats-ring: ui.blocks.StatsGrid: not in public API
+GAP ui.application.stats.stats-segments: ui.blocks.StatsGrid: not in public API
+GAP ui.application.tables.table-reviews: ui.blocks.TableBlock: not in public API
+GAP ui.application.tables.table-scroll-area: ui.blocks.TableBlock: not in public API
+GAP ui.application.tables.table-selection: ui.blocks.TableBlock: not in public API
+GAP ui.application.tables.table-sort: ui.blocks.TableBlock: not in public API
+GAP ui.application.users.user-button: ui.blocks.UserMenu: not in public API
+GAP ui.application.users.user-card-image: ui.blocks.UserCard: not in public API
+GAP ui.application.users.user-info-action: ui.blocks.UserCard: not in public API
+GAP ui.application.users.user-info-icons: ui.blocks.UserCard: not in public API
+GAP ui.application.users.user-menu: ui.blocks.UserMenu: not in public API
+GAP ui.application.users.users-roles-table: ui.blocks.UsersTable: not in public API
+GAP ui.application.users.users-stack: ui.blocks.UsersTable: not in public API
+GAP ui.application.users.users-table: ui.blocks.UsersTable: not in public API
+phases ['P04']: closable 35, gaps 132
+exit=0
+
+# rows extensions.dates.* / extensions.schedule.* (resolve_row per row):
+extensions.dates.calendar P04 python-component OK ['ui.Calendar'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.date-input P04 python-component OK ['ui.DateInput'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.date-picker P04 python-component OK ['ui.DatePicker'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.date-picker-input P04 python-component OK ['ui.DatePickerInput'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.date-time-picker P04 python-component OK ['ui.DateTimePicker'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.inline-date-time-picker P04 python-component OK ['ui.InlineDateTimePicker'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.masked-date-input P04 python-component OK ['ui.MaskedDateInput'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.mini-calendar P04 python-component OK ['ui.MiniCalendar'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.month-picker P04 python-component OK ['ui.MonthPicker'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.month-picker-input P04 python-component OK ['ui.MonthPickerInput'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.quarter-picker P04 python-component OK ['ui.QuarterPicker'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.quarter-picker-input P04 python-component OK ['ui.QuarterPickerInput'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.time-grid P04 python-component OK ['ui.TimeGrid'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.time-input P04 python-component OK ['ui.TimeInput'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.time-picker P04 python-component OK ['ui.TimePicker'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.time-value P04 python-component OK ['ui.TimeValue'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.week-picker P04 python-component OK ['ui.WeekPicker'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.week-picker-input P04 python-component OK ['ui.WeekPickerInput'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.year-picker P04 python-component OK ['ui.YearPicker'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.dates.year-picker-input P04 python-component OK ['ui.YearPickerInput'] ['tests/ui/test_contracts_native.py::test_family_examples_render[dates]',
+extensions.schedule.agenda-view P04 python-component OK ['ui.AgendaView'] ['tests/ui/test_contracts_native.py::test_family_examples_render[schedule]',
+extensions.schedule.day-view P04 python-component OK ['ui.DayView'] ['tests/ui/test_contracts_native.py::test_family_examples_render[schedule]',
+extensions.schedule.mobile-month-view P04 python-component OK ['ui.MobileMonthView'] ['tests/ui/test_contracts_native.py::test_family_examples_render[schedule]',
+extensions.schedule.month-view P04 python-component OK ['ui.MonthView'] ['tests/ui/test_contracts_native.py::test_family_examples_render[schedule]',
+extensions.schedule.recurring-events P04 integration-pattern OK ['examples/patterns/recurring_events.py', 'prop:Scheduler.events']
+extensions.schedule.resources-day-view P04 python-component OK ['ui.ResourcesDayView'] ['tests/ui/test_contracts_native.py::test_family_examples_render[schedule]',
+extensions.schedule.resources-month-view P04 python-component OK ['ui.ResourcesMonthView'] ['tests/ui/test_contracts_native.py::test_family_examples_render[schedule]',
+extensions.schedule.resources-schedule P04 python-component OK ['ui.ResourcesSchedule'] ['tests/ui/test_contracts_native.py::test_family_examples_render[schedule]',
+extensions.schedule.resources-week-view P04 python-component OK ['ui.ResourcesWeekView'] ['tests/ui/test_contracts_native.py::test_family_examples_render[schedule]',
+extensions.schedule.schedule P04 python-component OK ['ui.Scheduler'] ['tests/ui/test_contracts_native.py::test_family_examples_render[schedule]',
+extensions.schedule.week-view P04 python-component OK ['ui.WeekView'] ['tests/ui/test_contracts_native.py::test_family_examples_render[schedule]',
+extensions.schedule.year-view P04 python-component OK ['ui.YearView'] ['tests/ui/test_contracts_native.py::test_family_examples_render[schedule]',
+rows 32    

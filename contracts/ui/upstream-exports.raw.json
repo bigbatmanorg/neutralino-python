@@ -1,0 +1,3791 @@
+{
+ "schema_version": 1,
+ "pinned": "9.8.3",
+ "generated_by": "node require(@mantine/*) export keys",
+ "packages": {
+  "@mantine/core": [
+   {
+    "name": "Accordion",
+    "kind": "function"
+   },
+   {
+    "name": "AccordionChevron",
+    "kind": "function"
+   },
+   {
+    "name": "AccordionControl",
+    "kind": "function"
+   },
+   {
+    "name": "AccordionItem",
+    "kind": "function"
+   },
+   {
+    "name": "AccordionPanel",
+    "kind": "function"
+   },
+   {
+    "name": "ActionBar",
+    "kind": "function"
+   },
+   {
+    "name": "ActionBarCloseButton",
+    "kind": "function"
+   },
+   {
+    "name": "ActionBarDivider",
+    "kind": "function"
+   },
+   {
+    "name": "ActionIcon",
+    "kind": "function"
+   },
+   {
+    "name": "ActionIconGroup",
+    "kind": "function"
+   },
+   {
+    "name": "ActionIconGroupSection",
+    "kind": "function"
+   },
+   {
+    "name": "Affix",
+    "kind": "function"
+   },
+   {
+    "name": "Alert",
+    "kind": "function"
+   },
+   {
+    "name": "AlphaSlider",
+    "kind": "function"
+   },
+   {
+    "name": "Anchor",
+    "kind": "function"
+   },
+   {
+    "name": "AngleSlider",
+    "kind": "function"
+   },
+   {
+    "name": "AppShell",
+    "kind": "function"
+   },
+   {
+    "name": "AppShellAside",
+    "kind": "function"
+   },
+   {
+    "name": "AppShellFooter",
+    "kind": "function"
+   },
+   {
+    "name": "AppShellHeader",
+    "kind": "function"
+   },
+   {
+    "name": "AppShellMain",
+    "kind": "function"
+   },
+   {
+    "name": "AppShellNavbar",
+    "kind": "function"
+   },
+   {
+    "name": "AppShellSection",
+    "kind": "function"
+   },
+   {
+    "name": "AspectRatio",
+    "kind": "function"
+   },
+   {
+    "name": "Autocomplete",
+    "kind": "function"
+   },
+   {
+    "name": "Avatar",
+    "kind": "function"
+   },
+   {
+    "name": "AvatarGroup",
+    "kind": "function"
+   },
+   {
+    "name": "AvatarGroupContext",
+    "kind": "object"
+   },
+   {
+    "name": "BackgroundImage",
+    "kind": "function"
+   },
+   {
+    "name": "Badge",
+    "kind": "function"
+   },
+   {
+    "name": "Blockquote",
+    "kind": "function"
+   },
+   {
+    "name": "Box",
+    "kind": "function"
+   },
+   {
+    "name": "Breadcrumbs",
+    "kind": "function"
+   },
+   {
+    "name": "Burger",
+    "kind": "function"
+   },
+   {
+    "name": "Button",
+    "kind": "function"
+   },
+   {
+    "name": "ButtonGroup",
+    "kind": "function"
+   },
+   {
+    "name": "ButtonGroupSection",
+    "kind": "function"
+   },
+   {
+    "name": "Card",
+    "kind": "function"
+   },
+   {
+    "name": "CardSection",
+    "kind": "function"
+   },
+   {
+    "name": "Cascader",
+    "kind": "function"
+   },
+   {
+    "name": "Center",
+    "kind": "function"
+   },
+   {
+    "name": "CheckIcon",
+    "kind": "function"
+   },
+   {
+    "name": "Checkbox",
+    "kind": "function"
+   },
+   {
+    "name": "CheckboxCard",
+    "kind": "function"
+   },
+   {
+    "name": "CheckboxCardContext",
+    "kind": "object"
+   },
+   {
+    "name": "CheckboxGroup",
+    "kind": "function"
+   },
+   {
+    "name": "CheckboxGroupContext",
+    "kind": "object"
+   },
+   {
+    "name": "CheckboxIndicator",
+    "kind": "function"
+   },
+   {
+    "name": "Chip",
+    "kind": "function"
+   },
+   {
+    "name": "ChipGroup",
+    "kind": "function"
+   },
+   {
+    "name": "ChipGroupContext",
+    "kind": "object"
+   },
+   {
+    "name": "CloseButton",
+    "kind": "function"
+   },
+   {
+    "name": "CloseIcon",
+    "kind": "function"
+   },
+   {
+    "name": "Code",
+    "kind": "function"
+   },
+   {
+    "name": "Collapse",
+    "kind": "function"
+   },
+   {
+    "name": "ColorInput",
+    "kind": "function"
+   },
+   {
+    "name": "ColorPicker",
+    "kind": "function"
+   },
+   {
+    "name": "ColorSchemeScript",
+    "kind": "function"
+   },
+   {
+    "name": "ColorSwatch",
+    "kind": "function"
+   },
+   {
+    "name": "Combobox",
+    "kind": "function"
+   },
+   {
+    "name": "ComboboxChevron",
+    "kind": "function"
+   },
+   {
+    "name": "ComboboxClearButton",
+    "kind": "function"
+   },
+   {
+    "name": "ComboboxDropdown",
+    "kind": "function"
+   },
+   {
+    "name": "ComboboxDropdownTarget",
+    "kind": "function"
+   },
+   {
+    "name": "ComboboxEmpty",
+    "kind": "function"
+   },
+   {
+    "name": "ComboboxEventsTarget",
+    "kind": "function"
+   },
+   {
+    "name": "ComboboxFooter",
+    "kind": "function"
+   },
+   {
+    "name": "ComboboxGroup",
+    "kind": "function"
+   },
+   {
+    "name": "ComboboxHeader",
+    "kind": "function"
+   },
+   {
+    "name": "ComboboxHiddenInput",
+    "kind": "function"
+   },
+   {
+    "name": "ComboboxOption",
+    "kind": "function"
+   },
+   {
+    "name": "ComboboxOptions",
+    "kind": "function"
+   },
+   {
+    "name": "ComboboxPopover",
+    "kind": "function"
+   },
+   {
+    "name": "ComboboxPopoverTarget",
+    "kind": "function"
+   },
+   {
+    "name": "ComboboxSearch",
+    "kind": "function"
+   },
+   {
+    "name": "ComboboxTarget",
+    "kind": "function"
+   },
+   {
+    "name": "Container",
+    "kind": "function"
+   },
+   {
+    "name": "CopyButton",
+    "kind": "function"
+   },
+   {
+    "name": "DEFAULT_MENTION_MARKUP",
+    "kind": "string"
+   },
+   {
+    "name": "DEFAULT_THEME",
+    "kind": "object"
+   },
+   {
+    "name": "DataList",
+    "kind": "function"
+   },
+   {
+    "name": "DataListItem",
+    "kind": "function"
+   },
+   {
+    "name": "DataListItemLabel",
+    "kind": "function"
+   },
+   {
+    "name": "DataListItemValue",
+    "kind": "function"
+   },
+   {
+    "name": "Dialog",
+    "kind": "function"
+   },
+   {
+    "name": "DirectionContext",
+    "kind": "object"
+   },
+   {
+    "name": "DirectionProvider",
+    "kind": "function"
+   },
+   {
+    "name": "Divider",
+    "kind": "function"
+   },
+   {
+    "name": "Drawer",
+    "kind": "function"
+   },
+   {
+    "name": "DrawerBody",
+    "kind": "function"
+   },
+   {
+    "name": "DrawerCloseButton",
+    "kind": "function"
+   },
+   {
+    "name": "DrawerContent",
+    "kind": "function"
+   },
+   {
+    "name": "DrawerHeader",
+    "kind": "function"
+   },
+   {
+    "name": "DrawerOverlay",
+    "kind": "function"
+   },
+   {
+    "name": "DrawerRoot",
+    "kind": "function"
+   },
+   {
+    "name": "DrawerStack",
+    "kind": "function"
+   },
+   {
+    "name": "DrawerStackContext",
+    "kind": "object"
+   },
+   {
+    "name": "DrawerTitle",
+    "kind": "function"
+   },
+   {
+    "name": "EmptyState",
+    "kind": "function"
+   },
+   {
+    "name": "EmptyStateActions",
+    "kind": "function"
+   },
+   {
+    "name": "EmptyStateDescription",
+    "kind": "function"
+   },
+   {
+    "name": "EmptyStateIndicator",
+    "kind": "function"
+   },
+   {
+    "name": "EmptyStateTitle",
+    "kind": "function"
+   },
+   {
+    "name": "FLEX_STYLE_PROPS_DATA",
+    "kind": "object"
+   },
+   {
+    "name": "FOCUS_CLASS_NAMES",
+    "kind": "object"
+   },
+   {
+    "name": "Fieldset",
+    "kind": "function"
+   },
+   {
+    "name": "FileButton",
+    "kind": "function"
+   },
+   {
+    "name": "FileInput",
+    "kind": "function"
+   },
+   {
+    "name": "FlatTreeNode",
+    "kind": "object"
+   },
+   {
+    "name": "Flex",
+    "kind": "function"
+   },
+   {
+    "name": "FloatingArrow",
+    "kind": "function"
+   },
+   {
+    "name": "FloatingIndicator",
+    "kind": "function"
+   },
+   {
+    "name": "FloatingWindow",
+    "kind": "function"
+   },
+   {
+    "name": "FocusTrap",
+    "kind": "function"
+   },
+   {
+    "name": "FocusTrapInitialFocus",
+    "kind": "function"
+   },
+   {
+    "name": "Grid",
+    "kind": "function"
+   },
+   {
+    "name": "GridCol",
+    "kind": "function"
+   },
+   {
+    "name": "Group",
+    "kind": "function"
+   },
+   {
+    "name": "HeadlessMantineProvider",
+    "kind": "function"
+   },
+   {
+    "name": "Highlight",
+    "kind": "function"
+   },
+   {
+    "name": "HoverCard",
+    "kind": "function"
+   },
+   {
+    "name": "HoverCardDropdown",
+    "kind": "function"
+   },
+   {
+    "name": "HoverCardGroup",
+    "kind": "function"
+   },
+   {
+    "name": "HoverCardGroupContext",
+    "kind": "object"
+   },
+   {
+    "name": "HoverCardTarget",
+    "kind": "function"
+   },
+   {
+    "name": "HueSlider",
+    "kind": "function"
+   },
+   {
+    "name": "Image",
+    "kind": "function"
+   },
+   {
+    "name": "Indicator",
+    "kind": "function"
+   },
+   {
+    "name": "InlineStyles",
+    "kind": "function"
+   },
+   {
+    "name": "Input",
+    "kind": "function"
+   },
+   {
+    "name": "InputBase",
+    "kind": "function"
+   },
+   {
+    "name": "InputClearButton",
+    "kind": "function"
+   },
+   {
+    "name": "InputClearSection",
+    "kind": "function"
+   },
+   {
+    "name": "InputDescription",
+    "kind": "function"
+   },
+   {
+    "name": "InputError",
+    "kind": "function"
+   },
+   {
+    "name": "InputLabel",
+    "kind": "function"
+   },
+   {
+    "name": "InputPlaceholder",
+    "kind": "function"
+   },
+   {
+    "name": "InputSuccess",
+    "kind": "function"
+   },
+   {
+    "name": "InputWrapper",
+    "kind": "function"
+   },
+   {
+    "name": "InputWrapperContext",
+    "kind": "object"
+   },
+   {
+    "name": "JsonInput",
+    "kind": "function"
+   },
+   {
+    "name": "Kbd",
+    "kind": "function"
+   },
+   {
+    "name": "List",
+    "kind": "function"
+   },
+   {
+    "name": "ListItem",
+    "kind": "function"
+   },
+   {
+    "name": "Loader",
+    "kind": "function"
+   },
+   {
+    "name": "LoadingOverlay",
+    "kind": "function"
+   },
+   {
+    "name": "MANTINE_TRANSITIONS",
+    "kind": "object"
+   },
+   {
+    "name": "MantineContext",
+    "kind": "object"
+   },
+   {
+    "name": "MantineProvider",
+    "kind": "function"
+   },
+   {
+    "name": "MantineThemeContext",
+    "kind": "object"
+   },
+   {
+    "name": "MantineThemeProvider",
+    "kind": "function"
+   },
+   {
+    "name": "Mark",
+    "kind": "function"
+   },
+   {
+    "name": "Marquee",
+    "kind": "function"
+   },
+   {
+    "name": "MaskInput",
+    "kind": "function"
+   },
+   {
+    "name": "Mention",
+    "kind": "function"
+   },
+   {
+    "name": "Mentions",
+    "kind": "function"
+   },
+   {
+    "name": "Menu",
+    "kind": "function"
+   },
+   {
+    "name": "MenuCheckboxGroup",
+    "kind": "function"
+   },
+   {
+    "name": "MenuCheckboxItem",
+    "kind": "function"
+   },
+   {
+    "name": "MenuContextMenu",
+    "kind": "function"
+   },
+   {
+    "name": "MenuDivider",
+    "kind": "function"
+   },
+   {
+    "name": "MenuDropdown",
+    "kind": "function"
+   },
+   {
+    "name": "MenuItem",
+    "kind": "function"
+   },
+   {
+    "name": "MenuLabel",
+    "kind": "function"
+   },
+   {
+    "name": "MenuRadioGroup",
+    "kind": "function"
+   },
+   {
+    "name": "MenuRadioItem",
+    "kind": "function"
+   },
+   {
+    "name": "MenuSearch",
+    "kind": "function"
+   },
+   {
+    "name": "MenuSub",
+    "kind": "function"
+   },
+   {
+    "name": "MenuSubDropdown",
+    "kind": "function"
+   },
+   {
+    "name": "MenuSubItem",
+    "kind": "function"
+   },
+   {
+    "name": "MenuSubTarget",
+    "kind": "function"
+   },
+   {
+    "name": "MenuTarget",
+    "kind": "function"
+   },
+   {
+    "name": "Menubar",
+    "kind": "function"
+   },
+   {
+    "name": "MenubarDropdown",
+    "kind": "function"
+   },
+   {
+    "name": "MenubarMenu",
+    "kind": "function"
+   },
+   {
+    "name": "MenubarTarget",
+    "kind": "function"
+   },
+   {
+    "name": "Modal",
+    "kind": "function"
+   },
+   {
+    "name": "ModalBase",
+    "kind": "function"
+   },
+   {
+    "name": "ModalBaseBody",
+    "kind": "function"
+   },
+   {
+    "name": "ModalBaseCloseButton",
+    "kind": "function"
+   },
+   {
+    "name": "ModalBaseContent",
+    "kind": "function"
+   },
+   {
+    "name": "ModalBaseHeader",
+    "kind": "function"
+   },
+   {
+    "name": "ModalBaseOverlay",
+    "kind": "function"
+   },
+   {
+    "name": "ModalBaseTitle",
+    "kind": "function"
+   },
+   {
+    "name": "ModalBody",
+    "kind": "function"
+   },
+   {
+    "name": "ModalCloseButton",
+    "kind": "function"
+   },
+   {
+    "name": "ModalContent",
+    "kind": "function"
+   },
+   {
+    "name": "ModalHeader",
+    "kind": "function"
+   },
+   {
+    "name": "ModalOverlay",
+    "kind": "function"
+   },
+   {
+    "name": "ModalRoot",
+    "kind": "function"
+   },
+   {
+    "name": "ModalStack",
+    "kind": "function"
+   },
+   {
+    "name": "ModalStackContext",
+    "kind": "object"
+   },
+   {
+    "name": "ModalTitle",
+    "kind": "function"
+   },
+   {
+    "name": "MultiSelect",
+    "kind": "function"
+   },
+   {
+    "name": "NativeScrollArea",
+    "kind": "function"
+   },
+   {
+    "name": "NativeSelect",
+    "kind": "function"
+   },
+   {
+    "name": "NavLink",
+    "kind": "function"
+   },
+   {
+    "name": "Notification",
+    "kind": "function"
+   },
+   {
+    "name": "NumberFormatter",
+    "kind": "function"
+   },
+   {
+    "name": "NumberInput",
+    "kind": "function"
+   },
+   {
+    "name": "OptionalPortal",
+    "kind": "function"
+   },
+   {
+    "name": "OptionsDropdown",
+    "kind": "function"
+   },
+   {
+    "name": "OverflowList",
+    "kind": "function"
+   },
+   {
+    "name": "Overlay",
+    "kind": "function"
+   },
+   {
+    "name": "Pagination",
+    "kind": "function"
+   },
+   {
+    "name": "PaginationControl",
+    "kind": "function"
+   },
+   {
+    "name": "PaginationDots",
+    "kind": "function"
+   },
+   {
+    "name": "PaginationFirst",
+    "kind": "function"
+   },
+   {
+    "name": "PaginationItems",
+    "kind": "function"
+   },
+   {
+    "name": "PaginationLabel",
+    "kind": "function"
+   },
+   {
+    "name": "PaginationLast",
+    "kind": "function"
+   },
+   {
+    "name": "PaginationNext",
+    "kind": "function"
+   },
+   {
+    "name": "PaginationPrevious",
+    "kind": "function"
+   },
+   {
+    "name": "PaginationRoot",
+    "kind": "function"
+   },
+   {
+    "name": "Paper",
+    "kind": "function"
+   },
+   {
+    "name": "PasswordInput",
+    "kind": "function"
+   },
+   {
+    "name": "PhoneInput",
+    "kind": "function"
+   },
+   {
+    "name": "Pill",
+    "kind": "function"
+   },
+   {
+    "name": "PillGroup",
+    "kind": "function"
+   },
+   {
+    "name": "PillsInput",
+    "kind": "function"
+   },
+   {
+    "name": "PillsInputContext",
+    "kind": "object"
+   },
+   {
+    "name": "PillsInputField",
+    "kind": "function"
+   },
+   {
+    "name": "PinInput",
+    "kind": "function"
+   },
+   {
+    "name": "Popover",
+    "kind": "function"
+   },
+   {
+    "name": "PopoverContextMenu",
+    "kind": "function"
+   },
+   {
+    "name": "PopoverDropdown",
+    "kind": "function"
+   },
+   {
+    "name": "PopoverTarget",
+    "kind": "function"
+   },
+   {
+    "name": "Portal",
+    "kind": "function"
+   },
+   {
+    "name": "Progress",
+    "kind": "function"
+   },
+   {
+    "name": "ProgressLabel",
+    "kind": "function"
+   },
+   {
+    "name": "ProgressRoot",
+    "kind": "function"
+   },
+   {
+    "name": "ProgressSection",
+    "kind": "function"
+   },
+   {
+    "name": "Radio",
+    "kind": "function"
+   },
+   {
+    "name": "RadioCard",
+    "kind": "function"
+   },
+   {
+    "name": "RadioCardContext",
+    "kind": "object"
+   },
+   {
+    "name": "RadioGroup",
+    "kind": "function"
+   },
+   {
+    "name": "RadioGroupContext",
+    "kind": "object"
+   },
+   {
+    "name": "RadioIcon",
+    "kind": "function"
+   },
+   {
+    "name": "RadioIndicator",
+    "kind": "function"
+   },
+   {
+    "name": "RangeSlider",
+    "kind": "function"
+   },
+   {
+    "name": "Rating",
+    "kind": "function"
+   },
+   {
+    "name": "RemoveScroll",
+    "kind": "object"
+   },
+   {
+    "name": "RingProgress",
+    "kind": "function"
+   },
+   {
+    "name": "RollingNumber",
+    "kind": "function"
+   },
+   {
+    "name": "STYLE_PROPS_DATA",
+    "kind": "object"
+   },
+   {
+    "name": "ScrollArea",
+    "kind": "function"
+   },
+   {
+    "name": "ScrollAreaAutosize",
+    "kind": "function"
+   },
+   {
+    "name": "Scroller",
+    "kind": "function"
+   },
+   {
+    "name": "SegmentedControl",
+    "kind": "function"
+   },
+   {
+    "name": "Select",
+    "kind": "function"
+   },
+   {
+    "name": "SemiCircleProgress",
+    "kind": "function"
+   },
+   {
+    "name": "SimpleGrid",
+    "kind": "function"
+   },
+   {
+    "name": "Skeleton",
+    "kind": "function"
+   },
+   {
+    "name": "Slider",
+    "kind": "function"
+   },
+   {
+    "name": "Space",
+    "kind": "function"
+   },
+   {
+    "name": "Splitter",
+    "kind": "function"
+   },
+   {
+    "name": "SplitterPane",
+    "kind": "function"
+   },
+   {
+    "name": "Spoiler",
+    "kind": "function"
+   },
+   {
+    "name": "Stack",
+    "kind": "function"
+   },
+   {
+    "name": "Stepper",
+    "kind": "function"
+   },
+   {
+    "name": "StepperCompleted",
+    "kind": "function"
+   },
+   {
+    "name": "StepperStep",
+    "kind": "function"
+   },
+   {
+    "name": "Switch",
+    "kind": "function"
+   },
+   {
+    "name": "SwitchGroup",
+    "kind": "function"
+   },
+   {
+    "name": "SwitchGroupContext",
+    "kind": "object"
+   },
+   {
+    "name": "Table",
+    "kind": "function"
+   },
+   {
+    "name": "TableCaption",
+    "kind": "function"
+   },
+   {
+    "name": "TableOfContents",
+    "kind": "function"
+   },
+   {
+    "name": "TableScrollContainer",
+    "kind": "function"
+   },
+   {
+    "name": "TableTbody",
+    "kind": "function"
+   },
+   {
+    "name": "TableTd",
+    "kind": "function"
+   },
+   {
+    "name": "TableTfoot",
+    "kind": "function"
+   },
+   {
+    "name": "TableTh",
+    "kind": "function"
+   },
+   {
+    "name": "TableThead",
+    "kind": "function"
+   },
+   {
+    "name": "TableTr",
+    "kind": "function"
+   },
+   {
+    "name": "Tabs",
+    "kind": "function"
+   },
+   {
+    "name": "TabsList",
+    "kind": "function"
+   },
+   {
+    "name": "TabsPanel",
+    "kind": "function"
+   },
+   {
+    "name": "TabsTab",
+    "kind": "function"
+   },
+   {
+    "name": "TagsInput",
+    "kind": "function"
+   },
+   {
+    "name": "Text",
+    "kind": "function"
+   },
+   {
+    "name": "TextInput",
+    "kind": "function"
+   },
+   {
+    "name": "Textarea",
+    "kind": "function"
+   },
+   {
+    "name": "ThemeIcon",
+    "kind": "function"
+   },
+   {
+    "name": "Timeline",
+    "kind": "function"
+   },
+   {
+    "name": "TimelineItem",
+    "kind": "function"
+   },
+   {
+    "name": "Title",
+    "kind": "function"
+   },
+   {
+    "name": "Toggle",
+    "kind": "function"
+   },
+   {
+    "name": "Toolbar",
+    "kind": "function"
+   },
+   {
+    "name": "ToolbarDivider",
+    "kind": "function"
+   },
+   {
+    "name": "ToolbarGroup",
+    "kind": "function"
+   },
+   {
+    "name": "ToolbarToggle",
+    "kind": "function"
+   },
+   {
+    "name": "ToolbarToggleGroup",
+    "kind": "function"
+   },
+   {
+    "name": "ToolbarToggleItem",
+    "kind": "function"
+   },
+   {
+    "name": "Tooltip",
+    "kind": "function"
+   },
+   {
+    "name": "TooltipFloating",
+    "kind": "function"
+   },
+   {
+    "name": "TooltipGroup",
+    "kind": "function"
+   },
+   {
+    "name": "TooltipGroupContext",
+    "kind": "object"
+   },
+   {
+    "name": "Tour",
+    "kind": "function"
+   },
+   {
+    "name": "TourBeacon",
+    "kind": "function"
+   },
+   {
+    "name": "TourBody",
+    "kind": "function"
+   },
+   {
+    "name": "TourCloseButton",
+    "kind": "function"
+   },
+   {
+    "name": "TourNavigation",
+    "kind": "function"
+   },
+   {
+    "name": "TourOverlay",
+    "kind": "function"
+   },
+   {
+    "name": "TourProvider",
+    "kind": "object"
+   },
+   {
+    "name": "TourRoot",
+    "kind": "function"
+   },
+   {
+    "name": "TourStep",
+    "kind": "function"
+   },
+   {
+    "name": "TourTitle",
+    "kind": "function"
+   },
+   {
+    "name": "TourTooltip",
+    "kind": "function"
+   },
+   {
+    "name": "Transition",
+    "kind": "function"
+   },
+   {
+    "name": "Tree",
+    "kind": "function"
+   },
+   {
+    "name": "TreeSelect",
+    "kind": "function"
+   },
+   {
+    "name": "TreeSelectOption",
+    "kind": "function"
+   },
+   {
+    "name": "Typography",
+    "kind": "function"
+   },
+   {
+    "name": "UnstyledButton",
+    "kind": "function"
+   },
+   {
+    "name": "VisuallyHidden",
+    "kind": "function"
+   },
+   {
+    "name": "alpha",
+    "kind": "function"
+   },
+   {
+    "name": "camelToKebabCase",
+    "kind": "function"
+   },
+   {
+    "name": "closeOnEscape",
+    "kind": "function"
+   },
+   {
+    "name": "colorsTuple",
+    "kind": "function"
+   },
+   {
+    "name": "convertCssVariables",
+    "kind": "function"
+   },
+   {
+    "name": "convertHsvaTo",
+    "kind": "function"
+   },
+   {
+    "name": "createEventHandler",
+    "kind": "function"
+   },
+   {
+    "name": "createMarkupSerializer",
+    "kind": "function"
+   },
+   {
+    "name": "createPolymorphicComponent",
+    "kind": "function"
+   },
+   {
+    "name": "createSafeContext",
+    "kind": "function"
+   },
+   {
+    "name": "createScopedKeydownHandler",
+    "kind": "function"
+   },
+   {
+    "name": "createTheme",
+    "kind": "function"
+   },
+   {
+    "name": "createUseExternalEvents",
+    "kind": "function"
+   },
+   {
+    "name": "createVarsResolver",
+    "kind": "function"
+   },
+   {
+    "name": "darken",
+    "kind": "function"
+   },
+   {
+    "name": "deepMerge",
+    "kind": "function"
+   },
+   {
+    "name": "defaultCssVariablesResolver",
+    "kind": "function"
+   },
+   {
+    "name": "defaultLabels",
+    "kind": "object"
+   },
+   {
+    "name": "defaultLoaders",
+    "kind": "object"
+   },
+   {
+    "name": "defaultOptionsFilter",
+    "kind": "function"
+   },
+   {
+    "name": "defaultTreeNodeFilter",
+    "kind": "function"
+   },
+   {
+    "name": "defaultVariantColorsResolver",
+    "kind": "function"
+   },
+   {
+    "name": "em",
+    "kind": "function"
+   },
+   {
+    "name": "extractStyleProps",
+    "kind": "function"
+   },
+   {
+    "name": "factory",
+    "kind": "function"
+   },
+   {
+    "name": "filterProps",
+    "kind": "function"
+   },
+   {
+    "name": "filterTreeData",
+    "kind": "function"
+   },
+   {
+    "name": "findClosestNumber",
+    "kind": "function"
+   },
+   {
+    "name": "findElementAncestor",
+    "kind": "function"
+   },
+   {
+    "name": "findElementBySelector",
+    "kind": "function"
+   },
+   {
+    "name": "findElementsBySelector",
+    "kind": "function"
+   },
+   {
+    "name": "flattenCascaderPaths",
+    "kind": "function"
+   },
+   {
+    "name": "flattenTreeData",
+    "kind": "function"
+   },
+   {
+    "name": "genericFactory",
+    "kind": "function"
+   },
+   {
+    "name": "getArrowMergeDropdownStyles",
+    "kind": "function"
+   },
+   {
+    "name": "getAutoContrastValue",
+    "kind": "function"
+   },
+   {
+    "name": "getBaseValue",
+    "kind": "function"
+   },
+   {
+    "name": "getBreakpointValue",
+    "kind": "function"
+   },
+   {
+    "name": "getCSSColorVariables",
+    "kind": "function"
+   },
+   {
+    "name": "getCascaderPathOptions",
+    "kind": "function"
+   },
+   {
+    "name": "getContextItemIndex",
+    "kind": "function"
+   },
+   {
+    "name": "getContrastColor",
+    "kind": "function"
+   },
+   {
+    "name": "getDefaultZIndex",
+    "kind": "function"
+   },
+   {
+    "name": "getEnv",
+    "kind": "function"
+   },
+   {
+    "name": "getFloatingPosition",
+    "kind": "function"
+   },
+   {
+    "name": "getFontSize",
+    "kind": "function"
+   },
+   {
+    "name": "getGradient",
+    "kind": "function"
+   },
+   {
+    "name": "getLineHeight",
+    "kind": "function"
+   },
+   {
+    "name": "getMentions",
+    "kind": "function"
+   },
+   {
+    "name": "getOptionsLockup",
+    "kind": "function"
+   },
+   {
+    "name": "getParsedComboboxData",
+    "kind": "function"
+   },
+   {
+    "name": "getPrimaryContrastColor",
+    "kind": "function"
+   },
+   {
+    "name": "getPrimaryShade",
+    "kind": "function"
+   },
+   {
+    "name": "getRadius",
+    "kind": "function"
+   },
+   {
+    "name": "getRefProp",
+    "kind": "function"
+   },
+   {
+    "name": "getRootElement",
+    "kind": "function"
+   },
+   {
+    "name": "getSafeId",
+    "kind": "function"
+   },
+   {
+    "name": "getShadow",
+    "kind": "function"
+   },
+   {
+    "name": "getSingleElementChild",
+    "kind": "function"
+   },
+   {
+    "name": "getSize",
+    "kind": "function"
+   },
+   {
+    "name": "getSortedBreakpoints",
+    "kind": "function"
+   },
+   {
+    "name": "getSpacing",
+    "kind": "function"
+   },
+   {
+    "name": "getStyleObject",
+    "kind": "function"
+   },
+   {
+    "name": "getThemeColor",
+    "kind": "function"
+   },
+   {
+    "name": "getTransitionProps",
+    "kind": "function"
+   },
+   {
+    "name": "getTreeExpandedState",
+    "kind": "function"
+   },
+   {
+    "name": "getVirtualColorContrast",
+    "kind": "function"
+   },
+   {
+    "name": "hashStyleProps",
+    "kind": "function"
+   },
+   {
+    "name": "isColorValid",
+    "kind": "function"
+   },
+   {
+    "name": "isElement",
+    "kind": "function"
+   },
+   {
+    "name": "isLightColor",
+    "kind": "function"
+   },
+   {
+    "name": "isMantineColorScheme",
+    "kind": "function"
+   },
+   {
+    "name": "isNumberLike",
+    "kind": "function"
+   },
+   {
+    "name": "isOptionsGroup",
+    "kind": "function"
+   },
+   {
+    "name": "isPrimitive",
+    "kind": "function"
+   },
+   {
+    "name": "isVirtualColor",
+    "kind": "function"
+   },
+   {
+    "name": "keys",
+    "kind": "function"
+   },
+   {
+    "name": "lighten",
+    "kind": "function"
+   },
+   {
+    "name": "localStorageColorSchemeManager",
+    "kind": "function"
+   },
+   {
+    "name": "luminance",
+    "kind": "function"
+   },
+   {
+    "name": "makeTriggerRegex",
+    "kind": "function"
+   },
+   {
+    "name": "mantineHtmlProps",
+    "kind": "object"
+   },
+   {
+    "name": "memoize",
+    "kind": "function"
+   },
+   {
+    "name": "mergeAsyncChildren",
+    "kind": "function"
+   },
+   {
+    "name": "mergeMantineTheme",
+    "kind": "function"
+   },
+   {
+    "name": "mergeThemeOverrides",
+    "kind": "function"
+   },
+   {
+    "name": "moveTreeNode",
+    "kind": "function"
+   },
+   {
+    "name": "noop",
+    "kind": "function"
+   },
+   {
+    "name": "parseColor",
+    "kind": "function"
+   },
+   {
+    "name": "parseStyleProps",
+    "kind": "function"
+   },
+   {
+    "name": "parseThemeColor",
+    "kind": "function"
+   },
+   {
+    "name": "polymorphic",
+    "kind": "function"
+   },
+   {
+    "name": "polymorphicFactory",
+    "kind": "function"
+   },
+   {
+    "name": "px",
+    "kind": "function"
+   },
+   {
+    "name": "rem",
+    "kind": "function"
+   },
+   {
+    "name": "resolveClassNames",
+    "kind": "function"
+   },
+   {
+    "name": "resolveStyles",
+    "kind": "function"
+   },
+   {
+    "name": "rgba",
+    "kind": "function"
+   },
+   {
+    "name": "stylesToString",
+    "kind": "function"
+   },
+   {
+    "name": "toRgba",
+    "kind": "function"
+   },
+   {
+    "name": "useAccordionContext",
+    "kind": "function"
+   },
+   {
+    "name": "useAccordionItemContext",
+    "kind": "function"
+   },
+   {
+    "name": "useAppShellContext",
+    "kind": "function"
+   },
+   {
+    "name": "useAppShellResize",
+    "kind": "function"
+   },
+   {
+    "name": "useCombobox",
+    "kind": "function"
+   },
+   {
+    "name": "useComboboxContext",
+    "kind": "function"
+   },
+   {
+    "name": "useComboboxTargetProps",
+    "kind": "function"
+   },
+   {
+    "name": "useComputedColorScheme",
+    "kind": "function"
+   },
+   {
+    "name": "useDataListContext",
+    "kind": "function"
+   },
+   {
+    "name": "useDelayedHover",
+    "kind": "function"
+   },
+   {
+    "name": "useDirection",
+    "kind": "function"
+   },
+   {
+    "name": "useDrawerContext",
+    "kind": "function"
+   },
+   {
+    "name": "useDrawersStack",
+    "kind": "function"
+   },
+   {
+    "name": "useEmptyStateContext",
+    "kind": "function"
+   },
+   {
+    "name": "useGridContext",
+    "kind": "function"
+   },
+   {
+    "name": "useHoverCardContext",
+    "kind": "function"
+   },
+   {
+    "name": "useHovered",
+    "kind": "function"
+   },
+   {
+    "name": "useInputProps",
+    "kind": "function"
+   },
+   {
+    "name": "useListContext",
+    "kind": "function"
+   },
+   {
+    "name": "useMantineClassNamesPrefix",
+    "kind": "function"
+   },
+   {
+    "name": "useMantineColorScheme",
+    "kind": "function"
+   },
+   {
+    "name": "useMantineContext",
+    "kind": "function"
+   },
+   {
+    "name": "useMantineCssVariablesResolver",
+    "kind": "function"
+   },
+   {
+    "name": "useMantineDeduplicateInlineStyles",
+    "kind": "function"
+   },
+   {
+    "name": "useMantineEnv",
+    "kind": "function"
+   },
+   {
+    "name": "useMantineIsHeadless",
+    "kind": "function"
+   },
+   {
+    "name": "useMantineStyleNonce",
+    "kind": "function"
+   },
+   {
+    "name": "useMantineStylesTransform",
+    "kind": "function"
+   },
+   {
+    "name": "useMantineSxTransform",
+    "kind": "function"
+   },
+   {
+    "name": "useMantineTheme",
+    "kind": "function"
+   },
+   {
+    "name": "useMantineWithStaticClasses",
+    "kind": "function"
+   },
+   {
+    "name": "useMatches",
+    "kind": "function"
+   },
+   {
+    "name": "useMenuContext",
+    "kind": "function"
+   },
+   {
+    "name": "useMenubarContext",
+    "kind": "function"
+   },
+   {
+    "name": "useMenubarMenuContext",
+    "kind": "function"
+   },
+   {
+    "name": "useModalContext",
+    "kind": "function"
+   },
+   {
+    "name": "useModalsStack",
+    "kind": "function"
+   },
+   {
+    "name": "usePaginationContext",
+    "kind": "function"
+   },
+   {
+    "name": "usePillsReorder",
+    "kind": "function"
+   },
+   {
+    "name": "usePopoverContext",
+    "kind": "function"
+   },
+   {
+    "name": "useProgressContext",
+    "kind": "function"
+   },
+   {
+    "name": "useProps",
+    "kind": "function"
+   },
+   {
+    "name": "useProviderColorScheme",
+    "kind": "function"
+   },
+   {
+    "name": "useRandomClassName",
+    "kind": "function"
+   },
+   {
+    "name": "useResolvedStylesApi",
+    "kind": "function"
+   },
+   {
+    "name": "useSafeMantineTheme",
+    "kind": "function"
+   },
+   {
+    "name": "useScrollAreaContext",
+    "kind": "function"
+   },
+   {
+    "name": "useSplitterContext",
+    "kind": "function"
+   },
+   {
+    "name": "useStepperContext",
+    "kind": "function"
+   },
+   {
+    "name": "useStyles",
+    "kind": "function"
+   },
+   {
+    "name": "useTableContext",
+    "kind": "function"
+   },
+   {
+    "name": "useTabsContext",
+    "kind": "function"
+   },
+   {
+    "name": "useTourContext",
+    "kind": "function"
+   },
+   {
+    "name": "useTree",
+    "kind": "function"
+   },
+   {
+    "name": "useVirtualizedCombobox",
+    "kind": "function"
+   },
+   {
+    "name": "v8CssVariablesResolver",
+    "kind": "function"
+   },
+   {
+    "name": "validateMantineTheme",
+    "kind": "function"
+   },
+   {
+    "name": "virtualColor",
+    "kind": "function"
+   }
+  ],
+  "@mantine/dates": [
+   {
+    "name": "Calendar",
+    "kind": "function"
+   },
+   {
+    "name": "CalendarHeader",
+    "kind": "function"
+   },
+   {
+    "name": "DATES_PROVIDER_DEFAULT_SETTINGS",
+    "kind": "object"
+   },
+   {
+    "name": "DateInput",
+    "kind": "function"
+   },
+   {
+    "name": "DatePicker",
+    "kind": "function"
+   },
+   {
+    "name": "DatePickerInput",
+    "kind": "function"
+   },
+   {
+    "name": "DateTimePicker",
+    "kind": "function"
+   },
+   {
+    "name": "DatesProvider",
+    "kind": "function"
+   },
+   {
+    "name": "Day",
+    "kind": "function"
+   },
+   {
+    "name": "DecadeLevel",
+    "kind": "function"
+   },
+   {
+    "name": "DecadeLevelGroup",
+    "kind": "function"
+   },
+   {
+    "name": "HiddenDatesInput",
+    "kind": "function"
+   },
+   {
+    "name": "InlineDateTimePicker",
+    "kind": "function"
+   },
+   {
+    "name": "LevelsGroup",
+    "kind": "function"
+   },
+   {
+    "name": "MaskedDateInput",
+    "kind": "function"
+   },
+   {
+    "name": "MiniCalendar",
+    "kind": "function"
+   },
+   {
+    "name": "Month",
+    "kind": "function"
+   },
+   {
+    "name": "MonthLevel",
+    "kind": "function"
+   },
+   {
+    "name": "MonthLevelGroup",
+    "kind": "function"
+   },
+   {
+    "name": "MonthPicker",
+    "kind": "function"
+   },
+   {
+    "name": "MonthPickerInput",
+    "kind": "function"
+   },
+   {
+    "name": "MonthsList",
+    "kind": "function"
+   },
+   {
+    "name": "PickerControl",
+    "kind": "function"
+   },
+   {
+    "name": "PickerInputBase",
+    "kind": "function"
+   },
+   {
+    "name": "QuarterLevel",
+    "kind": "function"
+   },
+   {
+    "name": "QuarterLevelGroup",
+    "kind": "function"
+   },
+   {
+    "name": "QuarterPicker",
+    "kind": "function"
+   },
+   {
+    "name": "QuarterPickerInput",
+    "kind": "function"
+   },
+   {
+    "name": "QuartersList",
+    "kind": "function"
+   },
+   {
+    "name": "TimeGrid",
+    "kind": "function"
+   },
+   {
+    "name": "TimeInput",
+    "kind": "function"
+   },
+   {
+    "name": "TimePicker",
+    "kind": "function"
+   },
+   {
+    "name": "TimeValue",
+    "kind": "function"
+   },
+   {
+    "name": "WeekPicker",
+    "kind": "function"
+   },
+   {
+    "name": "WeekPickerInput",
+    "kind": "function"
+   },
+   {
+    "name": "WeekdaysRow",
+    "kind": "function"
+   },
+   {
+    "name": "YearLevel",
+    "kind": "function"
+   },
+   {
+    "name": "YearLevelGroup",
+    "kind": "function"
+   },
+   {
+    "name": "YearPicker",
+    "kind": "function"
+   },
+   {
+    "name": "YearPickerInput",
+    "kind": "function"
+   },
+   {
+    "name": "YearsList",
+    "kind": "function"
+   },
+   {
+    "name": "assignTime",
+    "kind": "function"
+   },
+   {
+    "name": "clampDate",
+    "kind": "function"
+   },
+   {
+    "name": "getDefaultClampedDate",
+    "kind": "function"
+   },
+   {
+    "name": "getEndOfWeek",
+    "kind": "function"
+   },
+   {
+    "name": "getFormattedDate",
+    "kind": "function"
+   },
+   {
+    "name": "getMonthDays",
+    "kind": "function"
+   },
+   {
+    "name": "getQuarterStart",
+    "kind": "function"
+   },
+   {
+    "name": "getStartOfWeek",
+    "kind": "function"
+   },
+   {
+    "name": "getTimeRange",
+    "kind": "function"
+   },
+   {
+    "name": "getWeekFormatter",
+    "kind": "function"
+   },
+   {
+    "name": "handleControlKeyDown",
+    "kind": "function"
+   },
+   {
+    "name": "isSameMonth",
+    "kind": "function"
+   },
+   {
+    "name": "isTimeAfter",
+    "kind": "function"
+   },
+   {
+    "name": "isTimeBefore",
+    "kind": "function"
+   },
+   {
+    "name": "pickCalendarProps",
+    "kind": "function"
+   },
+   {
+    "name": "toDateString",
+    "kind": "function"
+   },
+   {
+    "name": "toDateTimeString",
+    "kind": "function"
+   },
+   {
+    "name": "useDatesContext",
+    "kind": "function"
+   }
+  ],
+  "@mantine/charts": [
+   {
+    "name": "AreaChart",
+    "kind": "function"
+   },
+   {
+    "name": "AreaGradient",
+    "kind": "function"
+   },
+   {
+    "name": "BarChart",
+    "kind": "function"
+   },
+   {
+    "name": "BarsList",
+    "kind": "function"
+   },
+   {
+    "name": "BubbleChart",
+    "kind": "function"
+   },
+   {
+    "name": "BulletChart",
+    "kind": "function"
+   },
+   {
+    "name": "CandlestickChart",
+    "kind": "function"
+   },
+   {
+    "name": "ChartBrush",
+    "kind": "function"
+   },
+   {
+    "name": "ChartLegend",
+    "kind": "function"
+   },
+   {
+    "name": "ChartTooltip",
+    "kind": "function"
+   },
+   {
+    "name": "CompositeChart",
+    "kind": "function"
+   },
+   {
+    "name": "DonutChart",
+    "kind": "function"
+   },
+   {
+    "name": "FunnelChart",
+    "kind": "function"
+   },
+   {
+    "name": "GaugeChart",
+    "kind": "function"
+   },
+   {
+    "name": "Heatmap",
+    "kind": "function"
+   },
+   {
+    "name": "LineChart",
+    "kind": "function"
+   },
+   {
+    "name": "MatrixChart",
+    "kind": "function"
+   },
+   {
+    "name": "PieChart",
+    "kind": "function"
+   },
+   {
+    "name": "RadarChart",
+    "kind": "function"
+   },
+   {
+    "name": "RadialBarChart",
+    "kind": "function"
+   },
+   {
+    "name": "SankeyChart",
+    "kind": "function"
+   },
+   {
+    "name": "ScatterChart",
+    "kind": "function"
+   },
+   {
+    "name": "Sparkline",
+    "kind": "function"
+   },
+   {
+    "name": "SunburstChart",
+    "kind": "function"
+   },
+   {
+    "name": "Treemap",
+    "kind": "function"
+   },
+   {
+    "name": "WaffleChart",
+    "kind": "function"
+   },
+   {
+    "name": "getFilteredChartLegendPayload",
+    "kind": "function"
+   },
+   {
+    "name": "getFilteredChartTooltipPayload",
+    "kind": "function"
+   },
+   {
+    "name": "getSplitOffset",
+    "kind": "function"
+   }
+  ],
+  "@mantine/carousel": [
+   {
+    "name": "Carousel",
+    "kind": "function"
+   },
+   {
+    "name": "CarouselSlide",
+    "kind": "function"
+   },
+   {
+    "name": "useCarouselContext",
+    "kind": "function"
+   }
+  ],
+  "@mantine/code-highlight": [
+   {
+    "name": "CodeHighlight",
+    "kind": "function"
+   },
+   {
+    "name": "CodeHighlightAdapterProvider",
+    "kind": "function"
+   },
+   {
+    "name": "CodeHighlightControl",
+    "kind": "function"
+   },
+   {
+    "name": "CodeHighlightTabs",
+    "kind": "function"
+   },
+   {
+    "name": "Diff",
+    "kind": "function"
+   },
+   {
+    "name": "InlineCodeHighlight",
+    "kind": "function"
+   },
+   {
+    "name": "JsonViewer",
+    "kind": "function"
+   },
+   {
+    "name": "createHighlightJsAdapter",
+    "kind": "function"
+   },
+   {
+    "name": "createShikiAdapter",
+    "kind": "function"
+   },
+   {
+    "name": "normalizeCode",
+    "kind": "function"
+   },
+   {
+    "name": "plainTextAdapter",
+    "kind": "object"
+   },
+   {
+    "name": "serializeJsonViewerPath",
+    "kind": "function"
+   },
+   {
+    "name": "stripShikiCodeBlocks",
+    "kind": "function"
+   },
+   {
+    "name": "useCodeHighlightContext",
+    "kind": "function"
+   },
+   {
+    "name": "useHighlight",
+    "kind": "function"
+   },
+   {
+    "name": "useLoadLanguage",
+    "kind": "function"
+   }
+  ],
+  "@mantine/dropzone": [
+   {
+    "name": "Dropzone",
+    "kind": "function"
+   },
+   {
+    "name": "DropzoneAccept",
+    "kind": "function"
+   },
+   {
+    "name": "DropzoneFullScreen",
+    "kind": "function"
+   },
+   {
+    "name": "DropzoneIdle",
+    "kind": "function"
+   },
+   {
+    "name": "DropzoneReject",
+    "kind": "function"
+   },
+   {
+    "name": "EXE_MIME_TYPE",
+    "kind": "object"
+   },
+   {
+    "name": "IMAGE_MIME_TYPE",
+    "kind": "object"
+   },
+   {
+    "name": "MIME_TYPES",
+    "kind": "object"
+   },
+   {
+    "name": "MS_EXCEL_MIME_TYPE",
+    "kind": "object"
+   },
+   {
+    "name": "MS_POWERPOINT_MIME_TYPE",
+    "kind": "object"
+   },
+   {
+    "name": "MS_WORD_MIME_TYPE",
+    "kind": "object"
+   },
+   {
+    "name": "PDF_MIME_TYPE",
+    "kind": "object"
+   }
+  ],
+  "@mantine/emoji": [
+   {
+    "name": "CANONICAL_CATEGORY_IDS",
+    "kind": "object"
+   },
+   {
+    "name": "DEFAULT_LABELS",
+    "kind": "object"
+   },
+   {
+    "name": "EmojiPicker",
+    "kind": "function"
+   },
+   {
+    "name": "EmojiPickerInput",
+    "kind": "function"
+   },
+   {
+    "name": "EmojiPickerPopover",
+    "kind": "function"
+   },
+   {
+    "name": "emojiMartAdapter",
+    "kind": "function"
+   },
+   {
+    "name": "emojibaseAdapter",
+    "kind": "function"
+   },
+   {
+    "name": "filterSupportedEmojis",
+    "kind": "function"
+   },
+   {
+    "name": "flattenEmojiData",
+    "kind": "function"
+   },
+   {
+    "name": "isEmojiSupported",
+    "kind": "function"
+   },
+   {
+    "name": "searchEmojis",
+    "kind": "function"
+   }
+  ],
+  "@mantine/lightbox": [
+   {
+    "name": "DEFAULT_LABELS",
+    "kind": "object"
+   },
+   {
+    "name": "Lightbox",
+    "kind": "function"
+   },
+   {
+    "name": "LightboxCaption",
+    "kind": "function"
+   },
+   {
+    "name": "LightboxCloseButton",
+    "kind": "function"
+   },
+   {
+    "name": "LightboxNavigation",
+    "kind": "function"
+   },
+   {
+    "name": "LightboxProviderComponent",
+    "kind": "function"
+   },
+   {
+    "name": "LightboxRoot",
+    "kind": "function"
+   },
+   {
+    "name": "LightboxSlide",
+    "kind": "function"
+   },
+   {
+    "name": "LightboxSlides",
+    "kind": "function"
+   },
+   {
+    "name": "LightboxThumbnails",
+    "kind": "function"
+   },
+   {
+    "name": "LightboxToolbar",
+    "kind": "function"
+   },
+   {
+    "name": "createCloseToolbarItem",
+    "kind": "function"
+   },
+   {
+    "name": "createDownloadToolbarItem",
+    "kind": "function"
+   },
+   {
+    "name": "createFullscreenToolbarItem",
+    "kind": "function"
+   },
+   {
+    "name": "createLightbox",
+    "kind": "function"
+   },
+   {
+    "name": "createLightboxStore",
+    "kind": "function"
+   },
+   {
+    "name": "createThumbnailsToolbarItem",
+    "kind": "function"
+   },
+   {
+    "name": "lightbox",
+    "kind": "object"
+   },
+   {
+    "name": "lightboxStore",
+    "kind": "object"
+   },
+   {
+    "name": "useLightboxStore",
+    "kind": "function"
+   }
+  ],
+  "@mantine/modals": [
+   {
+    "name": "ModalsProvider",
+    "kind": "function"
+   },
+   {
+    "name": "closeAllModals",
+    "kind": "function"
+   },
+   {
+    "name": "closeModal",
+    "kind": "function"
+   },
+   {
+    "name": "modals",
+    "kind": "object"
+   },
+   {
+    "name": "openConfirmModal",
+    "kind": "function"
+   },
+   {
+    "name": "openContextModal",
+    "kind": "function"
+   },
+   {
+    "name": "openModal",
+    "kind": "function"
+   },
+   {
+    "name": "updateContextModal",
+    "kind": "function"
+   },
+   {
+    "name": "updateModal",
+    "kind": "function"
+   },
+   {
+    "name": "useModals",
+    "kind": "function"
+   }
+  ],
+  "@mantine/notifications": [
+   {
+    "name": "Notifications",
+    "kind": "function"
+   },
+   {
+    "name": "cleanNotifications",
+    "kind": "function"
+   },
+   {
+    "name": "cleanNotificationsQueue",
+    "kind": "function"
+   },
+   {
+    "name": "createNotificationsStore",
+    "kind": "function"
+   },
+   {
+    "name": "hideNotification",
+    "kind": "function"
+   },
+   {
+    "name": "notifications",
+    "kind": "object"
+   },
+   {
+    "name": "notificationsStore",
+    "kind": "object"
+   },
+   {
+    "name": "promiseNotification",
+    "kind": "function"
+   },
+   {
+    "name": "showNotification",
+    "kind": "function"
+   },
+   {
+    "name": "updateNotification",
+    "kind": "function"
+   },
+   {
+    "name": "updateNotificationsState",
+    "kind": "function"
+   },
+   {
+    "name": "useNotifications",
+    "kind": "function"
+   }
+  ],
+  "@mantine/nprogress": [
+   {
+    "name": "NavigationProgress",
+    "kind": "function"
+   },
+   {
+    "name": "cleanupNavigationProgress",
+    "kind": "function"
+   },
+   {
+    "name": "cleanupNavigationProgressAction",
+    "kind": "function"
+   },
+   {
+    "name": "completeNavigationProgress",
+    "kind": "function"
+   },
+   {
+    "name": "completeNavigationProgressAction",
+    "kind": "function"
+   },
+   {
+    "name": "createNprogress",
+    "kind": "function"
+   },
+   {
+    "name": "createNprogressStore",
+    "kind": "function"
+   },
+   {
+    "name": "decrementNavigationProgress",
+    "kind": "function"
+   },
+   {
+    "name": "decrementNavigationProgressAction",
+    "kind": "function"
+   },
+   {
+    "name": "incrementNavigationProgress",
+    "kind": "function"
+   },
+   {
+    "name": "incrementNavigationProgressAction",
+    "kind": "function"
+   },
+   {
+    "name": "nprogress",
+    "kind": "object"
+   },
+   {
+    "name": "nprogressStore",
+    "kind": "object"
+   },
+   {
+    "name": "resetNavigationProgress",
+    "kind": "function"
+   },
+   {
+    "name": "resetNavigationProgressAction",
+    "kind": "function"
+   },
+   {
+    "name": "setNavigationProgress",
+    "kind": "function"
+   },
+   {
+    "name": "setNavigationProgressAction",
+    "kind": "function"
+   },
+   {
+    "name": "startNavigationProgress",
+    "kind": "function"
+   },
+   {
+    "name": "startNavigationProgressAction",
+    "kind": "function"
+   },
+   {
+    "name": "stopNavigationProgress",
+    "kind": "function"
+   },
+   {
+    "name": "stopNavigationProgressAction",
+    "kind": "function"
+   },
+   {
+    "name": "updateNavigationProgressStateAction",
+    "kind": "function"
+   },
+   {
+    "name": "useNprogress",
+    "kind": "function"
+   }
+  ],
+  "@mantine/schedule": [
+   {
+    "name": "AgendaView",
+    "kind": "function"
+   },
+   {
+    "name": "CurrentTimeIndicator",
+    "kind": "function"
+   },
+   {
+    "name": "DEFAULT_SCHEDULE_LABELS",
+    "kind": "object"
+   },
+   {
+    "name": "DayView",
+    "kind": "function"
+   },
+   {
+    "name": "DragContext",
+    "kind": "object"
+   },
+   {
+    "name": "MobileMonthView",
+    "kind": "function"
+   },
+   {
+    "name": "MonthView",
+    "kind": "function"
+   },
+   {
+    "name": "MoreEvents",
+    "kind": "function"
+   },
+   {
+    "name": "ResourcesDayView",
+    "kind": "function"
+   },
+   {
+    "name": "ResourcesMonthView",
+    "kind": "function"
+   },
+   {
+    "name": "ResourcesSchedule",
+    "kind": "function"
+   },
+   {
+    "name": "ResourcesWeekView",
+    "kind": "function"
+   },
+   {
+    "name": "Schedule",
+    "kind": "function"
+   },
+   {
+    "name": "ScheduleBackgroundEvent",
+    "kind": "function"
+   },
+   {
+    "name": "ScheduleEvent",
+    "kind": "function"
+   },
+   {
+    "name": "ScheduleHeader",
+    "kind": "function"
+   },
+   {
+    "name": "WeekView",
+    "kind": "function"
+   },
+   {
+    "name": "YearView",
+    "kind": "function"
+   },
+   {
+    "name": "addMinutesToTime",
+    "kind": "function"
+   },
+   {
+    "name": "applyCascadeLayout",
+    "kind": "function"
+   },
+   {
+    "name": "calculateDropTime",
+    "kind": "function"
+   },
+   {
+    "name": "calculateMonthDropDate",
+    "kind": "function"
+   },
+   {
+    "name": "clampIntervalMinutes",
+    "kind": "function"
+   },
+   {
+    "name": "clampSlotLabelInterval",
+    "kind": "function"
+   },
+   {
+    "name": "expandRecurringEvents",
+    "kind": "function"
+   },
+   {
+    "name": "formatDate",
+    "kind": "function"
+   },
+   {
+    "name": "getBusinessHoursMod",
+    "kind": "function"
+   },
+   {
+    "name": "getBusinessHoursState",
+    "kind": "function"
+   },
+   {
+    "name": "getCurrentTimePosition",
+    "kind": "function"
+   },
+   {
+    "name": "getDayPosition",
+    "kind": "function"
+   },
+   {
+    "name": "getDayRelativePercent",
+    "kind": "function"
+   },
+   {
+    "name": "getDayTimeIntervals",
+    "kind": "function"
+   },
+   {
+    "name": "getEndOfWeek",
+    "kind": "function"
+   },
+   {
+    "name": "getGroupToResourceIdMap",
+    "kind": "function"
+   },
+   {
+    "name": "getHiddenWeekendColumns",
+    "kind": "function"
+   },
+   {
+    "name": "getIndexFromDragPoint",
+    "kind": "function"
+   },
+   {
+    "name": "getLabel",
+    "kind": "function"
+   },
+   {
+    "name": "getMonthDays",
+    "kind": "function"
+   },
+   {
+    "name": "getMonthRange",
+    "kind": "function"
+   },
+   {
+    "name": "getMonthsByQuarter",
+    "kind": "function"
+   },
+   {
+    "name": "getMonthsList",
+    "kind": "function"
+   },
+   {
+    "name": "getOrderedResources",
+    "kind": "function"
+   },
+   {
+    "name": "getOverlapClusters",
+    "kind": "function"
+   },
+   {
+    "name": "getSlotLabelGroups",
+    "kind": "function"
+   },
+   {
+    "name": "getStartOfWeek",
+    "kind": "function"
+   },
+   {
+    "name": "getTimeAxisEventStyle",
+    "kind": "function"
+   },
+   {
+    "name": "getVisibleEvents",
+    "kind": "function"
+   },
+   {
+    "name": "getVisibleWeekDays",
+    "kind": "function"
+   },
+   {
+    "name": "getWeekDays",
+    "kind": "function"
+   },
+   {
+    "name": "getWeekNumber",
+    "kind": "function"
+   },
+   {
+    "name": "getWeekdaysNames",
+    "kind": "function"
+   },
+   {
+    "name": "getYearsList",
+    "kind": "function"
+   },
+   {
+    "name": "handleResourcesGridKeyDown",
+    "kind": "function"
+   },
+   {
+    "name": "isAfterMinDate",
+    "kind": "function"
+   },
+   {
+    "name": "isAllDayEvent",
+    "kind": "function"
+   },
+   {
+    "name": "isBeforeMaxDate",
+    "kind": "function"
+   },
+   {
+    "name": "isEventInTimeRange",
+    "kind": "function"
+   },
+   {
+    "name": "isEventPlacementAllowed",
+    "kind": "function"
+   },
+   {
+    "name": "isEventsOverlap",
+    "kind": "function"
+   },
+   {
+    "name": "isInTimeRange",
+    "kind": "function"
+   },
+   {
+    "name": "isMultidayEvent",
+    "kind": "function"
+   },
+   {
+    "name": "isSameMonth",
+    "kind": "function"
+   },
+   {
+    "name": "isWithinWeek",
+    "kind": "function"
+   },
+   {
+    "name": "nextWeek",
+    "kind": "function"
+   },
+   {
+    "name": "parseTimeString",
+    "kind": "function"
+   },
+   {
+    "name": "previousWeek",
+    "kind": "function"
+   },
+   {
+    "name": "sortEvents",
+    "kind": "function"
+   },
+   {
+    "name": "toDateString",
+    "kind": "function"
+   },
+   {
+    "name": "toTimeString",
+    "kind": "function"
+   },
+   {
+    "name": "validateEvent",
+    "kind": "function"
+   }
+  ],
+  "@mantine/spotlight": [
+   {
+    "name": "Spotlight",
+    "kind": "function"
+   },
+   {
+    "name": "SpotlightAction",
+    "kind": "function"
+   },
+   {
+    "name": "SpotlightActionsGroup",
+    "kind": "function"
+   },
+   {
+    "name": "SpotlightActionsList",
+    "kind": "function"
+   },
+   {
+    "name": "SpotlightEmpty",
+    "kind": "function"
+   },
+   {
+    "name": "SpotlightFooter",
+    "kind": "function"
+   },
+   {
+    "name": "SpotlightRoot",
+    "kind": "function"
+   },
+   {
+    "name": "SpotlightSearch",
+    "kind": "function"
+   },
+   {
+    "name": "closeSpotlight",
+    "kind": "function"
+   },
+   {
+    "name": "createSpotlight",
+    "kind": "function"
+   },
+   {
+    "name": "createSpotlightStore",
+    "kind": "function"
+   },
+   {
+    "name": "isActionsGroup",
+    "kind": "function"
+   },
+   {
+    "name": "openSpotlight",
+    "kind": "function"
+   },
+   {
+    "name": "spotlight",
+    "kind": "object"
+   },
+   {
+    "name": "toggleSpotlight",
+    "kind": "function"
+   },
+   {
+    "name": "useSpotlight",
+    "kind": "function"
+   }
+  ],
+  "@mantine/tiptap": [
+   {
+    "name": "AlignCenterControl",
+    "kind": "function"
+   },
+   {
+    "name": "AlignJustifyControl",
+    "kind": "function"
+   },
+   {
+    "name": "AlignLeftControl",
+    "kind": "function"
+   },
+   {
+    "name": "AlignRightControl",
+    "kind": "function"
+   },
+   {
+    "name": "BlockquoteControl",
+    "kind": "function"
+   },
+   {
+    "name": "BoldControl",
+    "kind": "function"
+   },
+   {
+    "name": "BulletListControl",
+    "kind": "function"
+   },
+   {
+    "name": "ClearFormattingControl",
+    "kind": "function"
+   },
+   {
+    "name": "CodeBlockControl",
+    "kind": "function"
+   },
+   {
+    "name": "CodeControl",
+    "kind": "function"
+   },
+   {
+    "name": "DEFAULT_LABELS",
+    "kind": "object"
+   },
+   {
+    "name": "H1Control",
+    "kind": "function"
+   },
+   {
+    "name": "H2Control",
+    "kind": "function"
+   },
+   {
+    "name": "H3Control",
+    "kind": "function"
+   },
+   {
+    "name": "H4Control",
+    "kind": "function"
+   },
+   {
+    "name": "H5Control",
+    "kind": "function"
+   },
+   {
+    "name": "H6Control",
+    "kind": "function"
+   },
+   {
+    "name": "HighlightControl",
+    "kind": "function"
+   },
+   {
+    "name": "HrControl",
+    "kind": "function"
+   },
+   {
+    "name": "ItalicControl",
+    "kind": "function"
+   },
+   {
+    "name": "Link",
+    "kind": "object"
+   },
+   {
+    "name": "OrderedListControl",
+    "kind": "function"
+   },
+   {
+    "name": "RedoControl",
+    "kind": "function"
+   },
+   {
+    "name": "RichTextEditor",
+    "kind": "function"
+   },
+   {
+    "name": "RichTextEditorColorControl",
+    "kind": "function"
+   },
+   {
+    "name": "RichTextEditorColorPickerControl",
+    "kind": "function"
+   },
+   {
+    "name": "RichTextEditorContent",
+    "kind": "function"
+   },
+   {
+    "name": "RichTextEditorControl",
+    "kind": "function"
+   },
+   {
+    "name": "RichTextEditorControlsGroup",
+    "kind": "function"
+   },
+   {
+    "name": "RichTextEditorDetailsControl",
+    "kind": "function"
+   },
+   {
+    "name": "RichTextEditorImageUploadControl",
+    "kind": "function"
+   },
+   {
+    "name": "RichTextEditorInvisibleCharactersControl",
+    "kind": "function"
+   },
+   {
+    "name": "RichTextEditorLinkControl",
+    "kind": "function"
+   },
+   {
+    "name": "RichTextEditorSourceCodeControl",
+    "kind": "function"
+   },
+   {
+    "name": "RichTextEditorTableInsertControl",
+    "kind": "function"
+   },
+   {
+    "name": "StrikeThroughControl",
+    "kind": "function"
+   },
+   {
+    "name": "SubscriptControl",
+    "kind": "function"
+   },
+   {
+    "name": "SuperscriptControl",
+    "kind": "function"
+   },
+   {
+    "name": "TableColumnAfterControl",
+    "kind": "function"
+   },
+   {
+    "name": "TableColumnBeforeControl",
+    "kind": "function"
+   },
+   {
+    "name": "TableColumnDeleteControl",
+    "kind": "function"
+   },
+   {
+    "name": "TableDeleteControl",
+    "kind": "function"
+   },
+   {
+    "name": "TableMergeCellsControl",
+    "kind": "function"
+   },
+   {
+    "name": "TableRowAfterControl",
+    "kind": "function"
+   },
+   {
+    "name": "TableRowBeforeControl",
+    "kind": "function"
+   },
+   {
+    "name": "TableRowDeleteControl",
+    "kind": "function"
+   },
+   {
+    "name": "TableSplitCellControl",
+    "kind": "function"
+   },
+   {
+    "name": "TableToggleHeaderColumnControl",
+    "kind": "function"
+   },
+   {
+    "name": "TableToggleHeaderRowControl",
+    "kind": "function"
+   },
+   {
+    "name": "TaskListControl",
+    "kind": "function"
+   },
+   {
+    "name": "TaskListLiftControl",
+    "kind": "function"
+   },
+   {
+    "name": "TaskListSinkControl",
+    "kind": "function"
+   },
+   {
+    "name": "UnderlineControl",
+    "kind": "function"
+   },
+   {
+    "name": "UndoControl",
+    "kind": "function"
+   },
+   {
+    "name": "UnlinkControl",
+    "kind": "function"
+   },
+   {
+    "name": "UnsetColorControl",
+    "kind": "function"
+   },
+   {
+    "name": "getTaskListExtension",
+    "kind": "function"
+   },
+   {
+    "name": "getUploadImageExtension",
+    "kind": "function"
+   },
+   {
+    "name": "useRichTextEditorContext",
+    "kind": "function"
+   }
+  ],
+  "@mantine/form": [
+   {
+    "name": "FORM_INDEX",
+    "kind": "string"
+   },
+   {
+    "name": "createFormActions",
+    "kind": "function"
+   },
+   {
+    "name": "createFormContext",
+    "kind": "function"
+   },
+   {
+    "name": "formRootRule",
+    "kind": "symbol"
+   },
+   {
+    "name": "hasLength",
+    "kind": "function"
+   },
+   {
+    "name": "isEmail",
+    "kind": "function"
+   },
+   {
+    "name": "isInRange",
+    "kind": "function"
+   },
+   {
+    "name": "isJSONString",
+    "kind": "function"
+   },
+   {
+    "name": "isNotEmpty",
+    "kind": "function"
+   },
+   {
+    "name": "isNotEmptyHTML",
+    "kind": "function"
+   },
+   {
+    "name": "isOneOf",
+    "kind": "function"
+   },
+   {
+    "name": "isUrl",
+    "kind": "function"
+   },
+   {
+    "name": "matches",
+    "kind": "function"
+   },
+   {
+    "name": "matchesField",
+    "kind": "function"
+   },
+   {
+    "name": "schemaResolver",
+    "kind": "function"
+   },
+   {
+    "name": "useField",
+    "kind": "function"
+   },
+   {
+    "name": "useForm",
+    "kind": "function"
+   }
+  ],
+  "@mantine/hooks": [
+   {
+    "name": "assignRef",
+    "kind": "function"
+   },
+   {
+    "name": "clamp",
+    "kind": "function"
+   },
+   {
+    "name": "clampUseMovePosition",
+    "kind": "function"
+   },
+   {
+    "name": "formatMask",
+    "kind": "function"
+   },
+   {
+    "name": "generatePattern",
+    "kind": "function"
+   },
+   {
+    "name": "getHotkeyHandler",
+    "kind": "function"
+   },
+   {
+    "name": "isMaskComplete",
+    "kind": "function"
+   },
+   {
+    "name": "lowerFirst",
+    "kind": "function"
+   },
+   {
+    "name": "mergeRefs",
+    "kind": "function"
+   },
+   {
+    "name": "normalizeRadialValue",
+    "kind": "function"
+   },
+   {
+    "name": "randomId",
+    "kind": "function"
+   },
+   {
+    "name": "range",
+    "kind": "function"
+   },
+   {
+    "name": "readLocalStorageValue",
+    "kind": "function"
+   },
+   {
+    "name": "readSessionStorageValue",
+    "kind": "function"
+   },
+   {
+    "name": "shallowEqual",
+    "kind": "function"
+   },
+   {
+    "name": "unformatMask",
+    "kind": "function"
+   },
+   {
+    "name": "upperFirst",
+    "kind": "function"
+   },
+   {
+    "name": "useActiveElement",
+    "kind": "function"
+   },
+   {
+    "name": "useBrowserLanguage",
+    "kind": "function"
+   },
+   {
+    "name": "useCallbackRef",
+    "kind": "function"
+   },
+   {
+    "name": "useClickOutside",
+    "kind": "function"
+   },
+   {
+    "name": "useClipboard",
+    "kind": "function"
+   },
+   {
+    "name": "useCollapse",
+    "kind": "function"
+   },
+   {
+    "name": "useColorScheme",
+    "kind": "function"
+   },
+   {
+    "name": "useCounter",
+    "kind": "function"
+   },
+   {
+    "name": "useDebouncedCallback",
+    "kind": "function"
+   },
+   {
+    "name": "useDebouncedState",
+    "kind": "function"
+   },
+   {
+    "name": "useDebouncedValue",
+    "kind": "function"
+   },
+   {
+    "name": "useDidUpdate",
+    "kind": "function"
+   },
+   {
+    "name": "useDisclosure",
+    "kind": "function"
+   },
+   {
+    "name": "useDocumentTitle",
+    "kind": "function"
+   },
+   {
+    "name": "useDocumentVisibility",
+    "kind": "function"
+   },
+   {
+    "name": "useDrag",
+    "kind": "function"
+   },
+   {
+    "name": "useElementSize",
+    "kind": "function"
+   },
+   {
+    "name": "useEventListener",
+    "kind": "function"
+   },
+   {
+    "name": "useEyeDropper",
+    "kind": "function"
+   },
+   {
+    "name": "useFavicon",
+    "kind": "function"
+   },
+   {
+    "name": "useFetch",
+    "kind": "function"
+   },
+   {
+    "name": "useFileDialog",
+    "kind": "function"
+   },
+   {
+    "name": "useFloatingWindow",
+    "kind": "function"
+   },
+   {
+    "name": "useFocusReturn",
+    "kind": "function"
+   },
+   {
+    "name": "useFocusTrap",
+    "kind": "function"
+   },
+   {
+    "name": "useFocusWithin",
+    "kind": "function"
+   },
+   {
+    "name": "useForceUpdate",
+    "kind": "function"
+   },
+   {
+    "name": "useFullscreenDocument",
+    "kind": "function"
+   },
+   {
+    "name": "useFullscreenElement",
+    "kind": "function"
+   },
+   {
+    "name": "useHash",
+    "kind": "function"
+   },
+   {
+    "name": "useHeadroom",
+    "kind": "function"
+   },
+   {
+    "name": "useHorizontalCollapse",
+    "kind": "function"
+   },
+   {
+    "name": "useHotkeys",
+    "kind": "function"
+   },
+   {
+    "name": "useHover",
+    "kind": "function"
+   },
+   {
+    "name": "useId",
+    "kind": "function"
+   },
+   {
+    "name": "useIdle",
+    "kind": "function"
+   },
+   {
+    "name": "useInViewport",
+    "kind": "function"
+   },
+   {
+    "name": "useInputState",
+    "kind": "function"
+   },
+   {
+    "name": "useIntersection",
+    "kind": "function"
+   },
+   {
+    "name": "useInterval",
+    "kind": "function"
+   },
+   {
+    "name": "useIsFirstRender",
+    "kind": "function"
+   },
+   {
+    "name": "useIsomorphicEffect",
+    "kind": "function"
+   },
+   {
+    "name": "useListState",
+    "kind": "function"
+   },
+   {
+    "name": "useLocalStorage",
+    "kind": "function"
+   },
+   {
+    "name": "useLogger",
+    "kind": "function"
+   },
+   {
+    "name": "useLongPress",
+    "kind": "function"
+   },
+   {
+    "name": "useMap",
+    "kind": "function"
+   },
+   {
+    "name": "useMask",
+    "kind": "function"
+   },
+   {
+    "name": "useMediaQuery",
+    "kind": "function"
+   },
+   {
+    "name": "useMergedRef",
+    "kind": "function"
+   },
+   {
+    "name": "useMounted",
+    "kind": "function"
+   },
+   {
+    "name": "useMouse",
+    "kind": "function"
+   },
+   {
+    "name": "useMousePosition",
+    "kind": "function"
+   },
+   {
+    "name": "useMove",
+    "kind": "function"
+   },
+   {
+    "name": "useMutationObserver",
+    "kind": "function"
+   },
+   {
+    "name": "useMutationObserverTarget",
+    "kind": "function"
+   },
+   {
+    "name": "useNetwork",
+    "kind": "function"
+   },
+   {
+    "name": "useOrientation",
+    "kind": "function"
+   },
+   {
+    "name": "useOs",
+    "kind": "function"
+   },
+   {
+    "name": "usePageLeave",
+    "kind": "function"
+   },
+   {
+    "name": "usePagination",
+    "kind": "function"
+   },
+   {
+    "name": "usePreferredLanguages",
+    "kind": "function"
+   },
+   {
+    "name": "usePrevious",
+    "kind": "function"
+   },
+   {
+    "name": "useQueue",
+    "kind": "function"
+   },
+   {
+    "name": "useRadialMove",
+    "kind": "function"
+   },
+   {
+    "name": "useReducedMotion",
+    "kind": "function"
+   },
+   {
+    "name": "useResizeObserver",
+    "kind": "function"
+   },
+   {
+    "name": "useRovingIndex",
+    "kind": "function"
+   },
+   {
+    "name": "useScrollDirection",
+    "kind": "function"
+   },
+   {
+    "name": "useScrollIntoView",
+    "kind": "function"
+   },
+   {
+    "name": "useScrollSpy",
+    "kind": "function"
+   },
+   {
+    "name": "useScroller",
+    "kind": "function"
+   },
+   {
+    "name": "useSelection",
+    "kind": "function"
+   },
+   {
+    "name": "useSessionStorage",
+    "kind": "function"
+   },
+   {
+    "name": "useSet",
+    "kind": "function"
+   },
+   {
+    "name": "useSetState",
+    "kind": "function"
+   },
+   {
+    "name": "useShallowEffect",
+    "kind": "function"
+   },
+   {
+    "name": "useSplitter",
+    "kind": "function"
+   },
+   {
+    "name": "useStateHistory",
+    "kind": "function"
+   },
+   {
+    "name": "useTextSelection",
+    "kind": "function"
+   },
+   {
+    "name": "useThrottledCallback",
+    "kind": "function"
+   },
+   {
+    "name": "useThrottledState",
+    "kind": "function"
+   },
+   {
+    "name": "useThrottledValue",
+    "kind": "function"
+   },
+   {
+    "name": "useTimeout",
+    "kind": "function"
+   },
+   {
+    "name": "useToggle",
+    "kind": "function"
+   },
+   {
+    "name": "useUncontrolled",
+    "kind": "function"
+   },
+   {
+    "name": "useValidatedState",
+    "kind": "function"
+   },
+   {
+    "name": "useViewportSize",
+    "kind": "function"
+   },
+   {
+    "name": "useWindowEvent",
+    "kind": "function"
+   },
+   {
+    "name": "useWindowScroll",
+    "kind": "function"
+   }
+  ]
+ }
+}

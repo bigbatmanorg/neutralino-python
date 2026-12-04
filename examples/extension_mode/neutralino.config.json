@@ -1,0 +1,20 @@
+{
+  "applicationId": "org.example.extensionmode",
+  "version": "1.0.0",
+  "defaultMode": "window",
+  "port": 0,
+  "documentRoot": "/resources/",
+  "url": "/",
+  "enableServer": true,
+  "enableNativeAPI": true,
+  "enableExtensions": true,
+  "tokenSecurity": "one-time",
+  "nativeAllowList": ["app.*", "window.*", "events.*", "extensions.*"],
+  "globalVariables": {"PYTHON_EXTENSION_ID": "org.example.backend"},
+  "extensions": [
+    {"id": "org.example.backend", "command": "python3 \"${NL_PATH}/backend/main.py\""}
+  ],
+  "logging": {"enabled": true, "writeToLogFile": false},
+  "modes": {"window": {"title": "Extension mode", "width": 600, "height": 400}},
+  "cli": {"binaryName": "extension-mode", "resourcesPath": "/resources/"}
+}

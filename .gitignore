@@ -1,0 +1,24 @@
+.upstream/
+.venv/
+__pycache__/
+*.pyc
+/dist/
+build/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+node_modules/
+.coverage
+/tmp/
+.claude/worktrees/
+
+# Private, never committed: upstream security advisory draft and reproducer
+/reports/private/
+
+# Consolidation workspace
+/renderer/dist/
+/reports/consolidation/local/
+
+# renderer build output (rebuilt by tools/build_assets.py; staged copy is package data)
+/build/
+/src/neutralino/_data/renderer/

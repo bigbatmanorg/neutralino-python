@@ -1,0 +1,503 @@
+{
+  "schema_version": 1,
+  "note": "Canonical risk register (spec 20). Triaged 2026-12-04 (P09.01): every record has a decided status and evidence; per-record table and logs in reports/consolidation/p09/triage/. accepted-risk is not a passed test. Platform records (PLAT-*, UPD-002) are owned by the platform matrix work.",
+  "issues": [
+    {
+      "id": "SEC-001",
+      "title": "Upstream local HTTP file exposure and token race",
+      "severity": "high",
+      "status": "accepted-risk",
+      "source": "decisions/ADR-016-upstream-http-server-exposure.md",
+      "mitigation_or_action": "Re-measured 2026-12-04 on pinned v6.11.0 (P05.04) and re-run in P09.01: directory-mode apps (every ui.Application) serve files outside the document root for ..%2f, %2e%2e%2f, %2e%2e/ and raw ../ targets with any Host, also to page fetch() despite the native profile; WebSocket checks Host (400) but not Origin (101); one-time token not re-served after the window page loaded; browser mode serves the token to the first requester; bundle mode (resources.neu) is not traversable. Mitigations in place: loopback + port 0, tokenSecurity one-time enforced, window mode default, cloud never chosen, UI templates profile=\"restricted\" (token holder/XSS limited to 5 routes), per-app staging with only app-owned files, CSP + sanitising (injected data does not become script), redacted logs. Remaining impact: while the app runs any local user (and page script) can read every file the app user can read; in explicit browser mode the first local requester gets the token and the restricted routes (stop the app, send events, call exposed Python functions); Origin unchecked. No fork without owner approval. Upstream status checked 2026-12-04 (gh api, read only): issue #1846 open (last update 2026-09-26), fix PRs #1847, #1854, #1855, #1856 open and unmerged, 0 published security advisories, v6.11.0 (the pin) is the latest release, server/neuserver.cpp and resources.cpp unchanged on the default branch since 2026-05-18.",
+      "review_trigger": "next upstream Neutralinojs core release or a merge of #1847/#1854/#1855/#1856; re-run tests/ui/test_security_native.py -k adr016 (asserts the measured behaviour, fails when it changes)",
+      "target_phase": "P09",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": "Accepted only for trusted single-user local environments with no data other local users must not read; anything else needs an owner decision (fork/patched runtime requires owner approval).",
+      "evidence": [
+        "reports/consolidation/p05/security/adr016-investigation.md",
+        "reports/consolidation/p05/security/adr016-probes.json",
+        "tests/ui/test_security_native.py::test_adr016_runtime_http_server_window_mode",
+        "tests/ui/test_security_native.py::test_adr016_token_is_served_to_the_first_requester_in_browser_mode",
+        "tests/ui/test_security_native.py::test_adr016_bundle_mode_does_not_serve_files_outside_the_bundle",
+        "decisions/ADR-016-upstream-http-server-exposure.md (Amendment 1)",
+        "reports/consolidation/p09/triage/pytest-security-native.log",
+        "reports/consolidation/p09/triage/upstream-status.log"
+      ]
+    },
+    {
+      "id": "SEC-002",
+      "title": "Shared native permissions, code-only allow list unrestricted",
+      "severity": "high",
+      "status": "accepted-risk",
+      "source": "decisions/ADR-006-extension-permission-policy.md; decisions/ADR-017-no-default-native-allow-list.md",
+      "mitigation_or_action": "Core default is least privilege (SDK_NATIVE_ALLOW_LIST: app.broadcast, app.exit, extensions.dispatch, extensions.getStats) since a132a08; docs corrected. UI facade profiles (P05.04): restricted (+window.setTitle; template default), trusted (+typed desktop helper routes), custom (explicit list or '*'); profile=None keeps core rules. One policy for page and Python extension (ADR-006): measured NE_RT_NATPRME for 10 non-listed routes from page script and for Python os.getEnv under restricted (re-run 2026-12-04). Remaining impact: the list is not a sandbox for Python (full process privileges); '*' or broad custom lists give page script the full native API; HTTP reads through the runtime are outside the profile (SEC-001).",
+      "review_trigger": "core/client release or permission change",
+      "target_phase": "P05",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": "Upstream has a single permission policy per runtime; separate backend privileges are impossible without a runtime change. Documented in docs/security.md and ADR-006/017.",
+      "evidence": [
+        "tests/unit/ui/test_ui_security.py",
+        "tests/ui/test_security_native.py::test_restricted_profile_runs_the_ui_and_refuses_other_native_routes",
+        "decisions/ADR-017-no-default-native-allow-list.md (Amendment 1)",
+        "decisions/ADR-006-extension-permission-policy.md (Amendment 2)",
+        "docs/security.md#native-permission-profiles-neutralinoui",
+        "reports/consolidation/p09/triage/pytest-security-native.log",
+        "reports/consolidation/p09/triage/pytest-unit-cited.log"
+      ]
+    },
+    {
+      "id": "SEC-003",
+      "title": "Native commandAllowList shell semantics",
+      "severity": "medium",
+      "status": "accepted-risk",
+      "source": "reports/release-readiness.md; decisions/ADR-006-extension-permission-policy.md",
+      "mitigation_or_action": "Reproduced 2026-12-04 on pinned v6.11.0 with marker files in the test's own temporary directory: with commandAllowList [\"echo\"], `echo \"$(touch M)\"` passes the list and /bin/sh -c runs the substitution; unquoted `$(...)` and programs not on the list are refused (NE_OS_CMDNALW); single quotes stay literal. Upstream: issue #1835 (this bypass) open, fix PR #1836 open and unmerged, tokenizeCommand on the default branch identical to the pin; #1829 (single-quote backslash bypass) was fixed upstream (PR #1830, merged 2026-09-11, before the pinned release). Mitigations: no SDK profile grants os.execCommand or os.spawnProcess (the core default list, \"restricted\" and \"trusted\" exclude them); docs/security.md and the generated os.exec_command/spawn_process docstrings state the first-token semantics and forbid command strings built from untrusted input. Remaining impact: an app that grants os.execCommand/os.spawnProcess (custom profile, '*', or its own allow list) and builds a command string from untrusted input runs arbitrary shell commands with the user's privileges whatever commandAllowList says; page script that obtains those routes can do the same. commandAllowList is not a sandbox.",
+      "review_trigger": "next upstream core release or a merge of neutralinojs PR #1836; re-run tests/unit/maintenance/test_command_allow_list_native.py (asserts the measured behaviour, fails when it changes)",
+      "target_phase": "P09",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": "The filter is upstream code; changing it needs a runtime fork (owner approval). Accepted for trusted local single-user apps that do not grant command routes, or grant them only for fixed command strings the app controls; never for command strings built from untrusted input.",
+      "evidence": [
+        "tests/unit/maintenance/test_command_allow_list_native.py::test_command_allow_list_checks_the_first_token_only",
+        "tests/unit/test_api_mapping.py::test_command_allow_list_note_states_real_semantics",
+        "docs/security.md",
+        "reports/consolidation/p09/triage/pytest-maintenance.log",
+        "reports/consolidation/p09/triage/upstream-status.log"
+      ]
+    },
+    {
+      "id": "NATIVE-001",
+      "title": "Native process lifetime, early window and exit semantics",
+      "severity": "medium",
+      "status": "mitigated",
+      "source": "decisions/ADR-005-exit-semantics.md; decisions/ADR-011-window-readiness-gate.md; decisions/ADR-012-extension-window-gate.md",
+      "mitigation_or_action": "Upstream behaviour of pinned v6.11.0 (reports/p00-probe-exit.json, ADR-005/011/012): a window.* call before the window exists crashes the runtime (SIGSEGV); app.exit in window mode on Linux crashes it (SIGSEGV/SIGABRT, requested exit code lost). Mitigations: window-readiness gate on every window.* wrapper, also for runtime-spawned extensions (ADR-011/012); SDK shutdown sends SIGTERM and SIGKILL after shutdown_grace, never app.exit (ADR-005); the runtime runs in its own session and dies with its owner; cancel during spawn leaves no orphan. Re-run 2026-12-04: the listed tests pass. Remaining impact: the raw invoke_native escape hatch is not gated; calling client.app.exit() in window mode on Linux still crashes the stock runtime (warned in docs/guide.md); useSavedState geometry is not saved on SDK shutdown. Upstream: no Linux issue for the exit crash found by search on 2026-12-04 (macOS exit crashes #1824 and #1779 are open).",
+      "review_trigger": "runtime release; re-run tests/integration/test_extension_window_gate.py and tests/integration/test_lifecycle_native.py",
+      "target_phase": "P09",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": null,
+      "evidence": [
+        "tests/integration/test_extension_window_gate.py::test_early_window_call_from_spawned_extension",
+        "tests/integration/test_lifecycle_native.py::test_exit_without_shutdown_stops_the_runtime_promptly",
+        "tests/integration/test_lifecycle_native.py::test_sigkilled_owner_takes_its_runtime_down",
+        "tests/integration/test_lifecycle_native.py::test_cancel_after_spawn_leaves_no_orphan",
+        "tests/unit/test_lifecycle_regressions.py::test_runtime_ignoring_sigterm_is_killed_after_the_grace",
+        "tests/unit/test_supervisor_lifecycle.py::test_runtime_dies_with_a_sigkilled_owner",
+        "reports/p00-probe-exit.json",
+        "reports/consolidation/p09/triage/pytest-lifecycle-rpc-perf-native.log",
+        "reports/consolidation/p09/triage/pytest-unit-cited.log"
+      ]
+    },
+    {
+      "id": "PERF-001",
+      "title": "Runtime page round-trip overhead",
+      "severity": "medium",
+      "status": "accepted-risk",
+      "source": "decisions/ADR-013-rpc-latency-and-credit-batching.md",
+      "mitigation_or_action": "Cause: the pinned core never sets TCP_NODELAY, so a second runtime->page write waits for the page's delayed ACK (ADR-013). Re-measured 2026-12-04 with tests/ui/test_perf_native.py (private Xvfb, `-s` prints the report): click -> Python -> render p50 51 ms, p95 54 ms (P00 baseline 51/62); keystroke frame p50 16 ms, p95 18 ms (the test asserts p95 < 100 ms: typing stays frontend-local). ADR-013's ~44 ms page RPC figure came from an uncommitted script; the click-to-render figure is the reproducible one. Mitigations: frontend-local input handling, stream credit granted in batches of half the window (Node test), coarse stream items; a 10,000-item stream keeps another call responsive (e2e test). Remaining impact: every interaction that needs Python costs about 50 ms on Linux; high-frequency round trips (per keystroke, per mouse move) would feel slow. No upstream issue about TCP_NODELAY found by search on 2026-12-04.",
+      "review_trigger": "runtime release, or upstream enables TCP_NODELAY; re-run tests/ui/test_perf_native.py::test_perf_baseline_and_delay with -s and compare click_to_render_ms",
+      "target_phase": "P09",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": "Fixing it needs a runtime change (no fork without owner approval). Accepted for desktop UIs where about 50 ms from a click to the Python-driven update is acceptable; interactions that need faster feedback stay frontend-local or batched.",
+      "evidence": [
+        "tests/ui/test_perf_native.py::test_perf_baseline_and_delay",
+        "tests/frontend/test_node_companion.py::test_node_companion_suite",
+        "tests/e2e/test_rpc_page.py::test_stream_10000_in_order_and_other_call_responsive",
+        "reports/consolidation/p00/perf.json",
+        "reports/consolidation/p09/triage/pytest-perf-baseline.log",
+        "reports/consolidation/p09/triage/pytest-lifecycle-rpc-perf-native.log"
+      ]
+    },
+    {
+      "id": "PLAT-001",
+      "title": "Linux desktop manual checklist incomplete",
+      "severity": "medium",
+      "status": "blocked",
+      "source": "reports/manual-checklist.json; docs/manual-checklist.md",
+      "mitigation_or_action": "Checked 2026-12-04: reports/manual-checklist.json holds 20 items, all unverified (tray, real dialogs and file drops, notifications, per-window focus and the like need a person at a real desktop). Automated coverage on Linux: the full gate under a private Xvfb, and the Wayland smoke under KDE kwin_wayland --virtual on the Debian 13 lab (reports/consolidation/p09/platforms/). The owner runs the checklist in P11; until then the release verdict is 'automated release candidate', not 'fully verified'.",
+      "review_trigger": "owner runs the manual checklist (P11) or a real desktop session is available to the agent",
+      "target_phase": "P11",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": null,
+      "evidence": [
+        "reports/manual-checklist.json",
+        "reports/consolidation/p09/platforms/linux-lab-wayland.log",
+        "reports/consolidation/p09/check_all_p09_gate.log"
+      ]
+    },
+    {
+      "id": "PLAT-002",
+      "title": "Windows unit failures and unverified desktop",
+      "severity": "medium",
+      "status": "mitigated",
+      "source": "reports/release-readiness.md; reports/platform-matrix.json",
+      "mitigation_or_action": "Historical SDK report (pre-consolidation): 48 unit failures, POSIX expectations; doctor smoke only. Consolidation run 2026-12-04 on a Windows Server 2022 lab VM (CPython 3.13.18, WebView2 158, pinned win_x64 runtime): first run 70 unit failures + 4 errors; four product defects fixed with tests (locale-encoded text I/O, missing tzdata, zip names with backslashes accepted, auth-file directory error), tests made portable or skipped with a POSIX reason. Now the whole tests/ tree: 3499 passed, 0 failed, 498 skipped. Real-window smoke (RPC in two windows, title, clean exit) and screenshots of two examples and a portable build passed. Remaining impact: the native UI suite (Linux/Xvfb harness), run.bat (needs the py launcher, absent on the lab), tray, dialogs, notifications and clipboard are not verified on Windows; Windows stays a secondary platform (maintenance/compatibility.json). GitHub CI (2026-12-04, reports/ci/README.md): windows-2022 runs the unit suite on CPython 3.11 and 3.13 and the doctor smoke. Two build defects fixed with tests (npm.cmd not launched by tools/build_dist.py; renderer licence attribution compared backslash and forward-slash paths); CRLF checkouts fixed in the workflow; the remaining failures were test portability (tsc.cmd shim, directory modes, 15.6 ms clock) and the Linux-only managed install, now skipped with that reason. The Windows unit jobs run with continue-on-error (owner decision 2026-12-04), so a Windows regression shows as a failed job but does not fail the workflow.",
+      "review_trigger": "runtime or WebView2 release; any change to platform code (_platform.py, supervisor, updates layout); a failed Windows job in ci.yml; re-run the Windows lab per reports/consolidation/p09/platforms/README.md",
+      "target_phase": "P09",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": null,
+      "evidence": [
+        "commit e3c2000",
+        "commit 8e237bb",
+        "commit b1849bc",
+        "commit 0f1ab60",
+        "tests/unit/test_build_dist.py::test_run_launches_the_resolved_executable",
+        "tests/frontend/test_vite_bundled_packages.py::test_bundled_packages_plugin",
+        "reports/ci/README.md",
+        "reports/ci/windows-lab-unit.log",
+        "tests/unit/updates/test_archive.py::test_escaping_names_refused",
+        "tests/protocol/test_lifecycle_bounds.py::test_from_auth_file_refuses_unsafe_files",
+        "tests/unit/test_cli_templates.py::test_each_template_writes_a_valid_app_toml_and_compiles",
+        "reports/consolidation/p09/platforms/windows-tests.log",
+        "reports/consolidation/p09/platforms/windows-smoke.json",
+        "reports/consolidation/p09/platforms/README.md"
+      ]
+    },
+    {
+      "id": "PLAT-003",
+      "title": "Other architectures/macOS unverified",
+      "severity": "low",
+      "status": "mitigated",
+      "source": "reports/platform-matrix.json",
+      "mitigation_or_action": "Linux ARM and macOS: compatible APIs kept where reasonable; no release guarantee (spec 20). No lab for them on 2026-12-04. GitHub CI since 2026-12-04 (reports/ci/README.md): ubuntu-24.04-arm and macos-15 (arm64) run `neutralino runtime install` and `doctor --smoke`, both pass; macos-15 runs the unit suite on CPython 3.11 and 3.13. Its 11 first failures: 6 tests asserted the Linux XDG layout or platform name (now skipped on non-Linux, or compare platform.system()); 2 used a /proc-based liveness check that reads every process as gone on macOS (now ps); 3 test Linux-only supervisor features (PR_SET_PDEATHSIG trampoline, stale-root sweep through /proc), now skipped with that reason. Consequence on macOS: a SIGKILLed owner can orphan its runtime and its staged root is not swept. The macOS unit jobs run with continue-on-error (owner decision 2026-12-04). Not verified: real windows, the native UI suite, Linux arm64 unit tests.",
+      "review_trigger": "a failed macOS or arm64 job in ci.yml; macOS support requested",
+      "target_phase": "P09",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": null,
+      "evidence": [
+        "tests/unit/test_lifecycle_regressions.py::test_window_closed_from_its_own_handler_stops_its_runtime",
+        "tests/unit/test_lifecycle_regressions.py::test_runtime_survives_the_exit_of_the_thread_that_started_it",
+        "reports/ci/README.md"
+      ]
+    },
+    {
+      "id": "PMO-001",
+      "title": "Legacy build pipeline omits Mantine resources/showcase",
+      "severity": "high",
+      "status": "fixed",
+      "source": "explorer/scripts/build_release.py; explorer/tests/test_e2e_update.py",
+      "mitigation_or_action": "Replaced, not repaired: the archived explorer/ tree is an inert reference (pytest collects only tests/, the wheel and sdist hold only src/ and root files), so its build_release.py and the two skipped tests in explorer/tests/test_e2e_update.py stay archived. The generic pipeline replaces them: `neutralino build` portable/managed (36bb9cd, ad788f0), `neutralino release` plus the real-runtime update E2E with trial relaunch and rollback (e6a358e), the renderer (Mantine) assets shipped in the wheel and the packaged Explorer run from an installed wheel (ac9ab37). Re-run 2026-12-04: 11 passed, 0 skipped. The archived explorer/ and migration/ trees were removed from the repository on 2026-12-04, before the public release (owner decision).",
+      "review_trigger": "change to neutralino build/release or the packaged Explorer",
+      "target_phase": "P07",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": null,
+      "evidence": [
+        "commit e6a358e",
+        "commit 36bb9cd",
+        "commit ac9ab37",
+        "tests/e2e/test_updates_e2e.py::test_update_trial_confirm_and_rollback_with_real_runtime",
+        "tests/integration/test_example_updater.py::test_updater_example_install_update_rollback",
+        "tests/integration/test_explorer_install.py::test_installed_explorer_all_routes_and_cli_offline",
+        "reports/consolidation/p09/triage/pytest-packaging-updates-explorer-native.log"
+      ]
+    },
+    {
+      "id": "PMO-002",
+      "title": "Old PMO bridge diverged from audited SDK",
+      "severity": "medium",
+      "status": "fixed",
+      "source": "migration/pmo/python-bridge.mjs.diff; migration/pmo/python-bridge.d.mts.diff",
+      "mitigation_or_action": "One canonical bridge (src/neutralino/frontend); tools/sync_bridge.py copies it to the 17 consumer files and its --check runs in check_all.sh (211c315). The stream-error defect found later was fixed once and synced to every copy (bf2ff91). Runtime integration verified: the real-runtime page RPC tests load the canonical bridge. 2026-12-04: --check reports 17 files OK; a new test proves the gate fails on a diverged copy. The archived explorer/ and migration/ trees were removed from the repository on 2026-12-04, before the public release (owner decision).",
+      "review_trigger": "SDK bridge change",
+      "target_phase": "P01",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": null,
+      "evidence": [
+        "commit 211c315",
+        "commit bf2ff91",
+        "tests/unit/maintenance/test_bridge_copies.py::test_active_bridge_copies_match_the_canonical_bridge",
+        "tests/unit/maintenance/test_bridge_copies.py::test_bridge_drift_gate_fails_on_a_diverged_copy",
+        "tests/frontend/test_node_companion.py::test_node_companion_suite",
+        "tests/e2e/test_rpc_page.py::test_page_calls_python_and_python_calls_page",
+        "reports/consolidation/p09/triage/tool-sync_bridge-check.log",
+        "reports/consolidation/p09/triage/pytest-lifecycle-rpc-perf-native.log"
+      ]
+    },
+    {
+      "id": "PMO-003",
+      "title": "Stream log status and mutation/query concurrency",
+      "severity": "medium",
+      "status": "fixed",
+      "source": "explorer/web/src/lib/backend.ts",
+      "mitigation_or_action": "Fixed in the replacement call helpers examples/react/frontend/src/calls.ts and hooks.ts (abf670c): a stream's final status is recorded in finally (ok, error with code, cancelled), overlapping mutations keep loading until the last settles and an old failure does not mask a newer success, a refetch aborts the previous query and stale responses or failures are discarded, the call log is bounded and masks secret-looking keys. 11 Node regression tests. The archived explorer/web/src/lib/backend.ts keeps the old code; it is inert and not shipped (the packaged Explorer is Python-driven through neutralino.ui). The archived explorer/ and migration/ trees were removed from the repository on 2026-12-04, before the public release (owner decision).",
+      "review_trigger": "change to the React call helpers",
+      "target_phase": "P06",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": null,
+      "evidence": [
+        "commit abf670c",
+        "tests/frontend/test_react_calls.py::test_react_call_helpers",
+        "reports/consolidation/p09/triage/pytest-unit-cited.log"
+      ]
+    },
+    {
+      "id": "PMO-004",
+      "title": "Hardcoded app identity and authenticated-first updater",
+      "severity": "medium",
+      "status": "fixed",
+      "source": "explorer/app/pmo/updater.py; explorer/installers/install.sh",
+      "mitigation_or_action": "Generalized in neutralino.updates (P07.04-P07.07, 3393b52, 6c455ea): identity from app.toml, public request first, then GH_TOKEN/GITHUB_TOKEN/gh auth token, token sent only to the credential's origin; the installer is generated from install.sh.in. A new test checks that neither the package nor the installer template carries the archived updater's identity. The archived explorer/app/pmo/updater.py is not rewired: it is inert and not shipped. The archived explorer/ and migration/ trees were removed from the repository on 2026-12-04, before the public release (owner decision).",
+      "review_trigger": "change to neutralino.updates sources or installer",
+      "target_phase": "P07",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": null,
+      "evidence": [
+        "commit 3393b52",
+        "commit 6c455ea",
+        "tests/unit/updates/test_manager.py::test_from_environment_reads_app_toml",
+        "tests/unit/updates/test_http_sources.py::test_public_release_needs_no_credentials",
+        "tests/unit/updates/test_http_sources.py::test_token_only_sent_to_credential_origin",
+        "tests/unit/updates/test_http_sources.py::test_find_github_token_order",
+        "tests/unit/updates/test_release.py::test_installer_template_has_no_hardcoded_identity",
+        "tests/e2e/test_updates_e2e.py::test_private_install_through_gh",
+        "docs/updates.md",
+        "reports/consolidation/p09/triage/pytest-unit-cited.log",
+        "reports/consolidation/p09/triage/pytest-packaging-updates-explorer-native.log"
+      ]
+    },
+    {
+      "id": "PMO-005",
+      "title": "Demo metadata not evidence of Python wrappers",
+      "severity": "medium",
+      "status": "fixed",
+      "source": "contracts/ui/showcase-coverage.json",
+      "mitigation_or_action": "Coverage rows close only when tools/close_coverage.py resolves the target against the real API, contract sources and an existing test (native behaviour test for interactive components; examples need app.py and a test that loads them) (a847005, a9dfb1b). 449/449 rows resolved (c457e4e): 413 implemented, 18 internal, 18 excluded with reasons. 2026-12-04: close_coverage --check 431 closed rows verified, 0 errors; freeze_coverage --check 449 rows.",
+      "review_trigger": "coverage freeze change or release",
+      "target_phase": "P06",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": null,
+      "evidence": [
+        "commit a847005",
+        "commit c457e4e",
+        "tests/unit/test_close_coverage.py::test_recorded_test_must_still_exist",
+        "tests/unit/test_close_coverage.py::test_interactive_component_needs_native_behaviour_test",
+        "reports/consolidation/p09/triage/tool-close_coverage-check.log",
+        "reports/consolidation/p09/triage/tool-freeze_coverage-check.log"
+      ]
+    },
+    {
+      "id": "PKG-001",
+      "title": "Portable vendoring excludes compiled dependencies",
+      "severity": "medium",
+      "status": "fixed",
+      "source": "src/neutralino/devtools.py",
+      "mitigation_or_action": "Portable mode preserved (pure Python; compiled distributions refused with an actionable error); managed mode added: `neutralino build --mode managed` ships a wheelhouse and installs a venv offline (36bb9cd, ad788f0). Real-runtime test installs and runs an app with NumPy offline; re-run 2026-12-04 passed.",
+      "review_trigger": "change to neutralino build packaging",
+      "target_phase": "P07",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": null,
+      "evidence": [
+        "commit 36bb9cd",
+        "commit ad788f0",
+        "tests/integration/test_packaging_native.py::test_managed_numpy_install_offline_and_run",
+        "tests/unit/test_devtools_security.py::test_vendor_refuses_compiled_distributions",
+        "reports/consolidation/p09/triage/pytest-packaging-updates-explorer-native.log",
+        "reports/consolidation/p09/triage/pytest-unit-cited.log"
+      ]
+    },
+    {
+      "id": "LIC-001",
+      "title": "PMO third-party notices not in input archive",
+      "severity": "low",
+      "status": "fixed",
+      "source": "explorer/README.md; explorer/docs/mantine-showcase-plan.md; THIRD_PARTY_NOTICES.md",
+      "mitigation_or_action": "Owner decision 2026-12-04: the project is no longer about PMO; PMO-derived material (the workspace reference apps rebuilt from the PMO references) ships under the package MIT licence, and old PMO references may be removed. PMO references were removed from the package, its docs and examples (commit 2a3f64d); repository-internal history (reports/, migration/, contracts provenance) keeps them as records. The bundled npm licences are enforced by tools/build_assets.py and tests/unit/test_licences.py. The archived explorer/ and migration/ trees were removed from the repository on 2026-12-04, before the public release (owner decision).",
+      "review_trigger": "none (owner decision recorded)",
+      "target_phase": "R1",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": "owner decision 2026-12-04",
+      "evidence": [
+        "commit 2a3f64d",
+        "manual: grep -ri PMO over src/, docs/, examples/ and README.md finds nothing (2026-12-04)",
+        "tests/unit/test_licences.py::test_packaged_licence_manifest_is_complete_and_allowed"
+      ]
+    },
+    {
+      "id": "VERIFY-001",
+      "title": "Historical smoke helpers can mask failures",
+      "severity": "medium",
+      "status": "fixed",
+      "source": "explorer/scripts/smoke.sh; explorer/scripts/verify_demos.sh",
+      "mitigation_or_action": "Replaced by pytest tests with strict exit status: the packaged Explorer is checked from an installed wheel, offline, opening all routes and failing on an error boundary, console or CSP error (ac9ab37); check_all.sh runs with set -eu. The archived scripts remain in the inert explorer/ tree and are documented there as not evidence; a new test checks that no gate script, tool or test calls them. The archived explorer/ and migration/ trees were removed from the repository on 2026-12-04, before the public release (owner decision).",
+      "review_trigger": "change to the gate or Explorer tests",
+      "target_phase": "P01",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": null,
+      "evidence": [
+        "commit ac9ab37",
+        "tests/integration/test_explorer_install.py::test_installed_explorer_all_routes_and_cli_offline",
+        "reports/consolidation/p09/triage/pytest-packaging-updates-explorer-native.log"
+      ]
+    },
+    {
+      "id": "UPD-001",
+      "title": "Update manifests are integrity-checked, not signed",
+      "severity": "medium",
+      "status": "accepted-risk",
+      "source": "src/neutralino/updates; docs/updates.md; reports/consolidation/p07/app-config-schema.md",
+      "mitigation_or_action": "SHA-256 + size per asset from a manifest fetched over HTTPS from the configured repository/URL (plain HTTP only on loopback); no signature verification, no custom crypto. Tested: checksum or size mismatch stages nothing, a tampered archive is refused by the installer, plain-HTTP assets are refused. Remaining impact: whoever can publish a release in the configured repository (or controls the configured manifest URL) can ship code that installs and runs with the user's privileges; the check detects corruption and an asset changed without its manifest, not a malicious manifest. Owners needing authenticity sign out of band.",
+      "review_trigger": "a crypto dependency becomes acceptable or a signing requirement appears",
+      "target_phase": "P07",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": "Owner-approved P07 contract (app-config-schema.md): GitHub account security is the trust anchor. Conditions: the release repository or manifest host is controlled only by the owner.",
+      "evidence": [
+        "docs/updates.md",
+        "tests/unit/updates/test_manager.py::test_checksum_mismatch_stages_nothing",
+        "tests/unit/updates/test_manager.py::test_asset_larger_than_manifest",
+        "tests/unit/updates/test_http_sources.py::test_url_source_refuses_plain_http_asset",
+        "tests/e2e/test_updates_e2e.py::test_installer_rejects_tampered_archive",
+        "reports/consolidation/p09/triage/pytest-unit-cited.log",
+        "reports/consolidation/p09/triage/pytest-packaging-updates-explorer-native.log"
+      ]
+    },
+    {
+      "id": "UPD-002",
+      "title": "Updates on Windows/macOS untested",
+      "severity": "medium",
+      "status": "blocked",
+      "source": "src/neutralino/updates/_layout.py; src/neutralino/updates/install.sh.in",
+      "mitigation_or_action": "Windows (2026-12-04, Server 2022 lab): the updates unit suite runs there: msvcrt download lock, zip and tar archive checks, manifest and platform keys, check/download/stage/rollback logic on NTFS, and `neutralino updates check --config` against a windows-x86_64 release; all pass. Defect found and fixed: zip names with backslashes were accepted on Windows only. Remaining impact: the managed installer and launcher are Linux-only by design, so applying an update to an installed app is not available on Windows; the XDG-layout tests are skipped there. macOS: never run; do not claim support.",
+      "review_trigger": "managed install for Windows or macOS is requested, or a macOS environment is available",
+      "target_phase": "P09",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": null,
+      "evidence": [
+        "commit e3c2000",
+        "tests/unit/updates/test_cli_updates.py::test_check_a_project_config",
+        "tests/unit/updates/test_manager.py::test_concurrent_download_locked",
+        "tests/unit/updates/test_archive.py::test_escaping_names_refused",
+        "reports/consolidation/p09/platforms/windows-tests.log"
+      ]
+    },
+    {
+      "id": "UPD-003",
+      "title": "Managed updates need the target CPython (venv + ensurepip) at update time",
+      "severity": "low",
+      "status": "accepted-risk",
+      "source": "src/neutralino/updates/manager.py (install_managed_venv, find_python)",
+      "mitigation_or_action": "Each update of a managed install builds the new version's venv from the release wheelhouse with a CPython of the build's target version (running interpreter, its base, or pythonX.Y on PATH). If the user removed or upgraded that interpreter, staging fails with an UpdateError naming the version and the package to install; nothing is staged and the installed version keeps running. No interpreter is bundled (see packaging limitations). Remaining impact: such an install cannot update until the user installs that Python version.",
+      "review_trigger": "an app needs updates across system Python upgrades, or a bundled interpreter is approved",
+      "target_phase": "P07",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": "Bundling a CPython is out of scope (no extra runtime); the failure stages nothing, needs no rollback and names the fix.",
+      "evidence": [
+        "tests/unit/updates/test_managed_updates.py::test_missing_interpreter_is_actionable",
+        "reports/consolidation/p09/triage/pytest-unit-cited.log"
+      ]
+    },
+    {
+      "id": "LIC-002",
+      "title": "Four bundled MIT npm packages ship no licence file; reviewed supplement texts are installed instead",
+      "severity": "low",
+      "status": "fixed",
+      "source": "tools/licences/supplements.json (embla-carousel, embla-carousel-react, embla-carousel-reactive-utils 8.6.0; react-remove-scroll-bar 2.3.8)",
+      "mitigation_or_action": "Before the public release (2026-12-04) the two supplied licence texts were replaced by byte-identical copies of the upstream LICENSE files (embla-carousel tag v8.6.0; react-remove-scroll-bar default branch, which has no v2.3.8 tag), compared with gh api and diff. build_assets still fails for any bundled package without a licence text unless a version-pinned supplement exists.",
+      "review_trigger": "an upgrade of one of these packages (the pinned key then fails the build)",
+      "target_phase": "R1",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": null,
+      "evidence": [
+        "commit 2a3f64d",
+        "tests/unit/test_licences.py::test_supplied_licence_texts_carry_the_upstream_copyright_line",
+        "manual: gh api LICENSE (embla-carousel v8.6.0, react-remove-scroll-bar default branch) diffed against tools/licences/MIT-*.txt: identical (2026-12-04)"
+      ]
+    },
+    {
+      "id": "UPS-THREAD-001",
+      "title": "Linux: the pinned runtime runs window.* native methods off the GTK main thread; under CPU load a resize/move/state change can be lost",
+      "severity": "medium",
+      "status": "accepted-risk",
+      "source": ".upstream/core/server/router.cpp (only __APPLE__ marshals window.* to the main queue with dispatch_sync); .upstream/core/api/window/window.cpp setSize -> webview set_size -> gtk_window_resize on the server thread",
+      "mitigation_or_action": "No fork (AGENTS.md). Tests that assert window geometry/state are marked `serial` and run after the parallel pass of tools/check_all.sh (re-run 2026-12-04: 6 serial UI tests passed). Upstream checked 2026-12-04: router.cpp on the default branch still marshals window.* only under __APPLE__; no upstream issue found by search. Not reported upstream: reporting is publication and needs owner approval (minimal repro: setSize under load, getSize unchanged). Remaining impact: under heavy CPU load a window.setSize/move/state call can report success and have no effect; on an unloaded machine the same calls passed. P11 (2026-12-04): the final gate's parallel pass once lost the runtime with SIGABRT on `Gdk:ERROR gdk_x11_display_error_trap_pop_internal: assertion failed: (trap->end_sequence == 0)` in tests/e2e/test_examples.py::test_long_task_crunch_progress_cancel, whose key helper calls window.focus() (reports/consolidation/p11/gate/run-04c3e7d-long_task-abort.log). Inferred mechanism, not reproduced on demand: window.focus -> gtk_window_present -> gdk_x11_window_focus pushes and pops a GDK X error trap on the server thread while the GTK main thread uses its own. Marking the five window.focus() tests `serial` was tried and reverted, because in the serial pass, after a full parallel pass, the window-state test (tests/ui/test_native_examples_native.py::test_window_events_icon_menu_snapshot_states) then lost its runtime in 3 of 3 runs, during setMainMenu or after hide/show. Without the five it passed, and the serial pass alone with them passed 4 of 4 (reports/consolidation/p11/gate/run-ddde0c4-menu-stall.log, serial-diagnostic.log). The five tests therefore stay in the parallel pass, where the abort was seen once in nine gate runs (P08 to P11). Remaining impact also covers a desktop app calling window.focus() or other window.* routes while the GTK main thread is busy: rare, but the runtime can abort. A real fix is to dispatch window.* to the GTK main thread on Linux, as upstream already does on macOS; that needs a runtime fork (owner approval) or an upstream change. Owner decision 2026-12-04: no fork; accept the risk. tests/ui/test_native_examples_native.py::test_window_events_icon_menu_snapshot_states carries a non-strict xfail limited to runtime loss (ConnectionLostError, NotReadyError, RpcError), so any other failure of that test still fails the gate.",
+      "review_trigger": "runtime upgrade; an upstream fix that dispatches window.* to the GTK main thread on Linux; re-run `pytest -m serial tests/ui`",
+      "target_phase": "P09",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": "Observed only under heavy CPU load (16 parallel WebKit runtimes): window.setSize returned success and window.getSize kept the old size for 10 s (reports/consolidation/p06/xdist/tests_ui_n_auto_4.log, _6, _7). The same calls pass on an unloaded machine. Fixing it needs a runtime fork, which needs owner approval. The owner chose on 2026-12-04 to accept the risk rather than fork the runtime; the P11 serial-pass runtime loss is an expected failure of the gate.",
+      "evidence": [
+        "reports/consolidation/p06/xdist/tests_ui_n_auto_4.log",
+        "tests/ui/test_native_examples_native.py::test_window_controls",
+        "reports/consolidation/p09/triage/pytest-serial-ui.log",
+        "reports/consolidation/p09/triage/upstream-status.log"
+      ]
+    },
+    {
+      "id": "UPD-004",
+      "title": "GitHubSource with a non-github.com API asked gh for the github.com token; an explicit env without PATH still found the system gh",
+      "severity": "high",
+      "status": "fixed",
+      "source": "P10 clean-room updater app (reports/consolidation/p10/apps-b/README.md, finding 2)",
+      "mitigation_or_action": "gh is asked for the API's own host (github.com only for api.github.com); an explicit env without PATH has no search path. Docs state that api= receives the token and how to isolate tests.",
+      "target_phase": "P10",
+      "last_verified": "2026-12-04",
+      "evidence": [
+        "commit 3899319",
+        "tests/unit/updates/test_http_sources.py::test_gh_hostname_is_the_api_host",
+        "tests/unit/updates/test_http_sources.py::test_explicit_env_without_path_finds_no_gh",
+        "tests/unit/updates/test_http_sources.py::test_private_release_with_fake_gh"
+      ]
+    },
+    {
+      "id": "UPD-005",
+      "title": "app.toml has no key for another GitHub API base, so the CLI and install.sh cannot target GitHub Enterprise or a local fake",
+      "severity": "low",
+      "status": "fixed",
+      "source": "P10 clean-room updater app (reports/consolidation/p10/apps-b/README.md, finding 4)",
+      "mitigation_or_action": "Final remediation R1.11: optional [updates] github_url (default https://github.com). The updater derives the API base (api.github.com, else <url>/api/v3, the GitHub Enterprise Server layout) and install.sh downloads releases from and asks gh for that host. Default workflow unchanged.",
+      "target_phase": "R1",
+      "last_verified": "2026-12-04",
+      "evidence": [
+        "commit c263340",
+        "tests/unit/updates/test_semver_config_manifest.py::test_manager_and_installer_use_the_configured_github_host",
+        "tests/unit/updates/test_install_sh.py::test_install_from_a_configured_github_host"
+      ]
+    },
+    {
+      "id": "PKG-002",
+      "title": "neutralino build has no exclude list: a project's tests/ and other files ship in portable and managed builds",
+      "severity": "low",
+      "status": "fixed",
+      "source": "P10 clean-room apps (reports/consolidation/p10/apps-b/README.md, finding 12)",
+      "mitigation_or_action": "Final remediation R1.06: app.toml [package].exclude globs (project-relative, a folder excludes everything in it) applied by the single exclusion function used by the portable build, the managed build and release archives; patterns that would drop app.toml or the entry point are refused.",
+      "target_phase": "R1",
+      "last_verified": "2026-12-04",
+      "evidence": [
+        "commit 764a850",
+        "tests/unit/test_build_packaging.py::test_portable_build_honours_package_exclude",
+        "tests/unit/test_build_packaging.py::test_managed_build_honours_package_exclude",
+        "tests/unit/updates/test_release.py::test_release_archive_honours_package_exclude"
+      ]
+    },
+    {
+      "id": "UI-001",
+      "title": "Small ui API gaps: no per-row visibility for DataTable row actions, no ui.Window.close(), no ui.Settings.path, no warning when a declared row action has no handler",
+      "severity": "low",
+      "status": "fixed",
+      "source": "P10 clean-room apps (reports/consolidation/p10/apps-a/README.md, F8c, F8e, F10)",
+      "mitigation_or_action": "Final remediation R1.07: ui.RowAction(when=field) shows an action only on rows whose field is truthy (Python also rejects it on other local rows); ui.Window.close(); ui.Settings.path read-only property; one warning when a DataTable declares row actions without a row_action handler.",
+      "target_phase": "R1",
+      "last_verified": "2026-12-04",
+      "evidence": [
+        "commit 329354b",
+        "tests/ui/test_ui001_native.py::test_row_action_when_and_window_close",
+        "tests/unit/ui/test_ui_tables_p04.py::test_row_action_when_is_enforced_for_local_rows",
+        "tests/unit/ui/test_ui_tables_p04.py::test_declared_row_actions_without_handler_warn_once",
+        "tests/unit/ui/test_ui_desktop.py::test_settings_path_is_a_documented_read_only_property"
+      ]
+    },
+    {
+      "id": "UI-002",
+      "title": "wait_for_window() returns once the page has committed its first tree and rendered a frame; WebKitGTK may present that frame on screen up to about 0.3 s later",
+      "severity": "low",
+      "status": "accepted-risk",
+      "source": "P11 release check (reports/consolidation/p11/release/README.md)",
+      "mitigation_or_action": "Fixed the part the page controls (commit a8242fa): the first environment report, which wait_for_window waits for, now follows React's commit of the ready tree and two animation frames; before, it was sent before the commit. Measured under a private Xvfb, full-screen grabs right after return: before the fix 0 of 6 runs showed the page (400x300 window); after it, most runs do, and the rest show it on the next grab. A 900x640 cold start sometimes needs one more grab (about 0.17 s). WebKitGTK composites in another process, and no web API reports when a frame is presented, so the page cannot wait for it. Custom CSS and JS modules were checked separately and are applied at return. Remaining impact: a screenshot or pixel check taken at the exact moment of return can still see the spinner; tests poll the screen with a deadline (tests/ui/test_engine_native.py::test_wait_for_window_returns_when_the_page_is_on_screen).",
+      "review_trigger": "WebKitGTK or runtime update; a user-visible need for a pixel-exact ready signal",
+      "target_phase": "P11",
+      "last_verified": "2026-12-04",
+      "acceptance_reason": "wait_for_window exists to confirm that the page rendered (updater health); that holds at return. Only a screenshot taken at the exact moment of return can miss the frame, and screenshot code can wait for the screen state.",
+      "evidence": [
+        "commit a8242fa",
+        "tests/ui/test_engine_native.py"
+      ]
+    }
+  ]
+}

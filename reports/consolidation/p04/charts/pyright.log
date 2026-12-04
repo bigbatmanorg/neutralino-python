@@ -1,0 +1,10 @@
+~/projects/neutralino-python-project/wt/charts/src/neutralino/ui/_bases.py
+  ~/projects/neutralino-python-project/wt/charts/src/neutralino/ui/_bases.py:550:28 - error: Type of "get" is partially unknown
+    Type of "get" is "Overload[(key: Unknown, default: None = None, /) -> (Unknown | None), (key: Unknown, default: Unknown, /) -> Unknown, (key: Unknown, default: _T@get, /) -> (Unknown | _T@get)]" (reportUnknownMemberType)
+  ~/projects/neutralino-python-project/wt/charts/src/neutralino/ui/_bases.py:552:27 - error: Type of "get" is partially unknown
+    Type of "get" is "Overload[(key: Unknown, default: None = None, /) -> (Unknown | None), (key: Unknown, default: Unknown, /) -> Unknown, (key: Unknown, default: _T@get, /) -> (Unknown | _T@get)]" (reportUnknownMemberType)
+~/projects/neutralino-python-project/wt/charts/src/neutralino/ui/_charts.py
+  ~/projects/neutralino-python-project/wt/charts/src/neutralino/ui/_charts.py:727:17 - error: Argument type is unknown
+    Argument corresponds to parameter "object" in function "__new__" (reportUnknownArgumentType)
+3 errors, 0 warnings, 0 informations
+exit 1

@@ -1,0 +1,2 @@
+# Contracts directory
+The seed is a research checklist. Generate authoritative versioned contracts during P00, including upstream-lock.json, api-inventory.json, events.json, errors.json, globals.json, config.json and fixtures/. Also create SDK RPC v1 schema/fixtures from specs/05-rpc-contract.md during P04. Keep native and SDK protocol fixtures separate. Every fixture is redacted. Do not treat this directory as implemented API coverage.

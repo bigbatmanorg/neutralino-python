@@ -1,0 +1,19 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- /tmp/claude-1000/s/456361273833/cleanroom/a/filemanager/../../venv/bin/python
+rootdir: /tmp/claude-1000/s/456361273833/cleanroom/a/filemanager
+collecting ... collected 12 items
+
+test_filemanager.py::test_main_window_lists_the_root_through_native_filesystem PASSED [  8%]
+test_filemanager.py::test_create_file PASSED                             [ 16%]
+test_filemanager.py::test_create_folder_via_kind_select PASSED           [ 25%]
+test_filemanager.py::test_create_rejects_duplicate_and_path_tricks PASSED [ 33%]
+test_filemanager.py::test_rename_by_inline_edit PASSED                   [ 41%]
+test_filemanager.py::test_rename_cannot_overwrite_existing PASSED        [ 50%]
+test_filemanager.py::test_delete_needs_confirmation PASSED               [ 58%]
+test_filemanager.py::test_delete_folder_removes_its_contents PASSED      [ 66%]
+test_filemanager.py::test_open_folder_in_new_window PASSED               [ 75%]
+test_filemanager.py::test_new_window_works_independently_and_siblings_refresh PASSED [ 83%]
+test_filemanager.py::test_delete_in_folder_window PASSED                 [ 91%]
+test_filemanager.py::test_screenshot_two_windows PASSED                  [100%]
+
+============================= 12 passed in 31.23s ==============================

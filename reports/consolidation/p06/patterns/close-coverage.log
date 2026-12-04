@@ -1,0 +1,11 @@
+GAP workspace.calendar: examples/workspace/calendar/: missing
+GAP workspace.customers: examples/workspace/customers/: missing
+GAP workspace.dashboard: examples/workspace/dashboard/: missing
+GAP workspace.documents: examples/workspace/documents/: missing
+GAP workspace.inbox: examples/workspace/inbox/: missing
+GAP workspace.orders: examples/workspace/orders/: missing
+GAP workspace.reports: examples/workspace/reports/: missing
+GAP workspace.settings: examples/workspace/settings/: missing
+GAP workspace.system: examples/workspace/system/: missing
+GAP workspace.tasks: examples/workspace/tasks/: missing
+phases ['P06']: closable 55, gaps 10

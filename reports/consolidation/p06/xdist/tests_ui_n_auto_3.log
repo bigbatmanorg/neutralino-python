@@ -1,0 +1,89 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 51%]
+...................................................F...............      [100%]
+=================================== FAILURES ===================================
+________________ test_window_controls_always_on_top_borderless _________________
+[gw10] linux -- Python 3.13.5 $REPO/.venv/bin/python
+
+sandbox = Sandbox(display=':15', home=PosixPath('/tmp/neu-sdk-test-home-sc8eigm5'), stub_dir=PosixPath('/tmp/neu-sdk-test-home-sc8eigm5/stubs'), stub_log=PosixPath('/tmp/neu-sdk-test-home-sc8eigm5/stub.log'))
+runtime_bin = PosixPath('/tmp/neu-sdk-test-home-sc8eigm5/bin/neutralino-linux_x64')
+
+    async def test_window_controls_always_on_top_borderless(
+        sandbox: native.Sandbox, runtime_bin: Path
+    ) -> None:
+        ot, bl, ct = (load_example(n) for n in ("always_on_top", "borderless", "controls"))
+        app = make_app(sandbox, runtime_bin, "window one", ot, bl, ct)
+        co = ot.build(app, None, "/top")
+        cb = bl.build(app, None, "/border", revert_after=1.5)
+        cc = ct.build(app, None, "/controls")
+        async with running(app) as w:
+            # --- always on top: the runtime accepts both requests (no window manager here to
+            # honour them: MC-WM-STATES), the page reports what was requested
+            await goto(w, "/top", co["pin"])
+            await switch_on(w, co["pin"])
+            await wait_shown(w, co["status"], "requested: on top")
+            await drive(w.session, "click", id=co["pin"].id)
+            await wait_shown(w, co["status"], "requested: normal")
+    
+            # --- borderless: the X11 window loses its decorations, and gets them back
+            await goto(w, "/border", cb["frame"])
+            win = x11_window_id(sandbox, "window one")
+            await switch_on(w, cb["frame"])
+            await wait_shown(w, cb["status"], "native frame off")
+            await until(lambda: x11_decorations(sandbox, win) == 0, timeout=10)
+            # nobody presses anything: the frame returns by itself
+            await wait_shown(w, cb["status"], "native frame on (automatic)", timeout=15)
+            await until(lambda: cb["frame"].checked is False, timeout=10)
+            await until(lambda: x11_decorations(sandbox, win) == 1, timeout=10)
+            await switch_on(w, cb["frame"])
+            await wait_shown(w, cb["status"], "native frame off")
+            await click(w, cb["restore"])
+            await wait_shown(w, cb["status"], "native frame on (restored)")
+            await click(w, cb["drag"])  # a click is not a pointer press: accepted, nothing moves
+            await wait_shown(w, cb["status"], "beginDrag sent")
+    
+            # --- controls: read, change and restore title, size and position
+            await goto(w, "/controls", cc["read"])
+            await click(w, cc["read"])
+            await wait_shown(w, cc["out"], "title: ")
+            first = await shown(w, cc["out"])
+            assert first.splitlines()[0] == "title: window one"
+            before_size = await app.native.window.get_size()
+            before_pos = await app.native.window.get_position()
+            assert f"size: {before_size['width']}x{before_size['height']}" in first
+            await enter(w, cc["title"], "Changed ✓")
+            await click(w, cc["apply_title"])
+            await wait_shown(w, cc["status"], "title done")
+            assert await app.native.window.get_title() == "Changed ✓"
+            await enter_number(w, cc["width"], 820)
+            await enter_number(w, cc["height"], 510)
+            await click(w, cc["apply_size"])
+            await wait_shown(w, cc["status"], "size done")
+>           await until(lambda: _size_is(app, 820, 510), timeout=10)
+
+tests/ui/test_native_examples_native.py:1175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fn = <function test_window_controls_always_on_top_borderless.<locals>.<lambda> at 0x7f21884cad40>
+timeout = 10, interval = 0.02
+
+    async def until(fn: Any, timeout: float = 10.0, interval: float = 0.02) -> Any:
+        deadline = asyncio.get_running_loop().time() + timeout
+        while True:
+            v = fn()
+            if asyncio.iscoroutine(v):
+                v = await v
+            if v:
+                return v
+            if asyncio.get_running_loop().time() > deadline:
+>               raise TimeoutError("condition not met")
+E               TimeoutError: condition not met
+
+tests/ui/support.py:45: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/ui/test_native_examples_native.py::test_window_controls_always_on_top_borderless
+1 failed, 138 passed in 56.86s
+nice -n 10 uv run pytest -q -p no:cacheprovider -n auto tests/ui >  2>&1  195.44s user 31.49s system 395% cpu 57.354 total
+exit=1

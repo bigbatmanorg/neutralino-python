@@ -1,0 +1,871 @@
+{
+ "schema_version": 1,
+ "source_run": "2026-12-03T20:52:41+0100",
+ "run_exit_status": 0,
+ "run_valid": true,
+ "run_commit": "91b7b9ca2af47b84783539edda30354f1c528dfd",
+ "run_command": [
+  "./.venv/bin/pytest",
+  "-q",
+  "-rs",
+  "-p",
+  "no:cacheprovider"
+ ],
+ "platform": "linux-x86_64",
+ "requirements": {
+  "R01": {
+   "requirement": "installable SDK, docs, reproducible build, pinned baseline",
+   "acceptance_tests": [
+    "T10",
+    "T15"
+   ],
+   "status": "partial"
+  },
+  "R02": {
+   "requirement": "every native endpoint and client method inventoried, mapped, tested",
+   "acceptance_tests": [
+    "T01"
+   ],
+   "status": "partial"
+  },
+  "R03": {
+   "requirement": "direct authenticated IPC, raw call, upstream errors preserved",
+   "acceptance_tests": [
+    "T03",
+    "T02"
+   ],
+   "status": "verified-linux-x86_64"
+  },
+  "R04": {
+   "requirement": "both startup modes, safe bootstrap, readiness, shutdown",
+   "acceptance_tests": [
+    "T02"
+   ],
+   "status": "verified-linux-x86_64"
+  },
+  "R05": {
+   "requirement": "typed wrappers, options, binary codecs, config passthrough",
+   "acceptance_tests": [
+    "T01",
+    "T04"
+   ],
+   "status": "partial"
+  },
+  "R06": {
+   "requirement": "events: subscribe/once/dispatch/broadcast, bounded queues",
+   "acceptance_tests": [
+    "T05",
+    "T04"
+   ],
+   "status": "verified-linux-x86_64"
+  },
+  "R07": {
+   "requirement": "bidirectional RPC, discovery, handshake, notify, errors",
+   "acceptance_tests": [
+    "T06"
+   ],
+   "status": "verified-linux-x86_64"
+  },
+  "R08": {
+   "requirement": "streaming, progress, cancellation, backpressure",
+   "acceptance_tests": [
+    "T07",
+    "T12"
+   ],
+   "status": "verified-linux-x86_64"
+  },
+  "R09": {
+   "requirement": "multi-window process isolation and independent shutdown",
+   "acceptance_tests": [
+    "T08"
+   ],
+   "status": "partial"
+  },
+  "R10": {
+   "requirement": "runtime acquisition, offline, doctor, scaffold, build, reload",
+   "acceptance_tests": [
+    "T10",
+    "T14"
+   ],
+   "status": "verified-linux-x86_64"
+  },
+  "R11": {
+   "requirement": "JS companion ESM + d.ts, plain HTML and compiled React",
+   "acceptance_tests": [
+    "T06"
+   ],
+   "status": "verified-linux-x86_64"
+  },
+  "R12": {
+   "requirement": "safe defaults, local IPC, no eval, allowlist, redaction",
+   "acceptance_tests": [
+    "T11"
+   ],
+   "status": "verified-linux-x86_64"
+  },
+  "R13": {
+   "requirement": "real runtime verification, fault tests, manual gates, matrix",
+   "acceptance_tests": [
+    "T01",
+    "T09"
+   ],
+   "status": "partial"
+  },
+  "R14": {
+   "requirement": "examples, API Explorer, docs, CI drift guard",
+   "acceptance_tests": [
+    "T15"
+   ],
+   "status": "partial"
+  },
+  "R15": {
+   "requirement": "lifecycle, resources, dialogs, streams, watchers, updater",
+   "acceptance_tests": [
+    "T04",
+    "T13",
+    "T09"
+   ],
+   "status": "partial"
+  },
+  "R16": {
+   "requirement": "async/sync semantics, conversion, cancellation",
+   "acceptance_tests": [
+    "T12"
+   ],
+   "status": "verified-linux-x86_64"
+  }
+ },
+ "acceptance_tests": {
+  "T01": {
+   "status": "partial",
+   "tests": [
+    {
+     "test": "tests/unit/test_api_mapping.py",
+     "passed": 287,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 287
+     }
+    },
+    {
+     "test": "tests/integration/test_api_native_core.py",
+     "passed": 16,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 16
+     }
+    },
+    {
+     "test": "tests/integration/test_api_native_io.py",
+     "passed": 18,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 18
+     }
+    },
+    {
+     "test": "tests/unit/test_inventory_tools.py",
+     "passed": 30,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 30
+     }
+    }
+   ],
+   "manual_checks": [],
+   "manual_checks_unverified": [],
+   "coverage_gaps": {
+    "manual-only": 1,
+    "native-route-exercised": 37
+   },
+   "notes": [
+    "inventory entries without verified behaviour: manual-only 1, native-route-exercised 37"
+   ]
+  },
+  "T02": {
+   "status": "verified",
+   "tests": [
+    {
+     "test": "tests/integration/test_application_native.py",
+     "passed": 8,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 8
+     }
+    },
+    {
+     "test": "tests/integration/test_transport_native.py",
+     "passed": 6,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 6
+     }
+    },
+    {
+     "test": "tests/integration/test_extension_window_gate.py",
+     "passed": 3,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 3
+     }
+    }
+   ],
+   "manual_checks": [],
+   "manual_checks_unverified": [],
+   "notes": []
+  },
+  "T03": {
+   "status": "verified",
+   "tests": [
+    {
+     "test": "tests/protocol/test_transport.py",
+     "passed": 31,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 31
+     }
+    },
+    {
+     "test": "tests/unit/test_protocol.py",
+     "passed": 70,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 70
+     }
+    },
+    {
+     "test": "tests/integration/test_transport_native.py::test_concurrent_calls_with_interleaved_native_events",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    }
+   ],
+   "manual_checks": [],
+   "manual_checks_unverified": [],
+   "notes": []
+  },
+  "T04": {
+   "status": "verified",
+   "tests": [
+    {
+     "test": "tests/integration/test_api_native_io.py::test_filesystem_files_and_directories",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_api_native_io.py::test_filesystem_watcher_events",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_api_native_io.py::test_filesystem_file_streams",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_api_native_io.py::test_os_processes",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_api_native_io.py::test_filesystem_scope_enforced_for_backend",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    }
+   ],
+   "manual_checks": [],
+   "manual_checks_unverified": [],
+   "notes": []
+  },
+  "T05": {
+   "status": "verified",
+   "tests": [
+    {
+     "test": "tests/unit/test_events.py",
+     "passed": 20,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 20
+     }
+    },
+    {
+     "test": "tests/integration/test_events_native.py",
+     "passed": 6,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 6
+     }
+    }
+   ],
+   "manual_checks": [],
+   "manual_checks_unverified": [],
+   "notes": []
+  },
+  "T06": {
+   "status": "verified",
+   "tests": [
+    {
+     "test": "tests/e2e/test_rpc_page.py",
+     "passed": 4,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 4
+     }
+    },
+    {
+     "test": "tests/e2e/test_example_react.py",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/frontend/test_node_companion.py",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/e2e/test_examples.py",
+     "passed": 14,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 14
+     }
+    }
+   ],
+   "manual_checks": [],
+   "manual_checks_unverified": [],
+   "notes": []
+  },
+  "T07": {
+   "status": "verified",
+   "tests": [
+    {
+     "test": "tests/e2e/test_rpc_page.py::test_stream_10000_in_order_and_other_call_responsive",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/e2e/test_rpc_page.py::test_cancel_timeout_progress",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/unit/test_rpc.py::test_streaming_credit_order_and_terminal",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/unit/test_rpc.py::test_stream_backlog_bounded_by_credit",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/unit/test_rpc.py::test_credit_is_capped_at_max_outstanding",
+     "evidence_for": "credit cap"
+    },
+    {
+     "test": "tests/unit/test_rpc.py::test_stream_bounded_memory_under_credit",
+     "evidence_for": "bounded memory"
+    }
+   ],
+   "manual_checks": [],
+   "manual_checks_unverified": [],
+   "evidence_missing": [],
+   "notes": []
+  },
+  "T08": {
+   "status": "partial",
+   "tests": [
+    {
+     "test": "tests/integration/test_windows_native.py",
+     "passed": 3,
+     "failed": 0,
+     "skipped": 1,
+     "outcomes": {
+      "passed": 3,
+      "skipped": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_application_native.py::test_async_spec_example_two",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    }
+   ],
+   "manual_checks": [],
+   "manual_checks_unverified": [],
+   "evidence_missing": [
+    "focus asserted"
+   ],
+   "notes": [
+    "no passing test for: focus asserted"
+   ]
+  },
+  "T09": {
+   "status": "partial-manual-unverified",
+   "tests": [
+    {
+     "test": "tests/integration/test_api_native_core.py::test_window_state_routes",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_api_native_io.py::test_clipboard_contained_in_xvfb",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_api_native_io.py::test_os_desktop_helpers_fire_through_recording_stubs",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_api_native_io.py::test_os_set_tray_contained",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_api_native_core.py::test_window_snapshot_writes_png",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_api_native_core.py::test_computer_input_simulation_contained_in_xvfb",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    }
+   ],
+   "manual_checks": [
+    "MC-PRINT",
+    "MC-WM-STATES",
+    "MC-ICON",
+    "MC-DIALOGS",
+    "MC-NOTIFY",
+    "MC-TRAY",
+    "MC-OPEN",
+    "MC-TRASH-HOME",
+    "MC-DRAG",
+    "MC-DROP",
+    "MC-MENU-MACOS",
+    "MC-MENU-LINUX",
+    "MC-INPUT-LIVE",
+    "MC-CLIPBOARD-LIVE"
+   ],
+   "manual_checks_unverified": [
+    "MC-PRINT",
+    "MC-WM-STATES",
+    "MC-ICON",
+    "MC-DIALOGS",
+    "MC-NOTIFY",
+    "MC-TRAY",
+    "MC-OPEN",
+    "MC-TRASH-HOME",
+    "MC-DRAG",
+    "MC-DROP",
+    "MC-MENU-MACOS",
+    "MC-MENU-LINUX",
+    "MC-INPUT-LIVE",
+    "MC-CLIPBOARD-LIVE"
+   ],
+   "notes": []
+  },
+  "T10": {
+   "status": "verified",
+   "tests": [
+    {
+     "test": "tests/unit/test_runtime_install.py",
+     "passed": 22,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 22
+     }
+    },
+    {
+     "test": "tests/unit/test_cli.py",
+     "passed": 37,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 37
+     }
+    },
+    {
+     "test": "tests/integration/test_tooling_native.py::test_built_app_runs_offline_without_node",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    }
+   ],
+   "manual_checks": [],
+   "manual_checks_unverified": [],
+   "notes": []
+  },
+  "T11": {
+   "status": "verified",
+   "tests": [
+    {
+     "test": "tests/unit/test_protocol.py::TestCredentials",
+     "passed": 23,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 23
+     }
+    },
+    {
+     "test": "tests/protocol/test_transport.py::test_token_not_in_repr_or_logs",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_transport_native.py::test_wrong_connect_token_rejected_by_runtime",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_transport_native.py::test_auth_file_private_and_parsed",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_api_native_core.py::test_permission_lists_apply_to_python_backend",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/unit/test_rpc.py::test_invalid_fixtures",
+     "passed": 34,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 34
+     }
+    },
+    {
+     "test": "tests/unit/test_rpc.py::test_wrong_session_recipient_and_duplicates_ignored",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/unit/test_runtime_install.py::test_malicious_archives_rejected",
+     "passed": 8,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 8
+     }
+    },
+    {
+     "test": "tests/integration/test_application_native.py::test_startup_failures_clean_up",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    }
+   ],
+   "manual_checks": [],
+   "manual_checks_unverified": [],
+   "notes": []
+  },
+  "T12": {
+   "status": "verified",
+   "tests": [
+    {
+     "test": "tests/unit/test_rpc.py::test_long_sync_call_does_not_block_second_call",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/unit/test_rpc.py::test_cancel_async_and_sync_handlers",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/unit/test_rpc.py::test_shutdown_reports_uncooperative_sync_handler",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_events_native.py::test_sync_client_blocking_handlers",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_events_native.py::test_sync_client_refuses_running_loop_thread",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    }
+   ],
+   "manual_checks": [],
+   "manual_checks_unverified": [],
+   "notes": []
+  },
+  "T13": {
+   "status": "verified",
+   "tests": [
+    {
+     "test": "tests/integration/test_api_native_io.py::test_updater_with_loopback_manifest",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_api_native_io.py::test_resources_directory_mode",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_api_native_io.py::test_net_against_loopback",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_resources_bundle_native.py",
+     "passed": 5,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 5
+     }
+    }
+   ],
+   "manual_checks": [],
+   "manual_checks_unverified": [],
+   "notes": []
+  },
+  "T14": {
+   "status": "verified",
+   "tests": [
+    {
+     "test": "tests/integration/test_tooling_native.py::test_hot_restart_invalidates_generation_and_settles_calls",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    },
+    {
+     "test": "tests/integration/test_tooling_native.py::test_watch_reloads_frontend_and_restarts_backend",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    }
+   ],
+   "manual_checks": [],
+   "manual_checks_unverified": [],
+   "notes": []
+  },
+  "T15": {
+   "status": "partial",
+   "tests": [
+    {
+     "test": "tests/e2e/test_examples.py",
+     "passed": 14,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 14
+     }
+    },
+    {
+     "test": "tests/e2e/test_example_explorer.py",
+     "passed": 7,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 7
+     }
+    },
+    {
+     "test": "tests/unit/test_cli.py::test_build_layout",
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "outcomes": {
+      "passed": 1
+     }
+    }
+   ],
+   "manual_checks": [],
+   "manual_checks_unverified": [],
+   "off_suite_evidence": [
+    {
+     "id": "OSE-1",
+     "covers": [
+      "artifact-install"
+     ],
+     "command": "uv build --offline --out-dir <scratch>/dist; uv venv --python 3.11 --offline <scratch>/wheelvenv; uv pip install --offline --python <scratch>/wheelvenv/bin/python <scratch>/dist/neutralino_python-0.1.0rc1-py3-none-any.whl; neutralino --version; NEUTRALINO_PYTHON_CACHE=<scratch>/cache neutralino runtime install --archive .upstream/dl/neutralinojs-v6.11.0.zip --offline; neutralino runtime path; neutralino doctor --json; examples/hello_world/app.py with the wheel venv's python under the harness's private Xvfb; neutralino build --project examples/hello_world --out <scratch>/built-hello --offline; sha256sum -c checksums.txt; built run.sh with /usr/bin/python3 and a PATH without node under the private Xvfb",
+     "date": "2026-12-03T20:15+0100",
+     "commit": "0bae9977c65cc8db3a91faaf6c80cd75c82796b4",
+     "result": "passed"
+    },
+    {
+     "id": "OSE-2",
+     "covers": [
+      "licenses-and-notes"
+     ],
+     "command": "unzip -l <wheel>; ls <built app>/licenses; git ls-files LICENSE THIRD_PARTY_NOTICES.md CHANGELOG.md",
+     "date": "2026-12-03T20:15+0100",
+     "commit": "0bae9977c65cc8db3a91faaf6c80cd75c82796b4",
+     "result": "passed"
+    }
+   ],
+   "off_suite_missing": [
+    "docs-commands-as-written"
+   ],
+   "notes": [
+    "OSE-1 was recorded at commit 0bae9977c65cc8db3a91faaf6c80cd75c82796b4",
+    "OSE-2 was recorded at commit 0bae9977c65cc8db3a91faaf6c80cd75c82796b4",
+    "no recorded off-suite evidence (reports/off-suite-evidence.json) for: docs-commands-as-written"
+   ]
+  }
+ }
+}

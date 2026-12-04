@@ -1,0 +1,43 @@
+# neutralino-python
+
+> Offline documentation of this installed version.
+
+## Docs
+
+- [`neutralino` command line](cli.md)
+- [Custom components and local assets (`neutralino.ui`)](custom-components.md)
+- [Custom frontends (vanilla, React, Vue, Svelte, ...)](custom-frontends.md)
+- [Desktop helpers (`neutralino.ui`)](desktop-helpers.md)
+- [neutralino-python guide](guide.md)
+- [Manual GUI checklist](manual-checklist.md)
+- [Packaging and installing apps](packaging.md)
+- [Performance (measured baseline, Linux x86_64)](performance.md)
+- [Platforms](platforms.md)
+- [Security model](security.md)
+- [Python UI (`neutralino.ui`)](ui.md)
+- [Application updates (`neutralino.updates`)](updates.md)
+
+## Reference
+
+- [reference/components.md](reference/components.md)
+- [reference/native.md](reference/native.md)
+
+## Manifests
+
+- [manifests/components.json](manifests/components.json)
+- [manifests/native.json](manifests/native.json)
+- [manifests/examples.json](manifests/examples.json)
+
+## Skills
+
+Export with `neutralino skills export <dir>`:
+
+- neutralino-app-patterns: Proven application patterns for neutralino-python apps - paged data tables, CRUD with forms, dashboards with live updates, background and long tasks, scheduled jobs, persistence and settings, multi-window state. Use it when building a real app screen and you want the tested shape and a runnable example to start from.
+- neutralino-frontend: Connect HTML/CSS/JS, React, Vue or Svelte frontends to Python through the canonical python-bridge.mjs, or add custom JavaScript/React components to a Python UI with ui.CustomComponent. Use it when the interface is web code, a control is missing from neutralino.ui, or a page must call Python.
+- neutralino-maintenance: Maintain the neutralino-python toolkit itself - run the periodic review, track upstream runtime and dependency releases and issues, keep the issue register and compatibility matrix honest, update pins only when tests pass, and avoid scope expansion. Use it for a monthly review, an upstream bump, a defect triage, or before calling a version ready.
+- neutralino-native: Call the Neutralino native API (filesystem, window, os, storage, clipboard, computer, net, events, updater) from Python with typed, snake_case wrappers, and set the allow list, permission profile and window/desktop rules they need. Use it when Python must touch files, windows, dialogs, clipboard, processes or system information.
+- neutralino-packaging: Scaffold templates, write app.toml, and build neutralino-python apps as a portable directory or a managed installer with an app-specific venv, hashed wheelhouse, offline install and clean uninstall. Use it when you must ship, install, or uninstall an app, add compiled dependencies, or diagnose a build or doctor failure.
+- neutralino-python: Entry point for neutralino-python, a Python SDK that drives the stock Neutralinojs runtime (pinned 6.11.0) and builds desktop apps with a Python UI or any web frontend. Use it first to install the package, choose a mode (Python UI, hybrid, own frontend, extension) and run the right CLI command; then move to the focused neutralino-* skills.
+- neutralino-rpc: Expose Python functions to a page or to another process with app.expose, read the RpcContext (progress, cancellation, native client), stream results with credit, raise RpcError, and run Python as a runtime-started Extension. Use it for any page-to-Python call, long task, stream, or Python-to-page call.
+- neutralino-ui: Build a desktop UI in pure Python with neutralino.ui - typed components, page routes, State and bindings, forms and validators, events, themes, ui.blocks, permission profiles and local assets. Use it when writing or reviewing any Python-defined window; no Node.js or JavaScript is needed.
+- neutralino-updates: Add optional per-application updates with neutralino.updates - app.toml configuration, public or private GitHub releases, staged versions, trial start and automatic rollback - and build and publish releases safely. Use it when an installed app must update itself or when you must produce release assets and test an update flow.

@@ -1,0 +1,6 @@
+$ ruff format --check
+13 files already formatted
+$ ruff check
+All checks passed!
+$ pyright
+0 errors, 0 warnings, 0 informations

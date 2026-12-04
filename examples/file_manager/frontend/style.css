@@ -1,0 +1,4 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { padding: 2rem; }
+button, input { font: inherit; padding: .3rem .6rem; }
+:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }

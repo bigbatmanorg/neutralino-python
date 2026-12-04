@@ -1,0 +1,3 @@
+$ uv run python tools/freeze_coverage.py --check
+coverage frozen: 449 rows {'compound-block': 82, 'excluded': 18, 'form-pattern': 10, 'frontend-behaviour': 67, 'integration-pattern': 28, 'native-example': 39, 'python-component': 186, 'reference-application': 10, 'theme': 9}
+upstream exports: 938 {'behaviour': 145, 'component': 188, 'excluded': 4, 'provider-or-internal': 379, 'subcomponent': 222}

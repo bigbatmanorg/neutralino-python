@@ -1,0 +1,21 @@
+# Updater demo: the release in releases/<version>/ carries this file with its own version.
+[app]
+id = "org.example.updaterdemo"
+name = "Updater demo"
+version = "1.0.0"
+entry = "app.py"
+
+# Self-hosted manifest on a loopback test server (demo.py serve). Plain http is accepted
+# for loopback hosts only. sources/ holds the GitHub variants (public and private).
+[updates]
+enabled = true
+provider = "url"
+url = "http://127.0.0.1:8765/manifest.json"
+check_on_startup = false
+check_interval_hours = 0
+activation = "next-start"
+keep_versions = 2
+
+[package]
+requirements = "requirements.txt"
+python = ">=3.12"

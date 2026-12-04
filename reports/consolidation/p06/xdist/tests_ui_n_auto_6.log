@@ -1,0 +1,168 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 51%]
+.......................................F.........F..................     [100%]
+=================================== FAILURES ===================================
+_____ test_restricted_profile_runs_the_ui_and_refuses_other_native_routes ______
+[gw15] linux -- Python 3.13.5 $REPO/.venv/bin/python
+
+sandbox = Sandbox(display=':6', home=PosixPath('/tmp/neu-sdk-test-home-7p3z00ag'), stub_dir=PosixPath('/tmp/neu-sdk-test-home-7p3z00ag/stubs'), stub_log=PosixPath('/tmp/neu-sdk-test-home-7p3z00ag/stub.log'))
+runtime_bin = PosixPath('/tmp/neu-sdk-test-home-7p3z00ag/bin/neutralino-linux_x64')
+tmp_path = PosixPath('/tmp/pytest-of-USER/pytest-594/popen-gw15/test_restricted_profile_runs_t0')
+
+    async def test_restricted_profile_runs_the_ui_and_refuses_other_native_routes(
+        sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
+    ) -> None:
+        """The template profile is enough for start-up, rendering, events,
+        navigation and the native title; every other route is refused to page
+        script and, through the same policy (ADR-006), to Python."""
+        marker = tmp_path / "marker.txt"
+        marker.write_text("outside-secret")
+        app = _app(sandbox, runtime_bin, title="Restricted start")
+        clicks: list[str] = []
+    
+        @app.page("/")
+        def home() -> None:
+            name = ui.TextInput(label="Name", value="", debounce=0)
+            out = ui.Text("idle")
+    
+            def greet() -> None:
+                clicks.append(name.value or "")
+                out.text = f"Hello {name.value}"
+    
+            ui.Button("Greet", on_click=greet)
+            ids.update(name=name.id, out=out.id)
+    
+        ids: dict[str, str] = {}
+    
+        @app.page("/b")
+        def page_b() -> None:
+            ids["b"] = ui.Text("page b").id
+    
+        await app.start()
+        try:
+            w = await app.wait_for_window()
+            s = w.session
+            await wait_sec(s)
+            # render + events (page -> Python over extensions.dispatch)
+            await drive(s, "type", id=ids["name"], text="Ada")
+            await drive(s, "flush")
+            await drive(s, "clickSelector", selector="button")
+            await until(lambda: clicks == ["Ada"])
+            await s.drain()
+            await drive(s, "waitText", id=ids["out"], text="Hello Ada")
+            # navigation both ways
+            await drive(s, "setHash", hash="#/b")
+            await until(lambda: w.route == "/b")
+            await drive(s, "waitText", id=ids["b"], text="page b")
+            w.navigate("/")
+            await s.drain()
+            assert await drive(s, "hash") == "#/"
+            # native title through the allowed route, seen by the X server
+            await w.set_title("Restricted title ✓")
+            assert await drive(s, "docTitle") == "Restricted title ✓"
+            if shutil.which("xdotool"):
+                names = await asyncio.to_thread(_x11_window_names, sandbox.display)
+                assert "Restricted title ✓" in names, names
+            # page script: allowed routes work ...
+            r = await sec(s, "nativeCall", ns="extensions", fn="getStats")
+            assert r["ok"], r
+            r = await sec(s, "nativeCall", ns="window", fn="setTitle", args=["from page"])
+            assert r["ok"], r
+            # ... everything else is refused by the runtime
+            refused = {
+                "os.execCommand": ("os", "execCommand", ["echo pwned"]),
+                "os.spawnProcess": ("os", "spawnProcess", ["echo pwned"]),
+                "os.getEnv": ("os", "getEnv", ["HOME"]),
+                "filesystem.readFile": ("filesystem", "readFile", [str(marker)]),
+                "filesystem.writeFile": ("filesystem", "writeFile", [str(tmp_path / "w"), "x"]),
+                "storage.setData": ("storage", "setData", ["k", "v"]),
+                "computer.getArch": ("computer", "getArch", []),
+                "window.getTitle": ("window", "getTitle", []),
+                "os.open": ("os", "open", ["https://example.invalid/"]),
+                "clipboard.readText": ("clipboard", "readText", []),
+            }
+            results: dict[str, Any] = {}
+            for route, (ns, fn, args) in refused.items():
+                r = await sec(s, "nativeCall", ns=ns, fn=fn, args=args)
+                results[route] = r.get("code")
+                assert not r["ok"] and r["code"] == "NE_RT_NATPRME", (route, r)
+            assert not (tmp_path / "w").exists()
+>           assert sandbox.stub_calls() == [] or all(
+                "example.invalid" not in " ".join(c) for c in sandbox.stub_calls()
+            )
+E           AssertionError: assert ([['zenity', '...rwrite'], ...] == []
+E             
+E             Left contains 11 more items, first extra item: ['zenity', '--file-selection', '--filename=/tmp/', '--title', 'Pick an image', '--separator=']
+E             Use -v to get more diff or False)
+E            +  where False = all(<generator object test_restricted_profile_runs_the_ui_and_refuses_other_native_routes.<locals>.<genexpr> at 0x7febad818e40>)
+
+tests/ui/test_security_native.py:227: AssertionError
+_____________________________ test_window_controls _____________________________
+[gw11] linux -- Python 3.13.5 $REPO/.venv/bin/python
+
+sandbox = Sandbox(display=':10', home=PosixPath('/tmp/neu-sdk-test-home-80ull8ao'), stub_dir=PosixPath('/tmp/neu-sdk-test-home-80ull8ao/stubs'), stub_log=PosixPath('/tmp/neu-sdk-test-home-80ull8ao/stub.log'))
+runtime_bin = PosixPath('/tmp/neu-sdk-test-home-80ull8ao/bin/neutralino-linux_x64')
+
+    async def test_window_controls(sandbox: native.Sandbox, runtime_bin: Path) -> None:
+        """Title, size and position on a fresh window: with no window manager, GTK
+        may re-apply the default size after decoration changes, so the frame
+        toggles above get their own window."""
+        ct = load_example("controls")
+        app = make_app(sandbox, runtime_bin, "window one", ct)
+        cc = ct.build(app, None, "/controls")
+        async with running(app) as w:
+            # --- controls: read, change and restore title, size and position
+            await goto(w, "/controls", cc["read"])
+            await click(w, cc["read"])
+            await wait_shown(w, cc["out"], "title: ")
+            first = await shown(w, cc["out"])
+            assert first.splitlines()[0] == "title: window one"
+            before_size = await app.native.window.get_size()
+            before_pos = await app.native.window.get_position()
+            assert f"size: {before_size['width']}x{before_size['height']}" in first
+            await enter(w, cc["title"], "Changed ✓")
+            await click(w, cc["apply_title"])
+            await wait_shown(w, cc["status"], "title done")
+            assert await app.native.window.get_title() == "Changed ✓"
+            await enter_number(w, cc["width"], 820)
+            await enter_number(w, cc["height"], 510)
+            await click(w, cc["apply_size"])
+            await wait_shown(w, cc["status"], "size done")
+            await wait_size(app, 820, 510)
+            await enter_number(w, cc["width"], 100)  # below the limit: clamped to the minimum
+            await click(w, cc["apply_size"])
+            await wait_size(app, 300, 510)
+            await enter_number(w, cc["x"], 123)
+            await enter_number(w, cc["y"], 91)
+            await click(w, cc["move"])
+            await wait_shown(w, cc["status"], "move done")
+            await until(lambda: _at(app, 123, 91), timeout=10)
+            await click(w, cc["center"])
+            await wait_shown(w, cc["status"], "center done")
+            await until(lambda: _not_at(app, 123, 91), timeout=10)
+            await click(w, cc["restore"])
+            await wait_shown(w, cc["status"], "restored")
+>           await wait_size(app, before_size["width"], before_size["height"])
+
+tests/ui/test_native_examples_native.py:1198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <neutralino.ui._app.AsyncApplication object at 0x7fe0f95896a0>
+width = 700, height = 600
+
+    async def wait_size(app: ui.AsyncApplication, width: int, height: int) -> None:
+        try:
+            await until(lambda: _size_is(app, width, height), timeout=10)
+        except TimeoutError:
+>           raise AssertionError(f"window size {_last_size}, wanted {(width, height)}") from None
+E           AssertionError: window size [(300, 510)], wanted (700, 600)
+
+tests/ui/test_native_examples_native.py:1216: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ui/test_security_native.py::test_restricted_profile_runs_the_ui_and_refuses_other_native_routes
+FAILED tests/ui/test_native_examples_native.py::test_window_controls - Assert...
+2 failed, 138 passed in 65.04s (0:01:05)
+nice -n 10 uv run pytest -q -p no:cacheprovider -n auto tests/ui >  2>&1  204.43s user 34.45s system 363% cpu 1:05.72 total
+exit=1

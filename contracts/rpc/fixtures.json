@@ -1,0 +1,725 @@
+{
+ "schema_version": 1,
+ "event": "neutralino.sdk.rpc.v1",
+ "valid": {
+  "hello": {
+   "v": 1,
+   "kind": "hello",
+   "session": null,
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "h-1",
+   "capabilities": [
+    "rpc",
+    "stream"
+   ]
+  },
+  "welcome": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "org.example.backend",
+   "to": "ui-1",
+   "id": "h-1",
+   "kind": "welcome",
+   "capabilities": [
+    "rpc"
+   ]
+  },
+  "request": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "get_users",
+   "params": {
+    "department": "IT"
+   },
+   "stream": false
+  },
+  "request_null_params": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "ping",
+   "params": null,
+   "stream": false
+  },
+  "request_no_params": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "ping",
+   "stream": false
+  },
+  "request_stream": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "count",
+   "params": {
+    "n": 3
+   },
+   "stream": true,
+   "credit": 16
+  },
+  "notify": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "notify",
+   "method": "log_click",
+   "params": {
+    "x": 1
+   }
+  },
+  "result": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "org.example.backend",
+   "to": "ui-1",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "result",
+   "value": [
+    {
+     "name": "Alice"
+    }
+   ]
+  },
+  "result_null": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "result",
+   "value": null
+  },
+  "error": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "error",
+   "error": {
+    "code": "METHOD_NOT_FOUND",
+    "message": "no method"
+   }
+  },
+  "error_details": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "error",
+   "error": {
+    "code": "APP_DENIED",
+    "message": "x",
+    "details": {
+     "field": "a"
+    }
+   }
+  },
+  "chunk": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "chunk",
+   "seq": 0,
+   "value": 1
+  },
+  "progress": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "progress",
+   "seq": 0,
+   "value": {
+    "message": "working",
+    "current": 1,
+    "total": 10,
+    "unit": "files"
+   }
+  },
+  "credit": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "credit",
+   "count": 4
+  },
+  "cancel": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "cancel",
+   "reason": "user"
+  },
+  "cancel_no_reason": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "cancel"
+  },
+  "bye": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "bye"
+  },
+  "discover": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "discover"
+  },
+  "integral_float_version": {
+   "v": 1.0,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "get_users",
+   "params": {
+    "department": "IT"
+   },
+   "stream": false
+  },
+  "integral_float_seq": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "chunk",
+   "seq": 1.0,
+   "value": 1
+  },
+  "negative_zero_seq": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "progress",
+   "seq": -0.0,
+   "value": {
+    "message": "working",
+    "current": 1,
+    "total": 10,
+    "unit": "files"
+   }
+  },
+  "integral_float_count": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "credit",
+   "count": 2.0
+  },
+  "integral_float_credit": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "count",
+   "params": {
+    "n": 3
+   },
+   "stream": true,
+   "credit": 16.0
+  }
+ },
+ "invalid": {
+  "not_object": [
+   1,
+   2
+  ],
+  "wrong_version": {
+   "v": 2,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "get_users",
+   "params": {
+    "department": "IT"
+   },
+   "stream": false
+  },
+  "version_bool": {
+   "v": true,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "get_users",
+   "params": {
+    "department": "IT"
+   },
+   "stream": false
+  },
+  "unknown_kind": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "eval",
+   "method": "get_users",
+   "params": {
+    "department": "IT"
+   },
+   "stream": false
+  },
+  "hello_with_session": {
+   "v": 1,
+   "kind": "hello",
+   "session": "s-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "h-1",
+   "capabilities": [
+    "rpc",
+    "stream"
+   ]
+  },
+  "missing_session": {
+   "v": 1,
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "get_users",
+   "params": {
+    "department": "IT"
+   },
+   "stream": false
+  },
+  "missing_generation": {
+   "v": 1,
+   "session": "s-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "get_users",
+   "params": {
+    "department": "IT"
+   },
+   "stream": false
+  },
+  "id_too_long": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "kind": "request",
+   "method": "get_users",
+   "params": {
+    "department": "IT"
+   },
+   "stream": false
+  },
+  "id_bad_chars": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "a b",
+   "kind": "request",
+   "method": "get_users",
+   "params": {
+    "department": "IT"
+   },
+   "stream": false
+  },
+  "empty_from": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "get_users",
+   "params": {
+    "department": "IT"
+   },
+   "stream": false
+  },
+  "hostile_method_name": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "__import__('os').system",
+   "params": {
+    "department": "IT"
+   },
+   "stream": false
+  },
+  "method_path": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "../etc/passwd",
+   "params": {
+    "department": "IT"
+   },
+   "stream": false
+  },
+  "params_array": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "get_users",
+   "params": [
+    1,
+    2
+   ],
+   "stream": false
+  },
+  "params_string": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "get_users",
+   "params": "x",
+   "stream": false
+  },
+  "stream_not_bool": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "get_users",
+   "params": {
+    "department": "IT"
+   },
+   "stream": 1
+  },
+  "stream_without_credit": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "get_users",
+   "params": {
+    "department": "IT"
+   },
+   "stream": true
+  },
+  "credit_too_big": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "count",
+   "params": {
+    "n": 3
+   },
+   "stream": true,
+   "credit": 65
+  },
+  "credit_on_plain_request": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "get_users",
+   "params": {
+    "department": "IT"
+   },
+   "stream": false,
+   "credit": 4
+  },
+  "unexpected_field": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "request",
+   "method": "get_users",
+   "params": {
+    "department": "IT"
+   },
+   "stream": false,
+   "eval": "x"
+  },
+  "result_without_value": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "org.example.backend",
+   "to": "ui-1",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "result"
+  },
+  "error_lowercase_code": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "error",
+   "error": {
+    "code": "oops",
+    "message": "x"
+   }
+  },
+  "error_extra_field": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "error",
+   "error": {
+    "code": "X",
+    "message": "x",
+    "stack": "..."
+   }
+  },
+  "chunk_negative_seq": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "chunk",
+   "seq": -1,
+   "value": 1
+  },
+  "chunk_float_seq": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "chunk",
+   "seq": 1.5,
+   "value": 1
+  },
+  "chunk_without_value": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "chunk",
+   "seq": 0
+  },
+  "credit_zero": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "credit",
+   "count": 0
+  },
+  "unsafe_integer": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "org.example.backend",
+   "to": "ui-1",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "result",
+   "value": 9007199254740993
+  },
+  "unsafe_integral_float": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "org.example.backend",
+   "to": "ui-1",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "result",
+   "value": 1e+20
+  },
+  "capabilities_not_strings": {
+   "v": 1,
+   "kind": "hello",
+   "session": null,
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "h-1",
+   "capabilities": [
+    1
+   ]
+  },
+  "kind_array": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": [
+    "request"
+   ],
+   "method": "get_users",
+   "params": {
+    "department": "IT"
+   },
+   "stream": false
+  },
+  "kind_object": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": {
+    "request": true
+   },
+   "method": "get_users",
+   "params": {
+    "department": "IT"
+   },
+   "stream": false
+  },
+  "lone_surrogate_value": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "org.example.backend",
+   "to": "ui-1",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "result",
+   "value": "\ud83d"
+  },
+  "lone_surrogate_key": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "org.example.backend",
+   "to": "ui-1",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "result",
+   "value": {
+    "\ude00": 1
+   }
+  },
+  "lone_surrogate_error_message": {
+   "v": 1,
+   "session": "s-1",
+   "generation": "g-1",
+   "from": "ui-1",
+   "to": "org.example.backend",
+   "id": "b71c98f1-d7be-4c0c-9a9d-b7ad37ec9a52",
+   "kind": "error",
+   "error": {
+    "code": "APP_FAIL",
+    "message": "x\ud800"
+   }
+  }
+ },
+ "generated_cases": {
+  "deep_nesting": "a result whose value nests 70 levels (generated in tests)",
+  "non_finite": "NaN cannot be expressed in JSON fixtures; tested in code",
+  "integral_floats": "1.0 is the integer 1 (JavaScript cannot tell them apart); Python normalises it to int"
+ }
+}

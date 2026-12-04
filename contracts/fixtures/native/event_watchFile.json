@@ -1,0 +1,32 @@
+[
+  {
+    "data": {
+      "action": "add",
+      "dir": "<APP_PATH>/watched",
+      "filename": "a.txt",
+      "id": 1,
+      "timestamp": "2026-12-03T09:53:04.924Z"
+    },
+    "event": "watchFile"
+  },
+  {
+    "data": {
+      "action": "modified",
+      "dir": "<APP_PATH>/watched",
+      "filename": "a.txt",
+      "id": 1,
+      "timestamp": "2026-12-03T09:53:04.924Z"
+    },
+    "event": "watchFile"
+  },
+  {
+    "data": {
+      "action": "modified",
+      "dir": "<APP_PATH>/watched",
+      "filename": "a.txt",
+      "id": 1,
+      "timestamp": "2026-12-03T09:53:04.924Z"
+    },
+    "event": "watchFile"
+  }
+]

@@ -1,0 +1,389 @@
+{
+  "schema_version": 1,
+  "note": "Checks that automation on this machine cannot prove without touching the developer's live desktop. Each stays UNVERIFIED until someone runs it and records the observation here (observed, date, evidence path).",
+  "items": [
+    {
+      "id": "MC-PRINT",
+      "covers": [
+        "window.print"
+      ],
+      "platforms": [
+        "linux-x11",
+        "linux-wayland",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "From the repository root: `EXPLORER_ALLOW_DESKTOP=1 uv run python examples/api_explorer/app.py` (desktop entries are refused with EXPLORER_DESKTOP_BLOCKED without it)",
+        "In the explorer, type the entry id into 'Filter entries' and select it; tick 'I confirm this call may change state' before 'Run through explorer_call': window.print",
+        "In the print dialog choose 'Print to File' (PDF) and save it to a temp folder"
+      ],
+      "expected": "The system print dialog opens over the app window; the call resolves after the dialog closes; the PDF contains the page.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-WM-STATES",
+      "covers": [
+        "window.maximize",
+        "window.unmaximize",
+        "window.isMaximized",
+        "window.minimize",
+        "window.unminimize",
+        "window.isMinimized",
+        "window.setFullScreen",
+        "window.exitFullScreen",
+        "window.isFullScreen",
+        "window.setAlwaysOnTop",
+        "window.setBorderless",
+        "window.center",
+        "window.move"
+      ],
+      "platforms": [
+        "linux-x11",
+        "linux-wayland",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "On a desktop with a window manager, from the repository root: `uv run python examples/api_explorer/app.py` (no opt-in needed: these entries only need their confirmation box)",
+        "In the explorer, type the entry id into 'Filter entries' and select it; tick 'I confirm this call may change state' before 'Run through explorer_call', for each window entry in turn",
+        "window.maximize, then window.isMaximized (expect true); window.unmaximize; window.minimize, restore from the taskbar, window.isMinimized (expect false); window.setFullScreen, window.isFullScreen (expect true), window.exitFullScreen; window.setAlwaysOnTop with on_top=true, then false; window.setBorderless with borderless=true, then false; window.move to x=100, y=100; window.center"
+      ],
+      "expected": "Each state is visible and the is* getters report it. Under Xvfb (no window manager) the routes run and answer but the states do not change; on Wayland move/center are ignored by the compositor.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-ICON",
+      "covers": [
+        "window.setIcon",
+        "window.focus"
+      ],
+      "platforms": [
+        "linux-x11",
+        "linux-wayland",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "On a desktop with a window manager, from the repository root: `uv run python examples/multi_window/app.py` (opens the main window and a settings window)",
+        "Put a PNG larger than 1 KiB (e.g. a 64x64 app icon) in `examples/multi_window/frontend/dist/` as `icon.png`; from a Python shell attached to the app, or by adding a temporary `await app.window.set_icon('/icon.png')` after start, set the icon",
+        "Click into the settings window, then call `await app.window.focus()` on the main window and type a key; then focus the settings window with `secondary.focus()` and type a key"
+      ],
+      "expected": "The taskbar/title bar shows the new icon. Each focus() call raises that window and keyboard input goes to it alone. Under the private Xvfb (no window manager) no _NET_WM_ICON was observed and only the first focus() took X input focus (2026-12-03), so these are manual.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-DIALOGS",
+      "covers": [
+        "os.showOpenDialog",
+        "os.showFolderDialog",
+        "os.showSaveDialog",
+        "os.showMessageBox"
+      ],
+      "platforms": [
+        "linux-kde",
+        "linux-gnome",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "From the repository root: `EXPLORER_ALLOW_DESKTOP=1 uv run python examples/api_explorer/app.py` (desktop entries are refused with EXPLORER_DESKTOP_BLOCKED without it)",
+        "In the explorer, type the entry id into 'Filter entries' and select it; tick 'I confirm this call may change state' before 'Run through explorer_call': os.showOpenDialog, os.showFolderDialog, os.showSaveDialog (leave default_path empty or use a name inside the temp root shown in the header)",
+        "Pick a file, a folder and a save path in the three dialogs",
+        "os.showMessageBox with title 'Check', content 'Press Yes', choice YES_NO; press Yes, run it again and press No"
+      ],
+      "expected": "Native dialogs (kdialog on KDE, zenity on GNOME) appear; selections come back as paths; the message box returns YES / NO. Automated tests prove the routes fire the helper through recording stubs and decode its output.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-NOTIFY",
+      "covers": [
+        "os.showNotification"
+      ],
+      "platforms": [
+        "linux-kde",
+        "linux-gnome",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "From the repository root: `EXPLORER_ALLOW_DESKTOP=1 uv run python examples/api_explorer/app.py` (desktop entries are refused with EXPLORER_DESKTOP_BLOCKED without it)",
+        "In the explorer, type the entry id into 'Filter entries' and select it; tick 'I confirm this call may change state' before 'Run through explorer_call': os.showNotification with title 'Hello', content 'From the explorer', icon INFO"
+      ],
+      "expected": "A desktop notification appears. Automated tests prove the helper is invoked with the title and body.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-TRAY",
+      "covers": [
+        "os.setTray"
+      ],
+      "platforms": [
+        "linux-kde",
+        "linux-gnome+appindicator",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "From the repository root: `EXPLORER_ALLOW_DESKTOP=1 uv run python examples/api_explorer/app.py` (desktop entries are refused with EXPLORER_DESKTOP_BLOCKED without it)",
+        "In the explorer, type the entry id into 'Filter entries' and select it; tick 'I confirm this call may change state' before 'Run through explorer_call': os.setTray with menu_items [{\"id\": \"one\", \"text\": \"One\"}, {\"id\": \"two\", \"text\": \"Two\"}] (leave icon empty or give a .png path inside the temp root)",
+        "Click 'One' in the panel's tray menu and watch the Event monitor"
+      ],
+      "expected": "Tray icon visible; clicking an item emits trayMenuItemClicked with its id. Automated runs (no session bus) only prove the route answers.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-OPEN",
+      "covers": [
+        "os.open"
+      ],
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "From the repository root: `EXPLORER_ALLOW_DESKTOP=1 uv run python examples/api_explorer/app.py` (desktop entries are refused with EXPLORER_DESKTOP_BLOCKED without it)",
+        "In the explorer, type the entry id into 'Filter entries' and select it; tick 'I confirm this call may change state' before 'Run through explorer_call': os.open with url https://neutralino.js.org"
+      ],
+      "expected": "The default browser opens the URL. Automated tests prove xdg-open is invoked with the URL (stub).",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-TRASH-HOME",
+      "covers": [
+        "os.trashItem"
+      ],
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "From the repository root: `EXPLORER_ALLOW_DESKTOP=1 uv run python examples/api_explorer/app.py` (desktop entries are refused with EXPLORER_DESKTOP_BLOCKED without it)",
+        "In the explorer, type the entry id into 'Filter entries' and select it; tick 'I confirm this call may change state' before 'Run through explorer_call': filesystem.writeFile with path trash-test.txt and data 'trash me' (the path is relative to the temp root shown in the header; the explorer refuses paths outside it, so ~/... cannot be used)",
+        "os.trashItem with path trash-test.txt",
+        "Open the desktop trash in the file manager, check trash-test.txt is there with its original location `<temp root>/trash-test.txt`, and restore it before closing the explorer (the temp root is deleted at shutdown)",
+        "Back in the explorer: filesystem.readFile with path trash-test.txt returns 'trash me'"
+      ],
+      "expected": "The file shows up in the user's desktop trash with its original location inside the explorer temp root and can be restored. Automated tests prove the freedesktop trash layout inside a sandbox XDG_DATA_HOME.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-DRAG",
+      "covers": [
+        "window.beginDrag",
+        "window.setDraggableRegion",
+        "window.unsetDraggableRegion"
+      ],
+      "platforms": [
+        "linux-x11",
+        "linux-wayland",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "No example has a draggable region, so scaffold one: `uv run neutralino init <tmp>/mc-drag`",
+        "In `<tmp>/mc-drag/neutralino.config.json` add `\"borderless\": true` to `modes.window` (its nativeAllowList already allows window.*)",
+        "In `<tmp>/mc-drag/frontend/index.html` add, as the first child of `<main>`: `<div id=\"drag-strip\">Drag here <button id=\"drag-keep\" type=\"button\">Release region</button></div>`",
+        "In `<tmp>/mc-drag/frontend/app.js`, right after `Neutralino.init();`, add: `Neutralino.window.setDraggableRegion('drag-strip', { exclude: ['drag-keep'] }); document.getElementById('drag-keep').addEventListener('click', () => Neutralino.window.unsetDraggableRegion('drag-strip'));`",
+        "From the repository root: `uv run python <tmp>/mc-drag/app.py`",
+        "Drag the window by the 'Drag here' strip; click 'Release region'; try to drag the strip again"
+      ],
+      "expected": "The borderless window follows the pointer while the strip is dragged; the excluded button stays clickable and does not start a drag; after 'Release region' (unsetDraggableRegion) dragging the strip no longer moves the window.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-DROP",
+      "covers": [],
+      "events": [
+        "filesDropped"
+      ],
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "The explorer takes config only through `create_app(config=...)`. From the repository root run: `uv run python -c \"import asyncio, runpy; m = runpy.run_path('examples/api_explorer/app.py'); asyncio.run(m['create_app'](config={'modes': {'window': {'emitDropEvents': True}}}).run())\"`",
+        "Drag two files from the desktop file manager onto the explorer window"
+      ],
+      "expected": "filesDropped appears in the Event monitor (source native) with both paths.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-MENU-MACOS",
+      "covers": [
+        "window.setMainMenu"
+      ],
+      "platforms": [
+        "macos"
+      ],
+      "steps": [
+        "On macOS, from the repository root: `uv run python examples/api_explorer/app.py` (no opt-in needed: these entries only need their confirmation box)",
+        "In the explorer, type the entry id into 'Filter entries' and select it; tick 'I confirm this call may change state' before 'Run through explorer_call': window.setMainMenu with menu [{\"id\": \"file\", \"text\": \"File\", \"menuItems\": [{\"id\": \"hello\", \"text\": \"Hello\"}]}]",
+        "Click File > Hello in the menu bar and watch the Event monitor"
+      ],
+      "expected": "The menu bar shows the items; mainMenuItemClicked arrives with id hello. Linux is covered by MC-MENU-LINUX.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-MENU-LINUX",
+      "covers": [
+        "window.setMainMenu"
+      ],
+      "platforms": [
+        "linux-x11",
+        "linux-wayland"
+      ],
+      "steps": [
+        "On a Linux desktop, from the repository root: `uv run python examples/api_explorer/app.py` (no opt-in needed: window.setMainMenu only needs its confirmation box)",
+        "In the explorer, type the entry id into 'Filter entries' and select it; tick 'I confirm this call may change state' before 'Run through explorer_call': window.setMainMenu with menu [{\"id\": \"file\", \"text\": \"File\", \"menuItems\": [{\"id\": \"hello\", \"text\": \"Hello\"}]}]",
+        "Click File > Hello in the GTK menu bar and watch the Event monitor"
+      ],
+      "expected": "A GTK menu bar with File > Hello appears above the page (upstream v6.11.0 inserts it on Linux, window.cpp setMainMenu); clicking Hello emits mainMenuItemClicked with id hello in the Event monitor.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-INPUT-LIVE",
+      "covers": [
+        "computer.setMousePosition",
+        "computer.sendKey",
+        "computer.setMouseGrabbing"
+      ],
+      "platforms": [
+        "linux-x11",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "Only in an isolated VM: `EXPLORER_ALLOW_DESKTOP=1 uv run python examples/api_explorer/app.py` (input simulation is refused without it)",
+        "In the explorer, type the entry id into 'Filter entries' and select it; tick 'I confirm this call may change state' before 'Run through explorer_call': computer.setMousePosition with x=100, y=100",
+        "Select computer.sendKey, type 38 into `key`, tick the confirmation box, click into the empty `state` field and press Enter: that submits the form and leaves the cursor in `state`"
+      ],
+      "expected": "The pointer moves to (100,100); the key's character appears in the `state` field (on X11, keycode 38 is 'a' with a US layout). Verified automatically inside the private Xvfb display; under Wayland sendKey/setMousePosition return errors by design.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-CLIPBOARD-LIVE",
+      "covers": [
+        "clipboard.writeText",
+        "clipboard.readText",
+        "clipboard.writeImage",
+        "clipboard.readImage",
+        "clipboard.writeHTML",
+        "clipboard.readHTML",
+        "clipboard.clear",
+        "clipboard.getFormat"
+      ],
+      "platforms": [
+        "linux-x11",
+        "linux-wayland",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "From the repository root: `EXPLORER_ALLOW_DESKTOP=1 uv run python examples/api_explorer/app.py` (desktop entries are refused with EXPLORER_DESKTOP_BLOCKED without it); clipboard writes are desktop entries, reads only need confirmation",
+        "Copy an image in an image viewer, then in the explorer, type the entry id into 'Filter entries' and select it; tick 'I confirm this call may change state' before 'Run through explorer_call': clipboard.getFormat (expect image), clipboard.readImage with format rgba",
+        "clipboard.writeText with data 'neutralino clipboard check', paste into a text editor",
+        "clipboard.writeHTML with data `<b>bold</b>`, clipboard.readHTML; clipboard.clear, clipboard.getFormat"
+      ],
+      "expected": "Image dimensions and pixels match; pasted text matches. Automated tests cover the same routes inside the private Xvfb clipboard.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-NATIVE-WINDOW-EVENTS",
+      "covers": [],
+      "platforms": [
+        "linux-x11",
+        "linux-wayland",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "From the repository root: `uv run python examples/native/events.py` on a desktop session (a window manager, and the programs named below)",
+        "Press 'Start listening', then run each entry of the 'Cause' menu in turn; also click another program and back, and close nothing",
+        "Watch the log"
+      ],
+      "expected": "windowHide/windowShow, windowMaximize/windowRestore, windowMinimize/windowRestore, windowFullScreenEnter/windowFullScreenExit and windowBlur/windowFocus appear in the log. Under the private Xvfb only windowHide and windowShow are produced (measured): the automated test proves the ten subscriptions and the handler, not the runtime emission of the other eight. windowClose is not observable from Python before the runtime stops.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-NATIVE-TRAY-CLICK",
+      "covers": [],
+      "platforms": [
+        "linux-kde",
+        "linux-gnome+appindicator",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "From the repository root: `uv run python examples/native/tray.py` on a desktop session (a window manager, and the programs named below)",
+        "Press 'Show tray icon'; open the tray menu and click 'Say hello', then 'Goodbye'"
+      ],
+      "expected": "The page logs 'clicked hello (Say hello)' and 'clicked bye (Goodbye)'; the disabled item cannot be clicked and the checked item shows a check. The automated test only delivers the event to the handler locally (no tray host in the test session).",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-NATIVE-MENU-CLICK",
+      "covers": [],
+      "platforms": [
+        "macos",
+        "linux-x11"
+      ],
+      "steps": [
+        "From the repository root: `uv run python examples/native/main_menu.py` on a desktop session (a window manager, and the programs named below)",
+        "Press 'Set menu'; open File > Open and View > Word wrap"
+      ],
+      "expected": "On macOS the page logs 'clicked open (Open)' (the pinned runtime emits mainMenuItemClicked for macOS menus only). On Linux the GTK menu bar appears; no click event is expected (contracts/events.json). The automated test proves the route accepts the menu and the handler logs a locally delivered event.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-NATIVE-PRINT-SNAPSHOT",
+      "covers": [],
+      "platforms": [
+        "linux-x11",
+        "linux-wayland",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "From the repository root: `uv run python examples/native/print_snapshot.py` on a desktop session (a window manager, and the programs named below)",
+        "Press 'Snapshot' and check the picture shown; press 'Print', confirm, choose 'Print to File' and save"
+      ],
+      "expected": "The snapshot shows the window; the print dialog opens over the window and the page says 'print dialog closed' afterwards. The automated test cannot press Print: under the private Xvfb the modal print dialog blocks the runtime (the connection is lost), so it covers the snapshot and the cancelled confirmation only.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-NATIVE-RESOURCES-BUNDLE",
+      "covers": [],
+      "platforms": [
+        "linux-x11",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "Package an application that mounts examples/native/resources.py's page (or reuse the resources.neu of tests/integration/test_resources_bundle_native.py) and start it from its resources.neu",
+        "From the repository root: `uv run python examples/native/resources.py` on a desktop session (a window manager, and the programs named below) for the directory-mode fallback"
+      ],
+      "expected": "List shows the packed files, Read head shows the start of /index.html, Stats shows its size and Extract writes it into the sandbox directory. Started from a directory (the automated test) the runtime lists the staged files but read, stats and extract fail with a native error that the page shows with a hint.",
+      "status": "unverified"
+    },
+    {
+      "id": "MC-NATIVE-DESKTOP-EFFECTS",
+      "covers": [],
+      "platforms": [
+        "linux-kde",
+        "linux-gnome",
+        "windows",
+        "macos"
+      ],
+      "steps": [
+        "Run, on a desktop session, the examples notification, open_external (switch on 'Really open it'), trash, always_on_top, borderless, icon_badge, states, mouse, open_file, save_file, folder and message_box, each with `uv run python examples/native/<name>.py`",
+        "Use the buttons of each page once; for borderless, wait for the automatic frame restore"
+      ],
+      "expected": "A notification appears (also the one fired 2 s after the click); the URL opens in the default browser; the file lands in the desktop trash and is restorable; the window stays above others; the native frame disappears and returns; the icon changes and the badge count shows where the platform supports it; maximize, minimize, full screen, hide and show happen and hide/minimize restore themselves; the pointer position follows the mouse; the native dialogs open, return the chosen paths/buttons and cancel cleanly. The automated tests prove each call reaches the runtime or the stub program and the page shows the result; they cannot show the desktop effect.",
+      "status": "unverified"
+    }
+  ]
+}

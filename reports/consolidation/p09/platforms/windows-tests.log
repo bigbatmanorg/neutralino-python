@@ -1,0 +1,331 @@
+uv :    Building neutralino-python @ file:///C:/nptest/repo
+At line:1 char:32
++ ... NG='utf-8'; uv run python -m pytest -p no:cacheprovider -q -n 4 -rs - ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Building neu.../C:/nptest/repo:String) [], RemoteE 
+   xception
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+      Built neutralino-python @ file:///C:/nptest/repo
+Uninstalled 1 package in 0.58ms
+Installed 1 package in 3ms
+bringing up nodes...
+bringing up nodes...
+
+sss.s.ss.s.s.ss.s..s.ss..s.s.ss..s.s.ss.ss.sss.ss.sss.ss.sss.sss.ssss.ss [  1%]
+s.sssss.ss.ssss.sss.ssss.ss.s.ss.ss.ssss.sss.ssss.ssss.ssss.sss.s....ss. [  3%]
+s.s.s.s.ss.s.s.ss..ss.s.s.s.ss.s.ss.s.ss.s.ss.ss.s.ss.s.ss.s.ss.sss.s.s. [  5%]
+sss.ss.s..ss.s.ss..........................s..s.s.....s...s...s..s...s.. [  7%]
+.s....s...s......s....s....s....s......s..s..s..s...s...s.s...s...s..s.. [  9%]
+..s...s..s..s.s...s..s......s........................................... [ 10%]
+........................................................................ [ 12%]
+.....................................................sssssssssss....ssss [ 14%]
+sss.......s............................................................. [ 16%]
+..................................................s.ss.sss...sssss.....s [ 18%]
+s........s.......................................s...................... [ 19%]
+....sss...sssssssssssss.sssssssssssssssssssssss.ssss.................... [ 21%]
+........................................................................ [ 23%]
+.....s.................................................................. [ 25%]
+........................................................................ [ 27%]
+....................................................................s.ss [ 28%]
+ssssssss.sssss.sssss.sssss.ssssss.sss..sss.............................. [ 30%]
+........................................................................ [ 32%]
+.........................................s....................sss.ss.... [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+................s....s.................................................. [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+...................................................................ssss. [ 70%]
+.ss....s..s.s.s.ss.sss.ss.sss..ss..s.s..s..s.s..s..ss.sssssss.sss.s.ss.s [ 72%]
+.ss.s..s..s.s.s..s.s...s..s..s.s.s.s.s.s...s..s..s.s.ss.s..s.s.s..s.ss.s [ 73%]
+..s.s.s.s.s.s.s.ss...s.ss..ss.s.s.s.s.ss.s.s.ss.s.s.ss.ss.s............. [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+..............s..............................................s.s........ [ 90%]
+...................................s.................................... [ 91%]
+...s.......s..sss.................ssssss.ssssssss.......ss.ss.s...s..... [ 93%]
+..........ss.................s............s.s.........ss....sss......... [ 95%]
+........................................................................ [ 97%]
+.sssssssssssssss..................................................s..... [ 99%]
+.......sssssssssssssssssssssssssssss                                     [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\ui\test_perf_native.py:23: POSIX resource usage (Linux native perf)
+SKIPPED [1] tests\e2e\test_custom_frontend_bridge.py: native: Xvfb not installed
+SKIPPED [22] tests\ui\test_contracts_native.py:34: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_custom_adapters_native.py: native: Xvfb not installed
+SKIPPED [5] tests\ui\test_dates_native.py: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_desktop_native.py:50: native: Xvfb not installed
+SKIPPED [3] tests\ui\test_desktop_native.py: native: Xvfb not installed
+SKIPPED [4] tests\ui\test_display_native.py: native: Xvfb not installed
+SKIPPED [4] tests\ui\test_editors_native.py: native: Xvfb not installed
+SKIPPED [1] tests\unit\test_build_packaging.py:297: pinned runtime binary missing
+SKIPPED [3] tests\ui\test_engine_native.py: native: Xvfb not installed
+SKIPPED [6] tests\ui\test_explorer_native.py: native: Xvfb not installed
+SKIPPED [5] tests\ui\test_extensions_native.py: native: Xvfb not installed
+SKIPPED [1] tests\unit\test_build_packaging.py:361: pinned runtime binary missing
+SKIPPED [2] tests\ui\test_forms_native.py: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_hybrid_native.py: native: Xvfb not installed
+SKIPPED [4] tests\ui\test_inputs_native.py: native: Xvfb not installed
+SKIPPED [1] tests\unit\test_build_packaging.py:402: pinned runtime binary missing
+SKIPPED [3] tests\ui\test_misc_native.py: native: Xvfb not installed
+SKIPPED [16] tests\ui\test_native_examples_native.py: native: Xvfb not installed
+SKIPPED [1] tests\unit\test_build_packaging.py:495: pinned runtime binary missing
+SKIPPED [1] tests\ui\test_native_examples_native.py:683: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_native_examples_native.py:1128: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_native_examples_native.py:1161: native: Xvfb not installed
+SKIPPED [1] tests\unit\test_build_packaging.py:558: pinned runtime binary missing
+SKIPPED [1] tests\ui\test_native_examples_native.py:1226: native: Xvfb not installed
+SKIPPED [2] tests\ui\test_navigation_native.py: native: Xvfb not installed
+SKIPPED [6] tests\ui\test_p00_native.py: native: Xvfb not installed
+SKIPPED [1] tests\unit\test_build_packaging.py:612: unshare(1) not available
+SKIPPED [3] tests\ui\test_p03_behaviour_gaps_native.py: native: Xvfb not installed
+SKIPPED [1] tests\unit\test_build_packaging.py:662: unshare(1) not available
+SKIPPED [11] tests\ui\test_patterns_native.py: native: Xvfb not installed
+SKIPPED [16] tests\ui\test_patterns_p06_native.py: native: Xvfb not installed
+SKIPPED [6] tests\ui\test_schedule_native.py: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_schema_native.py: native: Xvfb not installed
+SKIPPED [10] tests\ui\test_security_native.py: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_slice_native.py: native: Xvfb not installed
+SKIPPED [4] tests\ui\test_tables_native.py: native: Xvfb not installed
+SKIPPED [5] tests\ui\test_workspace_a_native.py: native: Xvfb not installed
+SKIPPED [5] tests\ui\test_workspace_b_native.py: native: Xvfb not installed
+SKIPPED [1] tests\unit\maintenance\test_command_allow_list_native.py: native: Xvfb not installed
+SKIPPED [2] tests\e2e\test_example_explorer.py:133: the example's command fixtures are POSIX coreutils run through /bin/sh (ADR-006)
+SKIPPED [1] tests\e2e\test_example_explorer.py:176: the example's command fixtures are POSIX coreutils run through /bin/sh (ADR-006)
+SKIPPED [1] tests\e2e\test_example_explorer.py:216: native: Xvfb not installed
+SKIPPED [1] tests\e2e\test_example_explorer.py:318: native: Xvfb not installed
+SKIPPED [1] tests\e2e\test_example_react.py: native: Xvfb not installed
+SKIPPED [4] tests\e2e\test_examples.py:203: native: Xvfb not installed
+SKIPPED [10] tests\e2e\test_examples.py: native: Xvfb not installed
+SKIPPED [1] tests\e2e\test_managed_updates_e2e.py: native: Xvfb not installed
+SKIPPED [4] tests\e2e\test_rpc_page.py: native: Xvfb not installed
+SKIPPED [1] tests\e2e\test_updates_e2e.py:84: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests\e2e\test_updates_e2e.py:119: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests\e2e\test_updates_e2e.py:144: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests\e2e\test_updates_e2e.py:182: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests\e2e\test_updates_e2e.py:238: native: Xvfb not installed
+SKIPPED [1] tests\e2e\test_wayland_smoke.py:46: native: Xvfb not installed
+SKIPPED [1] tests\e2e\test_wayland_smoke.py: native: Xvfb not installed
+SKIPPED [1] tests\frontend\test_bridge_consumer_types.py:22: pinned TypeScript not installed (npm ci)
+SKIPPED [1] tests\unit\test_application_lifecycle.py:72: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_application_lifecycle.py:89: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_application_lifecycle.py:100: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_application_lifecycle.py:111: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_application_lifecycle.py:124: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_application_lifecycle.py:163: POSIX stand-in runtime
+SKIPPED [5] tests\unit\test_application_lifecycle.py:199: POSIX stand-in runtime
+SKIPPED [4] tests\unit\test_build_packaging.py:99: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_build_packaging.py:147: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_build_packaging.py:172: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_build_packaging.py:184: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_build_packaging.py:226: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_cli.py:112: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_cli.py:175: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_cli.py:200: pinned runtime binary missing
+SKIPPED [2] tests\unit\test_cli.py:241: POSIX signals
+SKIPPED [1] tests\unit\test_cli.py:288: SIGUSR1 reloads are POSIX only
+SKIPPED [1] tests\unit\test_cli.py:384: pinned runtime binary missing
+SKIPPED [3] tests\unit\test_cli.py:455: POSIX signals
+SKIPPED [1] tests\unit\test_cli.py:518: POSIX signals
+SKIPPED [1] tests\unit\test_cli.py:691: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_cli.py:738: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_cli.py:874: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_cli_wheel.py:23: BLOCKED: uv and unshare(1) are needed for the offline wheel check
+SKIPPED [1] tests\unit\test_devtools_security.py:54: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:67: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:78: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:120: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:131: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:148: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:165: POSIX symlinks/FIFOs/sh
+SKIPPED [3] tests\unit\test_devtools_security.py:177: pinned runtime binary missing
+SKIPPED [3] tests\unit\test_devtools_security.py:188: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:201: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:209: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:232: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:262: pinned runtime binary missing
+SKIPPED [10] tests\unit\test_devtools_security.py:295: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:326: pinned runtime binary missing
+SKIPPED [5] tests\unit\test_devtools_security.py:342: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:349: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:368: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:379: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:413: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:463: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:479: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:589: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:604: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:629: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:639: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_inventory_tools.py:263: pinned sources not in .upstream
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:170: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:200: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:226: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:260: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:289: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:304: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:323: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:343: POSIX stand-in runtime
+SKIPPED [3] tests\unit\test_lifecycle_regressions.py:365: POSIX stand-in runtime
+SKIPPED [9] tests\unit\test_lifecycle_regressions.py:378: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:401: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:408: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:424: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:434: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:453: POSIX stand-in runtime
+SKIPPED [2] tests\unit\test_lifecycle_regressions.py:470: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:499: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:514: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:530: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:608: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:624: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:638: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:654: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:670: POSIX stand-in runtime
+SKIPPED [2] tests\unit\test_process_ownership.py:72: POSIX signals
+SKIPPED [1] tests\unit\test_process_ownership.py:102: POSIX signals
+SKIPPED [1] tests\unit\test_reports.py:199: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\unit\test_reports.py:491: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\unit\test_reports.py:510: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\unit\test_reports.py:552: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\unit\test_reports.py:631: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\unit\test_reports.py:674: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\frontend\test_react_template_widget.py:22: node/npx or the pinned node_modules (npm ci) not available
+SKIPPED [1] tests\frontend\test_renderer_reproducible.py:23: npm or the pinned node_modules (npm ci) not available
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:66: computes Linux paths, which the Windows host builds with its own separators
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:687: asserts the Linux XDG layout; Windows uses %APPDATA% (test_paths_windows)
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:88: computes Linux paths, which the Windows host builds with its own separators
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:106: computes macOS paths, which the Windows host builds with its own separators
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:145: POSIX modes
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:165: computes Linux paths from a POSIX HOME
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:731: the Wayland size-only rule applies on Linux only
+SKIPPED [1] tests\frontend\test_types.py:48: typescript@5.9.3 not in the npm cache (offline): error code ENOTCACHED
+npm error request to https://registry.npmjs.org/typescript failed: cache mode is 'only-if-cached' but no cached response is available.
+npm error A complete log of this run can be found in: C:\Users\Administrator\AppData\Local\npm-cache\_logs\2026-12-04T14_25_47_882Z-debug-0.log
+SKIPPED [1] tests\integration\test_api_native_core.py:35: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:53: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:71: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:79: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:105: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:201: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:237: native: Xvfb not installed
+SKIPPED [3] tests\integration\test_api_native_core.py: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:258: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:383: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:411: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:422: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:449: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:473: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:33: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:96: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:127: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:182: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:213: native: Xvfb not installed
+SKIPPED [3] tests\integration\test_api_native_io.py: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:296: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:354: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:402: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:471: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:491: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:510: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:554: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:584: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:606: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:659: native: Xvfb not installed
+SKIPPED [8] tests\integration\test_application_native.py: native: Xvfb not installed
+SKIPPED [2] tests\integration\test_assets_install.py:190: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_events_native.py:17: native: Xvfb not installed
+SKIPPED [5] tests\integration\test_events_native.py: native: Xvfb not installed
+SKIPPED [2] tests\integration\test_example_updater.py: native: Xvfb not installed
+SKIPPED [2] tests\integration\test_example_updater.py:277: native: Xvfb not installed
+SKIPPED [6] tests\integration\test_examples_installed.py:440: native: Xvfb not installed
+SKIPPED [2] tests\integration\test_examples_installed.py:463: native: Xvfb not installed
+SKIPPED [2] tests\integration\test_examples_installed.py: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_explorer_install.py: native: Xvfb not installed
+SKIPPED [3] tests\integration\test_extension_window_gate.py:35: native: Xvfb not installed
+SKIPPED [4] tests\integration\test_lifecycle_native.py: PR_SET_PDEATHSIG is Linux
+SKIPPED [2] tests\integration\test_lifecycle_native.py:147: PR_SET_PDEATHSIG is Linux
+SKIPPED [3] tests\integration\test_packaging_native.py:177: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_packaging_native.py:275: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_resources_bundle_native.py:52: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_resources_bundle_native.py:103: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_resources_bundle_native.py:154: native: Xvfb not installed
+SKIPPED [2] tests\integration\test_resources_bundle_native.py: native: Xvfb not installed
+SKIPPED [4] tests\integration\test_tooling_native.py: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_tooling_native.py:158: unshare(1) not available
+SKIPPED [6] tests\integration\test_transport_native.py: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_windows_native.py:49: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_windows_native.py:114: no window manager on the private Xvfb: GTK takes X input focus for the first focused window only (observed 2026-12-03), so per-window focus is not observable here; it stays in the manual checklist (MC-ICON)
+SKIPPED [1] tests\integration\test_windows_native.py:177: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_windows_native.py:215: native: Xvfb not installed
+SKIPPED [1] tests\unit\updates\test_archive.py:25: POSIX permission bits; Windows files have none
+SKIPPED [1] tests\unit\updates\test_cli_updates.py:99: asserts the Linux XDG layout; Windows uses %APPDATA% (test_paths_windows)
+SKIPPED [1] tests\unit\updates\test_cli_updates.py:132: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests\protocol\test_lifecycle_bounds.py:387: FIFOs, mode bits and uids are POSIX
+SKIPPED [1] tests\unit\updates\test_http_sources.py:146: openssl binary not available to make a test certificate
+SKIPPED [1] tests\unit\updates\test_http_sources.py:263: the fake gh is a POSIX shell script
+SKIPPED [1] tests\unit\updates\test_http_sources.py:408: the fake gh is a POSIX shell script
+SKIPPED [1] tests\unit\updates\test_http_sources.py:421: the fake gh is a POSIX shell script
+SKIPPED [1] tests\unit\updates\test_layout_launcher.py:36: POSIX permission bits; Windows files have none
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:84: POSIX modes and ownership
+SKIPPED [8] tests\unit\test_runtime_cache_security.py:95: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:112: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:124: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:135: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:149: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:164: POSIX modes and ownership
+SKIPPED [2] tests\unit\test_runtime_cache_security.py:224: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:277: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:290: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:318: POSIX modes and ownership
+SKIPPED [1] tests\unit\updates\test_http_sources.py:309: the fake gh is a POSIX shell script
+SKIPPED [1] tests\unit\updates\test_managed_updates.py:110: BLOCKED: no CPython 3.11+ with venv/ensurepip on PATH (python3-venv)
+SKIPPED [1] tests\unit\updates\test_managed_updates.py:134: BLOCKED: no CPython 3.11+ with venv/ensurepip on PATH (python3-venv)
+SKIPPED [1] tests\unit\updates\test_manager.py:214: asserts the Linux XDG layout; Windows uses %APPDATA% (test_paths_windows)
+SKIPPED [1] tests\unit\test_runtime_install.py:53: POSIX execute bit; Windows files have none
+SKIPPED [1] tests\unit\test_runtime_install.py:73: official archive not in .upstream (tools/fetch_upstream.py)
+SKIPPED [1] tests\unit\test_runtime_install.py:144: official archive not in .upstream (tools/fetch_upstream.py)
+SKIPPED [1] tests\unit\test_runtime_install.py:158: official archive not in .upstream (tools/fetch_upstream.py)
+SKIPPED [1] tests\unit\updates\test_release.py:41: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests\unit\updates\test_release.py:77: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests\unit\updates\test_release.py:87: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [4] tests\unit\test_supervisor_lifecycle.py:109: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:143: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:186: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:231: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:246: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:263: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:282: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:316: PR_SET_PDEATHSIG is Linux
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:347: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:362: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:416: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:438: POSIX signals and pipes
+SKIPPED [1] tests\unit\updates\test_release.py:140: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests\ui\test_behaviours_native.py:28: native: Xvfb not installed
+SKIPPED [3] tests\ui\test_behaviours_native.py: native: Xvfb not installed
+SKIPPED [3] tests\ui\test_blocks_data_native.py: native: Xvfb not installed
+SKIPPED [3] tests\ui\test_blocks_interactive_native.py: native: Xvfb not installed
+SKIPPED [3] tests\ui\test_blocks_layout_native.py: native: Xvfb not installed
+SKIPPED [3] tests\ui\test_charts_native.py: native: Xvfb not installed
+3499 passed, 498 skipped in 30.75s

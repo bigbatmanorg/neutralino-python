@@ -1,0 +1,392 @@
+{
+  "schema_version": 1,
+  "file_name": "neutralino.config.json",
+  "upstream_schema": "core schemas/neutralino.config.schema.json (copied into contracts/upstream/neutralino.config.schema.json)",
+  "precedence": "modes.<mode>.<key> overrides <key> (settings::getOptionForCurrentMode); CLI flags are applied as JSON patches over the file before reading; flags in the alias set also patch every modes.<mode>.<key>.",
+  "schema_top_level_keys": [
+    "$schema",
+    "applicationId",
+    "cli",
+    "commandAllowList",
+    "defaultMode",
+    "documentRoot",
+    "enableExtensions",
+    "enableNativeAPI",
+    "enableServer",
+    "exportAuthInfo",
+    "extensions",
+    "filesystem",
+    "globalVariables",
+    "logging",
+    "modes",
+    "nativeAllowList",
+    "nativeBlockList",
+    "port",
+    "tokenSecurity",
+    "url",
+    "version"
+  ],
+  "source_read_keys": [
+    "applicationId",
+    "cli",
+    "commandAllowList",
+    "dataLocation",
+    "defaultMode",
+    "documentRoot",
+    "enableExtensions",
+    "enableNativeAPI",
+    "enableServer",
+    "exportAuthInfo",
+    "extensions",
+    "filesystemScopes",
+    "globalVariables",
+    "height",
+    "injectScript",
+    "logging",
+    "maximize",
+    "modes",
+    "nativeAllowList",
+    "nativeBlockList",
+    "port",
+    "serverHeaders",
+    "singlePageServe",
+    "storageLocation",
+    "systemEnvs",
+    "tokenSecurity",
+    "tryFallbackModes",
+    "url",
+    "version",
+    "width",
+    "x",
+    "y"
+  ],
+  "keys_read_by_source_missing_from_schema": [
+    "dataLocation",
+    "filesystemScopes",
+    "serverHeaders",
+    "singlePageServe",
+    "storageLocation",
+    "systemEnvs",
+    "tryFallbackModes"
+  ],
+  "keys_in_schema_not_read_by_source": [
+    "filesystem"
+  ],
+  "cli_flags": [
+    {
+      "flag": "--load-dir-res",
+      "config_pointer": null,
+      "type": "special",
+      "source": "settings.cpp:200"
+    },
+    {
+      "flag": "--res-mode",
+      "config_pointer": null,
+      "type": "special",
+      "source": "settings.cpp:206"
+    },
+    {
+      "flag": "--path",
+      "config_pointer": null,
+      "type": "special",
+      "source": "settings.cpp:220"
+    },
+    {
+      "flag": "--config-file",
+      "config_pointer": null,
+      "type": "special",
+      "source": "settings.cpp:226"
+    },
+    {
+      "flag": "--neu-dev-extension",
+      "config_pointer": null,
+      "type": "special",
+      "source": "settings.cpp:233"
+    },
+    {
+      "flag": "--mode",
+      "config_pointer": "/defaultMode",
+      "type": "string",
+      "source": "settings.cpp:271"
+    },
+    {
+      "flag": "--try-fallback-modes",
+      "config_pointer": "/tryFallbackModes",
+      "type": "bool",
+      "source": "settings.cpp:272"
+    },
+    {
+      "flag": "--url",
+      "config_pointer": "/url",
+      "type": "string",
+      "source": "settings.cpp:273"
+    },
+    {
+      "flag": "--document-root",
+      "config_pointer": "/documentRoot",
+      "type": "string",
+      "source": "settings.cpp:274"
+    },
+    {
+      "flag": "--port",
+      "config_pointer": "/port",
+      "type": "int",
+      "source": "settings.cpp:275"
+    },
+    {
+      "flag": "--logging-enabled",
+      "config_pointer": "/logging/enabled",
+      "type": "bool",
+      "source": "settings.cpp:276"
+    },
+    {
+      "flag": "--logging-write-to-log-file",
+      "config_pointer": "/logging/writeToLogFile",
+      "type": "bool",
+      "source": "settings.cpp:277"
+    },
+    {
+      "flag": "--enable-server",
+      "config_pointer": "/enableServer",
+      "type": "bool",
+      "source": "settings.cpp:278"
+    },
+    {
+      "flag": "--enable-native-api",
+      "config_pointer": "/enableNativeAPI",
+      "type": "bool",
+      "source": "settings.cpp:279"
+    },
+    {
+      "flag": "--single-page-serve",
+      "config_pointer": "/singlePageServe",
+      "type": "bool",
+      "source": "settings.cpp:280"
+    },
+    {
+      "flag": "--enable-extensions",
+      "config_pointer": "/enableExtensions",
+      "type": "bool",
+      "source": "settings.cpp:281"
+    },
+    {
+      "flag": "--export-auth-info",
+      "config_pointer": "/exportAuthInfo",
+      "type": "bool",
+      "source": "settings.cpp:282"
+    },
+    {
+      "flag": "--data-location",
+      "config_pointer": "/dataLocation",
+      "type": "string",
+      "source": "settings.cpp:283"
+    },
+    {
+      "flag": "--storage-location",
+      "config_pointer": "/storageLocation",
+      "type": "string",
+      "source": "settings.cpp:284"
+    },
+    {
+      "flag": "--window-title",
+      "config_pointer": "/modes/window/title",
+      "type": "string",
+      "source": "settings.cpp:286"
+    },
+    {
+      "flag": "--window-width",
+      "config_pointer": "/modes/window/width",
+      "type": "int",
+      "source": "settings.cpp:287"
+    },
+    {
+      "flag": "--window-height",
+      "config_pointer": "/modes/window/height",
+      "type": "int",
+      "source": "settings.cpp:288"
+    },
+    {
+      "flag": "--window-min-width",
+      "config_pointer": "/modes/window/minWidth",
+      "type": "int",
+      "source": "settings.cpp:289"
+    },
+    {
+      "flag": "--window-min-height",
+      "config_pointer": "/modes/window/minHeight",
+      "type": "int",
+      "source": "settings.cpp:290"
+    },
+    {
+      "flag": "--window-max-width",
+      "config_pointer": "/modes/window/maxWidth",
+      "type": "int",
+      "source": "settings.cpp:291"
+    },
+    {
+      "flag": "--window-max-height",
+      "config_pointer": "/modes/window/maxHeight",
+      "type": "int",
+      "source": "settings.cpp:292"
+    },
+    {
+      "flag": "--window-x",
+      "config_pointer": "/modes/window/x",
+      "type": "int",
+      "source": "settings.cpp:293"
+    },
+    {
+      "flag": "--window-y",
+      "config_pointer": "/modes/window/y",
+      "type": "int",
+      "source": "settings.cpp:294"
+    },
+    {
+      "flag": "--window-full-screen",
+      "config_pointer": "/modes/window/fullScreen",
+      "type": "bool",
+      "source": "settings.cpp:295"
+    },
+    {
+      "flag": "--window-always-on-top",
+      "config_pointer": "/modes/window/alwaysOnTop",
+      "type": "bool",
+      "source": "settings.cpp:296"
+    },
+    {
+      "flag": "--window-enable-inspector",
+      "config_pointer": "/modes/window/enableInspector",
+      "type": "bool",
+      "source": "settings.cpp:297"
+    },
+    {
+      "flag": "--window-open-inspector-on-startup",
+      "config_pointer": "/modes/window/openInspectorOnStartup",
+      "type": "bool",
+      "source": "settings.cpp:298"
+    },
+    {
+      "flag": "--window-borderless",
+      "config_pointer": "/modes/window/borderless",
+      "type": "bool",
+      "source": "settings.cpp:299"
+    },
+    {
+      "flag": "--window-maximize",
+      "config_pointer": "/modes/window/maximize",
+      "type": "bool",
+      "source": "settings.cpp:300"
+    },
+    {
+      "flag": "--window-hidden",
+      "config_pointer": "/modes/window/hidden",
+      "type": "bool",
+      "source": "settings.cpp:301"
+    },
+    {
+      "flag": "--window-resizable",
+      "config_pointer": "/modes/window/resizable",
+      "type": "bool",
+      "source": "settings.cpp:302"
+    },
+    {
+      "flag": "--window-maximizable",
+      "config_pointer": "/modes/window/maximizable",
+      "type": "bool",
+      "source": "settings.cpp:303"
+    },
+    {
+      "flag": "--window-center",
+      "config_pointer": "/modes/window/center",
+      "type": "bool",
+      "source": "settings.cpp:304"
+    },
+    {
+      "flag": "--window-transparent",
+      "config_pointer": "/modes/window/transparent",
+      "type": "bool",
+      "source": "settings.cpp:305"
+    },
+    {
+      "flag": "--window-skip-taskbar",
+      "config_pointer": "/modes/window/skipTaskbar",
+      "type": "bool",
+      "source": "settings.cpp:306"
+    },
+    {
+      "flag": "--window-exit-process-on-close",
+      "config_pointer": "/modes/window/exitProcessOnClose",
+      "type": "bool",
+      "source": "settings.cpp:307"
+    },
+    {
+      "flag": "--window-use-saved-state",
+      "config_pointer": "/modes/window/useSavedState",
+      "type": "bool",
+      "source": "settings.cpp:308"
+    },
+    {
+      "flag": "--window-icon",
+      "config_pointer": "/modes/window/icon",
+      "type": "string",
+      "source": "settings.cpp:309"
+    },
+    {
+      "flag": "--window-extend-user-agent-with",
+      "config_pointer": "/modes/window/extendUserAgentWith",
+      "type": "string",
+      "source": "settings.cpp:310"
+    },
+    {
+      "flag": "--window-inject-globals",
+      "config_pointer": "/modes/window/injectGlobals",
+      "type": "bool",
+      "source": "settings.cpp:311"
+    },
+    {
+      "flag": "--window-inject-client-library",
+      "config_pointer": "/modes/window/injectClientLibrary",
+      "type": "bool",
+      "source": "settings.cpp:312"
+    },
+    {
+      "flag": "--window-inject-script",
+      "config_pointer": "/modes/window/injectScript",
+      "type": "string",
+      "source": "settings.cpp:313"
+    },
+    {
+      "flag": "--chrome-width",
+      "config_pointer": "/modes/chrome/width",
+      "type": "int",
+      "source": "settings.cpp:315"
+    },
+    {
+      "flag": "--chrome-height",
+      "config_pointer": "/modes/chrome/height",
+      "type": "int",
+      "source": "settings.cpp:316"
+    },
+    {
+      "flag": "--chrome-args",
+      "config_pointer": "/modes/chrome/args",
+      "type": "string",
+      "source": "settings.cpp:317"
+    },
+    {
+      "flag": "--chrome-browser-binary",
+      "config_pointer": "/modes/chrome/browserBinary",
+      "type": "string",
+      "source": "settings.cpp:318"
+    }
+  ],
+  "sdk_backend_owned_overrides": {
+    "enableServer": true,
+    "enableNativeAPI": true,
+    "enableExtensions": true,
+    "exportAuthInfo": true,
+    "port": 0,
+    "extensions": "append {id: <unique sdk id>} with no command",
+    "note": "Applied to a private copy of the config in the instance directory; unknown keys are preserved (ADR-004)."
+  }
+}

@@ -1,0 +1,23 @@
+# P11 final gate at ddde0c4: parallel pass passed; the serial pass's one failure (trimmed; repository path replaced by <repo>)
+4016 passed, 3 skipped, 2441 warnings in 261.56s (0:04:21)
+FAILED tests/ui/test_native_examples_native.py::test_window_events_icon_menu_snapshot_states
+1 failed, 11 passed, 4019 deselected, 145 warnings in 66.10s (0:01:06)
+>           await wait_shown(w, cm["status"], "menu set with 0 top-level entries")
+tests/ui/test_native_examples_native.py:1304: 
+tests/ui/test_native_examples_native.py:126: in wait_shown
+tests/ui/support.py:41: in until
+tests/ui/test_native_examples_native.py:122: in seen
+tests/ui/test_native_examples_native.py:113: in shown
+tests/ui/support.py:16: in drive
+>           raise RpcError("TIMEOUT", f"frontend call {method} timed out") from None
+E           neutralino.errors.RpcError: TIMEOUT: frontend call uitest.text timed out
+src/neutralino/rpc.py:1409: RpcError
+tests/ui/test_desktop_native.py::test_paths_settings_and_geometry_across_two_runs
+tests/ui/test_desktop_native.py::test_paths_settings_and_geometry_across_two_runs
+tests/ui/test_desktop_native.py::test_paths_settings_and_geometry_across_two_runs
+tests/ui/test_desktop_native.py::test_paths_settings_and_geometry_across_two_runs
+tests/ui/test_native_examples_native.py::test_computer_displays_mouse_system_info
+tests/ui/test_native_examples_native.py::test_window_always_on_top_borderless
+tests/ui/test_native_examples_native.py::test_window_always_on_top_borderless
+tests/ui/test_native_examples_native.py::test_window_always_on_top_borderless
+# afterwards: the same test 10 times in isolation: 10 passed

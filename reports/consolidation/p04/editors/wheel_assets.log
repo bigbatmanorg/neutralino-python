@@ -1,0 +1,18 @@
+$ uv build --wheel -o <scratch>/wheel -> exit 0; neutralino_python-0.1.0rc1-py3-none-any.whl
+neutralino/_data/renderer/assets/codehighlight-Bk1sgtDC.js
+neutralino/_data/renderer/assets/codehighlight-THJMNDh8.css
+neutralino/_data/renderer/assets/codemirror-D-N7OZH5.js
+neutralino/_data/renderer/assets/css-BYN5nGx8.js
+neutralino/_data/renderer/assets/highlight-D3AJAntz.js
+neutralino/_data/renderer/assets/highlight-Dlb5DJwL.css
+neutralino/_data/renderer/assets/html-B_H0GOw6.js
+neutralino/_data/renderer/assets/javascript-BV0Wt__f.js
+neutralino/_data/renderer/assets/json-C5REekZR.js
+neutralino/_data/renderer/assets/markdown-BHkcprut.js
+neutralino/_data/renderer/assets/markdown-Btkr09cb.js
+neutralino/_data/renderer/assets/python-C9jEnd1H.js
+neutralino/_data/renderer/assets/richtext-DIAsHMuK.css
+neutralino/_data/renderer/assets/richtext-DOSj1095.js
+neutralino/_data/renderer/assets/sanitize-C9RzvsJK.js
+neutralino/_data/renderer/assets/sql-Cz30U0iX.js
+neutralino/_data/renderer/assets/yaml-Dq58xcxX.js

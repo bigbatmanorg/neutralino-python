@@ -1,0 +1,20 @@
+# Application metadata read by neutralino build and neutralino.updates.
+[app]
+id = "org.cleanroom.numpyupd"
+name = "Numpy Updates"
+version = "1.0.0"
+entry = "app.py"
+
+# Self-hosted releases on a loopback server; the tests rewrite the port.
+[updates]
+enabled = true
+provider = "url"
+url = "http://127.0.0.1:8000/manifest.json"
+check_on_startup = false
+check_interval_hours = 0
+activation = "next-start"
+keep_versions = 2
+
+[package]
+requirements = "requirements.txt"
+python = ">=3.12"

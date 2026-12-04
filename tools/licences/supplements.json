@@ -1,0 +1,25 @@
+{
+ "_comment": "Licence texts for bundled npm packages that declare an allowed licence in package.json but ship no licence file in their npm tarball. Each entry is pinned to the exact version it was reviewed for (an upgrade fails the check until re-reviewed). Each text is a byte-identical copy of the upstream repository's LICENSE file (compared 2026-12-04, see holder_source).",
+ "packages": {
+  "embla-carousel@8.6.0": {
+   "license": "MIT",
+   "text": "MIT-embla-carousel.txt",
+   "holder_source": "upstream LICENSE at tag v8.6.0 of github.com/davidjerleke/embla-carousel (byte-identical copy)"
+  },
+  "embla-carousel-react@8.6.0": {
+   "license": "MIT",
+   "text": "MIT-embla-carousel.txt",
+   "holder_source": "same monorepo and LICENSE as embla-carousel@8.6.0"
+  },
+  "embla-carousel-reactive-utils@8.6.0": {
+   "license": "MIT",
+   "text": "MIT-embla-carousel.txt",
+   "holder_source": "same monorepo and LICENSE as embla-carousel@8.6.0"
+  },
+  "react-remove-scroll-bar@2.3.8": {
+   "license": "MIT",
+   "text": "MIT-react-remove-scroll-bar.txt",
+   "holder_source": "upstream LICENSE on the default branch of github.com/theKashey/react-remove-scroll-bar (no v2.3.8 tag exists; byte-identical copy)"
+  }
+ }
+}

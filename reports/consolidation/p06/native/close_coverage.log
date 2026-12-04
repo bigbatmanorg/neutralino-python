@@ -1,0 +1,6 @@
+# 2026-12-04T11:05:53Z commit 439358d
+# uv run python tools/close_coverage.py --phases P06 | grep "GAP native\."  (no output: no native row has a gap)
+# grep exit=1 (1 = no match)
+GAP workspace.system: examples/workspace/system/: missing
+GAP workspace.tasks: examples/workspace/tasks/: missing
+phases ['P06']: closable 39, gaps 26

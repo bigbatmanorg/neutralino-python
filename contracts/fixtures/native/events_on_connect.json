@@ -1,0 +1,22 @@
+[
+  {
+    "data": "org.neutralinopython.probe.backend",
+    "event": "extClientConnect"
+  },
+  {
+    "data": 1,
+    "event": "clientConnect"
+  },
+  {
+    "data": null,
+    "event": "windowFocus"
+  },
+  {
+    "data": 1,
+    "event": "appClientConnect"
+  },
+  {
+    "data": 2,
+    "event": "clientConnect"
+  }
+]

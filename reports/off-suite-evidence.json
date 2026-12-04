@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "OSE-1",
+      "covers": [
+        "artifact-install"
+      ],
+      "command": "uv build --offline --out-dir <scratch>/dist; uv venv --python 3.11 --offline <scratch>/wheelvenv; uv pip install --offline --python <scratch>/wheelvenv/bin/python <scratch>/dist/neutralino_python-0.1.0rc1-py3-none-any.whl; neutralino --version; NEUTRALINO_PYTHON_CACHE=<scratch>/cache neutralino runtime install --archive .upstream/dl/neutralinojs-v6.11.0.zip --offline; neutralino runtime path; neutralino doctor --json; examples/hello_world/app.py with the wheel venv's python under the harness's private Xvfb; neutralino build --project examples/hello_world --out <scratch>/built-hello --offline; sha256sum -c checksums.txt; built run.sh with /usr/bin/python3 and a PATH without node under the private Xvfb",
+      "date": "2026-12-03T20:15+0100",
+      "commit": "0bae9977c65cc8db3a91faaf6c80cd75c82796b4",
+      "result": "passed",
+      "evidence": "wheel sha256 ebadf04ce7a8a354bcbb3aca6434a06b35265e511d7fc34fd0489a8ee2646e61, sdist sha256 f1daf2ec44d652a91bd7831165d041da3af666e76faa454d8b48692b9d1d78be; Python 3.11.18 venv imports neutralino and websockets 17.4 from the venv; version 'neutralino-python 0.1.0rc1 (runtime 6.11.0)'; runtime installed offline, sha256 b6ac7dec...a1e matches the lock; doctor ok; Hello World from the wheel and the built app (system Python, no Node): runtime started, auth export removed after connect, 2 established connections (backend + page), root 0700, Ctrl-C exit 0 with no traceback, runtime gone; built checksums verify. Not run: the README's plain 'runtime install' (would download) and Hello World on the live desktop (forbidden on this machine)."
+    },
+    {
+      "id": "OSE-2",
+      "covers": [
+        "licenses-and-notes"
+      ],
+      "command": "unzip -l <wheel>; ls <built app>/licenses; git ls-files LICENSE THIRD_PARTY_NOTICES.md CHANGELOG.md",
+      "date": "2026-12-03T20:15+0100",
+      "commit": "0bae9977c65cc8db3a91faaf6c80cd75c82796b4",
+      "result": "passed",
+      "evidence": "wheel dist-info carries LICENSE and THIRD_PARTY_NOTICES.md; neutralino/_data has LICENSE.neutralinojs and LICENSE.neutralino-js-client; the built app's licenses/ holds the SDK, websockets and Neutralinojs licences (checked by tests/unit/test_cli.py::test_build_ships_data_and_licences_but_no_secrets and by listing); CHANGELOG.md has the 0.1.0rc1 notes including the final-audit fixes."
+    }
+  ]
+}

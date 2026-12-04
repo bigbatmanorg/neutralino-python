@@ -1,0 +1,15 @@
+# Worktree wt/ext, branch p04-extensions. Linux 6.12.118 x86_64, Python 3.13.5, Node v22.23.5.
+# Final gate run (logs in this directory):
+uv run python tools/generate_ui.py                      -> exit 0 (245 components, no changes)        generate_ui.log
+uv run python tools/emoji_data.py --check               -> exit 0 (emoji data up to date)            emoji_data_check.log
+npm run --silent typecheck:renderer                     -> exit 0                                     typecheck_renderer.log
+uv run python tools/build_assets.py                     -> exit 0 (51 files, 4.79 MB)                 build_assets.log
+nice -n 10 uv run pytest -q -p no:cacheprovider tests/unit/ui tests/ui/test_contracts_native.py \
+    tests/ui/test_extensions_native.py tests/ui/test_blocks_interactive_native.py
+                                                        -> exit 0, 1898 passed                        pytest.log
+nice -n 10 uv run pytest -q -p no:cacheprovider tests/ui/test_extensions_native.py \
+    tests/ui/test_blocks_interactive_native.py  (x2)   -> 8 passed, 8 passed                         native_repeat.log
+uv run python tools/close_coverage.py --phases P04      -> exit 0, closable 90, gaps 77 (none of the 15 P04.06/07 rows)  close_coverage.log
+uv run ruff check                                       -> exit 0                                     ruff_check.log
+uv run ruff format --check                              -> exit 0 (323 files)                         ruff_format.log
+uv run pyright                                          -> exit 0, 0 errors                           pyright.log

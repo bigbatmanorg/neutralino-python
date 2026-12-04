@@ -1,0 +1,3 @@
+$ nice -n 10 uv run pytest -q -p no:cacheprovider tests/integration/test_extension_window_gate.py tests/integration/test_lifecycle_native.py tests/e2e/test_rpc_page.py tests/ui/test_perf_native.py::test_perf_baseline_and_delay
+..............                                                           [100%]
+14 passed in 52.15s

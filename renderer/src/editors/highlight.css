@@ -1,0 +1,40 @@
+/* Token colours of the bundled highlighter (@lezer/highlight classHighlighter),
+   shared by CodeEditor and CodeHighlight; light and dark colour schemes. */
+.tok-keyword, .tok-controlKeyword, .tok-operatorKeyword, .tok-modifier { color: #8839ef; }
+.tok-string, .tok-string2, .tok-character, .tok-attributeValue { color: #2f7d32; }
+.tok-comment, .tok-lineComment, .tok-blockComment, .tok-docComment, .tok-meta { color: #7c7f93; font-style: italic; }
+.tok-number, .tok-integer, .tok-float, .tok-bool, .tok-atom, .tok-null { color: #d05a00; }
+.tok-typeName, .tok-className, .tok-namespace, .tok-tagName { color: #1e66f5; }
+.tok-propertyName, .tok-attributeName, .tok-labelName { color: #0b7285; }
+.tok-variableName.tok-definition, .tok-function { color: #1c5ec7; }
+.tok-macroName, .tok-special { color: #c2255c; }
+.tok-operator, .tok-punctuation, .tok-bracket { color: inherit; }
+.tok-heading { font-weight: 700; color: #1e66f5; }
+.tok-link, .tok-url { color: #1971c2; text-decoration: underline; }
+.tok-emphasis { font-style: italic; }
+.tok-strong { font-weight: 700; }
+.tok-strikethrough { text-decoration: line-through; }
+.tok-inserted { color: #2f7d32; }
+.tok-deleted { color: #c92a2a; }
+.tok-invalid { color: #e03131; }
+
+[data-mantine-color-scheme='dark'] .tok-keyword, [data-mantine-color-scheme='dark'] .tok-controlKeyword,
+[data-mantine-color-scheme='dark'] .tok-operatorKeyword, [data-mantine-color-scheme='dark'] .tok-modifier { color: #cba6f7; }
+[data-mantine-color-scheme='dark'] .tok-string, [data-mantine-color-scheme='dark'] .tok-string2,
+[data-mantine-color-scheme='dark'] .tok-character, [data-mantine-color-scheme='dark'] .tok-attributeValue { color: #a6e3a1; }
+[data-mantine-color-scheme='dark'] .tok-comment, [data-mantine-color-scheme='dark'] .tok-lineComment,
+[data-mantine-color-scheme='dark'] .tok-blockComment, [data-mantine-color-scheme='dark'] .tok-docComment,
+[data-mantine-color-scheme='dark'] .tok-meta { color: #9399b2; }
+[data-mantine-color-scheme='dark'] .tok-number, [data-mantine-color-scheme='dark'] .tok-integer,
+[data-mantine-color-scheme='dark'] .tok-float, [data-mantine-color-scheme='dark'] .tok-bool,
+[data-mantine-color-scheme='dark'] .tok-atom, [data-mantine-color-scheme='dark'] .tok-null { color: #fab387; }
+[data-mantine-color-scheme='dark'] .tok-typeName, [data-mantine-color-scheme='dark'] .tok-className,
+[data-mantine-color-scheme='dark'] .tok-namespace, [data-mantine-color-scheme='dark'] .tok-tagName,
+[data-mantine-color-scheme='dark'] .tok-heading { color: #89b4fa; }
+[data-mantine-color-scheme='dark'] .tok-propertyName, [data-mantine-color-scheme='dark'] .tok-attributeName,
+[data-mantine-color-scheme='dark'] .tok-labelName { color: #94e2d5; }
+[data-mantine-color-scheme='dark'] .tok-variableName.tok-definition { color: #74c7ec; }
+[data-mantine-color-scheme='dark'] .tok-macroName, [data-mantine-color-scheme='dark'] .tok-special { color: #f5c2e7; }
+[data-mantine-color-scheme='dark'] .tok-link, [data-mantine-color-scheme='dark'] .tok-url { color: #74c0fc; }
+[data-mantine-color-scheme='dark'] .tok-inserted { color: #a6e3a1; }
+[data-mantine-color-scheme='dark'] .tok-deleted, [data-mantine-color-scheme='dark'] .tok-invalid { color: #f38ba8; }

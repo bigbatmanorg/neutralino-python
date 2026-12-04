@@ -1,0 +1,285 @@
+﻿bringing up nodes...
+bringing up nodes...
+
+.......................s................................................ [  1%]
+..................................................................s.ss.. [  3%]
+s.ss.s.s................................................................ [  5%]
+................................s..............ssssssss................. [  7%]
+...........................sss.ssssssss................................. [  9%]
+...sssssss..ss.......................................................... [ 11%]
+..........................................s.ss.sss...sssss...ss.......s. [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+..................s........................................s............ [ 20%]
+.................................sss..sssssssssssss.ssssssssssssssssssss [ 22%]
+sss.ss.ss.....................................ssssssssssssssssssssssssss [ 24%]
+sssssssss.sss........................................................... [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+.................................s.................s..................ss [ 31%]
+s.ss.................................................................... [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+.........................................sss..ss........................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+...............s.......s................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+.............................................................s.......... [ 84%]
+...................................................s..........ssssssssss [ 86%]
+sssss..s......ss..ss..ss...................ss................ss...ssssss [ 88%]
+sss....................................s................................ [ 90%]
+..s.......s.s.........ss.......sssssssssssssss..................s....... [ 92%]
+..........................sss..sss...................................... [ 93%]
+................................................F..............s........ [ 95%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+_________ test_managed_update_builds_its_venv_from_the_bundled_wheels _________
+[gw1] win32 -- Python 3.13.18 C:\Users\Administrator\np-ci\.venv\Scripts\python.exe
+
+tmp_path = WindowsPath('C:/Users/Administrator/AppData/Local/Temp/pytest-of-administrator/pytest-92/popen-gw1/test_managed_update_builds_its0')
+server = <tests.support.release_server.FakeServer object at 0x000001D7E5234150>
+target = '3.13'
+
+    def test_managed_update_builds_its_venv_from_the_bundled_wheels(
+        tmp_path: Path, server: FakeServer, target: str
+    ) -> None:
+        root = managed_install(tmp_path)
+        url = publish(server, "1.1.0", managed_archive(tmp_path, "1.1.0", target))
+        m = manager(root, url)
+>       r = m.download_and_stage()
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\updates\test_managed_updates.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\neutralino\updates\manager.py:397: in download_and_stage
+    install_managed_venv(tmp, build, version=manifest.version)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tree = WindowsPath('C:/Users/Administrator/AppData/Local/Temp/pytest-of-administrator/pytest-92/popen-gw1/test_managed_update_builds_its0/data/install/staging/1.1.0.extract')
+build = {'mode': 'managed', 'entry': 'app.py', 'app': {'id': 'org.example.inventory', 'name': 'Inventory', 'version': '1.1.0', 'entry': 'app.py'}, 'target': {'implementation': 'cp', 'python': '3.13', 'machine': 'x86_64'}, ...}
+version = '1.1.0'
+
+    def install_managed_venv(tree: Path, build: Mapping[str, Any], *, version: str) -> None:
+        """Create ``tree/venv`` and install the bundled wheels into it, offline
+        (``pip --no-index --require-hashes`` from ``tree/wheelhouse``), as the
+        managed installer does; the wheelhouse is removed afterwards."""
+        target: object = build.get("target")
+        want: object = (
+            cast("dict[str, object]", target).get("python") if isinstance(target, dict) else None
+        )
+        wheels: object = build.get("wheels")
+        if not isinstance(want, str) or not re.fullmatch(r"3\.\d{1,2}", want):
+            raise InvalidManifestError(f"version {version}: the managed build names no CPython version")
+        if not isinstance(wheels, list):
+            raise InvalidManifestError(f"version {version}: the managed build lists no wheels")
+        lock, house = tree / "requirements.lock.txt", tree / "wheelhouse"
+        has_wheels = bool(cast("list[object]", wheels))
+        if has_wheels and not (lock.is_file() and house.is_dir()):
+            raise InvalidManifestError(f"version {version}: the wheelhouse or its lock file is missing")
+        python = find_python(want, need_pip=has_wheels)
+        if python is None:
+            raise UpdateError(
+                f"version {version} needs CPython {want} with venv"
+                + (" and ensurepip" if has_wheels else ""),
+                hint=f"install python{want} (Debian/Ubuntu: python{want}-venv) and check again",
+            )
+        venv = tree / "venv"
+        steps = [[python, "-m", "venv", *([] if has_wheels else ["--without-pip"]), str(venv)]]
+        if has_wheels:
+            steps.append([str(venv / "bin" / "python"), "-m", "pip", "install", "--no-index",
+                          "--find-links", str(house), "--require-hashes", "--only-binary=:all:",
+                          "--no-input", "--disable-pip-version-check", "-r", str(lock)])  # fmt: skip
+        for n, cmd in enumerate(steps):
+            what = "creating the venv" if n == 0 else "installing the bundled wheels (offline)"
+            try:
+                r = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace",
+                                   env=_clean_env(), timeout=VENV_TIMEOUT, check=False)  # fmt: skip
+            except (OSError, subprocess.SubprocessError) as e:
+>               raise UpdateError(f"{what} of version {version} failed: {type(e).__name__}") from None
+E               neutralino.updates.errors.UpdateError: installing the bundled wheels (offline) of version 1.1.0 failed: FileNotFoundError
+
+src\neutralino\updates\manager.py:590: UpdateError
+=========================== short test summary info ===========================
+SKIPPED [1] tests\ui\test_perf_native.py:23: POSIX resource usage (Linux native perf)
+SKIPPED [1] tests\unit\test_build_packaging.py:265: pinned runtime binary missing
+SKIPPED [2] tests\e2e\test_example_explorer.py:133: the example's command fixtures are POSIX coreutils run through /bin/sh (ADR-006)
+SKIPPED [1] tests\e2e\test_example_explorer.py:176: the example's command fixtures are POSIX coreutils run through /bin/sh (ADR-006)
+SKIPPED [1] tests\e2e\test_updates_e2e.py:93: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests\e2e\test_updates_e2e.py:128: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [2] tests\e2e\test_updates_e2e.py:157: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests\e2e\test_updates_e2e.py:204: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests\unit\test_build_packaging.py:323: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_build_packaging.py:394: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_build_packaging.py:458: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_build_packaging.py:499: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_build_packaging.py:592: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_build_packaging.py:655: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_build_packaging.py:694: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_build_packaging.py:762: unshare(1) not available
+SKIPPED [1] tests\unit\test_build_packaging.py:812: unshare(1) not available
+SKIPPED [1] tests\unit\test_application_lifecycle.py:72: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_application_lifecycle.py:89: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_application_lifecycle.py:100: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_application_lifecycle.py:111: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_application_lifecycle.py:124: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_application_lifecycle.py:163: POSIX stand-in runtime
+SKIPPED [5] tests\unit\test_application_lifecycle.py:199: POSIX stand-in runtime
+SKIPPED [4] tests\unit\test_build_packaging.py:99: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_build_packaging.py:147: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_build_packaging.py:172: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_build_packaging.py:184: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_build_packaging.py:219: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_build_packaging.py:231: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_cli.py:112: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_cli.py:175: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_cli.py:200: pinned runtime binary missing
+SKIPPED [2] tests\unit\test_cli.py:241: POSIX signals
+SKIPPED [1] tests\unit\test_cli.py:288: SIGUSR1 reloads are POSIX only
+SKIPPED [1] tests\unit\test_cli.py:384: pinned runtime binary missing
+SKIPPED [3] tests\unit\test_cli.py:455: POSIX signals
+SKIPPED [1] tests\unit\test_cli.py:518: POSIX signals
+SKIPPED [1] tests\unit\test_cli.py:691: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_cli.py:738: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_cli.py:874: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_inventory_tools.py:263: pinned sources not in .upstream
+SKIPPED [1] tests\unit\test_cli_wheel.py:24: BLOCKED: uv and unshare(1) are needed for the offline wheel check
+SKIPPED [1] tests\unit\test_devtools_security.py:54: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:67: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:78: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:120: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:131: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:148: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:165: POSIX symlinks/FIFOs/sh
+SKIPPED [3] tests\unit\test_devtools_security.py:177: pinned runtime binary missing
+SKIPPED [3] tests\unit\test_devtools_security.py:188: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:201: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:209: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:232: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:262: pinned runtime binary missing
+SKIPPED [10] tests\unit\test_devtools_security.py:295: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:326: pinned runtime binary missing
+SKIPPED [5] tests\unit\test_devtools_security.py:342: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:349: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:368: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:379: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:413: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:463: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:479: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:589: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:604: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:629: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_devtools_security.py:639: pinned runtime binary missing
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:175: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:205: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:231: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:265: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:294: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:309: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:328: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:348: POSIX stand-in runtime
+SKIPPED [3] tests\unit\test_lifecycle_regressions.py:370: POSIX stand-in runtime
+SKIPPED [9] tests\unit\test_lifecycle_regressions.py:383: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:406: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:413: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:429: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:439: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:458: POSIX stand-in runtime
+SKIPPED [2] tests\unit\test_lifecycle_regressions.py:475: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:504: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:519: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:535: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:616: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:632: PR_SET_PDEATHSIG and the stale-root sweep are Linux-only (supervisor docstrings)
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:650: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:666: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:682: sweep_stale_roots is Linux-only: it proves owners gone through /proc
+SKIPPED [2] tests\unit\test_process_ownership.py:72: POSIX signals
+SKIPPED [1] tests\unit\test_process_ownership.py:102: POSIX signals
+SKIPPED [1] tests\unit\ui\test_ui_assets.py:221: POSIX modes under the Linux XDG cache layout; macOS uses ~/Library/Caches
+SKIPPED [1] tests\unit\test_reports.py:200: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\unit\test_reports.py:492: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\unit\test_reports.py:511: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\unit\test_reports.py:553: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\unit\test_reports.py:632: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\unit\test_reports.py:675: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:66: computes Linux paths, which the Windows host builds with its own separators
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:88: computes Linux paths, which the Windows host builds with its own separators
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:106: computes macOS paths, which the Windows host builds with its own separators
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:145: POSIX modes
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:165: computes Linux paths from a POSIX HOME
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:687: asserts the Linux XDG layout; Windows: %APPDATA%, macOS: ~/Library
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:742: the Wayland size-only rule applies on Linux only
+SKIPPED [1] tests\unit\updates\test_archive.py:25: POSIX permission bits; Windows files have none
+SKIPPED [1] tests\unit\updates\test_http_sources.py:146: openssl binary not available to make a test certificate
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:84: POSIX modes and ownership
+SKIPPED [8] tests\unit\test_runtime_cache_security.py:95: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:112: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:124: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:135: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:149: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:164: POSIX modes and ownership
+SKIPPED [1] tests\frontend\test_types.py:48: typescript@5.9.3 not in the npm cache (offline): error code ENOTCACHED
+npm error request to https://registry.npmjs.org/typescript failed: cache mode is 'only-if-cached' but no cached response is available.
+npm error A complete log of this run can be found in: C:\Users\Administrator\AppData\Local\npm-cache\_logs\2026-12-04T21_31_33_227Z-debug-0.log
+SKIPPED [1] tests\unit\updates\test_http_sources.py:263: the fake gh is a POSIX shell script
+SKIPPED [2] tests\unit\test_runtime_cache_security.py:224: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:277: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:290: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:318: POSIX modes and ownership
+SKIPPED [1] tests\unit\updates\test_http_sources.py:311: the fake gh is a POSIX shell script
+SKIPPED [1] tests\unit\updates\test_cli_updates.py:99: asserts the Linux XDG layout; Windows: %APPDATA%, macOS: ~/Library
+SKIPPED [1] tests\unit\updates\test_cli_updates.py:132: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests\unit\updates\test_http_sources.py:410: the fake gh is a POSIX shell script
+SKIPPED [1] tests\unit\updates\test_http_sources.py:423: the fake gh is a POSIX shell script
+SKIPPED [7] tests\unit\updates\test_install_sh.py: install.sh is the Linux installer and downloads with curl
+SKIPPED [1] tests\unit\updates\test_install_sh.py:237: install.sh is the Linux installer and downloads with curl
+SKIPPED [1] tests\unit\updates\test_layout_launcher.py:36: POSIX permission bits; Windows files have none
+SKIPPED [1] tests\protocol\test_lifecycle_bounds.py:387: FIFOs, mode bits and uids are POSIX
+SKIPPED [1] tests\unit\updates\test_layout_launcher.py:313: Windows cannot unlink an open lock file
+SKIPPED [1] tests\unit\test_runtime_install.py:53: POSIX execute bit; Windows files have none
+SKIPPED [1] tests\unit\test_runtime_install.py:73: official archive not in .upstream (tools/fetch_upstream.py)
+SKIPPED [1] tests\unit\test_runtime_install.py:144: official archive not in .upstream (tools/fetch_upstream.py)
+SKIPPED [1] tests\unit\test_runtime_install.py:158: official archive not in .upstream (tools/fetch_upstream.py)
+SKIPPED [4] tests\unit\test_supervisor_lifecycle.py:109: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:143: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:186: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:231: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:246: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:263: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:282: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:316: PR_SET_PDEATHSIG is Linux
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:347: the PR_SET_PDEATHSIG trampoline is used on Linux only (supervisor._trampoline_prefix)
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:366: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:420: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:442: POSIX signals and pipes
+SKIPPED [1] tests\unit\updates\test_manager.py:283: asserts the Linux XDG layout; Windows: %APPDATA%, macOS: ~/Library
+SKIPPED [1] tests\unit\updates\test_release.py:77: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests\unit\updates\test_release.py:93: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests\unit\updates\test_release.py:103: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests\unit\updates\test_release.py:160: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [2] tests\unit\updates\test_release.py:212: pinned runtime binary missing (run tools/fetch_upstream.py)
+SKIPPED [1] tests\unit\updates\test_release.py:41: pinned runtime binary missing (run tools/fetch_upstream.py)
+1 failed, 3618 passed, 216 skipped in 41.46s

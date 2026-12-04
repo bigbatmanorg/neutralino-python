@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; img-src 'self' data:">
+<title>File manager</title><link rel="stylesheet" href="style.css"><script src="neutralino.js"></script></head>
+<body>
+  <main>
+    <h1>File manager</h1>
+    <p>Root: <code id="root"></code> / <code id="cwd">.</code></p>
+    <nav><button id="up" type="button">Up</button> <button id="newdir" type="button">New folder</button></nav>
+    <table><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Size</th><th scope="col">Actions</th></tr></thead><tbody id="rows"></tbody></table>
+    <section aria-labelledby="edit-h"><h2 id="edit-h">Editor <span id="editing"></span></h2>
+      <textarea id="editor" rows="10" cols="80" aria-label="file contents"></textarea>
+      <button id="save" type="button" disabled>Save</button>
+      <p id="status" aria-live="polite"></p></section>
+    <footer><button id="newwin" type="button">Open folder in new window</button></footer>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

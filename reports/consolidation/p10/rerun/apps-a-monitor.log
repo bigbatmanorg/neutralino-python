@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- /tmp/claude-1000/s/456361273833/scratchpad/rerun2/venv/bin/python
+rootdir: /tmp/claude-1000/s/456361273833/scratchpad/rerun2/a/monitor
+collecting ... collected 5 items
+
+test_monitor.py::test_job_runs_to_completion PASSED                      [ 20%]
+test_monitor.py::test_chart_updates_live_then_cancel_stops_everything PASSED [ 40%]
+test_monitor.py::test_start_again_after_cancel_and_double_start_guard PASSED [ 60%]
+test_monitor.py::test_cancel_without_job_does_nothing PASSED             [ 80%]
+test_monitor.py::test_closing_the_app_mid_job_leaves_no_process PASSED   [100%]
+
+============================== 5 passed in 25.80s ==============================

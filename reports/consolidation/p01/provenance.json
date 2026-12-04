@@ -1,0 +1,127 @@
+{
+  "checks": {
+    "no_forbidden_entries": true,
+    "no_git_dependencies": true,
+    "no_missing_sdk_src_or_tests": true,
+    "original_copies_ok": true
+  },
+  "counts": {
+    "pmo": {
+      "identical": 2594,
+      "modified": 7,
+      "original_copy_ok": 2
+    },
+    "sdk": {
+      "identical": 287,
+      "modified": 11,
+      "original_copy_ok": 7
+    }
+  },
+  "entries": 2899,
+  "forbidden_entries": [],
+  "git_dependency_findings": [],
+  "intentional_absence_fields": [],
+  "manifest": "migration/source-manifest.json",
+  "missing_by_top_dir": {},
+  "modified_by_top_dir": {
+    ".gitignore": [
+      ".gitignore"
+    ],
+    "AGENTS.md": [
+      "AGENTS.md"
+    ],
+    "IMPLEMENTATION_PATH.md": [
+      "IMPLEMENTATION_PATH.md"
+    ],
+    "IMPLEMENTATION_PROMPT.md": [
+      "IMPLEMENTATION_PROMPT.md"
+    ],
+    "README.md": [
+      "README.md"
+    ],
+    "START_PROMPT.md": [
+      "START_PROMPT.md"
+    ],
+    "explorer": [
+      "explorer/README.md",
+      "explorer/web/src/bridge/python-bridge.d.mts",
+      "explorer/web/src/bridge/python-bridge.mjs"
+    ],
+    "package-lock.json": [
+      "package-lock.json"
+    ],
+    "package.json": [
+      "package.json"
+    ],
+    "pyproject.toml": [
+      "pyproject.toml"
+    ],
+    "reports": [
+      "reports/PROGRESS.md"
+    ],
+    "specs": [
+      "specs/README.md"
+    ],
+    "tasks.json": [
+      "tasks.json"
+    ],
+    "tools": [
+      "tools/check_all.sh"
+    ],
+    "tsconfig.explorer.json": [
+      "tsconfig.explorer.json"
+    ],
+    "vite.explorer.config.ts": [
+      "vite.explorer.config.ts"
+    ]
+  },
+  "ok": true,
+  "original_copy_checks": [
+    {
+      "original_copy": "migration/sdk/AGENTS.md.original",
+      "result": "original_copy_ok",
+      "source": "sdk:AGENTS.md"
+    },
+    {
+      "original_copy": "migration/sdk/IMPLEMENTATION_PATH.md.original",
+      "result": "original_copy_ok",
+      "source": "sdk:IMPLEMENTATION_PATH.md"
+    },
+    {
+      "original_copy": "migration/sdk/IMPLEMENTATION_PROMPT.md.original",
+      "result": "original_copy_ok",
+      "source": "sdk:IMPLEMENTATION_PROMPT.md"
+    },
+    {
+      "original_copy": "migration/sdk/README.md.original",
+      "result": "original_copy_ok",
+      "source": "sdk:README.md"
+    },
+    {
+      "original_copy": "migration/sdk/START_PROMPT.md.original",
+      "result": "original_copy_ok",
+      "source": "sdk:START_PROMPT.md"
+    },
+    {
+      "original_copy": "migration/sdk/specs-README.md.original",
+      "result": "original_copy_ok",
+      "source": "sdk:specs/README.md"
+    },
+    {
+      "original_copy": "migration/sdk/tasks.json.original",
+      "result": "original_copy_ok",
+      "source": "sdk:tasks.json"
+    },
+    {
+      "original_copy": "migration/pmo/python-bridge.d.mts.original",
+      "result": "original_copy_ok",
+      "source": "pmo:web/src/bridge/python-bridge.d.mts"
+    },
+    {
+      "original_copy": "migration/pmo/python-bridge.mjs.original",
+      "result": "original_copy_ok",
+      "source": "pmo:web/src/bridge/python-bridge.mjs"
+    }
+  ],
+  "protected_missing": []
+}

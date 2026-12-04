@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "historical_evidence": "reports/platform-matrix.json",
+  "checked": "2026-12-04",
+  "evidence": "reports/consolidation/p09/platforms/README.md",
+  "python": [
+    {
+      "version": "3.13",
+      "status": "verified",
+      "how": "full gate (tools/check_all.sh) on the locked CPython 3.13 venv"
+    },
+    {
+      "version": "3.11",
+      "status": "verified (unit and protocol suites)",
+      "how": "CPython 3.11.18: tests/unit tests/protocol; the native suites ran on 3.13 only"
+    }
+  ],
+  "entries": [
+    {
+      "platform": "linux-x86_64",
+      "priority": "primary",
+      "current_consolidation_status": "verified (automated); manual desktop checklist pending",
+      "x11": "full suite under a private Xvfb (GDK_BACKEND=x11, WebKitGTK); a real X11 desktop session was not used",
+      "wayland": "tests/e2e/test_wayland_smoke.py passed under a private KDE kwin_wayland --virtual compositor on the Debian 13 lab (WebKitGTK 2.54.3); the owner's live KDE session was not re-run in the consolidation (historical run: reports/test-results/wayland-smoke.json)",
+      "manual": "20 items in reports/manual-checklist.json are unverified (owner checklist, P11)",
+      "historical": "Xvfb suite and live KDE Wayland smoke reported passing; manual desktop cases unverified"
+    },
+    {
+      "platform": "windows-amd64",
+      "priority": "secondary",
+      "current_consolidation_status": "unit-verified and smoke-verified; native suite and manual checks not run",
+      "environment": "Windows Server 2022 lab VM, CPython 3.13.18, WebView2 158, pinned neutralino-win_x64.exe 6.11.0 (sha256 matches the lock)",
+      "tests": "whole tests/ tree: 3499 passed, 0 failed, 498 skipped with stated reasons (the native harness is Linux/Xvfb only: 287; POSIX-only behaviour: the rest)",
+      "smoke": "page-to-Python RPC with non-ASCII data in two windows, title round trip, clean exit (code 0); Settings and CRUD examples and a portable build from `neutralino init` + `neutralino build` render (screenshots)",
+      "not_verified": "run.bat itself (the lab has no py launcher; boot.py was started with the same -I command); managed install and update apply (the installer is Linux-only by design); tray, dialogs, notifications, clipboard; the native UI suite",
+      "fixed_here": "package text I/O named no encoding (cp1252 on Windows); tzdata missing for ui time zones; zip names with backslashes were accepted on Windows only; from_auth_file on a directory raised PermissionError",
+      "historical": "doctor smoke; 48 unit failures recorded"
+    },
+    {
+      "platform": "linux-aarch64",
+      "priority": "best-effort",
+      "current_consolidation_status": "unverified",
+      "note": "compatible API kept; no release guarantee and no run (spec 20)"
+    },
+    {
+      "platform": "macos",
+      "priority": "best-effort",
+      "current_consolidation_status": "unverified",
+      "note": "compatible API kept; no release guarantee and no run (spec 20)"
+    }
+  ]
+}

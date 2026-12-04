@@ -1,0 +1,39 @@
+vite v8.4.1 building client environment for production...
+transforming...
+<script src="neutralino.js"> in "/index.html" can't be bundled without type="module" attribute
+✓ 8701 modules transformed.
+rendering chunks...
+computing gzip size...
+build/renderer/index.html                             1.08 kB │ gzip:   0.60 kB
+build/renderer/vite-manifest.json                     6.40 kB │ gzip:   1.02 kB
+build/renderer/assets/highlight-Dlb5DJwL.css          2.75 kB │ gzip:   0.66 kB
+build/renderer/assets/richtext-DIAsHMuK.css          15.10 kB │ gzip:   3.00 kB
+build/renderer/assets/codehighlight-THJMNDh8.css     23.72 kB │ gzip:   3.37 kB
+build/renderer/assets/index-TWpF4Lef.css            269.16 kB │ gzip:  39.07 kB
+build/renderer/assets/css-BYN5nGx8.js                 0.07 kB │ gzip:   0.08 kB
+build/renderer/assets/html-B_H0GOw6.js                0.07 kB │ gzip:   0.08 kB
+build/renderer/assets/javascript-BV0Wt__f.js          0.07 kB │ gzip:   0.08 kB
+build/renderer/assets/with-selector-BMtxvfYd.js       1.62 kB │ gzip:   0.72 kB
+build/renderer/assets/sanitize-C9RzvsJK.js            1.89 kB │ gzip:   0.95 kB
+build/renderer/assets/json-C5REekZR.js                2.04 kB │ gzip:   1.29 kB
+build/renderer/assets/yaml-Dq58xcxX.js               11.59 kB │ gzip:   5.20 kB
+build/renderer/assets/sql-Cz30U0iX.js                13.77 kB │ gzip:   5.96 kB
+build/renderer/assets/dist-B_1RYL1T.js               26.73 kB │ gzip:  12.70 kB
+build/renderer/assets/dist-1mRkox-P.js               26.93 kB │ gzip:   8.82 kB
+build/renderer/assets/dist-J_xmZVs_.js               28.38 kB │ gzip:  11.53 kB
+build/renderer/assets/dist-Un1UpNCF.js               35.02 kB │ gzip:  12.35 kB
+build/renderer/assets/highlight-D3AJAntz.js          37.38 kB │ gzip:  12.86 kB
+build/renderer/assets/codehighlight-Bk1sgtDC.js      41.82 kB │ gzip:  13.48 kB
+build/renderer/assets/python-C9jEnd1H.js             44.02 kB │ gzip:  19.31 kB
+build/renderer/assets/markdown-BHkcprut.js           45.08 kB │ gzip:  15.48 kB
+build/renderer/assets/icon-chunk-CAoh5aQG.js         48.10 kB │ gzip:  10.82 kB
+build/renderer/assets/codemirror-D-N7OZH5.js         49.50 kB │ gzip:  16.34 kB
+build/renderer/assets/markdown-Btkr09cb.js           56.50 kB │ gzip:  17.25 kB
+build/renderer/assets/dist-CVknb4PH.js               84.46 kB │ gzip:  33.68 kB
+build/renderer/assets/dist-DyL81AUM.js              270.10 kB │ gzip:  87.61 kB
+build/renderer/assets/richtext-DOSj1095.js          443.90 kB │ gzip: 137.23 kB
+build/renderer/assets/esm-BTaOdImq.js               728.75 kB │ gzip: 196.24 kB
+build/renderer/assets/index-BDxco2cN.js           1,204.25 kB │ gzip: 352.48 kB
+
+✓ built in 763ms
+renderer staged: 36 files, 3.54 MB, build c3c5ce02bf6c5ce9

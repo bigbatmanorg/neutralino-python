@@ -1,0 +1,56 @@
+{
+ "schema_version": 1,
+ "family": "behaviours",
+ "components": [
+  {
+   "name": "Hotkeys",
+   "base": "HotkeysBase",
+   "description": "Non-visual keyboard shortcuts for the page it is on. Each binding ('mod+s', 'ctrl+k', 'escape') that is pressed emits a hotkey event whose value is the binding; 'mod' is Ctrl, or Cmd on macOS. Hidden (visible=False) or removed Hotkeys stop listening.",
+   "renderer": {
+    "adapter": "hotkeys",
+    "no_dom": true
+   },
+   "positional": ["bindings"],
+   "props": [
+    {
+     "name": "bindings",
+     "kind": "string_list",
+     "max_items": 64,
+     "doc": "Hotkeys like 'mod+s', 'ctrl+shift+k', 'escape', 'f2'; validated and normalised (modifiers mod, ctrl, alt, shift, meta; 'plus' for the + key)."
+    },
+    {
+     "name": "prevent_default",
+     "kind": "boolean",
+     "doc": "Prevent the browser default for matched keys (default True)."
+    },
+    {
+     "name": "ignore_inputs",
+     "kind": "boolean",
+     "doc": "Ignore keys typed in inputs, textareas, selects and editable content (default True)."
+    }
+   ],
+   "events": [
+    {
+     "name": "hotkey",
+     "payload": {
+      "kind": "string"
+     },
+     "doc": "A bound hotkey was pressed; event.payload['value'] is the binding."
+    }
+   ],
+   "sources": [
+    "hooks.ui-dom.use-hotkeys",
+    "hooks.ui-dom.use-window-event",
+    "patterns.desktop.keyboard-shortcuts"
+   ],
+   "examples": [
+    {
+     "props": {
+      "bindings": ["mod+s", "ctrl+k", "escape"],
+      "prevent_default": true
+     }
+    }
+   ]
+  }
+ ]
+}

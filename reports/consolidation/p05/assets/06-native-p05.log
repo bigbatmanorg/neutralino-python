@@ -1,0 +1,26 @@
+$ nice -n 10 timeout 2400 uv run pytest -p no:cacheprovider -v tests/ui/test_custom_adapters_native.py tests/ui/test_hybrid_native.py tests/e2e/test_custom_frontend_bridge.py tests/integration/test_assets_install.py tests/integration/test_packaging_native.py tests/unit/test_cli_wheel.py tests/ui/test_blocks_interactive_native.py
+# date: 2026-12-04T11:30:44+01:00  cwd: wt/assets  commit: af290fc
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- ~/projects/neutralino-python-project/wt/assets/.venv/bin/python
+rootdir: ~/projects/neutralino-python-project/wt/assets
+configfile: pyproject.toml
+plugins: asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 13 items
+
+tests/ui/test_custom_adapters_native.py::test_custom_adapters_lifecycle_errors_and_bounds PASSED [  7%]
+tests/ui/test_hybrid_native.py::test_js_and_react_adapters_css_and_html PASSED [ 15%]
+tests/e2e/test_custom_frontend_bridge.py::test_framework_agnostic_frontend_uses_the_canonical_bridge PASSED [ 23%]
+tests/integration/test_assets_install.py::test_installed_artifact_assets_and_local_customization_offline[wheel] PASSED [ 30%]
+tests/integration/test_assets_install.py::test_installed_artifact_assets_and_local_customization_offline[sdist] PASSED [ 38%]
+tests/integration/test_packaging_native.py::test_template_portable_build_renders_without_node_or_network[python-ui] PASSED [ 46%]
+tests/integration/test_packaging_native.py::test_template_portable_build_renders_without_node_or_network[hybrid] PASSED [ 53%]
+tests/integration/test_packaging_native.py::test_template_portable_build_renders_without_node_or_network[react] PASSED [ 61%]
+tests/integration/test_packaging_native.py::test_managed_numpy_install_offline_and_run PASSED [ 69%]
+tests/unit/test_cli_wheel.py::test_fresh_wheel_offline_cli PASSED        [ 76%]
+tests/ui/test_blocks_interactive_native.py::test_card_carousel_variants PASSED [ 84%]
+tests/ui/test_blocks_interactive_native.py::test_sortable_list_list_and_table PASSED [ 92%]
+tests/ui/test_blocks_interactive_native.py::test_upload_panel_drop_button_and_paths PASSED [100%]
+
+============================= 13 passed in 42.64s ==============================
+# exit: 0

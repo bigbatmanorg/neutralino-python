@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LtjC6WKIYaShJ0VZ+Rzb5ZcN4UTOJCxTZxp6RASQoEA='; style-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; img-src 'self' data:">
+<title>Extension mode</title><script src="neutralino.js"></script></head>
+<body>
+  <h1>Python as a Neutralino extension</h1>
+  <label>a <input id="a" type="number" value="2"></label>
+  <label>b <input id="b" type="number" value="40"></label>
+  <button id="go" type="button">calculate(a, b)</button>
+  <output id="out" aria-live="polite"></output>
+  <script type="module">
+    import { PythonBackend } from './python-bridge.mjs';
+    Neutralino.init();
+    const backend = new PythonBackend(NL_PYTHON_EXTENSION_ID);
+    async function run() {
+      const a = Number(document.getElementById('a').value);
+      const b = Number(document.getElementById('b').value);
+      const result = await backend.invoke('calculate', { a, b });
+      document.getElementById('out').textContent = String(result);
+      Neutralino.events.broadcast('calculated', result);
+    }
+    document.getElementById('go').addEventListener('click', run);
+    backend.ready().then(run);
+  </script>
+</body>
+</html>

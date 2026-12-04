@@ -1,0 +1,629 @@
+"""``neutralino`` command line.
+
+Exit codes: 0 success; 1 operation failed (including an app run by
+``neutralino run`` exiting non-zero; its status is printed); 2 usage error
+(argparse); 3 validation error (project, config, archive or other input);
+4 environment error (missing runtime, platform, webview, display or tool).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+from . import __version__, devtools, runtime
+from .errors import RuntimeIntegrityError, UnsupportedError, ValidationError
+
+__all__ = ["main"]
+
+EXIT_OK, EXIT_FAILED, EXIT_USAGE, EXIT_VALIDATION, EXIT_ENVIRONMENT = 0, 1, 2, 3, 4
+
+
+def _print_report(report: devtools.WriteReport, dest: Path) -> int:
+    for rel in report.created:
+        print(f"created   {dest / rel}")
+    for rel in report.overwritten:
+        print(f"replaced  {dest / rel}")
+    for rel in report.unchanged:
+        print(f"unchanged {dest / rel}")
+    for rel, diff in report.conflicts.items():
+        print(f"conflict  {dest / rel} (exists and differs; use --force to replace)")
+        sys.stdout.write(diff if diff.endswith("\n") else diff + "\n")
+    return EXIT_VALIDATION if report.conflicts else EXIT_OK
+
+
+def cmd_init(a: argparse.Namespace) -> int:
+    dest = Path(a.path)
+    if a.template is None:  # the original scaffold, unchanged
+        report = devtools.scaffold(dest, name=a.name, force=a.force)
+    else:
+        from . import _scaffold
+
+        report = _scaffold.scaffold_template(
+            dest,
+            a.template,
+            name=a.name,
+            app_id=a.app_id,
+            updates_repo=a.repo if a.updates else None,
+            force=a.force,
+        )
+    code = _print_report(report, dest)
+    if code == EXIT_OK:
+        print(f"\nNext: cd {dest} && neutralino runtime install && neutralino run")
+    return code
+
+
+def _check_init_options(p: argparse.ArgumentParser, a: argparse.Namespace) -> None:
+    if a.command != "init":
+        return
+    if a.template is None and (a.app_id or a.updates or a.repo):
+        p.error("--app-id, --updates and --repo need --template")
+    if a.updates and not a.repo:
+        p.error("--updates github needs --repo owner/name")
+    if a.repo and not a.updates:
+        p.error("--repo needs --updates github")
+
+
+def _check_release_options(p: argparse.ArgumentParser, a: argparse.Namespace) -> None:
+    if a.command != "release" or a.mode == "managed":
+        return
+    used = {
+        "--requirements": a.requirements,
+        "--wheelhouse": a.wheelhouse,
+        "--python-version": a.python_version,
+        "--wheel-platform": a.wheel_platform,
+    }
+    if any(used.values()):
+        p.error(f"{', '.join(k for k, v in used.items() if v)} need --mode managed")
+
+
+def _check_build_options(p: argparse.ArgumentParser, a: argparse.Namespace) -> None:
+    if a.command != "build":
+        return
+    managed_only = {
+        "--requirements": a.requirements,
+        "--wheelhouse": a.wheelhouse,
+        "--python-version": a.python_version,
+        "--platform": a.platform,
+    }
+    if a.mode == "portable":
+        used = [k for k, v in managed_only.items() if v]
+        if used:
+            p.error(f"{', '.join(used)} need --mode managed")
+    elif a.bundle:
+        p.error("--bundle is not supported with --mode managed")
+
+
+def _json_out(data: Any) -> None:
+    print(json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True))
+
+
+def cmd_components_list(a: argparse.Namespace) -> int:
+    from . import _catalog
+
+    rows = _catalog.list_components()
+    if a.json:
+        _json_out(rows)
+        return EXIT_OK
+    width = max((len(r["name"]) for r in rows), default=4)
+    for r in rows:
+        print(f"{r['name']:<{width}}  {r['family']:<12}  {r['description']}")
+    return EXIT_OK
+
+
+def cmd_components_describe(a: argparse.Namespace) -> int:
+    from . import _catalog
+
+    contract = _catalog.describe_component(a.name)
+    if a.json:
+        _json_out(contract)
+    else:
+        print(_catalog.format_component(contract))
+    return EXIT_OK
+
+
+def _print_entries(entries: list[Any], as_json: bool, empty: str) -> int:
+    if as_json:
+        _json_out([{"name": e.name, "description": e.description} for e in entries])
+    elif not entries:
+        print(empty)
+    else:
+        width = max(len(e.name) for e in entries)
+        for e in entries:
+            print(f"{e.name:<{width}}  {e.description}")
+    return EXIT_OK
+
+
+def cmd_examples_list(a: argparse.Namespace) -> int:
+    from . import _catalog
+
+    return _print_entries(
+        _catalog.list_examples(), a.json, "no examples are installed in this package"
+    )
+
+
+def cmd_examples_export(a: argparse.Namespace) -> int:
+    from . import _catalog
+
+    dest = Path(a.dest)
+    return _print_report(_catalog.export_example(a.name, dest, force=a.force), dest)
+
+
+def cmd_skills_list(a: argparse.Namespace) -> int:
+    from . import _catalog
+
+    return _print_entries(_catalog.list_skills(), a.json, "no skills are installed in this package")
+
+
+def cmd_skills_export(a: argparse.Namespace) -> int:
+    from . import _catalog
+
+    dest = Path(a.dest)
+    return _print_report(_catalog.export_skills(dest, force=a.force, names=a.skill), dest)
+
+
+def cmd_docs_export(a: argparse.Namespace) -> int:
+    from . import _catalog
+
+    dest = Path(a.dest)
+    return _print_report(_catalog.export_docs(dest, force=a.force), dest)
+
+
+def cmd_explorer(a: argparse.Namespace) -> int:
+    from . import _catalog
+
+    entry = _catalog.explorer_entry()
+    status = devtools.run_app([sys.executable, str(entry)], entry.parent)
+    if status != 0:
+        print(f"error: the Explorer exited with status {status}", file=sys.stderr)
+        return EXIT_FAILED
+    return EXIT_OK
+
+
+def cmd_runtime_install(a: argparse.Namespace) -> int:
+    if a.archive is not None and not Path(a.archive).is_file():
+        raise ValidationError(f"--archive {a.archive}: no such file")
+    try:
+        info = runtime.install(a.version, archive=a.archive, offline=a.offline)
+    except RuntimeIntegrityError as e:
+        if a.archive is not None:  # the given archive is bad input, not the environment
+            raise ValidationError(str(e)) from None
+        raise
+    print(f"installed Neutralino {info.version} for {info.platform}: {info.path}")
+    print(f"sha256 {info.sha256} (matches the pinned release lock)")
+    return EXIT_OK
+
+
+def cmd_runtime_path(a: argparse.Namespace) -> int:
+    info = runtime.resolve_binary(version=a.version)
+    print(info.path)
+    if not info.pinned:  # an override: used as given, but never passed off as pinned
+        print(
+            f"warning: {info.path} ({info.source} override) has sha256 {info.sha256}; "
+            f"it is not the pinned Neutralino {info.version} build",
+            file=sys.stderr,
+        )
+    return EXIT_OK
+
+
+def cmd_doctor(a: argparse.Namespace) -> int:
+    result = devtools.doctor(config_path=Path(a.config) if a.config else None, smoke=a.smoke)
+    if a.json:
+        print(json.dumps(result, indent=2))
+    else:
+        sdk = result["sdk"]
+        print(
+            f"neutralino-python {sdk['version']} (runtime {sdk['core']}, client "
+            f"{sdk['client']}) on {result['platform']}"
+        )
+        for c in result["checks"]:
+            mark = {"ok": "ok  ", "warn": "warn", "fail": "FAIL"}[c["status"]]
+            print(f"[{mark}] {c['check']}: {c['detail']}")
+            if c["status"] != "ok" and c["fix"]:
+                print(f"        fix: {c['fix']}")
+    if any(c["check"] == "config" and c["status"] == "fail" for c in result["checks"]):
+        return EXIT_VALIDATION  # the given --config is invalid input
+    return EXIT_OK if result["ok"] else EXIT_ENVIRONMENT
+
+
+def cmd_run(a: argparse.Namespace) -> int:
+    project = Path(a.project).resolve()
+    entry = project / a.app
+    if not entry.is_file():
+        print(f"error: entry point {entry} not found (use --app)", file=sys.stderr)
+        return EXIT_VALIDATION
+    if a.watch:
+        w = devtools.Watcher(project, a.app, frontend=a.frontend, debounce=a.debounce / 1000)
+        return w.run()
+    status = devtools.run_app([sys.executable, a.app], project)
+    if status != 0:
+        print(f"error: the app exited with status {status}", file=sys.stderr)
+        return EXIT_FAILED
+    return EXIT_OK
+
+
+def cmd_build(a: argparse.Namespace) -> int:
+    if a.mode == "managed":
+        from . import _managed
+
+        managed = _managed.build_managed(
+            Path(a.project),
+            entry=a.app,
+            out=Path(a.out) if a.out else None,
+            frontend_dir=a.frontend,
+            frontend_cmd=_frontend_argv(a.frontend_cmd),
+            vendor=a.vendor,
+            requirements=a.requirements,
+            wheelhouse=Path(a.wheelhouse) if a.wheelhouse else None,
+            python_version=a.python_version,
+            platforms=a.platform,
+        )
+        print(f"built {managed.out} ({managed.files} files, {managed.wheels} wheels)")
+        print(f"install with: {managed.out / 'install.sh'}")
+        return EXIT_OK
+    result = devtools.build(
+        Path(a.project),
+        entry=a.app or "app.py",
+        out=Path(a.out) if a.out else None,
+        frontend_dir=a.frontend,
+        frontend_cmd=_frontend_argv(a.frontend_cmd),
+        bundle=a.bundle,
+        offline=a.offline,
+        vendor=a.vendor,
+    )
+    print(f"built {result.out} ({result.files} files)")
+    print(f"run with: {result.out / ('run.bat' if os.name == 'nt' else 'run.sh')}")
+    return EXIT_OK
+
+
+def cmd_release(a: argparse.Namespace) -> int:
+    from .updates import UpdateError
+    from .updates.release import build_release
+
+    try:
+        r = _release(a, build_release)
+    except UpdateError as e:  # e.g. a --base-url that is not https
+        raise ValidationError(str(e)) from None
+    for f in r.files:
+        print(f"wrote {f} ({f.stat().st_size} bytes)")
+    print(f"release {r.manifest.version} ({a.mode}) for {', '.join(r.manifest.assets)}; nothing "
+          "was published (upload these files yourself, e.g. gh release create)")  # fmt: skip
+    return EXIT_OK
+
+
+def _release(a: argparse.Namespace, build_release: Any) -> Any:
+    return build_release(
+        Path(a.project),
+        Path(a.out),
+        a.platform,
+        a.version,
+        base_url=a.base_url,
+        vendor=a.vendor,
+        frontend_dir=a.frontend,
+        mode=a.mode,
+        requirements=a.requirements,
+        wheelhouse=Path(a.wheelhouse) if a.wheelhouse else None,
+        python_version=a.python_version,
+        platforms=a.wheel_platform,
+    )
+
+
+def _update_manager(a: argparse.Namespace) -> Any:
+    from .updates import InstallPaths, UpdateManager, load_config
+    from .updates._layout import Layout, LayoutError
+
+    if a.config is not None:
+        return UpdateManager(load_config(a.config))
+    paths = InstallPaths.for_app(a.app_id)
+    try:
+        current = Layout(paths.root).read_pointer().current
+    except (LayoutError, OSError) as e:
+        raise ValidationError(f"{paths.root}: unreadable install pointer ({e})") from None
+    if current is None:
+        raise ValidationError(f"{a.app_id} is not installed in {paths.root} (no current.json)")
+    toml = paths.root / "versions" / current / "app" / "app.toml"
+    if not toml.is_file():
+        raise ValidationError(f"{toml} is missing: version {current} has no app.toml")
+    return UpdateManager(load_config(toml), paths, running_version=current)
+
+
+def cmd_updates_check(a: argparse.Namespace) -> int:
+    from .updates import GhMissingError, UpdateError, UpdateStatus
+
+    manager = _update_manager(a)
+    try:
+        result = manager.check()
+        if a.stage and result.status is UpdateStatus.AVAILABLE:
+            result = manager.download_and_stage(result)
+    except UpdateError as e:
+        if isinstance(e, ValidationError):
+            raise
+        if a.json:
+            _json_out({"status": "error", "error": type(e).__name__, "message": str(e),
+                       "hint": e.hint})  # fmt: skip
+        else:
+            print(f"error: update check failed: {e}", file=sys.stderr)
+        return EXIT_ENVIRONMENT if isinstance(e, GhMissingError) else EXIT_FAILED
+    if a.json:
+        _json_out({"status": result.status.value, "current": result.current_version,
+                   "latest": result.latest_version, "message": result.message,
+                   "root": str(manager.paths.root)})  # fmt: skip
+    else:
+        print(result.message)
+    return EXIT_OK
+
+
+def _frontend_argv(words: list[str] | None) -> list[str] | None:
+    """``--frontend-cmd`` as argv: one quoted string is split like a shell would
+    (no shell runs it); several words are taken as they are."""
+    if not words:
+        return None
+    return shlex.split(words[0]) if len(words) == 1 else list(words)
+
+
+def _milliseconds(text: str) -> int:
+    value = int(text)
+    if value < 0:
+        raise argparse.ArgumentTypeError(f"must be >= 0, got {value}")
+    return value
+
+
+def cmd_frontend_export(a: argparse.Namespace) -> int:
+    dest = Path(a.dest)
+    return _print_report(
+        devtools.export_frontend(dest, include_client=a.with_client, force=a.force), dest
+    )
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        prog="neutralino", description=__doc__.split("\n\n")[0] if __doc__ else None
+    )
+    p.add_argument(
+        "--version",
+        action="version",
+        version=f"neutralino-python {__version__} (runtime {runtime.CORE_VERSION})",
+    )
+    sub = p.add_subparsers(dest="command", required=True)
+
+    s = sub.add_parser("init", help="scaffold a new app (never overwrites without --force)")
+    s.add_argument("path", nargs="?", default=".")
+    s.add_argument("--name")
+    s.add_argument("--force", action="store_true")
+    s.add_argument(
+        "--template",
+        choices=("python-ui", "hybrid", "vanilla", "react"),
+        help="python-ui: pure Python UI; hybrid: + plain-JS component and CSS; vanilla: the "
+        "original HTML/JS scaffold + app.toml; react: + prebuilt React component. Without "
+        "--template: the original scaffold",
+    )
+    s.add_argument("--app-id", help="application id for app.toml (default org.example.<name>)")
+    s.add_argument(
+        "--updates", choices=("github",), help="write an [updates] section (needs --repo)"
+    )
+    s.add_argument("--repo", metavar="OWNER/NAME", help="GitHub repository for --updates")
+    s.set_defaults(fn=cmd_init)
+
+    c = sub.add_parser("components", help="the UI component contracts shipped in this package")
+    csub = c.add_subparsers(dest="components_command", required=True)
+    cl = csub.add_parser("list", help="every component: name, family, description")
+    cl.add_argument("--json", action="store_true")
+    cl.set_defaults(fn=cmd_components_list)
+    cd = csub.add_parser("describe", help="props, events, slots and examples of one component")
+    cd.add_argument("name")
+    cd.add_argument("--json", action="store_true")
+    cd.set_defaults(fn=cmd_components_describe)
+
+    e = sub.add_parser("examples", help="example apps shipped in this package")
+    esub = e.add_subparsers(dest="examples_command", required=True)
+    el = esub.add_parser("list")
+    el.add_argument("--json", action="store_true")
+    el.set_defaults(fn=cmd_examples_list)
+    ex = esub.add_parser("export", help="copy one example (never overwrites without --force)")
+    ex.add_argument("name")
+    ex.add_argument("dest")
+    ex.add_argument("--force", action="store_true")
+    ex.set_defaults(fn=cmd_examples_export)
+
+    k = sub.add_parser("skills", help="portable agent skills shipped in this package")
+    ksub = k.add_subparsers(dest="skills_command", required=True)
+    kl = ksub.add_parser("list")
+    kl.add_argument("--json", action="store_true")
+    kl.set_defaults(fn=cmd_skills_list)
+    kx = ksub.add_parser("export", help="copy the skills (never overwrites without --force)")
+    kx.add_argument("dest")
+    kx.add_argument("--skill", action="append", metavar="NAME", help="only this skill (repeatable)")
+    kx.add_argument("--force", action="store_true")
+    kx.set_defaults(fn=cmd_skills_export)
+
+    dc = sub.add_parser("docs", help="the offline docs shipped in this package (llms.txt)")
+    dsub = dc.add_subparsers(dest="docs_command", required=True)
+    dx = dsub.add_parser("export", help="copy the docs (never overwrites without --force)")
+    dx.add_argument("dest")
+    dx.add_argument("--force", action="store_true")
+    dx.set_defaults(fn=cmd_docs_export)
+
+    xp = sub.add_parser("explorer", help="launch the installed component Explorer")
+    xp.set_defaults(fn=cmd_explorer)
+
+    r = sub.add_parser("runtime", help="manage the pinned Neutralino runtime")
+    rsub = r.add_subparsers(dest="runtime_command", required=True)
+    ri = rsub.add_parser("install", help="download (or take --archive), verify and cache")
+    ri.add_argument("--version", default=runtime.CORE_VERSION)
+    ri.add_argument("--archive", help="local copy of the official release zip")
+    ri.add_argument("--offline", action="store_true", help="never use the network")
+    ri.set_defaults(fn=cmd_runtime_install)
+    rp = rsub.add_parser("path", help="print the runtime binary path")
+    rp.add_argument("--version", default=runtime.CORE_VERSION)
+    rp.set_defaults(fn=cmd_runtime_path)
+
+    d = sub.add_parser("doctor", help="check runtime, webview, display, tools, config")
+    d.add_argument("--json", action="store_true")
+    d.add_argument("--config", help="validate this neutralino.config.json")
+    d.add_argument(
+        "--smoke",
+        action="store_true",
+        help="start the runtime with a hidden window (window mode, bound to 127.0.0.1) "
+        "and make one call",
+    )
+    d.set_defaults(fn=cmd_doctor)
+
+    run = sub.add_parser("run", help="run the app entry point")
+    run.add_argument("--project", default=".")
+    run.add_argument("--app", default="app.py", help="entry script (explicit; no module scan)")
+    run.add_argument("--frontend", default="frontend")
+    run.add_argument("--watch", action="store_true", help="restart/reload on changes")
+    run.add_argument("--debounce", type=_milliseconds, default=250, help="milliseconds (>= 0)")
+    run.set_defaults(fn=cmd_run)
+
+    b = sub.add_parser(
+        "build", help="stage a portable app directory (or, --mode managed, an installer)"
+    )
+    b.add_argument("--project", default=".")
+    b.add_argument(
+        "--app",
+        default=None,
+        help="entry script (default app.py; with --mode managed, [app].entry of app.toml)",
+    )
+    b.add_argument("--out")
+    b.add_argument("--frontend", default="frontend")
+    b.add_argument(
+        "--frontend-cmd",
+        nargs="+",
+        metavar="CMD",
+        help="command that builds the frontend first, run in the project without a shell: "
+        "words up to the next option (--frontend-cmd npm run build --bundle), or one quoted "
+        "string, split like a shell, when the command has options of its own "
+        "(--frontend-cmd 'npm run build -- --mode production')",
+    )
+    b.add_argument(
+        "--bundle",
+        action="store_true",
+        help="pack resources.neu with the pinned official neu (needs Node at build time)",
+    )
+    b.add_argument(
+        "--offline",
+        action="store_true",
+        help="with --bundle: fetch the pinned neu from the npm cache only",
+    )
+    b.add_argument(
+        "--vendor",
+        action="append",
+        default=[],
+        metavar="NAME",
+        help="also ship this installed pure-Python distribution (repeatable; no dependency "
+        "resolution, compiled extensions refused). Imports the build cannot provide fail it",
+    )
+    b.add_argument(
+        "--mode",
+        choices=("portable", "managed"),
+        default="portable",
+        help="portable (default): self-contained directory run with the system Python; "
+        "managed: installer that creates an app-specific venv from a bundled wheelhouse",
+    )
+    b.add_argument(
+        "--requirements",
+        metavar="FILE",
+        help="managed: pinned requirements with --hash lines (default: [package].requirements "
+        "of app.toml, else requirements.txt when present)",
+    )
+    b.add_argument(
+        "--wheelhouse",
+        metavar="DIR",
+        help="managed: take the wheels from this directory (no network) instead of pip download",
+    )
+    b.add_argument(
+        "--python-version",
+        metavar="X.Y",
+        help="managed: target CPython version (default: this interpreter's)",
+    )
+    b.add_argument(
+        "--platform",
+        action="append",
+        metavar="TAG",
+        help="managed: accepted wheel platform tag (repeatable; default: this machine's "
+        "manylinux/linux tags)",
+    )
+    b.set_defaults(fn=cmd_build)
+
+    rl = sub.add_parser(
+        "release", help="build local release assets for neutralino.updates (never publishes)"
+    )
+    rl.add_argument("--project", default=".")
+    rl.add_argument("--out", required=True, help="output folder (outside the project or in dist/)")
+    rl.add_argument("--version", help="release version (default: [app] version of app.toml)")
+    rl.add_argument("--platform", help="release platform key (default and only: this machine's)")
+    rl.add_argument("--base-url", help="absolute https URL the assets will be served from")
+    rl.add_argument("--frontend", default="frontend")
+    rl.add_argument("--vendor", action="append", default=[], metavar="NAME")
+    rl.add_argument(
+        "--mode",
+        choices=("portable", "managed"),
+        default="portable",
+        help="managed: ship a wheelhouse; installs and updates build the version's own venv",
+    )
+    rl.add_argument("--requirements", metavar="FILE", help="managed: as for build")
+    rl.add_argument("--wheelhouse", metavar="DIR", help="managed: as for build (no network)")
+    rl.add_argument("--python-version", metavar="X.Y", help="managed: as for build")
+    rl.add_argument(
+        "--wheel-platform", action="append", metavar="TAG", help="managed: build's --platform"
+    )
+    rl.set_defaults(fn=cmd_release)
+
+    up = sub.add_parser("updates", help="check an installed app or an app.toml for updates")
+    usub = up.add_subparsers(dest="updates_command", required=True)
+    uc = usub.add_parser("check", help="ask the configured release source (manual check)")
+    which = uc.add_mutually_exclusive_group(required=True)
+    which.add_argument("--config", metavar="APP_TOML", help="the app.toml of a project")
+    which.add_argument("--app-id", help="an installed application (its current version)")
+    uc.add_argument(
+        "--stage", action="store_true", help="also download, verify and stage a newer version"
+    )
+    uc.add_argument("--json", action="store_true")
+    uc.set_defaults(fn=cmd_updates_check)
+
+    f = sub.add_parser("frontend", help="frontend companion files")
+    fsub = f.add_subparsers(dest="frontend_command", required=True)
+    fe = fsub.add_parser(
+        "export", help="copy python-bridge.mjs and its types (.d.ts, and .d.mts for TypeScript)"
+    )
+    fe.add_argument("dest", nargs="?", default="frontend")
+    fe.add_argument("--with-client", action="store_true", help="also the pinned neutralino.js")
+    fe.add_argument("--force", action="store_true")
+    fe.set_defaults(fn=cmd_frontend_export)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    _check_init_options(parser, args)
+    _check_build_options(parser, args)
+    _check_release_options(parser, args)
+    fn: Any = args.fn
+    try:
+        return int(fn(args))
+    except ValidationError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return EXIT_VALIDATION
+    except (RuntimeIntegrityError, UnsupportedError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return EXIT_ENVIRONMENT
+    except subprocess.CalledProcessError as e:
+        print(f"error: command failed ({e.returncode}): {e.cmd}", file=sys.stderr)
+        return EXIT_FAILED
+    except KeyboardInterrupt:
+        return EXIT_FAILED
+    except OSError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return EXIT_FAILED
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

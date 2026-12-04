@@ -1,0 +1,29 @@
+P04.05 Editors and content - evidence summary (branch p04-editors)
+
+Components (contracts/ui/components/editors.json, family "editors") -> coverage rows
+  CodeEditor          seed-only (frozen.seed_only CodeEditor, P04)
+  MarkdownEditor      seed-only (frozen.seed_only MarkdownEditor, P04)
+  Markdown            core.typography.typography (with existing ui.Typography)
+  RichTextEditor      extensions.tiptap.rich-text-editor
+  CodeHighlight       extensions.code-highlight.code-highlight (InlineCodeHighlight folded in as inline=True)
+  CodeHighlightTabs   extensions.code-highlight.code-highlight
+  DiffViewer          extensions.code-highlight.diff
+  JsonViewer          extensions.code-highlight.json-viewer
+Python validation/commands: src/neutralino/ui/components/_editors.py
+Renderer: renderer/src/adapters/editors.tsx (lazy registrations), renderer/src/editors/*
+  (codemirror.tsx, markdown.tsx, richtext.tsx, codehighlight.tsx, sanitize.ts,
+  languages.ts + lang/*.ts one lazy chunk per language pack, highlight.css)
+
+Native tests: tests/ui/test_editors_native.py (4 tests, real X key presses via xdotool on the
+private Xvfb, real WebKitGTK runtime); unit: tests/unit/ui/test_ui_editors.py (7 tests);
+generic contract smoke: tests/ui/test_contracts_native.py::test_family_examples_render[editors].
+Stability: test_editors_native.py run 3 more times in a row: 4 passed each time.
+
+Offline/CSP: every native test asserts that all performance resource entries are under the
+page origin, that the driver recorded no securitypolicyviolation / console.error / page error,
+and that no injected script ran (window.__pwned unset). The python language pack is asserted
+absent before the language switch and present (same origin, assets/python-*.js) after it.
+Wheel: wheel_assets.log lists the editor chunks inside the built wheel's package data.
+
+Engine changes: none (no edits to node.tsx, basic.tsx, session.ts, store.ts or generator).
+Coverage GAP lines for these rows: none (close_coverage.log).

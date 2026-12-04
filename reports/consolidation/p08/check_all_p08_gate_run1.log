@@ -1,0 +1,92 @@
+S608 Possible SQL injection vector through string-based query construction
+  --> src/neutralino/_data/examples/crud/app.py:95:41
+   |
+93 |         where, args = self._where(q or ui.TableQuery())
+94 |         with self._lock:
+95 |             return int(self._db.execute(f"SELECT COUNT(*) FROM items{where}", args).fetchone()[0])
+   |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+96 |
+97 |     def page(self, q: ui.TableQuery) -> ui.TablePage:
+   |
+
+S608 Possible SQL injection vector through string-based query construction
+   --> src/neutralino/_data/examples/crud/app.py:108:17
+    |
+106 |         with self._lock:
+107 |             rows = self._db.execute(
+108 |                 f"SELECT id, name, category, qty FROM items{where}{order} LIMIT ? OFFSET ?",
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+109 |                 [*args, limit, max(0, int(q.offset))],
+110 |             ).fetchall()
+    |
+
+S608 Possible SQL injection vector through string-based query construction
+   --> src/neutralino/_data/examples/crud/app.py:111:42
+    |
+109 |                 [*args, limit, max(0, int(q.offset))],
+110 |             ).fetchall()
+111 |             total = int(self._db.execute(f"SELECT COUNT(*) FROM items{where}", args).fetchone()[0])
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+112 |         self.fetched += len(rows)
+113 |         return ui.TablePage(rows=[dict(r) for r in rows], total=total)
+    |
+
+S608 Possible SQL injection vector through string-based query construction
+   --> src/neutralino/_data/examples/crud/app.py:135:17
+    |
+133 |         with self._lock, self._db:
+134 |             cur = self._db.execute(
+135 |                 f"UPDATE items SET {column} = ? WHERE id = ?", (checked, item_id)
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+136 |             )
+137 |         if cur.rowcount != 1:
+    |
+
+S311 Standard pseudo-random generators are not suitable for cryptographic purposes
+  --> src/neutralino/_data/examples/dashboard/app.py:84:15
+   |
+83 |     def _seed(self) -> None:
+84 |         rnd = random.Random(7)
+   |               ^^^^^^^^^^^^^^^^
+85 |         statuses = list(WEIGHTS)
+86 |         n = 0
+   |
+
+S608 Possible SQL injection vector through string-based query construction
+   --> src/neutralino/_data/examples/dashboard/app.py:117:17
+    |
+115 |           with self._lock:
+116 |               rows = self._db.execute(
+117 | /                 "SELECT i.product AS name, SUM(i.qty) AS units, ROUND(SUM(i.qty * i.price), 2)"
+118 | |                 " AS revenue FROM items i JOIN orders o ON o.id = i.order_id"
+119 | |                 f" WHERE o.day BETWEEN ? AND ? AND o.status IN ({placeholders})"
+120 | |                 " GROUP BY i.product ORDER BY revenue DESC, name LIMIT ?",
+    | |_________________________________________________________________________^
+121 |                   (lo.isoformat(), hi.isoformat(), *sorted(SOLD), limit),
+122 |               )
+    |
+
+S311 Standard pseudo-random generators are not suitable for cryptographic purposes
+   --> src/neutralino/_data/examples/dashboard/app.py:255:15
+    |
+254 |     async def feed() -> None:
+255 |         rnd = random.Random(TODAY.toordinal())
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+256 |         while True:
+257 |             await asyncio.sleep(live_delay)
+    |
+
+S105 Possible hardcoded password assigned to: "DEMO_PASSWORD"
+  --> src/neutralino/_data/examples/settings/app.py:35:17
+   |
+33 | from neutralino import ui
+34 |
+35 | DEMO_PASSWORD = "Demo#2026"  # the seeded "current password" of the demo account
+   |                 ^^^^^^^^^^^
+36 | COLORS = ["blue", "cyan", "teal", "green", "lime", "yellow", "orange", "red", "pink", "grape",
+37 |           "violet", "indigo"]  # fmt: skip
+   |
+
+Found 8 errors.
+nice -n 10 ./tools/check_all.sh -p no:cacheprovider  0.04s user 0.03s system 222% cpu 0.033 total
+exit=1

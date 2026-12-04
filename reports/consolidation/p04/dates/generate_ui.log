@@ -1,0 +1,6 @@
+$ uv run python tools/generate_ui.py
+generated UI contracts: 202 components (no changes)
+exit=0
+$ uv run python tools/generate_ui.py --check
+generated UI contracts: 202 components (no changes)
+exit=0

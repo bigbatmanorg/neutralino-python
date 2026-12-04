@@ -1,0 +1,52 @@
+name: release
+# Publishes to PyPI (production only; no TestPyPI, owner decision 2026-12-04)
+# with trusted publishing (OIDC, no API token): a pushed tag vX.Y.Z[rcN] whose
+# version equals pyproject's -> PyPI (environment "pypi"). The artifacts come
+# from the canonical build, tools/build_dist.py, and are installed once without
+# Node before anything is uploaded.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {version: "0.13.10"}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc}
+      - name: a release tag must name pyproject's version
+        run: |
+          v=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml)
+          test "${GITHUB_REF_NAME}" = "v$v" || { echo "tag ${GITHUB_REF_NAME} != v$v"; exit 1; }
+      - run: uv run --no-project python tools/build_dist.py
+      - name: wheel and sdist install into fresh venvs without Node
+        run: |
+          for a in dist/*.whl dist/*.tar.gz; do
+            rm -rf /tmp/v && uv venv -q /tmp/v --python 3.11
+            env PATH=/usr/bin:/bin:$(dirname "$(command -v uv)") uv pip install -q --python /tmp/v/bin/python "$a"
+            /tmp/v/bin/neutralino --version
+          done
+      - name: keep only the distributions (SHA256SUMS goes to the job summary)
+        run: |
+          mkdir upload && mv dist/*.whl dist/*.tar.gz upload/
+          { echo '```'; cat dist/SHA256SUMS; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: dist, path: upload/, if-no-files-found: error}
+
+  pypi:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: {name: pypi, url: "https://pypi.org/p/neutralino-python"}
+    permissions:
+      id-token: write  # trusted publishing
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: dist, path: dist/}
+      - uses: pypa/gh-action-pypi-publish@release/v1
+

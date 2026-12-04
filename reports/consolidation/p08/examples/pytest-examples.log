@@ -1,0 +1,20 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- $REPO/.venv/bin/python
+rootdir: $REPO
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, xdist-3.8.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 10 items
+
+tests/integration/test_examples_installed.py::test_ui_example_from_wheel[crud] PASSED [ 10%]
+tests/integration/test_examples_installed.py::test_ui_example_from_wheel[dashboard] PASSED [ 20%]
+tests/integration/test_examples_installed.py::test_ui_example_from_wheel[editor] PASSED [ 30%]
+tests/integration/test_examples_installed.py::test_ui_example_from_wheel[hybrid] PASSED [ 40%]
+tests/integration/test_examples_installed.py::test_ui_example_from_wheel[monitor] PASSED [ 50%]
+tests/integration/test_examples_installed.py::test_ui_example_from_wheel[settings] PASSED [ 60%]
+tests/integration/test_examples_installed.py::test_custom_frontend_example_from_wheel[file-manager] PASSED [ 70%]
+tests/integration/test_examples_installed.py::test_custom_frontend_example_from_wheel[vanilla] PASSED [ 80%]
+tests/integration/test_examples_installed.py::test_node_free_examples_build_portable PASSED [ 90%]
+tests/integration/test_examples_installed.py::test_react_example_from_wheel PASSED [100%]
+
+============================= 10 passed in 25.42s ==============================

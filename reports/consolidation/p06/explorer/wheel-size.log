@@ -1,0 +1,6 @@
+wheel neutralino_python-0.1.0rc1-py3-none-any.whl bytes 2529558 files 564
+_data/explorer (all): 77 files, 1545987 bytes uncompressed, 260455 bytes compressed (10.3% of the wheel)
+  catalogue.json: 1 files, 1224121 bytes uncompressed, 137265 bytes compressed (5.4% of the wheel)
+  sources/: 73 files, 285308 bytes uncompressed, 112392 bytes compressed (4.4% of the wheel)
+  app.py + explorer_previews.py: 2 files, 36558 bytes uncompressed, 10798 bytes compressed (0.4% of the wheel)
+pycache in explorer: []

@@ -1,0 +1,252 @@
+# Packaging and installing apps
+
+Two build modes, both from `neutralino build` (exact syntax: [cli.md](cli.md)).
+Neither needs Node or network at install or run time; neither is a single
+executable or a signed installer.
+
+| | portable (default) | managed (`--mode managed`) |
+|---|---|---|
+| Output | directory `dist/<slug>/` | directory `dist/<slug>-managed/` with `install.sh` |
+| Python at run time | the target machine's Python 3.11+ (`$PYTHON`, else `python3`) | an app-specific venv created at install time from that machine's CPython X.Y |
+| Third-party packages | pure-Python only, copied with `--vendor NAME` from this environment | any wheels (compiled too) pinned with hashes, for the target ABI/platform |
+| Install step | none: unpack/copy and run `run.sh` | `install.sh` → versioned install, launcher, menu entry |
+| Needs `app.toml` | no (recorded when present) | yes (`id`, `name`, `version`, `entry`) |
+
+## `app.toml`
+
+Written by `neutralino init --template ...`; read by `neutralino build` and by
+`neutralino.updates`. Unknown sections or keys are errors.
+
+```toml
+[app]
+id = "org.example.inventory"   # [A-Za-z0-9][A-Za-z0-9_.]{0,127}, same rule as ui.Application(app_id=)
+name = "Inventory"
+version = "1.2.0"               # SemVer 2.0.0
+entry = "app.py"                # relative to the project
+
+[updates]                       # optional; only with init --updates github --repo owner/name
+enabled = true
+provider = "github"
+repository = "owner/name"
+auth = "auto"
+channel = "stable"
+check_on_startup = true
+check_interval_hours = 24
+silent_on_failure = true
+activation = "next-start"
+keep_versions = 2
+
+[package]                       # optional
+requirements = "requirements.txt"   # --mode managed
+python = ">=3.11"                   # --mode managed
+exclude = ["tests", "docs/*.png"]   # every build kind and release: left out
+```
+
+## What a build ships (both modes)
+
+Sources are walked from the project folder without following links:
+
+* shipped: the entry and the project's other files, including the app's own
+  CSS/JS/asset files (`components/*.mjs`, `styles.css`, `driver.mjs` ...) and
+  `app.toml`;
+* left out (recorded in `manifest.json` under `excluded`): hidden files and
+  folders (`.git`, `.env`, `.venv`, `.pytest_cache`, `.npmrc` ...), any folder
+  holding `pyvenv.cfg`, `venv`, `node_modules`, `__pycache__`, `dist`/`build`
+  outside the frontend folder, `*.pyc`, key files (`*.pem`, `*.key`, `*.p12`,
+  `*.pfx`, `*.jks`, `*.keystore`, `id_rsa` ...), and whatever the project's
+  `[package].exclude` patterns name (reason `app.toml exclude`);
+* refused (exit 3): a link leaving the project, a symlinked directory, a
+  dangling link, FIFOs/sockets/devices, `--app` outside the project, building
+  the home directory or `/` itself.
+
+`[package].exclude` in `app.toml` is the project's own exclude list. It
+applies to the portable build, `--mode managed` and `neutralino release`
+alike (the same file walk decides for all three). Each entry is a relative
+POSIX glob (`fnmatch`: `*`, `?`, `[...]`; `*` also matches `/`; case-sensitive)
+matched against the path from the project folder; a matching folder is left
+out with everything in it. `"tests"` drops the top-level `tests/` folder,
+`"*.psd"` every `.psd` file at any depth, `"docs/*.png"` the PNGs under
+`docs/`. Patterns starting with `/`, containing `\`, or with empty, `.` or
+`..` parts are errors, and so is a pattern that would exclude `app.toml`, the
+entry point (`[app].entry`, or `--app`) or the `--frontend` folder. The
+default exclusions above always apply.
+
+Layout:
+
+```
+runtime/neutralino-<platform>   pinned official binary (hash checked after copy)
+app/                            the project files above (resources.neu with --bundle)
+vendor/neutralino, websockets   the SDK, pure Python; includes the prebuilt UI renderer
+                                (vendor/neutralino/_data/renderer, every file checked
+                                against its manifest.json digests while building)
+vendor/<--vendor packages>
+boot.py, run.sh, run.bat        fixed bootstrap and launchers (read manifest.json)
+licenses/                       runtime, client, SDK, websockets and vendored licences
+manifest.json                   sdk/runtime/client versions, platform, entry, mode,
+                                app (from app.toml), ui (renderer build and digest),
+                                distributions and licences, excluded paths
+checksums.txt                   SHA-256 of every other file
+```
+
+At run time `ui.Application` stages the renderer plus the app's CSS/JS into a
+content-addressed folder in the per-user cache
+(`$XDG_CACHE_HOME/neutralino-python/ui-stage/`), verifying every renderer file
+again; the build directory itself is never written. A cached stage is reused
+only if every file still has its expected SHA-256; a missing or damaged file
+makes the app rebuild the stage and swap it in atomically. Each running app
+holds an in-use lock on its stage (`ui-stage/.inuse/`), and cache pruning
+(stages unused for 7 days beyond the newest 8) skips locked stages.
+
+The build is staged in a temporary sibling folder and swapped into place only
+when complete; a previous build at `--out` is replaced only if it is
+recognisably one (manifest + checksums), otherwise the build refuses.
+
+## Portable mode
+
+```sh
+neutralino build                  # -> dist/<slug>/
+dist/<slug>/run.sh                # or run.bat on Windows; PYTHON=python3.12 to choose
+```
+
+Imports are checked statically: anything that is not the standard library,
+the app's own modules, `neutralino`/`websockets` or a `--vendor`ed package
+fails the build. Compiled extensions cannot be vendored; use managed mode.
+
+## Managed mode
+
+```sh
+neutralino build --mode managed                          # pip download for this machine
+neutralino build --mode managed --python-version 3.12    # another CPython on the target
+neutralino build --mode managed --wheelhouse ./wheels    # offline, wheels you provide
+dist/<slug>-managed/install.sh                           # on the target machine
+```
+
+### Requirements and wheels
+
+* `requirements.txt` (or `[package].requirements`, or `--requirements`) lists
+  every package, transitive ones included, as `name==version` with one or
+  more `--hash=sha256:...` (for example `uv pip compile --generate-hashes`,
+  `pip-compile --generate-hashes`, or `uv export --format requirements-txt`
+  without environment markers). Options (`-r`, `-e`, `--index-url`), URLs,
+  paths, ranges and environment markers are refused.
+* Without `--wheelhouse`, the build runs `pip download --only-binary=:all:
+  --implementation cp --python-version X.Y --abi cpXY --abi abi3 --abi none
+  --platform <tags> --require-hashes` (the only network step; the pip found is
+  this Python's, `pythonX.Y`'s or `python3`'s, else one bootstrapped offline
+  with `ensurepip` into a throw-away venv). No sdist is ever built.
+* Every wheel (downloaded or from `--wheelhouse`) is then checked: one wheel
+  per requirement with the same name and version, tags compatible with the
+  target (`cpXY-cpXY`, `cp3Y-abi3` for Y <= X.Y, `py3-none`, platform in the
+  target tags or `any`), and its SHA-256 among the requirement's hashes.
+  Otherwise exit 3: *wrong ABI or platform* (naming the wheel and the
+  target), *hash mismatch*, or *no wheel for name==version*. Unrelated wheels
+  in a `--wheelhouse` are ignored.
+* The bundle holds `wheelhouse/` (the chosen wheels only),
+  `requirements.lock.txt` (each requirement with the hash of its chosen
+  wheel), and `manifest.json` `target` (python, abi, machine, platform tags)
+  and `wheels` (file, name, version, sha256, import names).
+
+### Installing
+
+`install.sh [--reinstall] [--no-desktop]` runs `install.py` (fixed text, same
+in every bundle) with `$PYTHON`, else `python3`; if that is not CPython X.Y of
+the target and `pythonX.Y` is on `PATH`, it re-executes with that. It:
+
+1. refuses (exit 3) another interpreter version, another machine, a wheel
+   whose platform this glibc cannot run, a file that does not match
+   `checksums.txt`, or a launcher or menu entry name already used by a file
+   it did not write; refuses (exit 4) a non-Linux system;
+2. takes `<data>/install.lock` without waiting (exit 1 if another install or
+   update holds it), copies the bundle to
+   `<data>/versions/.staging-*`, creates `venv/` there with
+   `python -m venv` and runs
+   `venv/bin/python -m pip install --no-index --find-links <bundle>/wheelhouse
+   --require-hashes --only-binary=:all: -r requirements.lock.txt` with
+   `PIP_CONFIG_FILE=/dev/null` and every other `PIP_*`/`PYTHON*` variable
+   removed (no index, no network); a venv without wheels is created
+   `--without-pip`;
+3. renames the staging folder to `<data>/versions/<version>/` (an existing
+   one only with `--reinstall`, by renaming it aside and the new one in, and
+   never while the app runs: exit 1 if `<data>/.launch.lock` is held;
+   otherwise the version is left as it is);
+4. writes `<data>/current.json` atomically, in the updater's pointer format
+   (schema 1): `{"schema": 1, "current": "<version>", "previous": "<previous
+   current or null>", "pending": null, "staged": null, "trial": null,
+   "quarantined": [...]}` (an explicit install is trusted: no trial; a pending
+   update is dropped; the installed version leaves the quarantine list; the
+   old pointer is kept as `current.json.bak`);
+5. copies the update launcher (`vendor/neutralino/updates/_layout.py`) to
+   `<data>/launcher.py` and writes the command `~/.local/bin/<app-id>`, which
+   runs `python -I <data>/launcher.py --app-dir <data> -- ARGS`: the launcher
+   applies pending/trial/rollback (see [updates.md](updates.md)) and execs
+   `versions/<current>/venv/bin/python -I versions/<current>/boot.py`; then
+   the menu entry `<data_home>/applications/<app-id>.desktop` (unless
+   `--no-desktop`), `<data>/install.json` and a copy of `uninstall.py`.
+
+Exit codes: 0 ok, 1 venv/pip failed, 2 usage, 3 wrong package or interpreter,
+4 environment (not Linux, no `ensurepip`: Debian/Ubuntu `python3-venv`).
+
+### Installed paths (Linux)
+
+| What | Path |
+|---|---|
+| install root, `<data>` | `$XDG_DATA_HOME/<app-id>` (default `~/.local/share/<app-id>`) |
+| versions | `<data>/versions/<semver>/` (`app/`, `runtime/`, `vendor/`, `venv/`, `boot.py`, `manifest.json`, `checksums.txt`, `licenses/`) |
+| pointer | `<data>/current.json` |
+| command | `~/.local/bin/<app-id>` (starts `<data>/launcher.py`) |
+| launcher | `<data>/launcher.py` (+ `launcher.log`, `.launch.lock` while running) |
+| menu entry | `$XDG_DATA_HOME/applications/<app-id>.desktop` |
+| uninstaller | `<data>/uninstall.py` |
+| app data | `ui.Application(...).paths`: data `<data>` (beside `versions/`), config `$XDG_CONFIG_HOME/<app-id>`, cache `$XDG_CACHE_HOME/<app-id>`, state/logs `$XDG_STATE_HOME/<app-id>` |
+
+The app's own files never live inside `versions/`, so installing, upgrading or
+removing a version does not touch them. Older versions are kept (the updater,
+`neutralino.updates`, prunes per `keep_versions`); a new install records the
+old one as `previous`. Rolling back application data is not automatic: an app
+that migrates its data must declare compatibility and keep its own backups.
+
+### Uninstalling
+
+```sh
+python3 ~/.local/share/<app-id>/uninstall.py          # or <bundle>/uninstall.sh
+python3 ~/.local/share/<app-id>/uninstall.py --purge
+```
+
+Refuses (exit 1) while the application runs (it holds `<data>/.launch.lock`)
+or another install or update holds `<data>/install.lock`, before removing
+anything. Removes the command and menu entry (only if they carry this installer's
+marker) and, in `<data>`, exactly the managed names shared with the updater
+and the release installer (`versions/`, `staging/`, `quarantine/`, `current.json`, `current.json.bak`,
+`launcher.py`, `launcher.log`, `launcher.log.1`, `.launch.lock`,
+`install.json`, `uninstall.py`, `install.lock`). The app's data, config,
+cache and state stay (and are listed as kept); `--purge` removes `<data>`, `$XDG_CONFIG_HOME/<app-id>`,
+`$XDG_CACHE_HOME/<app-id>` and `$XDG_STATE_HOME/<app-id>` too. Links are
+removed, never followed.
+
+## Dependencies on the target machine
+
+* Portable: Python 3.11+ (`python3` or `$PYTHON`), the WebView libraries
+  (Debian/Ubuntu: `libwebkit2gtk-4.1-0`; Fedora: `webkit2gtk4.1`), a desktop
+  session (X11 or XWayland). `neutralino doctor` checks them.
+* Managed: CPython of exactly the target version (`--python-version`) with
+  `venv`/`ensurepip` (Debian/Ubuntu: `python3-venv`), glibc new enough for the
+  bundled wheels' manylinux tags, the same WebView libraries.
+
+## Limitations
+
+* Tested end to end on Linux x86_64 only (Debian 13, glibc 2.41, CPython 3.12
+  and 3.13): template builds started Node-free in a network namespace, managed
+  install of a real NumPy wheel offline, then the app launched on the pinned
+  runtime under Xvfb. Windows and macOS are untested here: `run.bat` exists
+  for portable builds, but managed installs refuse non-Linux systems, and
+  `--platform` accepts Linux tags only (manylinux/musllinux/linux_<arch>;
+  musl systems are refused by the installer's glibc check).
+* No interpreter is bundled; the target's CPython must match the build's
+  `--python-version`.
+* No signature: integrity is SHA-256 (`checksums.txt`, wheel hashes), not
+  authenticity. Distribute bundles over a channel you trust.
+* Environment markers in requirements are not evaluated; export the lock for
+  the target.
+* Updates of a managed install need managed releases (`neutralino release
+  --mode managed`): the updater builds each new version's venv from the
+  release's wheelhouse offline and refuses a release without one.

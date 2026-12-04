@@ -1,0 +1,63 @@
+# P11 final gate at 04c3e7d: the one failure (trimmed; repository path replaced by <repo>)
+FAILED tests/e2e/test_examples.py::test_long_task_crunch_progress_cancel - as...
+1 failed, 4020 passed, 3 skipped, 2453 warnings in 245.16s (0:04:05)
+>           keys.press(TAB)  # "Start 10 s job"
+tests/e2e/test_examples.py:289: 
+tests/e2e/test_examples.py:187: in press
+src/neutralino/api/computer.py:253: in send_key
+src/neutralino/api/_base.py:96: in _run
+src/neutralino/sync_client.py:133: in run
+src/neutralino/api/computer.py:168: in send_key
+src/neutralino/api/_base.py:74: in _call
+src/neutralino/client.py:290: in invoke_native
+src/neutralino/transport.py:420: in call
+>           raise NotReadyError(f"native call {method} while session is {self._state.value}")
+E           neutralino.errors.NotReadyError: native call computer.sendKey while session is FAILED
+src/neutralino/transport.py:442: NotReadyError
+>           assert app.shutdown() == 143
+E           assert -6 == 143
+E            +  where -6 = shutdown()
+E            +    where shutdown = <neutralino.application.Application object at 0x7f7b0ff45480>.shutdown
+tests/e2e/test_examples.py:332: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  neutralino.runtime:supervisor.py:790 [main] **
+WARNING  neutralino.runtime:supervisor.py:790 [main] Gdk:ERROR:../../../gdk/x11/gdkdisplay-x11.c:2867:gdk_x11_display_error_trap_pop_internal: assertion failed: (trap->end_sequence == 0)
+tests/support/native.py:46: 17 warnings
+tests/e2e/test_example_explorer.py:32: 16 warnings
+tests/unit/maintenance/test_register_evidence.py:20: 16 warnings
+tests/unit/test_api_mapping.py:41: 16 warnings
+tests/unit/test_inventory_tools.py:280: 16 warnings
+tests/unit/test_inventory_tools.py:281: 16 warnings
+tests/unit/test_rpc.py:23: 16 warnings
+tests/unit/ui/test_ui_contracts_generic.py:19: 16 warnings
+tests/unit/test_cli_templates.py::test_docs_export_copies_the_offline_docs
+tests/unit/test_cli_templates.py::test_explorer_missing_is_environment_error
+tests/unit/test_cli_templates.py::test_explorer_hook_runs_the_installed_entry
+tests/unit/test_cli_templates.py::test_examples_list_and_export
+tests/unit/test_cli_templates.py::test_export_refuses_links_in_installed_data
+tests/unit/test_cli_templates.py::test_skills_list_and_export
+tests/unit/test_cli_templates.py::test_docs_export_copies_the_offline_docs
+tests/unit/test_cli_templates.py::test_explorer_missing_is_environment_error
+tests/unit/test_cli_templates.py::test_explorer_hook_runs_the_installed_entry
+tests/unit/test_cli_templates.py::test_examples_list_and_export
+tests/unit/test_cli_templates.py::test_export_refuses_links_in_installed_data
+tests/unit/test_cli_templates.py::test_skills_list_and_export
+tests/unit/test_cli_templates.py::test_docs_export_copies_the_offline_docs
+tests/unit/test_cli_templates.py::test_explorer_missing_is_environment_error
+tests/unit/test_cli_templates.py::test_explorer_hook_runs_the_installed_entry
+tests/unit/test_cli_templates.py::test_examples_list_and_export
+tests/unit/test_cli_templates.py::test_export_refuses_links_in_installed_data
+tests/unit/test_cli_templates.py::test_skills_list_and_export
+tests/unit/test_cli_templates.py::test_docs_export_copies_the_offline_docs
+tests/unit/test_cli_templates.py::test_explorer_missing_is_environment_error
+tests/unit/test_cli_templates.py::test_explorer_hook_runs_the_installed_entry
+tests/unit/test_cli_templates.py::test_examples_list_and_export
+tests/unit/test_cli_templates.py::test_export_refuses_links_in_installed_data
+tests/unit/test_cli_templates.py::test_skills_list_and_export
+tests/unit/test_cli_templates.py::test_docs_export_copies_the_offline_docs
+tests/unit/test_cli_templates.py::test_explorer_missing_is_environment_error
+tests/unit/test_cli_templates.py::test_explorer_hook_runs_the_installed_entry
+tests/unit/test_cli_templates.py::test_examples_list_and_export
+tests/unit/test_cli_templates.py::test_export_refuses_links_in_installed_data
+tests/unit/test_cli_templates.py::test_skills_list_and_export
+tests/unit/test_cli_templates.py::test_docs_export_copies_the_offline_docs

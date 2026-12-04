@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; img-src 'self' data:">
+<title>Main window</title><link rel="stylesheet" href="style.css"><script src="neutralino.js"></script></head>
+<body>
+  <main><h1>Main window</h1><p>Theme: <output id="theme" aria-live="polite">?</output></p>
+  <p>This window's session: <code id="who"></code></p></main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 51%]
+..................................................F....F...........      [100%]
+=================================== FAILURES ===================================
+________________ test_window_controls_always_on_top_borderless _________________
+[gw3] linux -- Python 3.13.5 $REPO/.venv/bin/python
+
+sandbox = Sandbox(display=':4', home=PosixPath('/tmp/neu-sdk-test-home-z1yirs_0'), stub_dir=PosixPath('/tmp/neu-sdk-test-home-z1yirs_0/stubs'), stub_log=PosixPath('/tmp/neu-sdk-test-home-z1yirs_0/stub.log'))
+runtime_bin = PosixPath('/tmp/neu-sdk-test-home-z1yirs_0/bin/neutralino-linux_x64')
+
+    async def test_window_controls_always_on_top_borderless(
+        sandbox: native.Sandbox, runtime_bin: Path
+    ) -> None:
+        ot, bl, ct = (load_example(n) for n in ("always_on_top", "borderless", "controls"))
+        app = make_app(sandbox, runtime_bin, "window one", ot, bl, ct)
+        co = ot.build(app, None, "/top")
+        cb = bl.build(app, None, "/border", revert_after=1.5)
+        cc = ct.build(app, None, "/controls")
+        async with running(app) as w:
+            # --- always on top: the runtime accepts both requests (no window manager here to
+            # honour them: MC-WM-STATES), the page reports what was requested
+            await goto(w, "/top", co["pin"])
+            await switch_on(w, co["pin"])
+            await wait_shown(w, co["status"], "requested: on top")
+            await drive(w.session, "click", id=co["pin"].id)
+            await wait_shown(w, co["status"], "requested: normal")
+    
+            # --- borderless: the X11 window loses its decorations, and gets them back
+            await goto(w, "/border", cb["frame"])
+            win = x11_window_id(sandbox, "window one")
+            await switch_on(w, cb["frame"])
+            await wait_shown(w, cb["status"], "native frame off")
+            await until(lambda: x11_decorations(sandbox, win) == 0, timeout=10)
+            # nobody presses anything: the frame returns by itself
+            await wait_shown(w, cb["status"], "native frame on (automatic)", timeout=15)
+            await until(lambda: cb["frame"].checked is False, timeout=10)
+            await until(lambda: x11_decorations(sandbox, win) == 1, timeout=10)
+            await switch_on(w, cb["frame"])
+            await wait_shown(w, cb["status"], "native frame off")
+            await click(w, cb["restore"])
+            await wait_shown(w, cb["status"], "native frame on (restored)")
+            await click(w, cb["drag"])  # a click is not a pointer press: accepted, nothing moves
+            await wait_shown(w, cb["status"], "beginDrag sent")
+    
+            # --- controls: read, change and restore title, size and position
+            await goto(w, "/controls", cc["read"])
+            await click(w, cc["read"])
+            await wait_shown(w, cc["out"], "title: ")
+            first = await shown(w, cc["out"])
+            assert first.splitlines()[0] == "title: window one"
+            before_size = await app.native.window.get_size()
+            before_pos = await app.native.window.get_position()
+            assert f"size: {before_size['width']}x{before_size['height']}" in first
+            await enter(w, cc["title"], "Changed ✓")
+            await click(w, cc["apply_title"])
+            await wait_shown(w, cc["status"], "title done")
+            assert await app.native.window.get_title() == "Changed ✓"
+            await enter_number(w, cc["width"], 820)
+            await enter_number(w, cc["height"], 510)
+            await click(w, cc["apply_size"])
+            await wait_shown(w, cc["status"], "size done")
+>           await wait_size(app, 820, 510)
+
+tests/ui/test_native_examples_native.py:1175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <neutralino.ui._app.AsyncApplication object at 0x7f07c69c1a70>
+width = 820, height = 510
+
+    async def wait_size(app: ui.AsyncApplication, width: int, height: int) -> None:
+        try:
+            await until(lambda: _size_is(app, width, height), timeout=10)
+        except TimeoutError:
+>           raise AssertionError(f"window size {_last_size}, wanted {(width, height)}") from None
+E           AssertionError: window size [(700, 600)], wanted (820, 510)
+
+tests/ui/test_native_examples_native.py:1207: AssertionError
+___________________ test_popover_hovercard_menubar_floating ____________________
+[gw6] linux -- Python 3.13.5 $REPO/.venv/bin/python
+
+sandbox = Sandbox(display=':5', home=PosixPath('/tmp/neu-sdk-test-home-g55q9c_9'), stub_dir=PosixPath('/tmp/neu-sdk-test-home-g55q9c_9/stubs'), stub_log=PosixPath('/tmp/neu-sdk-test-home-g55q9c_9/stub.log'))
+runtime_bin = PosixPath('/tmp/neu-sdk-test-home-g55q9c_9/bin/neutralino-linux_x64')
+
+    async def test_popover_hovercard_menubar_floating(
+        sandbox: native.Sandbox, runtime_bin: Path
+    ) -> None:
+        app = make_app(sandbox, runtime_bin, "gaps floating")
+        log: list[Any] = []
+    
+        with app.page("/"), ui.Stack(gap="md"):
+            btn_close = ui.Button("Closes outside")
+            with ui.Popover(
+                opened=False,
+                target=btn_close,
+                close_on_click_outside=True,
+                on_close=lambda: log.append("pop-close"),
+            ) as pop_close:
+                pop_close_text = ui.Text("closing popover")
+            btn_stay = ui.Button("Stays")
+            with ui.Popover(
+                opened=False,
+                target=btn_stay,
+                close_on_click_outside=False,
+                on_close=lambda: log.append("pop-stay-close"),
+            ) as pop_stay:
+                pop_stay_text = ui.Text("sticky popover")
+            card_target = ui.Button("Hover me")
+            with ui.HoverCard(
+                target=card_target,
+                open_delay=0,
+                close_delay=0,
+                on_open=lambda: log.append("card-open"),
+                on_close=lambda: log.append("card-close"),
+            ) as card:
+                card_text = ui.Text("card v1")
+            with ui.Menubar() as menubar:
+                with ui.MenubarMenu(label="File") as file_menu:
+                    new_item = ui.MenuItem(label="New", on_click=lambda: log.append("new"))
+                with ui.MenubarMenu(label="Edit") as edit_menu:
+                    ui.MenuItem(label="Undo")
+            with ui.FloatingWindow(
+                initial_position={"top": 300, "left": 400},
+                resizable=True,
+                dimensions={
+                    "initialWidth": 240,
+                    "minWidth": 150,
+                    "maxWidth": 600,
+                    "initialHeight": 120,
+                },
+                with_border=False,
+                on_size_change=lambda ev: log.append(("size", ev.payload["value"])),
+            ) as window:
+                win_text = ui.Text("window v1")
+    
+        menubar.on("open_change", lambda ev: log.append(("menu", ev.payload["value"])))
+    
+        await app.start()
+        try:
+            s = (await app.wait_for_window()).session
+            await wait_driver(s)
+            await s.drain()
+    
+            # Popover(close_on_click_outside=True): an outside press closes it; Python sees opened.
+            pop_close.open()
+            await s.drain()
+            await drive(s, "waitExists", id=pop_close_text.id)
+            await drive(s, "outsideClick")
+            await until(lambda: "pop-close" in log)
+            assert pop_close.opened is False
+            await drive(s, "waitExists", id=pop_close_text.id, present=False)
+    
+            # Popover(close_on_click_outside=False): the same press leaves it open (Python agrees),
+            # while Escape (close_on_escape default) and Python still close it.
+            pop_stay.open()
+            await s.drain()
+            await drive(s, "waitExists", id=pop_stay_text.id)
+            await drive(s, "outsideClick")
+            await asyncio.sleep(0.5)
+            assert pop_stay.opened is True
+            assert "pop-stay-close" not in log
+            assert await drive(s, "exists", id=pop_stay_text.id)
+            pop_stay.close()
+            await s.drain()
+            await drive(s, "waitExists", id=pop_stay_text.id, present=False)
+    
+            # HoverCard: hovering the target opens (event), leaving closes (event);
+            # a Python update of the card content reaches the page.
+            await drive(s, "hover", id=card.id)
+            await until(lambda: "card-open" in log)
+            await drive(s, "waitExists", id=card_text.id)
+            card_text.text = "card v2"
+            await s.drain()
+            await drive(s, "waitText", id=card_text.id, text="card v2")
+            await drive(s, "unhover", id=card.id)
+            await until(lambda: "card-close" in log)
+            await drive(s, "waitExists", id=card_text.id, present=False)
+    
+            # Menubar: clicking a menu reports its index; real Escape reports None;
+            # a Python label update reaches the page.
+            await drive(s, "click", id=file_menu.id)
+            await until(lambda: ("menu", 0) in log)
+            await drive(s, "waitExists", id=new_item.id)
+            xdo(sandbox, "key", "--clearmodifiers", "Escape")
+            await until(lambda: ("menu", None) in log)
+            await drive(s, "waitExists", id=new_item.id, present=False)
+            await drive(s, "click", id=edit_menu.id)
+            await until(lambda: ("menu", 1) in log)
+            xdo(sandbox, "key", "--clearmodifiers", "Escape")
+            await until(lambda: log.count(("menu", None)) == 2)
+            file_menu.label = "Archive"
+            await s.drain()
+            await drive(s, "waitText", id=file_menu.id, text="Archive")
+    
+            # FloatingWindow: dragging the resize handle reports size_change to Python;
+            # ArrowRight on the handle grows it by 10px; Python updates reach the page.
+            await drive(s, "waitSelector", selector=".mantine-FloatingWindow-root")
+            before = await drive(s, "bounds", selector=".mantine-FloatingWindow-root")
+            assert round(before["w"]) == 240
+            handle = ".mantine-FloatingWindow-root [role=separator]"
+            assert await drive(s, "count", selector=handle) >= 1
+            await drive(s, "dragMouse", selector=handle, dx=60, dy=0)
+    
+            def sizes() -> list[Any]:
+                return [e[1] for e in log if isinstance(e, tuple) and e[0] == "size"]
+    
+>           await until(lambda: sizes() and round(sizes()[-1]["width"]) == 300)
+
+tests/ui/test_p03_behaviour_gaps_native.py:298: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fn = <function test_popover_hovercard_menubar_floating.<locals>.<lambda> at 0x7faaf46b18a0>
+timeout = 10.0, interval = 0.02
+
+    async def until(fn: Any, timeout: float = 10.0, interval: float = 0.02) -> Any:
+        deadline = asyncio.get_running_loop().time() + timeout
+        while True:
+            v = fn()
+            if asyncio.iscoroutine(v):
+                v = await v
+            if v:
+                return v
+            if asyncio.get_running_loop().time() > deadline:
+>               raise TimeoutError("condition not met")
+E               TimeoutError: condition not met
+
+tests/ui/support.py:45: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/ui/test_native_examples_native.py::test_window_controls_always_on_top_borderless
+FAILED tests/ui/test_p03_behaviour_gaps_native.py::test_popover_hovercard_menubar_floating
+2 failed, 137 passed in 53.82s
+nice -n 10 uv run pytest -q -p no:cacheprovider -n auto tests/ui >  2>&1  197.77s user 33.82s system 426% cpu 54.340 total
+exit=1

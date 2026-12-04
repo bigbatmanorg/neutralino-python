@@ -1,0 +1,41 @@
+P04.06 Extensions + P04.07 interaction blocks - evidence summary (branch p04-extensions)
+
+Components (contracts/ui/components/extensions.json, family "extensions") -> coverage rows
+  Carousel, CarouselSlide                       extensions.carousel.carousel
+  Dropzone, DropzoneFullScreen                  extensions.dropzone.dropzone
+  EmojiPicker                                   extensions.emoji.emoji-picker
+  EmojiPickerInput                              extensions.emoji.emoji-picker-input
+  EmojiPickerPopover                            extensions.emoji.emoji-picker-popover
+  Lightbox                                      extensions.lightbox.lightbox
+  Notifications (+ existing Window.notify API)  extensions.notifications.notifications
+  Spotlight (+ Spotlight.open)                  extensions.spotlight.spotlight
+  DragDropList (+ existing ui.State)            hooks.state.use-list-state
+Blocks (src/neutralino/ui/blocks/_interactive.py)
+  CardCarousel variant cards / card             ui.application.carousels.cards-carousel / carousel-card
+  SortableList variant list / handle / table    ui.application.dnd.dnd-list / dnd-list-handle / dnd-table
+  UploadPanel variant dropzone-button           ui.application.dropzones.dropzone-button
+Python: src/neutralino/ui/components/_extensions.py; renderer: renderer/src/adapters/extensions.tsx
+  (lazy) + renderer/src/extensions/{carousel,dropzone,emoji,lightbox,spotlight,dnd}.tsx.
+
+Dropzone safety: the page sends only metadata {token, name, size, type}; no paths. Python
+re-checks name (no separators, ./.., NUL/control/bidi chars, trailing dot/space, Windows device
+names, <=255 bytes), size (max_size <= 64 MiB), count (max_files <= 100; the first max_files are
+kept, the rest refused, same as react-dropzone 20), type (accept allowlist; type derived from the
+extension, a declared page type must also match), token format and payload keys. Content is
+pulled by Python in <=512 KiB base64 chunks and verified (size unchanged, chunk length, encoding).
+Refused files are released in the page. UploadPanel.add_paths (native dialog paths): lstat regular
+file, O_NOFOLLOW + fstat, size, type, batch total.
+Tests: tests/unit/ui/test_ui_extensions.py (58 tests incl. ../../x, ..\..\x, NUL, control, bidi,
+oversize, wrong type, too many, forged tokens/keys, chunk verification);
+tests/ui/test_extensions_native.py (5 tests) and tests/ui/test_blocks_interactive_native.py
+(3 tests): real File objects dropped through a DataTransfer in WebKitGTK, real X keys/pointer
+(xdotool on the private Xvfb) for carousel, lightbox, spotlight shortcut and drag-drop.
+
+Engine changes (separate commits): 93d3f5c notifications host store (main.tsx renders the
+Notifications container from it); 28c69e3 typed event classes (DropEvent, EmojiEvent,
+ReorderEvent, SpotlightActionEvent) known to the generator; 4d1ab4b import order only.
+
+Bundle: index chunk 1,255.34 kB -> 1,265.03 kB (+9.7 kB, registrations + notifications host);
+lazy chunks: emoji 487.69 kB (gzip 101.12, includes bundled emoji data), dnd 46.93 kB,
+lightbox 26.78 kB, dropzone 23.92 kB, embla 19.17 kB, spotlight 11.32 kB, carousel 8.53 kB.
+Coverage GAP lines for these 15 rows: none (close_coverage.log).

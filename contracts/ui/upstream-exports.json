@@ -1,0 +1,4767 @@
+{
+ "schema_version": 1,
+ "pinned": "9.8.3",
+ "exports": [
+  {
+   "package": "@mantine/carousel",
+   "name": "Carousel",
+   "treatment": "component:ui.Carousel"
+  },
+  {
+   "package": "@mantine/carousel",
+   "name": "CarouselSlide",
+   "treatment": "subcomponent:ui.Carousel"
+  },
+  {
+   "package": "@mantine/carousel",
+   "name": "useCarouselContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "AreaChart",
+   "treatment": "component:ui.AreaChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "AreaGradient",
+   "treatment": "subcomponent:ui.AreaChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "BarChart",
+   "treatment": "component:ui.BarChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "BarsList",
+   "treatment": "component:ui.BarsList"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "BubbleChart",
+   "treatment": "component:ui.BubbleChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "BulletChart",
+   "treatment": "component:ui.BulletChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "CandlestickChart",
+   "treatment": "component:ui.CandlestickChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "ChartBrush",
+   "treatment": "subcomponent:ui.LineChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "ChartLegend",
+   "treatment": "subcomponent:ui.LineChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "ChartTooltip",
+   "treatment": "subcomponent:ui.LineChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "CompositeChart",
+   "treatment": "component:ui.CompositeChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "DonutChart",
+   "treatment": "component:ui.DonutChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "FunnelChart",
+   "treatment": "component:ui.FunnelChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "GaugeChart",
+   "treatment": "component:ui.GaugeChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "Heatmap",
+   "treatment": "component:ui.Heatmap"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "LineChart",
+   "treatment": "component:ui.LineChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "MatrixChart",
+   "treatment": "component:ui.MatrixChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "PieChart",
+   "treatment": "component:ui.PieChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "RadarChart",
+   "treatment": "component:ui.RadarChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "RadialBarChart",
+   "treatment": "component:ui.RadialBarChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "SankeyChart",
+   "treatment": "component:ui.SankeyChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "ScatterChart",
+   "treatment": "component:ui.ScatterChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "Sparkline",
+   "treatment": "component:ui.Sparkline"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "SunburstChart",
+   "treatment": "component:ui.SunburstChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "Treemap",
+   "treatment": "component:ui.Treemap"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "WaffleChart",
+   "treatment": "component:ui.WaffleChart"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "getFilteredChartLegendPayload",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "getFilteredChartTooltipPayload",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/charts",
+   "name": "getSplitOffset",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/code-highlight",
+   "name": "CodeHighlight",
+   "treatment": "component:ui.CodeHighlight"
+  },
+  {
+   "package": "@mantine/code-highlight",
+   "name": "CodeHighlightAdapterProvider",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/code-highlight",
+   "name": "CodeHighlightControl",
+   "treatment": "subcomponent:ui.CodeHighlight"
+  },
+  {
+   "package": "@mantine/code-highlight",
+   "name": "CodeHighlightTabs",
+   "treatment": "subcomponent:ui.CodeHighlight"
+  },
+  {
+   "package": "@mantine/code-highlight",
+   "name": "Diff",
+   "treatment": "component:ui.DiffViewer"
+  },
+  {
+   "package": "@mantine/code-highlight",
+   "name": "InlineCodeHighlight",
+   "treatment": "subcomponent:ui.CodeHighlight"
+  },
+  {
+   "package": "@mantine/code-highlight",
+   "name": "JsonViewer",
+   "treatment": "component:ui.JsonViewer"
+  },
+  {
+   "package": "@mantine/code-highlight",
+   "name": "createHighlightJsAdapter",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/code-highlight",
+   "name": "createShikiAdapter",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/code-highlight",
+   "name": "normalizeCode",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/code-highlight",
+   "name": "plainTextAdapter",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/code-highlight",
+   "name": "serializeJsonViewerPath",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/code-highlight",
+   "name": "stripShikiCodeBlocks",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/code-highlight",
+   "name": "useCodeHighlightContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/code-highlight",
+   "name": "useHighlight",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/code-highlight",
+   "name": "useLoadLanguage",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Accordion",
+   "treatment": "component:ui.Accordion"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "AccordionChevron",
+   "treatment": "subcomponent:ui.Accordion"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "AccordionControl",
+   "treatment": "subcomponent:ui.Accordion"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "AccordionItem",
+   "treatment": "subcomponent:ui.Accordion"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "AccordionPanel",
+   "treatment": "subcomponent:ui.Accordion"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ActionBar",
+   "treatment": "component:ui.ActionBar"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ActionBarCloseButton",
+   "treatment": "subcomponent:ui.ActionBar"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ActionBarDivider",
+   "treatment": "subcomponent:ui.ActionBar"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ActionIcon",
+   "treatment": "component:ui.ActionIcon"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ActionIconGroup",
+   "treatment": "component:ui.ActionIconGroup"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ActionIconGroupSection",
+   "treatment": "subcomponent:ui.ActionIconGroup"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Affix",
+   "treatment": "component:ui.Affix"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Alert",
+   "treatment": "component:ui.Alert"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "AlphaSlider",
+   "treatment": "component:ui.AlphaSlider"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Anchor",
+   "treatment": "component:ui.Anchor"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "AngleSlider",
+   "treatment": "component:ui.AngleSlider"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "AppShell",
+   "treatment": "component:ui.AppShell"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "AppShellAside",
+   "treatment": "subcomponent:ui.AppShell"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "AppShellFooter",
+   "treatment": "subcomponent:ui.AppShell"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "AppShellHeader",
+   "treatment": "subcomponent:ui.AppShell"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "AppShellMain",
+   "treatment": "subcomponent:ui.AppShell"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "AppShellNavbar",
+   "treatment": "subcomponent:ui.AppShell"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "AppShellSection",
+   "treatment": "subcomponent:ui.AppShell"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "AspectRatio",
+   "treatment": "component:ui.AspectRatio"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Autocomplete",
+   "treatment": "component:ui.Autocomplete"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Avatar",
+   "treatment": "component:ui.Avatar"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "AvatarGroup",
+   "treatment": "component:ui.AvatarGroup"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "AvatarGroupContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "BackgroundImage",
+   "treatment": "component:ui.BackgroundImage"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Badge",
+   "treatment": "component:ui.Badge"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Blockquote",
+   "treatment": "component:ui.Blockquote"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Box",
+   "treatment": "component:ui.Box"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Breadcrumbs",
+   "treatment": "component:ui.Breadcrumbs"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Burger",
+   "treatment": "component:ui.Burger"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Button",
+   "treatment": "component:ui.Button"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ButtonGroup",
+   "treatment": "component:ui.ButtonGroup"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ButtonGroupSection",
+   "treatment": "subcomponent:ui.ButtonGroup"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Card",
+   "treatment": "component:ui.Card"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "CardSection",
+   "treatment": "subcomponent:ui.Card"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Cascader",
+   "treatment": "component:ui.Cascader"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Center",
+   "treatment": "component:ui.Center"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "CheckIcon",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Checkbox",
+   "treatment": "component:ui.Checkbox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "CheckboxCard",
+   "treatment": "component:ui.CheckboxCard"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "CheckboxCardContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "CheckboxGroup",
+   "treatment": "component:ui.CheckboxGroup"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "CheckboxGroupContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "CheckboxIndicator",
+   "treatment": "subcomponent:ui.Checkbox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Chip",
+   "treatment": "component:ui.Chip"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ChipGroup",
+   "treatment": "component:ui.ChipGroup"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ChipGroupContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "CloseButton",
+   "treatment": "component:ui.CloseButton"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "CloseIcon",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Code",
+   "treatment": "component:ui.Code"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Collapse",
+   "treatment": "component:ui.Collapse"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ColorInput",
+   "treatment": "component:ui.ColorInput"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ColorPicker",
+   "treatment": "component:ui.ColorPicker"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ColorSchemeScript",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ColorSwatch",
+   "treatment": "component:ui.ColorSwatch"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Combobox",
+   "treatment": "component:ui.Combobox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ComboboxChevron",
+   "treatment": "subcomponent:ui.Combobox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ComboboxClearButton",
+   "treatment": "subcomponent:ui.Combobox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ComboboxDropdown",
+   "treatment": "subcomponent:ui.Combobox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ComboboxDropdownTarget",
+   "treatment": "subcomponent:ui.Combobox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ComboboxEmpty",
+   "treatment": "subcomponent:ui.Combobox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ComboboxEventsTarget",
+   "treatment": "subcomponent:ui.Combobox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ComboboxFooter",
+   "treatment": "subcomponent:ui.Combobox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ComboboxGroup",
+   "treatment": "subcomponent:ui.Combobox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ComboboxHeader",
+   "treatment": "subcomponent:ui.Combobox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ComboboxHiddenInput",
+   "treatment": "subcomponent:ui.Combobox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ComboboxOption",
+   "treatment": "subcomponent:ui.Combobox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ComboboxOptions",
+   "treatment": "subcomponent:ui.Combobox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ComboboxPopover",
+   "treatment": "component:ui.ComboboxPopover"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ComboboxPopoverTarget",
+   "treatment": "subcomponent:ui.Combobox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ComboboxSearch",
+   "treatment": "subcomponent:ui.Combobox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ComboboxTarget",
+   "treatment": "subcomponent:ui.Combobox"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Container",
+   "treatment": "component:ui.Container"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "CopyButton",
+   "treatment": "component:ui.CopyButton"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DEFAULT_MENTION_MARKUP",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DEFAULT_THEME",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DataList",
+   "treatment": "component:ui.DataList"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DataListItem",
+   "treatment": "subcomponent:ui.DataList"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DataListItemLabel",
+   "treatment": "subcomponent:ui.DataList"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DataListItemValue",
+   "treatment": "subcomponent:ui.DataList"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Dialog",
+   "treatment": "component:ui.Dialog"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DirectionContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DirectionProvider",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Divider",
+   "treatment": "component:ui.Divider"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Drawer",
+   "treatment": "component:ui.Drawer"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DrawerBody",
+   "treatment": "subcomponent:ui.Drawer"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DrawerCloseButton",
+   "treatment": "subcomponent:ui.Drawer"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DrawerContent",
+   "treatment": "subcomponent:ui.Drawer"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DrawerHeader",
+   "treatment": "subcomponent:ui.Drawer"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DrawerOverlay",
+   "treatment": "subcomponent:ui.Drawer"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DrawerRoot",
+   "treatment": "subcomponent:ui.Drawer"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DrawerStack",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DrawerStackContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "DrawerTitle",
+   "treatment": "subcomponent:ui.Drawer"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "EmptyState",
+   "treatment": "component:ui.EmptyState"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "EmptyStateActions",
+   "treatment": "subcomponent:ui.EmptyState"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "EmptyStateDescription",
+   "treatment": "subcomponent:ui.EmptyState"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "EmptyStateIndicator",
+   "treatment": "subcomponent:ui.EmptyState"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "EmptyStateTitle",
+   "treatment": "subcomponent:ui.EmptyState"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "FLEX_STYLE_PROPS_DATA",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "FOCUS_CLASS_NAMES",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Fieldset",
+   "treatment": "component:ui.Fieldset"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "FileButton",
+   "treatment": "component:ui.FileButton"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "FileInput",
+   "treatment": "component:ui.FileInput"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "FlatTreeNode",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Flex",
+   "treatment": "component:ui.Flex"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "FloatingArrow",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "FloatingIndicator",
+   "treatment": "excluded:renderer-only indicator positioned from DOM refs of sibling elements, not serialisable; alternative: ui.SegmentedControl / ui.Tabs which already embed it"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "FloatingWindow",
+   "treatment": "component:ui.FloatingWindow"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "FocusTrap",
+   "treatment": "component:ui.FocusTrap"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "FocusTrapInitialFocus",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Grid",
+   "treatment": "component:ui.Grid"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "GridCol",
+   "treatment": "component:ui.GridColumn"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Group",
+   "treatment": "component:ui.Group"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "HeadlessMantineProvider",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Highlight",
+   "treatment": "component:ui.Highlight"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "HoverCard",
+   "treatment": "component:ui.HoverCard"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "HoverCardDropdown",
+   "treatment": "subcomponent:ui.HoverCard"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "HoverCardGroup",
+   "treatment": "subcomponent:ui.HoverCard"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "HoverCardGroupContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "HoverCardTarget",
+   "treatment": "subcomponent:ui.HoverCard"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "HueSlider",
+   "treatment": "component:ui.HueSlider"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Image",
+   "treatment": "component:ui.Image"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Indicator",
+   "treatment": "component:ui.Indicator"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "InlineStyles",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Input",
+   "treatment": "component:ui.Input"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "InputBase",
+   "treatment": "excluded:polymorphic low-level input shell with no standalone behaviour; alternative: concrete inputs (ui.TextInput, ui.Select, ...) or ui.Field wrapper for label/description/error"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "InputClearButton",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "InputClearSection",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "InputDescription",
+   "treatment": "subcomponent:ui.Field"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "InputError",
+   "treatment": "subcomponent:ui.Field"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "InputLabel",
+   "treatment": "subcomponent:ui.Field"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "InputPlaceholder",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "InputSuccess",
+   "treatment": "subcomponent:ui.Field"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "InputWrapper",
+   "treatment": "component:ui.InputWrapper"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "InputWrapperContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "JsonInput",
+   "treatment": "component:ui.JsonInput"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Kbd",
+   "treatment": "component:ui.Kbd"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "List",
+   "treatment": "component:ui.List"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ListItem",
+   "treatment": "subcomponent:ui.List"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Loader",
+   "treatment": "component:ui.Loader"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "LoadingOverlay",
+   "treatment": "component:ui.LoadingOverlay"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MANTINE_TRANSITIONS",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MantineContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MantineProvider",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MantineThemeContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MantineThemeProvider",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Mark",
+   "treatment": "component:ui.Mark"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Marquee",
+   "treatment": "component:ui.Marquee"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MaskInput",
+   "treatment": "component:ui.MaskInput"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Mention",
+   "treatment": "subcomponent:ui.Mentions"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Mentions",
+   "treatment": "component:ui.Mentions"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Menu",
+   "treatment": "component:ui.Menu"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenuCheckboxGroup",
+   "treatment": "subcomponent:ui.Menu"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenuCheckboxItem",
+   "treatment": "subcomponent:ui.Menu"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenuContextMenu",
+   "treatment": "subcomponent:ui.Menu"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenuDivider",
+   "treatment": "subcomponent:ui.Menu"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenuDropdown",
+   "treatment": "subcomponent:ui.Menu"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenuItem",
+   "treatment": "subcomponent:ui.Menu"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenuLabel",
+   "treatment": "subcomponent:ui.Menu"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenuRadioGroup",
+   "treatment": "subcomponent:ui.Menu"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenuRadioItem",
+   "treatment": "subcomponent:ui.Menu"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenuSearch",
+   "treatment": "subcomponent:ui.Menu"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenuSub",
+   "treatment": "subcomponent:ui.Menu"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenuSubDropdown",
+   "treatment": "subcomponent:ui.Menu"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenuSubItem",
+   "treatment": "subcomponent:ui.Menu"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenuSubTarget",
+   "treatment": "subcomponent:ui.Menu"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenuTarget",
+   "treatment": "subcomponent:ui.Menu"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Menubar",
+   "treatment": "component:ui.Menubar"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenubarDropdown",
+   "treatment": "subcomponent:ui.Menubar"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenubarMenu",
+   "treatment": "subcomponent:ui.Menubar"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MenubarTarget",
+   "treatment": "subcomponent:ui.Menubar"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Modal",
+   "treatment": "component:ui.Modal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ModalBase",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ModalBaseBody",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ModalBaseCloseButton",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ModalBaseContent",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ModalBaseHeader",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ModalBaseOverlay",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ModalBaseTitle",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ModalBody",
+   "treatment": "subcomponent:ui.Modal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ModalCloseButton",
+   "treatment": "subcomponent:ui.Modal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ModalContent",
+   "treatment": "subcomponent:ui.Modal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ModalHeader",
+   "treatment": "subcomponent:ui.Modal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ModalOverlay",
+   "treatment": "subcomponent:ui.Modal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ModalRoot",
+   "treatment": "subcomponent:ui.Modal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ModalStack",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ModalStackContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ModalTitle",
+   "treatment": "subcomponent:ui.Modal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "MultiSelect",
+   "treatment": "component:ui.MultiSelect"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "NativeScrollArea",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "NativeSelect",
+   "treatment": "component:ui.NativeSelect"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "NavLink",
+   "treatment": "component:ui.NavLink"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Notification",
+   "treatment": "component:ui.Notification"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "NumberFormatter",
+   "treatment": "component:ui.NumberFormatter"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "NumberInput",
+   "treatment": "component:ui.NumberInput"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "OptionalPortal",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "OptionsDropdown",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "OverflowList",
+   "treatment": "component:ui.OverflowList"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Overlay",
+   "treatment": "component:ui.Overlay"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Pagination",
+   "treatment": "component:ui.Pagination"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PaginationControl",
+   "treatment": "subcomponent:ui.Pagination"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PaginationDots",
+   "treatment": "subcomponent:ui.Pagination"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PaginationFirst",
+   "treatment": "subcomponent:ui.Pagination"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PaginationItems",
+   "treatment": "subcomponent:ui.Pagination"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PaginationLabel",
+   "treatment": "subcomponent:ui.Pagination"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PaginationLast",
+   "treatment": "subcomponent:ui.Pagination"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PaginationNext",
+   "treatment": "subcomponent:ui.Pagination"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PaginationPrevious",
+   "treatment": "subcomponent:ui.Pagination"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PaginationRoot",
+   "treatment": "subcomponent:ui.Pagination"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Paper",
+   "treatment": "component:ui.Paper"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PasswordInput",
+   "treatment": "component:ui.PasswordInput"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PhoneInput",
+   "treatment": "component:ui.PhoneInput"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Pill",
+   "treatment": "component:ui.Pill"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PillGroup",
+   "treatment": "subcomponent:ui.Pill"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PillsInput",
+   "treatment": "component:ui.PillsInput"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PillsInputContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PillsInputField",
+   "treatment": "subcomponent:ui.PillsInput"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PinInput",
+   "treatment": "component:ui.PinInput"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Popover",
+   "treatment": "component:ui.Popover"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PopoverContextMenu",
+   "treatment": "subcomponent:ui.Popover"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PopoverDropdown",
+   "treatment": "subcomponent:ui.Popover"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "PopoverTarget",
+   "treatment": "subcomponent:ui.Popover"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Portal",
+   "treatment": "component:ui.Portal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Progress",
+   "treatment": "component:ui.Progress"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ProgressLabel",
+   "treatment": "subcomponent:ui.Progress"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ProgressRoot",
+   "treatment": "subcomponent:ui.Progress"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ProgressSection",
+   "treatment": "subcomponent:ui.Progress"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Radio",
+   "treatment": "component:ui.Radio"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "RadioCard",
+   "treatment": "component:ui.RadioCard"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "RadioCardContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "RadioGroup",
+   "treatment": "component:ui.RadioGroup"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "RadioGroupContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "RadioIcon",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "RadioIndicator",
+   "treatment": "subcomponent:ui.Radio"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "RangeSlider",
+   "treatment": "component:ui.RangeSlider"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Rating",
+   "treatment": "component:ui.Rating"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "RemoveScroll",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "RingProgress",
+   "treatment": "component:ui.RingProgress"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "RollingNumber",
+   "treatment": "component:ui.RollingNumber"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "STYLE_PROPS_DATA",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ScrollArea",
+   "treatment": "component:ui.ScrollArea"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ScrollAreaAutosize",
+   "treatment": "subcomponent:ui.ScrollArea"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Scroller",
+   "treatment": "component:ui.Scroller"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "SegmentedControl",
+   "treatment": "component:ui.SegmentedControl"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Select",
+   "treatment": "component:ui.Select"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "SemiCircleProgress",
+   "treatment": "component:ui.SemiCircleProgress"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "SimpleGrid",
+   "treatment": "component:ui.SimpleGrid"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Skeleton",
+   "treatment": "component:ui.Skeleton"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Slider",
+   "treatment": "component:ui.Slider"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Space",
+   "treatment": "component:ui.Space"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Splitter",
+   "treatment": "component:ui.SplitPane"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "SplitterPane",
+   "treatment": "subcomponent:ui.SplitPane"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Spoiler",
+   "treatment": "component:ui.Spoiler"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Stack",
+   "treatment": "component:ui.Stack"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Stepper",
+   "treatment": "component:ui.Stepper"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "StepperCompleted",
+   "treatment": "subcomponent:ui.Stepper"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "StepperStep",
+   "treatment": "subcomponent:ui.Stepper"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Switch",
+   "treatment": "component:ui.Switch"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "SwitchGroup",
+   "treatment": "component:ui.SwitchGroup"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "SwitchGroupContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Table",
+   "treatment": "component:ui.Table"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TableCaption",
+   "treatment": "subcomponent:ui.Table"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TableOfContents",
+   "treatment": "component:ui.TableOfContents"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TableScrollContainer",
+   "treatment": "subcomponent:ui.Table"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TableTbody",
+   "treatment": "subcomponent:ui.Table"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TableTd",
+   "treatment": "subcomponent:ui.Table"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TableTfoot",
+   "treatment": "subcomponent:ui.Table"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TableTh",
+   "treatment": "subcomponent:ui.Table"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TableThead",
+   "treatment": "subcomponent:ui.Table"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TableTr",
+   "treatment": "subcomponent:ui.Table"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Tabs",
+   "treatment": "component:ui.Tabs"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TabsList",
+   "treatment": "subcomponent:ui.Tabs"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TabsPanel",
+   "treatment": "subcomponent:ui.Tabs"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TabsTab",
+   "treatment": "subcomponent:ui.Tabs"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TagsInput",
+   "treatment": "component:ui.TagsInput"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Text",
+   "treatment": "component:ui.Text"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TextInput",
+   "treatment": "component:ui.TextInput"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Textarea",
+   "treatment": "component:ui.Textarea"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ThemeIcon",
+   "treatment": "component:ui.ThemeIcon"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Timeline",
+   "treatment": "component:ui.Timeline"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TimelineItem",
+   "treatment": "subcomponent:ui.Timeline"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Title",
+   "treatment": "component:ui.Title"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Toggle",
+   "treatment": "component:ui.Toggle"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Toolbar",
+   "treatment": "component:ui.Toolbar"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ToolbarDivider",
+   "treatment": "subcomponent:ui.Toolbar"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ToolbarGroup",
+   "treatment": "subcomponent:ui.Toolbar"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ToolbarToggle",
+   "treatment": "component:ui.ToolbarToggle"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ToolbarToggleGroup",
+   "treatment": "subcomponent:ui.Toolbar"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "ToolbarToggleItem",
+   "treatment": "subcomponent:ui.Toolbar"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Tooltip",
+   "treatment": "component:ui.Tooltip"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TooltipFloating",
+   "treatment": "subcomponent:ui.Tooltip"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TooltipGroup",
+   "treatment": "subcomponent:ui.Tooltip"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TooltipGroupContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Tour",
+   "treatment": "component:ui.Tour"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TourBeacon",
+   "treatment": "subcomponent:ui.Tour"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TourBody",
+   "treatment": "subcomponent:ui.Tour"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TourCloseButton",
+   "treatment": "subcomponent:ui.Tour"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TourNavigation",
+   "treatment": "subcomponent:ui.Tour"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TourOverlay",
+   "treatment": "subcomponent:ui.Tour"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TourProvider",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TourRoot",
+   "treatment": "subcomponent:ui.Tour"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TourStep",
+   "treatment": "subcomponent:ui.Tour"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TourTitle",
+   "treatment": "subcomponent:ui.Tour"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TourTooltip",
+   "treatment": "subcomponent:ui.Tour"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Transition",
+   "treatment": "component:ui.Transition"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Tree",
+   "treatment": "component:ui.Tree"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TreeSelect",
+   "treatment": "component:ui.TreeSelect"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "TreeSelectOption",
+   "treatment": "subcomponent:ui.TreeSelect"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "Typography",
+   "treatment": "component:ui.Typography"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "UnstyledButton",
+   "treatment": "component:ui.UnstyledButton"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "VisuallyHidden",
+   "treatment": "component:ui.VisuallyHidden"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "alpha",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "camelToKebabCase",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "closeOnEscape",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "colorsTuple",
+   "treatment": "behaviour:ui.theme"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "convertCssVariables",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "convertHsvaTo",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "createEventHandler",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "createMarkupSerializer",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "createPolymorphicComponent",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "createSafeContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "createScopedKeydownHandler",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "createTheme",
+   "treatment": "behaviour:ui.theme"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "createUseExternalEvents",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "createVarsResolver",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "darken",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "deepMerge",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "defaultCssVariablesResolver",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "defaultLabels",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "defaultLoaders",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "defaultOptionsFilter",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "defaultTreeNodeFilter",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "defaultVariantColorsResolver",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "em",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "extractStyleProps",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "factory",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "filterProps",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "filterTreeData",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "findClosestNumber",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "findElementAncestor",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "findElementBySelector",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "findElementsBySelector",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "flattenCascaderPaths",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "flattenTreeData",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "genericFactory",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getArrowMergeDropdownStyles",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getAutoContrastValue",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getBaseValue",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getBreakpointValue",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getCSSColorVariables",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getCascaderPathOptions",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getContextItemIndex",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getContrastColor",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getDefaultZIndex",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getEnv",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getFloatingPosition",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getFontSize",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getGradient",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getLineHeight",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getMentions",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getOptionsLockup",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getParsedComboboxData",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getPrimaryContrastColor",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getPrimaryShade",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getRadius",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getRefProp",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getRootElement",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getSafeId",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getShadow",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getSingleElementChild",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getSize",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getSortedBreakpoints",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getSpacing",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getStyleObject",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getThemeColor",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getTransitionProps",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getTreeExpandedState",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "getVirtualColorContrast",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "hashStyleProps",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "isColorValid",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "isElement",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "isLightColor",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "isMantineColorScheme",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "isNumberLike",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "isOptionsGroup",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "isPrimitive",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "isVirtualColor",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "keys",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "lighten",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "localStorageColorSchemeManager",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "luminance",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "makeTriggerRegex",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "mantineHtmlProps",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "memoize",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "mergeAsyncChildren",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "mergeMantineTheme",
+   "treatment": "behaviour:ui.theme"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "mergeThemeOverrides",
+   "treatment": "behaviour:ui.theme"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "moveTreeNode",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "noop",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "parseColor",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "parseStyleProps",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "parseThemeColor",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "polymorphic",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "polymorphicFactory",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "px",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "rem",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "resolveClassNames",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "resolveStyles",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "rgba",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "stylesToString",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "toRgba",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useAccordionContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useAccordionItemContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useAppShellContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useAppShellResize",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useCombobox",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useComboboxContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useComboboxTargetProps",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useComputedColorScheme",
+   "treatment": "behaviour:Window.environment"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useDataListContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useDelayedHover",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useDirection",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useDrawerContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useDrawersStack",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useEmptyStateContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useGridContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useHoverCardContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useHovered",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useInputProps",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useListContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useMantineClassNamesPrefix",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useMantineColorScheme",
+   "treatment": "behaviour:Window.environment"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useMantineContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useMantineCssVariablesResolver",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useMantineDeduplicateInlineStyles",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useMantineEnv",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useMantineIsHeadless",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useMantineStyleNonce",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useMantineStylesTransform",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useMantineSxTransform",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useMantineTheme",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useMantineWithStaticClasses",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useMatches",
+   "treatment": "behaviour:renderer-internal",
+   "note": "renderer-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useMenuContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useMenubarContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useMenubarMenuContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useModalContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useModalsStack",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "usePaginationContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "usePillsReorder",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "usePopoverContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useProgressContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useProps",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useProviderColorScheme",
+   "treatment": "behaviour:Window.environment"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useRandomClassName",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useResolvedStylesApi",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useSafeMantineTheme",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useScrollAreaContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useSplitterContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useStepperContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useStyles",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useTableContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useTabsContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useTourContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useTree",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "useVirtualizedCombobox",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "v8CssVariablesResolver",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "validateMantineTheme",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/core",
+   "name": "virtualColor",
+   "treatment": "behaviour:ui.theme"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "Calendar",
+   "treatment": "component:ui.Calendar"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "CalendarHeader",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "DATES_PROVIDER_DEFAULT_SETTINGS",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "DateInput",
+   "treatment": "component:ui.DateInput"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "DatePicker",
+   "treatment": "component:ui.DatePicker"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "DatePickerInput",
+   "treatment": "component:ui.DatePickerInput"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "DateTimePicker",
+   "treatment": "component:ui.DateTimePicker"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "DatesProvider",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "Day",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "DecadeLevel",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "DecadeLevelGroup",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "HiddenDatesInput",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "InlineDateTimePicker",
+   "treatment": "component:ui.InlineDateTimePicker"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "LevelsGroup",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "MaskedDateInput",
+   "treatment": "component:ui.MaskedDateInput"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "MiniCalendar",
+   "treatment": "component:ui.MiniCalendar"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "Month",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "MonthLevel",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "MonthLevelGroup",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "MonthPicker",
+   "treatment": "component:ui.MonthPicker"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "MonthPickerInput",
+   "treatment": "component:ui.MonthPickerInput"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "MonthsList",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "PickerControl",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "PickerInputBase",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "QuarterLevel",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "QuarterLevelGroup",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "QuarterPicker",
+   "treatment": "component:ui.QuarterPicker"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "QuarterPickerInput",
+   "treatment": "component:ui.QuarterPickerInput"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "QuartersList",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "TimeGrid",
+   "treatment": "component:ui.TimeGrid"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "TimeInput",
+   "treatment": "component:ui.TimeInput"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "TimePicker",
+   "treatment": "component:ui.TimePicker"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "TimeValue",
+   "treatment": "component:ui.TimeValue"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "WeekPicker",
+   "treatment": "component:ui.WeekPicker"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "WeekPickerInput",
+   "treatment": "component:ui.WeekPickerInput"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "WeekdaysRow",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "YearLevel",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "YearLevelGroup",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "YearPicker",
+   "treatment": "component:ui.YearPicker"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "YearPickerInput",
+   "treatment": "component:ui.YearPickerInput"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "YearsList",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "assignTime",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "clampDate",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "getDefaultClampedDate",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "getEndOfWeek",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "getFormattedDate",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "getMonthDays",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "getQuarterStart",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "getStartOfWeek",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "getTimeRange",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "getWeekFormatter",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "handleControlKeyDown",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "isSameMonth",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "isTimeAfter",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "isTimeBefore",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "pickCalendarProps",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "toDateString",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "toDateTimeString",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dates",
+   "name": "useDatesContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dropzone",
+   "name": "Dropzone",
+   "treatment": "component:ui.Dropzone"
+  },
+  {
+   "package": "@mantine/dropzone",
+   "name": "DropzoneAccept",
+   "treatment": "subcomponent:ui.Dropzone"
+  },
+  {
+   "package": "@mantine/dropzone",
+   "name": "DropzoneFullScreen",
+   "treatment": "subcomponent:ui.Dropzone"
+  },
+  {
+   "package": "@mantine/dropzone",
+   "name": "DropzoneIdle",
+   "treatment": "subcomponent:ui.Dropzone"
+  },
+  {
+   "package": "@mantine/dropzone",
+   "name": "DropzoneReject",
+   "treatment": "subcomponent:ui.Dropzone"
+  },
+  {
+   "package": "@mantine/dropzone",
+   "name": "EXE_MIME_TYPE",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dropzone",
+   "name": "IMAGE_MIME_TYPE",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dropzone",
+   "name": "MIME_TYPES",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dropzone",
+   "name": "MS_EXCEL_MIME_TYPE",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dropzone",
+   "name": "MS_POWERPOINT_MIME_TYPE",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dropzone",
+   "name": "MS_WORD_MIME_TYPE",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/dropzone",
+   "name": "PDF_MIME_TYPE",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/emoji",
+   "name": "CANONICAL_CATEGORY_IDS",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/emoji",
+   "name": "DEFAULT_LABELS",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/emoji",
+   "name": "EmojiPicker",
+   "treatment": "component:ui.EmojiPicker"
+  },
+  {
+   "package": "@mantine/emoji",
+   "name": "EmojiPickerInput",
+   "treatment": "component:ui.EmojiPickerInput"
+  },
+  {
+   "package": "@mantine/emoji",
+   "name": "EmojiPickerPopover",
+   "treatment": "subcomponent:ui.EmojiPickerInput"
+  },
+  {
+   "package": "@mantine/emoji",
+   "name": "emojiMartAdapter",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/emoji",
+   "name": "emojibaseAdapter",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/emoji",
+   "name": "filterSupportedEmojis",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/emoji",
+   "name": "flattenEmojiData",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/emoji",
+   "name": "isEmojiSupported",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/emoji",
+   "name": "searchEmojis",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "FORM_INDEX",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "createFormActions",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "createFormContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "formRootRule",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "hasLength",
+   "treatment": "behaviour:ui.validators.has_length"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "isEmail",
+   "treatment": "behaviour:ui.validators.is_email"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "isInRange",
+   "treatment": "behaviour:ui.validators.is_in_range"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "isJSONString",
+   "treatment": "behaviour:ui.validators.is_json_string"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "isNotEmpty",
+   "treatment": "behaviour:ui.validators.is_not_empty"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "isNotEmptyHTML",
+   "treatment": "behaviour:ui.validators.is_not_empty_html"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "isOneOf",
+   "treatment": "behaviour:ui.validators.is_one_of"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "isUrl",
+   "treatment": "behaviour:ui.validators.is_url"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "matches",
+   "treatment": "behaviour:ui.validators.matches"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "matchesField",
+   "treatment": "behaviour:ui.validators.matches_field"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "schemaResolver",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "useField",
+   "treatment": "behaviour:ui.Field"
+  },
+  {
+   "package": "@mantine/form",
+   "name": "useForm",
+   "treatment": "behaviour:ui.Form"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "assignRef",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "clamp",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "clampUseMovePosition",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "formatMask",
+   "treatment": "behaviour:prop:MaskInput.mask"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "generatePattern",
+   "treatment": "behaviour:prop:MaskInput.mask"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "getHotkeyHandler",
+   "treatment": "behaviour:ui.Hotkeys"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "isMaskComplete",
+   "treatment": "behaviour:prop:MaskInput.mask"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "lowerFirst",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "mergeRefs",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "normalizeRadialValue",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "randomId",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "range",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "readLocalStorageValue",
+   "treatment": "behaviour:app.settings"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "readSessionStorageValue",
+   "treatment": "behaviour:app.settings"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "shallowEqual",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "unformatMask",
+   "treatment": "behaviour:prop:MaskInput.mask"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "upperFirst",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useActiveElement",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useBrowserLanguage",
+   "treatment": "behaviour:Window.environment"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useCallbackRef",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useClickOutside",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useClipboard",
+   "treatment": "behaviour:app.set_clipboard_text"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useCollapse",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useColorScheme",
+   "treatment": "behaviour:Window.environment"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useCounter",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useDebouncedCallback",
+   "treatment": "behaviour:prop:ValueComponent.sync",
+   "note": "debounce expressed as per-input sync policy (debounce_ms), not a hook"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useDebouncedState",
+   "treatment": "behaviour:prop:ValueComponent.sync",
+   "note": "debounce expressed as per-input sync policy (debounce_ms), not a hook"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useDebouncedValue",
+   "treatment": "behaviour:prop:ValueComponent.sync",
+   "note": "debounce expressed as per-input sync policy (debounce_ms), not a hook"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useDidUpdate",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useDisclosure",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useDocumentTitle",
+   "treatment": "behaviour:Window.set_title"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useDocumentVisibility",
+   "treatment": "behaviour:Window.environment"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useDrag",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useElementSize",
+   "treatment": "behaviour:renderer-internal",
+   "note": "responsive values/theme props cover the use; native window and OS info exist in the SDK"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useEventListener",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useEyeDropper",
+   "treatment": "behaviour:prop:ColorInput.with_eye_dropper"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useFavicon",
+   "treatment": "behaviour:Window.set_icon",
+   "note": "native window icon API already exists"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useFetch",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useFileDialog",
+   "treatment": "behaviour:app.open_file"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useFloatingWindow",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useFocusReturn",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useFocusTrap",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useFocusWithin",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useForceUpdate",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useFullscreenDocument",
+   "treatment": "behaviour:Window.set_fullscreen"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useFullscreenElement",
+   "treatment": "behaviour:Window.set_fullscreen"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useHash",
+   "treatment": "behaviour:Window.navigate"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useHeadroom",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useHorizontalCollapse",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useHotkeys",
+   "treatment": "behaviour:ui.Hotkeys"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useHover",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useId",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useIdle",
+   "treatment": "behaviour:Window.set_idle_timeout"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useInViewport",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useInputState",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useIntersection",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useInterval",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useIsFirstRender",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useIsomorphicEffect",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useListState",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useLocalStorage",
+   "treatment": "behaviour:app.settings"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useLogger",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useLongPress",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useMap",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useMask",
+   "treatment": "behaviour:prop:MaskInput.mask"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useMediaQuery",
+   "treatment": "behaviour:renderer-internal",
+   "note": "responsive values/theme props cover the use; native window and OS info exist in the SDK"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useMergedRef",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useMounted",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useMouse",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useMousePosition",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useMove",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useMutationObserver",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useMutationObserverTarget",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useNetwork",
+   "treatment": "behaviour:Window.environment"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useOrientation",
+   "treatment": "behaviour:renderer-internal",
+   "note": "responsive values/theme props cover the use; native window and OS info exist in the SDK"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useOs",
+   "treatment": "behaviour:renderer-internal",
+   "note": "responsive values/theme props cover the use; native window and OS info exist in the SDK"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "usePageLeave",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "usePagination",
+   "treatment": "behaviour:prop:Pagination.total"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "usePreferredLanguages",
+   "treatment": "behaviour:Window.environment"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "usePrevious",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useQueue",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useRadialMove",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useReducedMotion",
+   "treatment": "behaviour:renderer-internal",
+   "note": "responsive values/theme props cover the use; native window and OS info exist in the SDK"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useResizeObserver",
+   "treatment": "behaviour:renderer-internal",
+   "note": "responsive values/theme props cover the use; native window and OS info exist in the SDK"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useRovingIndex",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useScrollDirection",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useScrollIntoView",
+   "treatment": "behaviour:ui.Component.scroll_into_view"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useScrollSpy",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useScroller",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useSelection",
+   "treatment": "behaviour:prop:DataTable.selection"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useSessionStorage",
+   "treatment": "behaviour:app.settings"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useSet",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useSetState",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useShallowEffect",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useSplitter",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useStateHistory",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useTextSelection",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useThrottledCallback",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useThrottledState",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useThrottledValue",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useTimeout",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useToggle",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useUncontrolled",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useValidatedState",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useViewportSize",
+   "treatment": "behaviour:renderer-internal",
+   "note": "responsive values/theme props cover the use; native window and OS info exist in the SDK"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useWindowEvent",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/hooks",
+   "name": "useWindowScroll",
+   "treatment": "behaviour:renderer-internal",
+   "note": "React-only state/DOM hook; no serialisable Python equivalent warranted"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "DEFAULT_LABELS",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "Lightbox",
+   "treatment": "component:ui.Lightbox"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "LightboxCaption",
+   "treatment": "subcomponent:ui.Lightbox"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "LightboxCloseButton",
+   "treatment": "subcomponent:ui.Lightbox"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "LightboxNavigation",
+   "treatment": "subcomponent:ui.Lightbox"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "LightboxProviderComponent",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "LightboxRoot",
+   "treatment": "subcomponent:ui.Lightbox"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "LightboxSlide",
+   "treatment": "subcomponent:ui.Lightbox"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "LightboxSlides",
+   "treatment": "subcomponent:ui.Lightbox"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "LightboxThumbnails",
+   "treatment": "subcomponent:ui.Lightbox"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "LightboxToolbar",
+   "treatment": "subcomponent:ui.Lightbox"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "createCloseToolbarItem",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "createDownloadToolbarItem",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "createFullscreenToolbarItem",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "createLightbox",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "createLightboxStore",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "createThumbnailsToolbarItem",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "lightbox",
+   "treatment": "behaviour:ui.Lightbox.open"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "lightboxStore",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/lightbox",
+   "name": "useLightboxStore",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/modals",
+   "name": "ModalsProvider",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/modals",
+   "name": "closeAllModals",
+   "treatment": "behaviour:Window.close_all_modals"
+  },
+  {
+   "package": "@mantine/modals",
+   "name": "closeModal",
+   "treatment": "behaviour:Window.close_modal"
+  },
+  {
+   "package": "@mantine/modals",
+   "name": "modals",
+   "treatment": "behaviour:Window.open_modal"
+  },
+  {
+   "package": "@mantine/modals",
+   "name": "openConfirmModal",
+   "treatment": "behaviour:app.confirm"
+  },
+  {
+   "package": "@mantine/modals",
+   "name": "openContextModal",
+   "treatment": "excluded:named React context-modal registry needs JS components; alternative: ui.Modal with Python-built children"
+  },
+  {
+   "package": "@mantine/modals",
+   "name": "openModal",
+   "treatment": "behaviour:Window.open_modal"
+  },
+  {
+   "package": "@mantine/modals",
+   "name": "updateContextModal",
+   "treatment": "excluded:same as openContextModal; alternative: ui.Modal.update on a Python-built modal"
+  },
+  {
+   "package": "@mantine/modals",
+   "name": "updateModal",
+   "treatment": "behaviour:Window.update_modal"
+  },
+  {
+   "package": "@mantine/modals",
+   "name": "useModals",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/notifications",
+   "name": "Notifications",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/notifications",
+   "name": "cleanNotifications",
+   "treatment": "behaviour:Window.clean_notifications"
+  },
+  {
+   "package": "@mantine/notifications",
+   "name": "cleanNotificationsQueue",
+   "treatment": "behaviour:Window.clean_notifications"
+  },
+  {
+   "package": "@mantine/notifications",
+   "name": "createNotificationsStore",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/notifications",
+   "name": "hideNotification",
+   "treatment": "behaviour:Window.hide_notification"
+  },
+  {
+   "package": "@mantine/notifications",
+   "name": "notifications",
+   "treatment": "behaviour:Window.notify"
+  },
+  {
+   "package": "@mantine/notifications",
+   "name": "notificationsStore",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/notifications",
+   "name": "promiseNotification",
+   "treatment": "behaviour:Window.notify"
+  },
+  {
+   "package": "@mantine/notifications",
+   "name": "showNotification",
+   "treatment": "behaviour:Window.notify"
+  },
+  {
+   "package": "@mantine/notifications",
+   "name": "updateNotification",
+   "treatment": "behaviour:Window.update_notification"
+  },
+  {
+   "package": "@mantine/notifications",
+   "name": "updateNotificationsState",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/notifications",
+   "name": "useNotifications",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "NavigationProgress",
+   "treatment": "component:ui.NavigationProgress"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "cleanupNavigationProgress",
+   "treatment": "behaviour:Window.navigation_progress"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "cleanupNavigationProgressAction",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "completeNavigationProgress",
+   "treatment": "behaviour:Window.navigation_progress"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "completeNavigationProgressAction",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "createNprogress",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "createNprogressStore",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "decrementNavigationProgress",
+   "treatment": "behaviour:Window.navigation_progress"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "decrementNavigationProgressAction",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "incrementNavigationProgress",
+   "treatment": "behaviour:Window.navigation_progress"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "incrementNavigationProgressAction",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "nprogress",
+   "treatment": "behaviour:Window.navigation_progress"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "nprogressStore",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "resetNavigationProgress",
+   "treatment": "behaviour:Window.navigation_progress"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "resetNavigationProgressAction",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "setNavigationProgress",
+   "treatment": "behaviour:Window.navigation_progress"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "setNavigationProgressAction",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "startNavigationProgress",
+   "treatment": "behaviour:Window.navigation_progress"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "startNavigationProgressAction",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "stopNavigationProgress",
+   "treatment": "behaviour:Window.navigation_progress"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "stopNavigationProgressAction",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "updateNavigationProgressStateAction",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/nprogress",
+   "name": "useNprogress",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "AgendaView",
+   "treatment": "subcomponent:ui.Scheduler"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "CurrentTimeIndicator",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "DEFAULT_SCHEDULE_LABELS",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "DayView",
+   "treatment": "subcomponent:ui.Scheduler"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "DragContext",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "MobileMonthView",
+   "treatment": "subcomponent:ui.Scheduler"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "MonthView",
+   "treatment": "subcomponent:ui.Scheduler"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "MoreEvents",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "ResourcesDayView",
+   "treatment": "subcomponent:ui.Scheduler"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "ResourcesMonthView",
+   "treatment": "subcomponent:ui.Scheduler"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "ResourcesSchedule",
+   "treatment": "subcomponent:ui.Scheduler"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "ResourcesWeekView",
+   "treatment": "subcomponent:ui.Scheduler"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "Schedule",
+   "treatment": "component:ui.Scheduler"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "ScheduleBackgroundEvent",
+   "treatment": "subcomponent:ui.Scheduler"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "ScheduleEvent",
+   "treatment": "subcomponent:ui.Scheduler"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "ScheduleHeader",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "WeekView",
+   "treatment": "subcomponent:ui.Scheduler"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "YearView",
+   "treatment": "subcomponent:ui.Scheduler"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "addMinutesToTime",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "applyCascadeLayout",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "calculateDropTime",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "calculateMonthDropDate",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "clampIntervalMinutes",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "clampSlotLabelInterval",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "expandRecurringEvents",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "formatDate",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getBusinessHoursMod",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getBusinessHoursState",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getCurrentTimePosition",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getDayPosition",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getDayRelativePercent",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getDayTimeIntervals",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getEndOfWeek",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getGroupToResourceIdMap",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getHiddenWeekendColumns",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getIndexFromDragPoint",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getLabel",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getMonthDays",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getMonthRange",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getMonthsByQuarter",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getMonthsList",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getOrderedResources",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getOverlapClusters",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getSlotLabelGroups",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getStartOfWeek",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getTimeAxisEventStyle",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getVisibleEvents",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getVisibleWeekDays",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getWeekDays",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getWeekNumber",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getWeekdaysNames",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "getYearsList",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "handleResourcesGridKeyDown",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "isAfterMinDate",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "isAllDayEvent",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "isBeforeMaxDate",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "isEventInTimeRange",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "isEventPlacementAllowed",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "isEventsOverlap",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "isInTimeRange",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "isMultidayEvent",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "isSameMonth",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "isWithinWeek",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "nextWeek",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "parseTimeString",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "previousWeek",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "sortEvents",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "toDateString",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "toTimeString",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/schedule",
+   "name": "validateEvent",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/spotlight",
+   "name": "Spotlight",
+   "treatment": "component:ui.Spotlight"
+  },
+  {
+   "package": "@mantine/spotlight",
+   "name": "SpotlightAction",
+   "treatment": "subcomponent:ui.Spotlight"
+  },
+  {
+   "package": "@mantine/spotlight",
+   "name": "SpotlightActionsGroup",
+   "treatment": "subcomponent:ui.Spotlight"
+  },
+  {
+   "package": "@mantine/spotlight",
+   "name": "SpotlightActionsList",
+   "treatment": "subcomponent:ui.Spotlight"
+  },
+  {
+   "package": "@mantine/spotlight",
+   "name": "SpotlightEmpty",
+   "treatment": "subcomponent:ui.Spotlight"
+  },
+  {
+   "package": "@mantine/spotlight",
+   "name": "SpotlightFooter",
+   "treatment": "subcomponent:ui.Spotlight"
+  },
+  {
+   "package": "@mantine/spotlight",
+   "name": "SpotlightRoot",
+   "treatment": "subcomponent:ui.Spotlight"
+  },
+  {
+   "package": "@mantine/spotlight",
+   "name": "SpotlightSearch",
+   "treatment": "subcomponent:ui.Spotlight"
+  },
+  {
+   "package": "@mantine/spotlight",
+   "name": "closeSpotlight",
+   "treatment": "behaviour:ui.Spotlight.close"
+  },
+  {
+   "package": "@mantine/spotlight",
+   "name": "createSpotlight",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/spotlight",
+   "name": "createSpotlightStore",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/spotlight",
+   "name": "isActionsGroup",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/spotlight",
+   "name": "openSpotlight",
+   "treatment": "behaviour:ui.Spotlight.open"
+  },
+  {
+   "package": "@mantine/spotlight",
+   "name": "spotlight",
+   "treatment": "behaviour:ui.Spotlight.open"
+  },
+  {
+   "package": "@mantine/spotlight",
+   "name": "toggleSpotlight",
+   "treatment": "behaviour:ui.Spotlight.toggle"
+  },
+  {
+   "package": "@mantine/spotlight",
+   "name": "useSpotlight",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "AlignCenterControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "AlignJustifyControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "AlignLeftControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "AlignRightControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "BlockquoteControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "BoldControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "BulletListControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "ClearFormattingControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "CodeBlockControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "CodeControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "DEFAULT_LABELS",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "H1Control",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "H2Control",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "H3Control",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "H4Control",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "H5Control",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "H6Control",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "HighlightControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "HrControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "ItalicControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "Link",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "OrderedListControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "RedoControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "RichTextEditor",
+   "treatment": "component:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "RichTextEditorColorControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "RichTextEditorColorPickerControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "RichTextEditorContent",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "RichTextEditorControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "RichTextEditorControlsGroup",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "RichTextEditorDetailsControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "RichTextEditorImageUploadControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "RichTextEditorInvisibleCharactersControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "RichTextEditorLinkControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "RichTextEditorSourceCodeControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "RichTextEditorTableInsertControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "StrikeThroughControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "SubscriptControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "SuperscriptControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "TableColumnAfterControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "TableColumnBeforeControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "TableColumnDeleteControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "TableDeleteControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "TableMergeCellsControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "TableRowAfterControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "TableRowBeforeControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "TableRowDeleteControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "TableSplitCellControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "TableToggleHeaderColumnControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "TableToggleHeaderRowControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "TaskListControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "TaskListLiftControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "TaskListSinkControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "UnderlineControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "UndoControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "UnlinkControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "UnsetColorControl",
+   "treatment": "subcomponent:ui.RichTextEditor"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "getTaskListExtension",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "getUploadImageExtension",
+   "treatment": "provider-or-internal"
+  },
+  {
+   "package": "@mantine/tiptap",
+   "name": "useRichTextEditorContext",
+   "treatment": "provider-or-internal"
+  }
+ ]
+}

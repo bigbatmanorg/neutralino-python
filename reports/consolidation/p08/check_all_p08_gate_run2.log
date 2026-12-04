@@ -1,0 +1,15 @@
+All checks passed!
+546 files already formatted
+0 errors, 0 warnings, 0 informations
+api inventory matches its author script
+generated API matches inventory
+explorer assets match inventory
+Explorer catalogue is stale; run: uv run python tools/generate_catalogue.py
+  catalogue.json
+  sources/workspace/dashboard/README.md
+  sources/workspace/dashboard/app.py
+  sources/workspace/settings/README.md
+  sources/workspace/settings/app.py
+  sources/workspace/system/README.md
+nice -n 10 ./tools/check_all.sh -p no:cacheprovider  39.75s user 0.94s system 148% cpu 27.435 total
+exit=1

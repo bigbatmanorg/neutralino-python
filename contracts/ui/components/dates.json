@@ -1,0 +1,3709 @@
+{
+ "schema_version": 1,
+ "family": "dates",
+ "components": [
+  {
+   "name": "Calendar",
+   "base": "Component",
+   "description": "Month calendar without its own value: highlight `selected_dates`, mark days with `indicators`, react to `day_click`; `date` is the shown month (committed when the user navigates).",
+   "renderer": {
+    "adapter": "dates",
+    "component": "Calendar"
+   },
+   "props": [
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown month (any day in it)."
+    },
+    {
+     "name": "selected_dates",
+     "kind": "dates",
+     "doc": "Days drawn as selected."
+    },
+    {
+     "name": "indicators",
+     "kind": "records",
+     "doc": "Day markers (data, replaces render_day): [{'date': date, 'label': str?, 'color': str?}] shown as an Indicator on the day."
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "first_day_of_week",
+     "kind": "integer",
+     "min": 0,
+     "max": 6,
+     "doc": "0 = Sunday ... 6 = Saturday (default 1)."
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "min_date",
+     "kind": "date",
+     "doc": "Earliest selectable date (checked again in Python)."
+    },
+    {
+     "name": "max_date",
+     "kind": "date",
+     "doc": "Latest selectable date (checked again in Python)."
+    },
+    {
+     "name": "excluded_dates",
+     "kind": "dates",
+     "doc": "Dates that cannot be picked (data, replaces the excludeDate callback; checked again in Python)."
+    },
+    {
+     "name": "hide_outside_dates",
+     "kind": "boolean"
+    },
+    {
+     "name": "hide_weekdays",
+     "kind": "boolean"
+    },
+    {
+     "name": "highlight_today",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_week_numbers",
+     "kind": "boolean"
+    },
+    {
+     "name": "number_of_columns",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "columns_to_scroll",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "max_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    },
+    {
+     "name": "default_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    },
+    {
+     "name": "month_label_format",
+     "kind": "string",
+     "doc": "dayjs format of the month label."
+    },
+    {
+     "name": "weekday_format",
+     "kind": "string",
+     "doc": "dayjs format of weekday names."
+    },
+    {
+     "name": "enable_keyboard_navigation",
+     "kind": "boolean",
+     "doc": "Ctrl/Cmd+arrows move by year/decade."
+    },
+    {
+     "name": "full_width",
+     "kind": "boolean"
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "min_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    }
+   ],
+   "events": [
+    {
+     "name": "date_change",
+     "always": true,
+     "payload": {
+      "kind": "date"
+     },
+     "doc": "The user moved to another month/year (commits `date`)."
+    },
+    {
+     "name": "day_click",
+     "payload": {
+      "kind": "date"
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.calendar"
+   ],
+   "examples": [
+    {
+     "props": {
+      "date": "2026-03-01",
+      "selected_dates": [
+       "2026-03-12"
+      ],
+      "indicators": [
+       {
+        "date": "2026-03-20",
+        "label": "2",
+        "color": "red"
+       }
+      ],
+      "first_day_of_week": 1,
+      "locale": "en"
+     }
+    }
+   ]
+  },
+  {
+   "name": "DatePicker",
+   "base": "ValueComponent",
+   "description": "Inline calendar picker: one date, several dates (`type='multiple'`) or a range (`type='range'`, a (start, end) tuple). Values are `datetime.date`; min/max/excluded dates are checked again in Python.",
+   "renderer": {
+    "adapter": "dates",
+    "component": "DatePicker"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "type",
+     "kind": "enum",
+     "values": [
+      "default",
+      "multiple",
+      "range"
+     ],
+     "doc": "default: one date; multiple: a list; range: a (start, end) tuple. Fixed after construction."
+    },
+    {
+     "name": "value",
+     "kind": "dates",
+     "nullable": true
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown month."
+    },
+    {
+     "name": "indicators",
+     "kind": "records",
+     "doc": "Day markers (data, replaces render_day): [{'date': date, 'label': str?, 'color': str?}] shown as an Indicator on the day."
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "first_day_of_week",
+     "kind": "integer",
+     "min": 0,
+     "max": 6,
+     "doc": "0 = Sunday ... 6 = Saturday (default 1)."
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "min_date",
+     "kind": "date",
+     "doc": "Earliest selectable date (checked again in Python)."
+    },
+    {
+     "name": "max_date",
+     "kind": "date",
+     "doc": "Latest selectable date (checked again in Python)."
+    },
+    {
+     "name": "excluded_dates",
+     "kind": "dates",
+     "doc": "Dates that cannot be picked (data, replaces the excludeDate callback; checked again in Python)."
+    },
+    {
+     "name": "hide_outside_dates",
+     "kind": "boolean"
+    },
+    {
+     "name": "hide_weekdays",
+     "kind": "boolean"
+    },
+    {
+     "name": "highlight_today",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_week_numbers",
+     "kind": "boolean"
+    },
+    {
+     "name": "number_of_columns",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "columns_to_scroll",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "max_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    },
+    {
+     "name": "default_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    },
+    {
+     "name": "month_label_format",
+     "kind": "string",
+     "doc": "dayjs format of the month label."
+    },
+    {
+     "name": "weekday_format",
+     "kind": "string",
+     "doc": "dayjs format of weekday names."
+    },
+    {
+     "name": "enable_keyboard_navigation",
+     "kind": "boolean",
+     "doc": "Ctrl/Cmd+arrows move by year/decade."
+    },
+    {
+     "name": "full_width",
+     "kind": "boolean"
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "allow_deselect",
+     "kind": "boolean"
+    },
+    {
+     "name": "allow_single_date_in_range",
+     "kind": "boolean"
+    },
+    {
+     "name": "presets",
+     "kind": "records",
+     "doc": "Quick picks: [{'value': date | (start, end) | [dates], 'label': str}]."
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    },
+    {
+     "name": "date_change",
+     "always": true,
+     "payload": {
+      "kind": "date"
+     },
+     "doc": "The user moved to another month/year (commits `date`)."
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "type": "range",
+      "value": [
+       "2026-03-10",
+       "2026-03-14"
+      ],
+      "date": "2026-03-01",
+      "excluded_dates": [
+       "2026-03-25"
+      ],
+      "min_date": "2026-01-01"
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.date-picker"
+   ]
+  },
+  {
+   "name": "DatePickerInput",
+   "base": "ValueComponent",
+   "description": "Button-like input opening a calendar dropdown; single, multiple or range selection of `datetime.date` values.",
+   "renderer": {
+    "adapter": "dates",
+    "component": "DatePickerInput"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "type",
+     "kind": "enum",
+     "values": [
+      "default",
+      "multiple",
+      "range"
+     ],
+     "doc": "default: one date; multiple: a list; range: a (start, end) tuple. Fixed after construction."
+    },
+    {
+     "name": "value",
+     "kind": "dates",
+     "nullable": true
+    },
+    {
+     "name": "label",
+     "kind": "string"
+    },
+    {
+     "name": "description",
+     "kind": "string"
+    },
+    {
+     "name": "placeholder",
+     "kind": "string"
+    },
+    {
+     "name": "error",
+     "kind": "string",
+     "doc": "Validation message shown under the field."
+    },
+    {
+     "name": "name",
+     "kind": "string",
+     "doc": "Field name inside a Form."
+    },
+    {
+     "name": "required",
+     "kind": "boolean"
+    },
+    {
+     "name": "disabled",
+     "kind": "boolean"
+    },
+    {
+     "name": "read_only",
+     "kind": "boolean"
+    },
+    {
+     "name": "clearable",
+     "kind": "boolean"
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "variant",
+     "kind": "enum",
+     "values": [
+      "default",
+      "filled",
+      "unstyled"
+     ]
+    },
+    {
+     "name": "value_format",
+     "kind": "string",
+     "doc": "dayjs format of the shown value."
+    },
+    {
+     "name": "dropdown_type",
+     "kind": "enum",
+     "values": [
+      "popover",
+      "modal"
+     ]
+    },
+    {
+     "name": "close_on_change",
+     "kind": "boolean"
+    },
+    {
+     "name": "sort_dates",
+     "kind": "boolean"
+    },
+    {
+     "name": "label_separator",
+     "kind": "string"
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "first_day_of_week",
+     "kind": "integer",
+     "min": 0,
+     "max": 6,
+     "doc": "0 = Sunday ... 6 = Saturday (default 1)."
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "min_date",
+     "kind": "date",
+     "doc": "Earliest selectable date (checked again in Python)."
+    },
+    {
+     "name": "max_date",
+     "kind": "date",
+     "doc": "Latest selectable date (checked again in Python)."
+    },
+    {
+     "name": "excluded_dates",
+     "kind": "dates",
+     "doc": "Dates that cannot be picked (data, replaces the excludeDate callback; checked again in Python)."
+    },
+    {
+     "name": "hide_outside_dates",
+     "kind": "boolean"
+    },
+    {
+     "name": "hide_weekdays",
+     "kind": "boolean"
+    },
+    {
+     "name": "highlight_today",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_week_numbers",
+     "kind": "boolean"
+    },
+    {
+     "name": "number_of_columns",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "columns_to_scroll",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "max_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    },
+    {
+     "name": "default_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    },
+    {
+     "name": "month_label_format",
+     "kind": "string",
+     "doc": "dayjs format of the month label."
+    },
+    {
+     "name": "weekday_format",
+     "kind": "string",
+     "doc": "dayjs format of weekday names."
+    },
+    {
+     "name": "enable_keyboard_navigation",
+     "kind": "boolean",
+     "doc": "Ctrl/Cmd+arrows move by year/decade."
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "allow_deselect",
+     "kind": "boolean"
+    },
+    {
+     "name": "allow_single_date_in_range",
+     "kind": "boolean"
+    },
+    {
+     "name": "presets",
+     "kind": "records",
+     "doc": "Quick picks: [{'value': date | (start, end) | [dates], 'label': str}]."
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "label": "Stay",
+      "type": "range",
+      "value": [
+       "2026-03-10",
+       "2026-03-14"
+      ],
+      "clearable": true
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.date-picker-input"
+   ]
+  },
+  {
+   "name": "DateInput",
+   "base": "ValueComponent",
+   "description": "Free-text date input with a calendar dropdown. The value is a `datetime.date` (or a `datetime.datetime` with `with_time=True`); text is parsed with `value_format`.",
+   "renderer": {
+    "adapter": "dates",
+    "component": "DateInput"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "value",
+     "kind": "dates",
+     "nullable": true
+    },
+    {
+     "name": "label",
+     "kind": "string"
+    },
+    {
+     "name": "description",
+     "kind": "string"
+    },
+    {
+     "name": "placeholder",
+     "kind": "string"
+    },
+    {
+     "name": "error",
+     "kind": "string",
+     "doc": "Validation message shown under the field."
+    },
+    {
+     "name": "name",
+     "kind": "string",
+     "doc": "Field name inside a Form."
+    },
+    {
+     "name": "required",
+     "kind": "boolean"
+    },
+    {
+     "name": "disabled",
+     "kind": "boolean"
+    },
+    {
+     "name": "read_only",
+     "kind": "boolean"
+    },
+    {
+     "name": "clearable",
+     "kind": "boolean"
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "variant",
+     "kind": "enum",
+     "values": [
+      "default",
+      "filled",
+      "unstyled"
+     ]
+    },
+    {
+     "name": "value_format",
+     "kind": "string",
+     "doc": "dayjs format of the shown value."
+    },
+    {
+     "name": "with_time",
+     "kind": "boolean"
+    },
+    {
+     "name": "fix_on_blur",
+     "kind": "boolean"
+    },
+    {
+     "name": "allow_deselect",
+     "kind": "boolean"
+    },
+    {
+     "name": "presets",
+     "kind": "records",
+     "doc": "Quick picks: [{'value': date | (start, end) | [dates], 'label': str}]."
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "first_day_of_week",
+     "kind": "integer",
+     "min": 0,
+     "max": 6,
+     "doc": "0 = Sunday ... 6 = Saturday (default 1)."
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "min_date",
+     "kind": "date",
+     "doc": "Earliest selectable date (checked again in Python)."
+    },
+    {
+     "name": "max_date",
+     "kind": "date",
+     "doc": "Latest selectable date (checked again in Python)."
+    },
+    {
+     "name": "excluded_dates",
+     "kind": "dates",
+     "doc": "Dates that cannot be picked (data, replaces the excludeDate callback; checked again in Python)."
+    },
+    {
+     "name": "hide_outside_dates",
+     "kind": "boolean"
+    },
+    {
+     "name": "hide_weekdays",
+     "kind": "boolean"
+    },
+    {
+     "name": "highlight_today",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_week_numbers",
+     "kind": "boolean"
+    },
+    {
+     "name": "max_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    },
+    {
+     "name": "default_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    },
+    {
+     "name": "month_label_format",
+     "kind": "string",
+     "doc": "dayjs format of the month label."
+    },
+    {
+     "name": "weekday_format",
+     "kind": "string",
+     "doc": "dayjs format of weekday names."
+    },
+    {
+     "name": "enable_keyboard_navigation",
+     "kind": "boolean",
+     "doc": "Ctrl/Cmd+arrows move by year/decade."
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "label": "Birthday",
+      "value": "1990-12-31",
+      "value_format": "DD.MM.YYYY",
+      "max_date": "2026-01-01"
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.date-input"
+   ]
+  },
+  {
+   "name": "DateTimePicker",
+   "base": "ValueComponent",
+   "description": "Date and time picker input (dropdown calendar + time). Values are `datetime.datetime` (a (start, end) tuple with `type='range'`); see `timezone`.",
+   "renderer": {
+    "adapter": "dates",
+    "component": "DateTimePicker"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "timezone",
+     "kind": "string",
+     "doc": "IANA time zone (e.g. 'Europe/Prague') of datetime values; aware datetimes are converted to it and values from the page come back aware in it. Python-side only; fixed after construction."
+    },
+    {
+     "name": "type",
+     "kind": "enum",
+     "values": [
+      "default",
+      "range"
+     ],
+     "doc": "default: one datetime; range: a (start, end) tuple. Fixed after construction."
+    },
+    {
+     "name": "value",
+     "kind": "datetimes",
+     "nullable": true
+    },
+    {
+     "name": "label",
+     "kind": "string"
+    },
+    {
+     "name": "description",
+     "kind": "string"
+    },
+    {
+     "name": "placeholder",
+     "kind": "string"
+    },
+    {
+     "name": "error",
+     "kind": "string",
+     "doc": "Validation message shown under the field."
+    },
+    {
+     "name": "name",
+     "kind": "string",
+     "doc": "Field name inside a Form."
+    },
+    {
+     "name": "required",
+     "kind": "boolean"
+    },
+    {
+     "name": "disabled",
+     "kind": "boolean"
+    },
+    {
+     "name": "read_only",
+     "kind": "boolean"
+    },
+    {
+     "name": "clearable",
+     "kind": "boolean"
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "variant",
+     "kind": "enum",
+     "values": [
+      "default",
+      "filled",
+      "unstyled"
+     ]
+    },
+    {
+     "name": "value_format",
+     "kind": "string",
+     "doc": "dayjs format of the shown value."
+    },
+    {
+     "name": "dropdown_type",
+     "kind": "enum",
+     "values": [
+      "popover",
+      "modal"
+     ]
+    },
+    {
+     "name": "label_separator",
+     "kind": "string"
+    },
+    {
+     "name": "with_seconds",
+     "kind": "boolean"
+    },
+    {
+     "name": "default_time_value",
+     "kind": "time",
+     "doc": "Time used when only a date is picked."
+    },
+    {
+     "name": "presets",
+     "kind": "records",
+     "doc": "Quick picks: [{'value': date | (start, end) | [dates], 'label': str}]."
+    },
+    {
+     "name": "allow_single_date_in_range",
+     "kind": "boolean"
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "first_day_of_week",
+     "kind": "integer",
+     "min": 0,
+     "max": 6,
+     "doc": "0 = Sunday ... 6 = Saturday (default 1)."
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "excluded_dates",
+     "kind": "dates",
+     "doc": "Dates that cannot be picked (data, replaces the excludeDate callback; checked again in Python)."
+    },
+    {
+     "name": "hide_outside_dates",
+     "kind": "boolean"
+    },
+    {
+     "name": "hide_weekdays",
+     "kind": "boolean"
+    },
+    {
+     "name": "highlight_today",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_week_numbers",
+     "kind": "boolean"
+    },
+    {
+     "name": "number_of_columns",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "columns_to_scroll",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "max_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    },
+    {
+     "name": "default_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    },
+    {
+     "name": "month_label_format",
+     "kind": "string",
+     "doc": "dayjs format of the month label."
+    },
+    {
+     "name": "weekday_format",
+     "kind": "string",
+     "doc": "dayjs format of weekday names."
+    },
+    {
+     "name": "enable_keyboard_navigation",
+     "kind": "boolean",
+     "doc": "Ctrl/Cmd+arrows move by year/decade."
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "min_date",
+     "kind": "datetime",
+     "doc": "Earliest selectable datetime (checked again in Python)."
+    },
+    {
+     "name": "max_date",
+     "kind": "datetime",
+     "doc": "Latest selectable datetime (checked again in Python)."
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "label": "Meeting",
+      "timezone": "Europe/Prague",
+      "value": "2026-03-29 10:30:00",
+      "value_format": "DD.MM.YYYY HH:mm"
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.date-time-picker"
+   ]
+  },
+  {
+   "name": "InlineDateTimePicker",
+   "base": "ValueComponent",
+   "description": "Inline calendar with time inputs and a submit button (`submit` event). Values are `datetime.datetime`; see `timezone`.",
+   "renderer": {
+    "adapter": "dates",
+    "component": "InlineDateTimePicker"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "timezone",
+     "kind": "string",
+     "doc": "IANA time zone (e.g. 'Europe/Prague') of datetime values; aware datetimes are converted to it and values from the page come back aware in it. Python-side only; fixed after construction."
+    },
+    {
+     "name": "type",
+     "kind": "enum",
+     "values": [
+      "default",
+      "range"
+     ],
+     "doc": "default: one datetime; range: a (start, end) tuple. Fixed after construction."
+    },
+    {
+     "name": "value",
+     "kind": "datetimes",
+     "nullable": true
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown month."
+    },
+    {
+     "name": "with_seconds",
+     "kind": "boolean"
+    },
+    {
+     "name": "default_time_value",
+     "kind": "time"
+    },
+    {
+     "name": "label_separator",
+     "kind": "string"
+    },
+    {
+     "name": "presets",
+     "kind": "records",
+     "doc": "Quick picks: [{'value': date | (start, end) | [dates], 'label': str}]."
+    },
+    {
+     "name": "allow_single_date_in_range",
+     "kind": "boolean"
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "first_day_of_week",
+     "kind": "integer",
+     "min": 0,
+     "max": 6,
+     "doc": "0 = Sunday ... 6 = Saturday (default 1)."
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "excluded_dates",
+     "kind": "dates",
+     "doc": "Dates that cannot be picked (data, replaces the excludeDate callback; checked again in Python)."
+    },
+    {
+     "name": "hide_outside_dates",
+     "kind": "boolean"
+    },
+    {
+     "name": "hide_weekdays",
+     "kind": "boolean"
+    },
+    {
+     "name": "highlight_today",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_week_numbers",
+     "kind": "boolean"
+    },
+    {
+     "name": "number_of_columns",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "columns_to_scroll",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "max_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    },
+    {
+     "name": "default_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    },
+    {
+     "name": "month_label_format",
+     "kind": "string",
+     "doc": "dayjs format of the month label."
+    },
+    {
+     "name": "weekday_format",
+     "kind": "string",
+     "doc": "dayjs format of weekday names."
+    },
+    {
+     "name": "enable_keyboard_navigation",
+     "kind": "boolean",
+     "doc": "Ctrl/Cmd+arrows move by year/decade."
+    },
+    {
+     "name": "full_width",
+     "kind": "boolean"
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "min_date",
+     "kind": "datetime"
+    },
+    {
+     "name": "max_date",
+     "kind": "datetime"
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    },
+    {
+     "name": "date_change",
+     "always": true,
+     "payload": {
+      "kind": "date"
+     },
+     "doc": "The user moved to another month/year (commits `date`)."
+    },
+    {
+     "name": "submit",
+     "doc": "The user pressed the submit button."
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "value": "2026-03-12 09:00:00",
+      "date": "2026-03-01"
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.inline-date-time-picker"
+   ]
+  },
+  {
+   "name": "MaskedDateInput",
+   "base": "ValueComponent",
+   "description": "Masked date input with separate day/month/year (and time) fields and an optional calendar dropdown. The value is a `datetime.date` (a `datetime.datetime` with `with_time=True`).",
+   "renderer": {
+    "adapter": "dates",
+    "component": "MaskedDateInput"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "value",
+     "kind": "dates",
+     "nullable": true
+    },
+    {
+     "name": "label",
+     "kind": "string"
+    },
+    {
+     "name": "description",
+     "kind": "string"
+    },
+    {
+     "name": "error",
+     "kind": "string",
+     "doc": "Validation message shown under the field."
+    },
+    {
+     "name": "name",
+     "kind": "string",
+     "doc": "Field name inside a Form."
+    },
+    {
+     "name": "required",
+     "kind": "boolean"
+    },
+    {
+     "name": "disabled",
+     "kind": "boolean"
+    },
+    {
+     "name": "read_only",
+     "kind": "boolean"
+    },
+    {
+     "name": "clearable",
+     "kind": "boolean"
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "variant",
+     "kind": "enum",
+     "values": [
+      "default",
+      "filled",
+      "unstyled"
+     ]
+    },
+    {
+     "name": "with_time",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_seconds",
+     "kind": "boolean"
+    },
+    {
+     "name": "format",
+     "kind": "enum",
+     "values": [
+      "24h",
+      "12h"
+     ]
+    },
+    {
+     "name": "fields_order",
+     "kind": "string_list",
+     "doc": "Order of 'day', 'month', 'year'."
+    },
+    {
+     "name": "date_separator",
+     "kind": "string"
+    },
+    {
+     "name": "time_separator",
+     "kind": "string"
+    },
+    {
+     "name": "with_dropdown",
+     "kind": "boolean"
+    },
+    {
+     "name": "allow_deselect",
+     "kind": "boolean"
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "first_day_of_week",
+     "kind": "integer",
+     "min": 0,
+     "max": 6,
+     "doc": "0 = Sunday ... 6 = Saturday (default 1)."
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "min_date",
+     "kind": "date",
+     "doc": "Earliest selectable date (checked again in Python)."
+    },
+    {
+     "name": "max_date",
+     "kind": "date",
+     "doc": "Latest selectable date (checked again in Python)."
+    },
+    {
+     "name": "excluded_dates",
+     "kind": "dates",
+     "doc": "Dates that cannot be picked (data, replaces the excludeDate callback; checked again in Python)."
+    },
+    {
+     "name": "hide_outside_dates",
+     "kind": "boolean"
+    },
+    {
+     "name": "highlight_today",
+     "kind": "boolean"
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "label": "Delivery",
+      "value": "2026-03-12",
+      "fields_order": [
+       "day",
+       "month",
+       "year"
+      ],
+      "date_separator": ".",
+      "with_dropdown": true
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.masked-date-input"
+   ]
+  },
+  {
+   "name": "MiniCalendar",
+   "base": "ValueComponent",
+   "description": "Compact strip of days (`number_of_days`) starting at `date`; selecting a day commits it as a `datetime.date`.",
+   "renderer": {
+    "adapter": "dates",
+    "component": "MiniCalendar"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "value",
+     "kind": "date",
+     "nullable": true
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "First shown day."
+    },
+    {
+     "name": "number_of_days",
+     "kind": "integer",
+     "min": 1,
+     "max": 31
+    },
+    {
+     "name": "min_date",
+     "kind": "date",
+     "doc": "Earliest selectable date (checked again in Python)."
+    },
+    {
+     "name": "max_date",
+     "kind": "date",
+     "doc": "Latest selectable date (checked again in Python)."
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "month_label_format",
+     "kind": "string"
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    },
+    {
+     "name": "date_change",
+     "always": true,
+     "payload": {
+      "kind": "date"
+     },
+     "doc": "The user moved to another month/year (commits `date`)."
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "date": "2026-03-09",
+      "value": "2026-03-10",
+      "number_of_days": 7
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.mini-calendar"
+   ]
+  },
+  {
+   "name": "MonthPicker",
+   "base": "ValueComponent",
+   "description": "Inline month picker (single, multiple or range); values are `datetime.date` (first day of the month).",
+   "renderer": {
+    "adapter": "dates",
+    "component": "MonthPicker"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "type",
+     "kind": "enum",
+     "values": [
+      "default",
+      "multiple",
+      "range"
+     ],
+     "doc": "default: one date; multiple: a list; range: a (start, end) tuple. Fixed after construction."
+    },
+    {
+     "name": "value",
+     "kind": "dates",
+     "nullable": true
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "min_date",
+     "kind": "date",
+     "doc": "Earliest selectable date (checked again in Python)."
+    },
+    {
+     "name": "max_date",
+     "kind": "date",
+     "doc": "Latest selectable date (checked again in Python)."
+    },
+    {
+     "name": "allow_deselect",
+     "kind": "boolean"
+    },
+    {
+     "name": "allow_single_date_in_range",
+     "kind": "boolean"
+    },
+    {
+     "name": "presets",
+     "kind": "records",
+     "doc": "Quick picks: [{'value': date | (start, end) | [dates], 'label': str}]."
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "full_width",
+     "kind": "boolean"
+    },
+    {
+     "name": "number_of_columns",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "months_list_format",
+     "kind": "string"
+    },
+    {
+     "name": "decade_label_format",
+     "kind": "string"
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown year/decade."
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    },
+    {
+     "name": "date_change",
+     "always": true,
+     "payload": {
+      "kind": "date"
+     },
+     "doc": "The user moved to another month/year (commits `date`)."
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "type": "multiple",
+      "value": [
+       "2026-01-01",
+       "2026-03-01"
+      ]
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.month-picker"
+   ]
+  },
+  {
+   "name": "MonthPickerInput",
+   "base": "ValueComponent",
+   "description": "Input opening a month picker dropdown; values are `datetime.date`.",
+   "renderer": {
+    "adapter": "dates",
+    "component": "MonthPickerInput"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "type",
+     "kind": "enum",
+     "values": [
+      "default",
+      "multiple",
+      "range"
+     ],
+     "doc": "default: one date; multiple: a list; range: a (start, end) tuple. Fixed after construction."
+    },
+    {
+     "name": "value",
+     "kind": "dates",
+     "nullable": true
+    },
+    {
+     "name": "label",
+     "kind": "string"
+    },
+    {
+     "name": "description",
+     "kind": "string"
+    },
+    {
+     "name": "placeholder",
+     "kind": "string"
+    },
+    {
+     "name": "error",
+     "kind": "string",
+     "doc": "Validation message shown under the field."
+    },
+    {
+     "name": "name",
+     "kind": "string",
+     "doc": "Field name inside a Form."
+    },
+    {
+     "name": "required",
+     "kind": "boolean"
+    },
+    {
+     "name": "disabled",
+     "kind": "boolean"
+    },
+    {
+     "name": "read_only",
+     "kind": "boolean"
+    },
+    {
+     "name": "clearable",
+     "kind": "boolean"
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "variant",
+     "kind": "enum",
+     "values": [
+      "default",
+      "filled",
+      "unstyled"
+     ]
+    },
+    {
+     "name": "value_format",
+     "kind": "string",
+     "doc": "dayjs format of the shown value."
+    },
+    {
+     "name": "dropdown_type",
+     "kind": "enum",
+     "values": [
+      "popover",
+      "modal"
+     ]
+    },
+    {
+     "name": "close_on_change",
+     "kind": "boolean"
+    },
+    {
+     "name": "sort_dates",
+     "kind": "boolean"
+    },
+    {
+     "name": "label_separator",
+     "kind": "string"
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "min_date",
+     "kind": "date",
+     "doc": "Earliest selectable date (checked again in Python)."
+    },
+    {
+     "name": "max_date",
+     "kind": "date",
+     "doc": "Latest selectable date (checked again in Python)."
+    },
+    {
+     "name": "allow_deselect",
+     "kind": "boolean"
+    },
+    {
+     "name": "allow_single_date_in_range",
+     "kind": "boolean"
+    },
+    {
+     "name": "presets",
+     "kind": "records",
+     "doc": "Quick picks: [{'value': date | (start, end) | [dates], 'label': str}]."
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "full_width",
+     "kind": "boolean"
+    },
+    {
+     "name": "number_of_columns",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "months_list_format",
+     "kind": "string"
+    },
+    {
+     "name": "decade_label_format",
+     "kind": "string"
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "label": "Month",
+      "type": "range",
+      "value": [
+       "2026-01-01",
+       "2026-03-01"
+      ]
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.month-picker-input"
+   ]
+  },
+  {
+   "name": "QuarterPicker",
+   "base": "ValueComponent",
+   "description": "Inline quarter picker (single, multiple or range); values are `datetime.date` (first day of the quarter).",
+   "renderer": {
+    "adapter": "dates",
+    "component": "QuarterPicker"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "type",
+     "kind": "enum",
+     "values": [
+      "default",
+      "multiple",
+      "range"
+     ],
+     "doc": "default: one date; multiple: a list; range: a (start, end) tuple. Fixed after construction."
+    },
+    {
+     "name": "value",
+     "kind": "dates",
+     "nullable": true
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "min_date",
+     "kind": "date",
+     "doc": "Earliest selectable date (checked again in Python)."
+    },
+    {
+     "name": "max_date",
+     "kind": "date",
+     "doc": "Latest selectable date (checked again in Python)."
+    },
+    {
+     "name": "allow_deselect",
+     "kind": "boolean"
+    },
+    {
+     "name": "allow_single_date_in_range",
+     "kind": "boolean"
+    },
+    {
+     "name": "presets",
+     "kind": "records",
+     "doc": "Quick picks: [{'value': date | (start, end) | [dates], 'label': str}]."
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "full_width",
+     "kind": "boolean"
+    },
+    {
+     "name": "number_of_columns",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "quarters_list_format",
+     "kind": "string"
+    },
+    {
+     "name": "decade_label_format",
+     "kind": "string"
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown year/decade."
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    },
+    {
+     "name": "date_change",
+     "always": true,
+     "payload": {
+      "kind": "date"
+     },
+     "doc": "The user moved to another month/year (commits `date`)."
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "type": "multiple",
+      "value": [
+       "2026-01-01"
+      ]
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.quarter-picker"
+   ]
+  },
+  {
+   "name": "QuarterPickerInput",
+   "base": "ValueComponent",
+   "description": "Input opening a quarter picker dropdown; values are `datetime.date`.",
+   "renderer": {
+    "adapter": "dates",
+    "component": "QuarterPickerInput"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "type",
+     "kind": "enum",
+     "values": [
+      "default",
+      "multiple",
+      "range"
+     ],
+     "doc": "default: one date; multiple: a list; range: a (start, end) tuple. Fixed after construction."
+    },
+    {
+     "name": "value",
+     "kind": "dates",
+     "nullable": true
+    },
+    {
+     "name": "label",
+     "kind": "string"
+    },
+    {
+     "name": "description",
+     "kind": "string"
+    },
+    {
+     "name": "placeholder",
+     "kind": "string"
+    },
+    {
+     "name": "error",
+     "kind": "string",
+     "doc": "Validation message shown under the field."
+    },
+    {
+     "name": "name",
+     "kind": "string",
+     "doc": "Field name inside a Form."
+    },
+    {
+     "name": "required",
+     "kind": "boolean"
+    },
+    {
+     "name": "disabled",
+     "kind": "boolean"
+    },
+    {
+     "name": "read_only",
+     "kind": "boolean"
+    },
+    {
+     "name": "clearable",
+     "kind": "boolean"
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "variant",
+     "kind": "enum",
+     "values": [
+      "default",
+      "filled",
+      "unstyled"
+     ]
+    },
+    {
+     "name": "value_format",
+     "kind": "string",
+     "doc": "dayjs format of the shown value."
+    },
+    {
+     "name": "dropdown_type",
+     "kind": "enum",
+     "values": [
+      "popover",
+      "modal"
+     ]
+    },
+    {
+     "name": "close_on_change",
+     "kind": "boolean"
+    },
+    {
+     "name": "sort_dates",
+     "kind": "boolean"
+    },
+    {
+     "name": "label_separator",
+     "kind": "string"
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "min_date",
+     "kind": "date",
+     "doc": "Earliest selectable date (checked again in Python)."
+    },
+    {
+     "name": "max_date",
+     "kind": "date",
+     "doc": "Latest selectable date (checked again in Python)."
+    },
+    {
+     "name": "allow_deselect",
+     "kind": "boolean"
+    },
+    {
+     "name": "allow_single_date_in_range",
+     "kind": "boolean"
+    },
+    {
+     "name": "presets",
+     "kind": "records",
+     "doc": "Quick picks: [{'value': date | (start, end) | [dates], 'label': str}]."
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "full_width",
+     "kind": "boolean"
+    },
+    {
+     "name": "number_of_columns",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "quarters_list_format",
+     "kind": "string"
+    },
+    {
+     "name": "decade_label_format",
+     "kind": "string"
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "label": "Quarter",
+      "type": "range",
+      "value": [
+       "2026-01-01",
+       "2026-01-01"
+      ]
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.quarter-picker-input"
+   ]
+  },
+  {
+   "name": "YearPicker",
+   "base": "ValueComponent",
+   "description": "Inline year picker (single, multiple or range); values are `datetime.date` (first day of the year).",
+   "renderer": {
+    "adapter": "dates",
+    "component": "YearPicker"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "type",
+     "kind": "enum",
+     "values": [
+      "default",
+      "multiple",
+      "range"
+     ],
+     "doc": "default: one date; multiple: a list; range: a (start, end) tuple. Fixed after construction."
+    },
+    {
+     "name": "value",
+     "kind": "dates",
+     "nullable": true
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "min_date",
+     "kind": "date",
+     "doc": "Earliest selectable date (checked again in Python)."
+    },
+    {
+     "name": "max_date",
+     "kind": "date",
+     "doc": "Latest selectable date (checked again in Python)."
+    },
+    {
+     "name": "allow_deselect",
+     "kind": "boolean"
+    },
+    {
+     "name": "allow_single_date_in_range",
+     "kind": "boolean"
+    },
+    {
+     "name": "presets",
+     "kind": "records",
+     "doc": "Quick picks: [{'value': date | (start, end) | [dates], 'label': str}]."
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "full_width",
+     "kind": "boolean"
+    },
+    {
+     "name": "number_of_columns",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "years_list_format",
+     "kind": "string"
+    },
+    {
+     "name": "decade_label_format",
+     "kind": "string"
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown year/decade."
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    },
+    {
+     "name": "date_change",
+     "always": true,
+     "payload": {
+      "kind": "date"
+     },
+     "doc": "The user moved to another month/year (commits `date`)."
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "type": "multiple",
+      "value": [
+       "2024-01-01",
+       "2025-01-01"
+      ]
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.year-picker"
+   ]
+  },
+  {
+   "name": "YearPickerInput",
+   "base": "ValueComponent",
+   "description": "Input opening a year picker dropdown; values are `datetime.date`.",
+   "renderer": {
+    "adapter": "dates",
+    "component": "YearPickerInput"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "type",
+     "kind": "enum",
+     "values": [
+      "default",
+      "multiple",
+      "range"
+     ],
+     "doc": "default: one date; multiple: a list; range: a (start, end) tuple. Fixed after construction."
+    },
+    {
+     "name": "value",
+     "kind": "dates",
+     "nullable": true
+    },
+    {
+     "name": "label",
+     "kind": "string"
+    },
+    {
+     "name": "description",
+     "kind": "string"
+    },
+    {
+     "name": "placeholder",
+     "kind": "string"
+    },
+    {
+     "name": "error",
+     "kind": "string",
+     "doc": "Validation message shown under the field."
+    },
+    {
+     "name": "name",
+     "kind": "string",
+     "doc": "Field name inside a Form."
+    },
+    {
+     "name": "required",
+     "kind": "boolean"
+    },
+    {
+     "name": "disabled",
+     "kind": "boolean"
+    },
+    {
+     "name": "read_only",
+     "kind": "boolean"
+    },
+    {
+     "name": "clearable",
+     "kind": "boolean"
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "variant",
+     "kind": "enum",
+     "values": [
+      "default",
+      "filled",
+      "unstyled"
+     ]
+    },
+    {
+     "name": "value_format",
+     "kind": "string",
+     "doc": "dayjs format of the shown value."
+    },
+    {
+     "name": "dropdown_type",
+     "kind": "enum",
+     "values": [
+      "popover",
+      "modal"
+     ]
+    },
+    {
+     "name": "close_on_change",
+     "kind": "boolean"
+    },
+    {
+     "name": "sort_dates",
+     "kind": "boolean"
+    },
+    {
+     "name": "label_separator",
+     "kind": "string"
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "min_date",
+     "kind": "date",
+     "doc": "Earliest selectable date (checked again in Python)."
+    },
+    {
+     "name": "max_date",
+     "kind": "date",
+     "doc": "Latest selectable date (checked again in Python)."
+    },
+    {
+     "name": "allow_deselect",
+     "kind": "boolean"
+    },
+    {
+     "name": "allow_single_date_in_range",
+     "kind": "boolean"
+    },
+    {
+     "name": "presets",
+     "kind": "records",
+     "doc": "Quick picks: [{'value': date | (start, end) | [dates], 'label': str}]."
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "full_width",
+     "kind": "boolean"
+    },
+    {
+     "name": "number_of_columns",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "years_list_format",
+     "kind": "string"
+    },
+    {
+     "name": "decade_label_format",
+     "kind": "string"
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "label": "Year",
+      "type": "range",
+      "value": [
+       "2024-01-01",
+       "2025-01-01"
+      ]
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.year-picker-input"
+   ]
+  },
+  {
+   "name": "WeekPicker",
+   "base": "ValueComponent",
+   "description": "Inline week picker (single, multiple or range); a week is its first day (`datetime.date`, depends on `first_day_of_week`).",
+   "renderer": {
+    "adapter": "dates",
+    "component": "WeekPicker"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "type",
+     "kind": "enum",
+     "values": [
+      "default",
+      "multiple",
+      "range"
+     ],
+     "doc": "default: one date; multiple: a list; range: a (start, end) tuple. Fixed after construction."
+    },
+    {
+     "name": "value",
+     "kind": "dates",
+     "nullable": true
+    },
+    {
+     "name": "date",
+     "kind": "date",
+     "doc": "Shown month."
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "first_day_of_week",
+     "kind": "integer",
+     "min": 0,
+     "max": 6,
+     "doc": "0 = Sunday ... 6 = Saturday (default 1)."
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "min_date",
+     "kind": "date",
+     "doc": "Earliest selectable date (checked again in Python)."
+    },
+    {
+     "name": "max_date",
+     "kind": "date",
+     "doc": "Latest selectable date (checked again in Python)."
+    },
+    {
+     "name": "excluded_dates",
+     "kind": "dates",
+     "doc": "Dates that cannot be picked (data, replaces the excludeDate callback; checked again in Python)."
+    },
+    {
+     "name": "hide_outside_dates",
+     "kind": "boolean"
+    },
+    {
+     "name": "hide_weekdays",
+     "kind": "boolean"
+    },
+    {
+     "name": "highlight_today",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_week_numbers",
+     "kind": "boolean"
+    },
+    {
+     "name": "number_of_columns",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "columns_to_scroll",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "max_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    },
+    {
+     "name": "default_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    },
+    {
+     "name": "month_label_format",
+     "kind": "string",
+     "doc": "dayjs format of the month label."
+    },
+    {
+     "name": "weekday_format",
+     "kind": "string",
+     "doc": "dayjs format of weekday names."
+    },
+    {
+     "name": "enable_keyboard_navigation",
+     "kind": "boolean",
+     "doc": "Ctrl/Cmd+arrows move by year/decade."
+    },
+    {
+     "name": "full_width",
+     "kind": "boolean"
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "allow_deselect",
+     "kind": "boolean"
+    },
+    {
+     "name": "allow_single_date_in_range",
+     "kind": "boolean"
+    },
+    {
+     "name": "presets",
+     "kind": "records",
+     "doc": "Quick picks: [{'value': date | (start, end) | [dates], 'label': str}]."
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    },
+    {
+     "name": "date_change",
+     "always": true,
+     "payload": {
+      "kind": "date"
+     },
+     "doc": "The user moved to another month/year (commits `date`)."
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "value": "2026-03-09",
+      "date": "2026-03-01",
+      "first_day_of_week": 1
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.week-picker"
+   ]
+  },
+  {
+   "name": "WeekPickerInput",
+   "base": "ValueComponent",
+   "description": "Input opening a week picker dropdown; weeks are their first day (`datetime.date`).",
+   "renderer": {
+    "adapter": "dates",
+    "component": "WeekPickerInput"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "type",
+     "kind": "enum",
+     "values": [
+      "default",
+      "multiple",
+      "range"
+     ],
+     "doc": "default: one date; multiple: a list; range: a (start, end) tuple. Fixed after construction."
+    },
+    {
+     "name": "value",
+     "kind": "dates",
+     "nullable": true
+    },
+    {
+     "name": "label",
+     "kind": "string"
+    },
+    {
+     "name": "description",
+     "kind": "string"
+    },
+    {
+     "name": "placeholder",
+     "kind": "string"
+    },
+    {
+     "name": "error",
+     "kind": "string",
+     "doc": "Validation message shown under the field."
+    },
+    {
+     "name": "name",
+     "kind": "string",
+     "doc": "Field name inside a Form."
+    },
+    {
+     "name": "required",
+     "kind": "boolean"
+    },
+    {
+     "name": "disabled",
+     "kind": "boolean"
+    },
+    {
+     "name": "read_only",
+     "kind": "boolean"
+    },
+    {
+     "name": "clearable",
+     "kind": "boolean"
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "variant",
+     "kind": "enum",
+     "values": [
+      "default",
+      "filled",
+      "unstyled"
+     ]
+    },
+    {
+     "name": "value_format",
+     "kind": "string",
+     "doc": "dayjs format of the shown value."
+    },
+    {
+     "name": "dropdown_type",
+     "kind": "enum",
+     "values": [
+      "popover",
+      "modal"
+     ]
+    },
+    {
+     "name": "close_on_change",
+     "kind": "boolean"
+    },
+    {
+     "name": "sort_dates",
+     "kind": "boolean"
+    },
+    {
+     "name": "label_separator",
+     "kind": "string"
+    },
+    {
+     "name": "locale",
+     "kind": "enum",
+     "values": [
+      "en",
+      "en-gb",
+      "cs",
+      "sk",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pt-br",
+      "pl",
+      "nl",
+      "sv",
+      "da",
+      "nb",
+      "fi",
+      "hu",
+      "ro",
+      "ru",
+      "uk",
+      "tr",
+      "el",
+      "ja",
+      "ko",
+      "zh-cn"
+     ],
+     "doc": "dayjs locale (bundled offline; only these are available)."
+    },
+    {
+     "name": "first_day_of_week",
+     "kind": "integer",
+     "min": 0,
+     "max": 6,
+     "doc": "0 = Sunday ... 6 = Saturday (default 1)."
+    },
+    {
+     "name": "weekend_days",
+     "kind": "number_list",
+     "doc": "Weekend weekday numbers (0 = Sunday ... 6 = Saturday)."
+    },
+    {
+     "name": "min_date",
+     "kind": "date",
+     "doc": "Earliest selectable date (checked again in Python)."
+    },
+    {
+     "name": "max_date",
+     "kind": "date",
+     "doc": "Latest selectable date (checked again in Python)."
+    },
+    {
+     "name": "excluded_dates",
+     "kind": "dates",
+     "doc": "Dates that cannot be picked (data, replaces the excludeDate callback; checked again in Python)."
+    },
+    {
+     "name": "hide_outside_dates",
+     "kind": "boolean"
+    },
+    {
+     "name": "hide_weekdays",
+     "kind": "boolean"
+    },
+    {
+     "name": "highlight_today",
+     "kind": "boolean"
+    },
+    {
+     "name": "with_week_numbers",
+     "kind": "boolean"
+    },
+    {
+     "name": "number_of_columns",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "columns_to_scroll",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "max_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    },
+    {
+     "name": "default_level",
+     "kind": "enum",
+     "values": [
+      "month",
+      "year",
+      "decade"
+     ]
+    },
+    {
+     "name": "month_label_format",
+     "kind": "string",
+     "doc": "dayjs format of the month label."
+    },
+    {
+     "name": "weekday_format",
+     "kind": "string",
+     "doc": "dayjs format of weekday names."
+    },
+    {
+     "name": "enable_keyboard_navigation",
+     "kind": "boolean",
+     "doc": "Ctrl/Cmd+arrows move by year/decade."
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "allow_deselect",
+     "kind": "boolean"
+    },
+    {
+     "name": "allow_single_date_in_range",
+     "kind": "boolean"
+    },
+    {
+     "name": "presets",
+     "kind": "records",
+     "doc": "Quick picks: [{'value': date | (start, end) | [dates], 'label': str}]."
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "label": "Week",
+      "value": "2026-03-09",
+      "first_day_of_week": 1
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.week-picker-input"
+   ]
+  },
+  {
+   "name": "TimeInput",
+   "base": "ValueComponent",
+   "description": "Native time input; the value is a `datetime.time` (None when empty). `min_time`/`max_time` are checked again in Python.",
+   "renderer": {
+    "adapter": "dates",
+    "component": "TimeInput"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "value",
+     "kind": "time",
+     "nullable": true
+    },
+    {
+     "name": "label",
+     "kind": "string"
+    },
+    {
+     "name": "description",
+     "kind": "string"
+    },
+    {
+     "name": "placeholder",
+     "kind": "string"
+    },
+    {
+     "name": "error",
+     "kind": "string",
+     "doc": "Validation message shown under the field."
+    },
+    {
+     "name": "name",
+     "kind": "string",
+     "doc": "Field name inside a Form."
+    },
+    {
+     "name": "required",
+     "kind": "boolean"
+    },
+    {
+     "name": "disabled",
+     "kind": "boolean"
+    },
+    {
+     "name": "read_only",
+     "kind": "boolean"
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "variant",
+     "kind": "enum",
+     "values": [
+      "default",
+      "filled",
+      "unstyled"
+     ]
+    },
+    {
+     "name": "with_seconds",
+     "kind": "boolean"
+    },
+    {
+     "name": "min_time",
+     "kind": "time"
+    },
+    {
+     "name": "max_time",
+     "kind": "time"
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "label": "Start",
+      "value": "09:30",
+      "min_time": "08:00",
+      "max_time": "18:00"
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.time-input"
+   ]
+  },
+  {
+   "name": "TimePicker",
+   "base": "ValueComponent",
+   "description": "Segmented time picker (hours/minutes[/seconds], 12h or 24h) with an optional dropdown and preset times; the value is a `datetime.time`.",
+   "renderer": {
+    "adapter": "dates",
+    "component": "TimePicker"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "value",
+     "kind": "time",
+     "nullable": true
+    },
+    {
+     "name": "label",
+     "kind": "string"
+    },
+    {
+     "name": "description",
+     "kind": "string"
+    },
+    {
+     "name": "error",
+     "kind": "string",
+     "doc": "Validation message shown under the field."
+    },
+    {
+     "name": "name",
+     "kind": "string",
+     "doc": "Field name inside a Form."
+    },
+    {
+     "name": "required",
+     "kind": "boolean"
+    },
+    {
+     "name": "disabled",
+     "kind": "boolean"
+    },
+    {
+     "name": "read_only",
+     "kind": "boolean"
+    },
+    {
+     "name": "clearable",
+     "kind": "boolean"
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    },
+    {
+     "name": "variant",
+     "kind": "enum",
+     "values": [
+      "default",
+      "filled",
+      "unstyled"
+     ]
+    },
+    {
+     "name": "format",
+     "kind": "enum",
+     "values": [
+      "24h",
+      "12h"
+     ]
+    },
+    {
+     "name": "with_seconds",
+     "kind": "boolean"
+    },
+    {
+     "name": "min",
+     "kind": "time"
+    },
+    {
+     "name": "max",
+     "kind": "time"
+    },
+    {
+     "name": "hours_step",
+     "kind": "integer",
+     "min": 1,
+     "max": 12
+    },
+    {
+     "name": "minutes_step",
+     "kind": "integer",
+     "min": 1,
+     "max": 30
+    },
+    {
+     "name": "seconds_step",
+     "kind": "integer",
+     "min": 1,
+     "max": 30
+    },
+    {
+     "name": "with_dropdown",
+     "kind": "boolean"
+    },
+    {
+     "name": "presets",
+     "kind": "string_list",
+     "doc": "Preset times (HH:MM[:SS]) shown in the dropdown."
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "label": "Alarm",
+      "value": "07:15:00",
+      "with_dropdown": true,
+      "presets": [
+       "07:00",
+       "07:30"
+      ]
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.time-picker"
+   ]
+  },
+  {
+   "name": "TimeGrid",
+   "base": "ValueComponent",
+   "description": "Grid of time slots (`data`); picking one commits it as a `datetime.time`. Busy slots go in `disable_time` (data, checked again in Python).",
+   "renderer": {
+    "adapter": "dates",
+    "component": "TimeGrid"
+   },
+   "value": {
+    "prop": "value",
+    "sync": "change"
+   },
+   "props": [
+    {
+     "name": "value",
+     "kind": "time",
+     "nullable": true
+    },
+    {
+     "name": "data",
+     "kind": "string_list",
+     "doc": "Slot times (HH:MM[:SS])."
+    },
+    {
+     "name": "format",
+     "kind": "enum",
+     "values": [
+      "24h",
+      "12h"
+     ]
+    },
+    {
+     "name": "with_seconds",
+     "kind": "boolean"
+    },
+    {
+     "name": "min_time",
+     "kind": "time"
+    },
+    {
+     "name": "max_time",
+     "kind": "time"
+    },
+    {
+     "name": "disable_time",
+     "kind": "string_list",
+     "doc": "Times that cannot be picked."
+    },
+    {
+     "name": "allow_deselect",
+     "kind": "boolean"
+    },
+    {
+     "name": "disabled",
+     "kind": "boolean"
+    },
+    {
+     "name": "size",
+     "kind": "enum",
+     "values": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl"
+     ]
+    },
+    {
+     "name": "radius",
+     "kind": "size"
+    }
+   ],
+   "events": [
+    {
+     "name": "change",
+     "class": "ChangeEvent",
+     "always": true
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "data": [
+       "09:00",
+       "09:30",
+       "10:00"
+      ],
+      "value": "09:30",
+      "disable_time": [
+       "10:00"
+      ]
+     }
+    }
+   ],
+   "sources": [
+    "extensions.dates.time-grid"
+   ]
+  },
+  {
+   "name": "TimeValue",
+   "base": "Component",
+   "description": "Formatted time text (12h/24h, optional seconds) of a `datetime.time`.",
+   "renderer": {
+    "adapter": "dates",
+    "component": "TimeValue"
+   },
+   "props": [
+    {
+     "name": "value",
+     "kind": "time"
+    },
+    {
+     "name": "format",
+     "kind": "enum",
+     "values": [
+      "24h",
+      "12h"
+     ]
+    },
+    {
+     "name": "with_seconds",
+     "kind": "boolean"
+    }
+   ],
+   "sources": [
+    "extensions.dates.time-value"
+   ],
+   "examples": [
+    {
+     "props": {
+      "value": "18:45:00",
+      "format": "12h"
+     }
+    }
+   ]
+  }
+ ]
+}

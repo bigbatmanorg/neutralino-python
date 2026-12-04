@@ -1,0 +1,6566 @@
+{
+ "generated_by": "tools/generate_explorer.py",
+ "source": "contracts/api-inventory.json",
+ "source_sha256": "1938aea2b1b2b41cf6c1b30278976fbcae03e02b3b190ac1c876194b158a34cf",
+ "schema_version": 1,
+ "upstream": {
+  "core": "v6.11.0",
+  "client": "v6.11.0"
+ },
+ "statuses": {
+  "wrapped": "Typed Python wrapper exists.",
+  "sdk-equivalent": "No 1:1 wrapper; a documented SDK feature provides the behaviour.",
+  "js-only": "Must stay in the frontend; documented JS path.",
+  "unsupported": "Not available from Python; reason in notes."
+ },
+ "namespaces": [
+  "app",
+  "clipboard",
+  "computer",
+  "custom",
+  "debug",
+  "events",
+  "extensions",
+  "filesystem",
+  "init",
+  "net",
+  "os",
+  "resources",
+  "server",
+  "storage",
+  "updater",
+  "window"
+ ],
+ "entries": [
+  {
+   "id": "app.broadcast",
+   "namespace": "app",
+   "upstream_name": "broadcast",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "void",
+   "notes": "Delivered to app (frontend) connections only; extensions do not receive it (probe).",
+   "python": {
+    "namespace": "app",
+    "name": "broadcast",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "event",
+     "python_name": "event",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "data",
+     "python_name": "data",
+     "type": "JSON",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "app.exit",
+   "namespace": "app",
+   "upstream_name": "exit",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "process-exit",
+   "returns": "void",
+   "notes": "No response is ever sent: the runtime exits (cloud/browser: std::exit(code)). In window mode on Linux the pinned runtime crashes (SIGSEGV/SIGABRT) instead of exiting with `code` (ADR-005). The wrapper completes when the connection closes.",
+   "python": {
+    "namespace": "app",
+    "name": "exit",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "code",
+     "python_name": "code",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "app.getConfig",
+   "namespace": "app",
+   "upstream_name": "getConfig",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "JSONObject",
+   "notes": "Returns the effective config (file + CLI overrides) including credentials-free fields.",
+   "python": {
+    "namespace": "app",
+    "name": "get_config",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "app.getProcessId",
+   "namespace": "app",
+   "upstream_name": "getProcessId",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "int",
+   "notes": "",
+   "python": {
+    "namespace": "app",
+    "name": "get_process_id",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "app.killProcess",
+   "namespace": "app",
+   "upstream_name": "killProcess",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "process-exit",
+   "returns": "void",
+   "notes": "Runtime raises SIGINT on itself (POSIX) / TerminateProcess 137 (Windows). No response.",
+   "python": {
+    "namespace": "app",
+    "name": "kill_process",
+    "kind": "handwritten"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "app.readProcessInput",
+   "namespace": "app",
+   "upstream_name": "readProcessInput",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "blocks-runtime",
+   "returns": "str",
+   "notes": "Reads the runtime's own stdin on the server thread; blocks every native call until a line or EOF arrives. SDK-launched runtimes get stdin=DEVNULL, so it returns ''.",
+   "python": {
+    "namespace": "app",
+    "name": "read_process_input",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "readAll",
+     "python_name": "read_all",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "app.restartProcess",
+   "namespace": "app",
+   "upstream_name": "restartProcess",
+   "category": "client-helper",
+   "status": "wrapped",
+   "safety": "process-exit",
+   "returns": "void",
+   "notes": "Client joins window.NL_ARGS, runs it with os.execCommand({background:true}) then calls app.exit(). NL_ARGS is a frontend global, so the Python wrapper needs the runtime argv (known to Application; Extension callers must pass argv=). Inherits the window-mode exit crash (ADR-005). Application.restart() is the supervised SDK equivalent.",
+   "python": {
+    "namespace": "app",
+    "name": "restart_process",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "args",
+     "python_name": "args",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": "Extra arguments appended to NL_ARGS"
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "app.writeProcessError",
+   "namespace": "app",
+   "upstream_name": "writeProcessError",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "runtime-stdio",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "app",
+    "name": "write_process_error",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "data",
+     "python_name": "data",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "app.writeProcessOutput",
+   "namespace": "app",
+   "upstream_name": "writeProcessOutput",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "runtime-stdio",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "app",
+    "name": "write_process_output",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "data",
+     "python_name": "data",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "clipboard.clear",
+   "namespace": "clipboard",
+   "upstream_name": "clear",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "clipboard-write",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "clipboard",
+    "name": "clear",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "clipboard.getFormat",
+   "namespace": "clipboard",
+   "upstream_name": "getFormat",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "clipboard-read",
+   "returns": "str",
+   "notes": "Native returns unknown|text|image|html; the client enum lacks html.",
+   "python": {
+    "namespace": "clipboard",
+    "name": "get_format",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "clipboard.readHTML",
+   "namespace": "clipboard",
+   "upstream_name": "readHTML",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "clipboard-read",
+   "returns": "str",
+   "notes": "",
+   "python": {
+    "namespace": "clipboard",
+    "name": "read_html",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "clipboard.readImage",
+   "namespace": "clipboard",
+   "upstream_name": "readImage",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "clipboard-read",
+   "returns": "ClipboardImage | None",
+   "notes": "The format argument is client-side only: '' returns raw bytes, rgb/rgba/argb/bgra re-pack pixels using the shift fields. Not sent on the wire.",
+   "python": {
+    "namespace": "clipboard",
+    "name": "read_image",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "format",
+     "python_name": "format",
+     "type": "str",
+     "required": false,
+     "default": "",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "clipboard.readText",
+   "namespace": "clipboard",
+   "upstream_name": "readText",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "clipboard-read",
+   "returns": "str",
+   "notes": "",
+   "python": {
+    "namespace": "clipboard",
+    "name": "read_text",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "clipboard.writeHTML",
+   "namespace": "clipboard",
+   "upstream_name": "writeHTML",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "clipboard-write",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "clipboard",
+    "name": "write_html",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "data",
+     "python_name": "data",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "clipboard.writeImage",
+   "namespace": "clipboard",
+   "upstream_name": "writeImage",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "clipboard-write",
+   "returns": "void",
+   "notes": "Native requires alphaMask and alphaShift in addition to the client .d.ts fields; data bytes are base64-encoded.",
+   "python": {
+    "namespace": "clipboard",
+    "name": "write_image",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "image",
+     "python_name": "image",
+     "type": "ClipboardImageInput",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "clipboard.writeText",
+   "namespace": "clipboard",
+   "upstream_name": "writeText",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "clipboard-write",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "clipboard",
+    "name": "write_text",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "data",
+     "python_name": "data",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "computer.getArch",
+   "namespace": "computer",
+   "upstream_name": "getArch",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "str",
+   "notes": "",
+   "python": {
+    "namespace": "computer",
+    "name": "get_arch",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "computer.getCPUInfo",
+   "namespace": "computer",
+   "upstream_name": "getCPUInfo",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "CPUInfo",
+   "notes": "",
+   "python": {
+    "namespace": "computer",
+    "name": "get_cpu_info",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "computer.getDisks",
+   "namespace": "computer",
+   "upstream_name": "getDisks",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "list[Disk]",
+   "notes": "Returns an array (client .d.ts says Disk); native adds mountPoint.",
+   "python": {
+    "namespace": "computer",
+    "name": "get_disks",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "computer.getDisplays",
+   "namespace": "computer",
+   "upstream_name": "getDisplays",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "display",
+   "returns": "list[Display]",
+   "notes": "",
+   "python": {
+    "namespace": "computer",
+    "name": "get_displays",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "computer.getGPUs",
+   "namespace": "computer",
+   "upstream_name": "getGPUs",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "list[GPUInfo]",
+   "notes": "Native keys (id, deviceId, vendorId, vendor, dedicatedMemory, sharedMemory) differ from the client .d.ts (ADR-007); the native shape is authoritative.",
+   "python": {
+    "namespace": "computer",
+    "name": "get_gpus",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "computer.getHostname",
+   "namespace": "computer",
+   "upstream_name": "getHostname",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "str",
+   "notes": "",
+   "python": {
+    "namespace": "computer",
+    "name": "get_hostname",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "computer.getKernelInfo",
+   "namespace": "computer",
+   "upstream_name": "getKernelInfo",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "KernelInfo",
+   "notes": "",
+   "python": {
+    "namespace": "computer",
+    "name": "get_kernel_info",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "computer.getMachineId",
+   "namespace": "computer",
+   "upstream_name": "getMachineId",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "str",
+   "notes": "",
+   "python": {
+    "namespace": "computer",
+    "name": "get_machine_id",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "computer.getMemoryInfo",
+   "namespace": "computer",
+   "upstream_name": "getMemoryInfo",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "MemoryInfo",
+   "notes": "",
+   "python": {
+    "namespace": "computer",
+    "name": "get_memory_info",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "computer.getMousePosition",
+   "namespace": "computer",
+   "upstream_name": "getMousePosition",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "display",
+   "returns": "MousePosition",
+   "notes": "",
+   "python": {
+    "namespace": "computer",
+    "name": "get_mouse_position",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "computer.getNetworkInterfaces",
+   "namespace": "computer",
+   "upstream_name": "getNetworkInterfaces",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "dict[str, list[NetworkInterface]]",
+   "notes": "Object keyed by interface name. Upstream bug: the Linux MAC update loop assigns the last seen MAC to every interface entry.",
+   "python": {
+    "namespace": "computer",
+    "name": "get_network_interfaces",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [
+    "NE_CO_UNLTONI"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "computer.getOSInfo",
+   "namespace": "computer",
+   "upstream_name": "getOSInfo",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "OSInfo",
+   "notes": "",
+   "python": {
+    "namespace": "computer",
+    "name": "get_os_info",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "computer.sendKey",
+   "namespace": "computer",
+   "upstream_name": "sendKey",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "input-simulation",
+   "returns": "void",
+   "notes": "state: press | down | up (native default press). key is a platform key code: X11 keycode on Linux (returns NE_CO_UNLTOSK under Wayland), virtual-key on Windows, CGKeyCode on macOS.",
+   "python": {
+    "namespace": "computer",
+    "name": "send_key",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "key",
+     "python_name": "key",
+     "type": "int",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "state",
+     "python_name": "state",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_CO_UNLTOSK"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "computer.setMouseGrabbing",
+   "namespace": "computer",
+   "upstream_name": "setMouseGrabbing",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "input-simulation",
+   "returns": "void",
+   "notes": "Native defaults grabbing to true when omitted.",
+   "python": {
+    "namespace": "computer",
+    "name": "set_mouse_grabbing",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "grabbing",
+     "python_name": "grabbing",
+     "type": "bool",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_CO_UNLTOMG"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "computer.setMousePosition",
+   "namespace": "computer",
+   "upstream_name": "setMousePosition",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "input-simulation",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "computer",
+    "name": "set_mouse_position",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "x",
+     "python_name": "x",
+     "type": "int",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "y",
+     "python_name": "y",
+     "type": "int",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_CO_UNLTOSC"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "custom.getMethods",
+   "namespace": "custom",
+   "upstream_name": "getMethods",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "list[str]",
+   "notes": "Stock v6.11.0 registers no custom methods (custom.add is commented out).",
+   "python": {
+    "namespace": "custom",
+    "name": "get_methods",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "debug.log",
+   "namespace": "debug",
+   "upstream_name": "log",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "void",
+   "notes": "type: INFO | WARNING | ERROR | DEBUG (native default INFO).",
+   "python": {
+    "namespace": "debug",
+    "name": "log",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "message",
+     "python_name": "message",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "type",
+     "python_name": "type",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "events.broadcast",
+   "namespace": "events",
+   "upstream_name": "broadcast",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "void",
+   "notes": "Delivered to every app and extension connection, including the sender. Implemented on the EventBus (client.events.broadcast).",
+   "python": {
+    "namespace": "events",
+    "name": "broadcast",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "event",
+     "python_name": "event",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "data",
+     "python_name": "data",
+     "type": "JSON",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "events.dispatch",
+   "namespace": "events",
+   "upstream_name": "dispatch",
+   "category": "browser-only",
+   "status": "sdk-equivalent",
+   "safety": "safe",
+   "returns": "void",
+   "notes": "Browser-local CustomEvent. Python equivalent: client.events.dispatch() delivers to local Python subscribers only (no wire traffic).",
+   "python": {
+    "namespace": "events",
+    "name": "dispatch",
+    "kind": "sdk-equivalent"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "events.off",
+   "namespace": "events",
+   "upstream_name": "off",
+   "category": "browser-only",
+   "status": "sdk-equivalent",
+   "safety": "safe",
+   "returns": "void",
+   "notes": "Python equivalent: client.events.off().",
+   "python": {
+    "namespace": "events",
+    "name": "off",
+    "kind": "sdk-equivalent"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "events.on",
+   "namespace": "events",
+   "upstream_name": "on",
+   "category": "browser-only",
+   "status": "sdk-equivalent",
+   "safety": "safe",
+   "returns": "void",
+   "notes": "Browser CustomEvent listener. Python equivalent: client.events.on() subscribes to native events delivered over the extension connection.",
+   "python": {
+    "namespace": "events",
+    "name": "on",
+    "kind": "sdk-equivalent"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "extensions.broadcast",
+   "namespace": "extensions",
+   "upstream_name": "broadcast",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "void",
+   "notes": "Delivered to extension connections only.",
+   "python": {
+    "namespace": "extensions",
+    "name": "broadcast",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "event",
+     "python_name": "event",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "data",
+     "python_name": "data",
+     "type": "JSON",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "extensions.dispatch",
+   "namespace": "extensions",
+   "upstream_name": "dispatch",
+   "category": "client-helper",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "void",
+   "notes": "Client checks extensions.getStats: not loaded -> NE_EX_EXTNOTL; connected -> native dispatch; loaded but not connected -> queued until extensionReady. The Python wrapper waits for extClientConnect within the call timeout instead of queueing indefinitely.",
+   "python": {
+    "namespace": "extensions",
+    "name": "dispatch",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "extensionId",
+     "python_name": "extension_id",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "event",
+     "python_name": "event",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "data",
+     "python_name": "data",
+     "type": "JSON",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_EX_EXTNOTL",
+    "NE_EX_EXTNOTC"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "extensions.getStats",
+   "namespace": "extensions",
+   "upstream_name": "getStats",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "ExtensionStats",
+   "notes": "",
+   "python": {
+    "namespace": "extensions",
+    "name": "get_stats",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.access",
+   "namespace": "filesystem",
+   "upstream_name": "access",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-read",
+   "returns": "void",
+   "notes": "mode: F_OK=0 R_OK=4 W_OK=2 X_OK=1. Success means accessible; failure raises.",
+   "python": {
+    "namespace": "filesystem",
+    "name": "access",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "mode",
+     "python_name": "mode",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_ACSFAIL",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.appendBinaryFile",
+   "namespace": "filesystem",
+   "upstream_name": "appendBinaryFile",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-write",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "append_binary_file",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "data",
+     "python_name": "data",
+     "type": "bytes",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_FILWRER",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.appendFile",
+   "namespace": "filesystem",
+   "upstream_name": "appendFile",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-write",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "append_file",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "data",
+     "python_name": "data",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_FILWRER",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.chmod",
+   "namespace": "filesystem",
+   "upstream_name": "chmod",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-write",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "chmod",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "mode",
+     "python_name": "mode",
+     "type": "int",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_CHMDERR",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.chown",
+   "namespace": "filesystem",
+   "upstream_name": "chown",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-write",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "chown",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "uid",
+     "python_name": "uid",
+     "type": "int",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "gid",
+     "python_name": "gid",
+     "type": "int",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_CHWNERR",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.copy",
+   "namespace": "filesystem",
+   "upstream_name": "copy",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-write",
+   "returns": "void",
+   "notes": "Native defaults: recursive=true, overwrite=true, skip=false.",
+   "python": {
+    "namespace": "filesystem",
+    "name": "copy",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "source",
+     "python_name": "source",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "destination",
+     "python_name": "destination",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "recursive",
+     "python_name": "recursive",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "overwrite",
+     "python_name": "overwrite",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "skip",
+     "python_name": "skip",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_COPYERR",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.createDirectory",
+   "namespace": "filesystem",
+   "upstream_name": "createDirectory",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-write",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "create_directory",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_DIRCRER",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.createWatcher",
+   "namespace": "filesystem",
+   "upstream_name": "createWatcher",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-read",
+   "returns": "int",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "create_watcher",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_UNLCWAT",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [
+    "watchFile"
+   ],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.getAbsolutePath",
+   "namespace": "filesystem",
+   "upstream_name": "getAbsolutePath",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "str",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "get_absolute_path",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.getJoinedPath",
+   "namespace": "filesystem",
+   "upstream_name": "getJoinedPath",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "str",
+   "notes": "Client takes ...paths; wire field is `paths`.",
+   "python": {
+    "namespace": "filesystem",
+    "name": "get_joined_path",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "paths",
+     "python_name": "paths",
+     "type": "list[str]",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": "Variadic in Python"
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.getNormalizedPath",
+   "namespace": "filesystem",
+   "upstream_name": "getNormalizedPath",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "str",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "get_normalized_path",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.getOpenedFileInfo",
+   "namespace": "filesystem",
+   "upstream_name": "getOpenedFileInfo",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "OpenedFileInfo",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "get_opened_file_info",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "id",
+     "python_name": "file_id",
+     "type": "int",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_UNLTFOP"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.getOpenedFiles",
+   "namespace": "filesystem",
+   "upstream_name": "getOpenedFiles",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "list[int]",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "get_opened_files",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.getPathParts",
+   "namespace": "filesystem",
+   "upstream_name": "getPathParts",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "PathParts",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "get_path_parts",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.getPermissions",
+   "namespace": "filesystem",
+   "upstream_name": "getPermissions",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-read",
+   "returns": "Permissions",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "get_permissions",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.getRelativePath",
+   "namespace": "filesystem",
+   "upstream_name": "getRelativePath",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "str",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "get_relative_path",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "base",
+     "python_name": "base",
+     "type": "path",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.getStats",
+   "namespace": "filesystem",
+   "upstream_name": "getStats",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-read",
+   "returns": "Stats",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "get_stats",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_NOPATHE",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.getUnnormalizedPath",
+   "namespace": "filesystem",
+   "upstream_name": "getUnnormalizedPath",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "str",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "get_unnormalized_path",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.getWatchers",
+   "namespace": "filesystem",
+   "upstream_name": "getWatchers",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "list[Watcher]",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "get_watchers",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.move",
+   "namespace": "filesystem",
+   "upstream_name": "move",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-write",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "move",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "source",
+     "python_name": "source",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "destination",
+     "python_name": "destination",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_MOVEERR",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.openFile",
+   "namespace": "filesystem",
+   "upstream_name": "openFile",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-read",
+   "returns": "int",
+   "notes": "Upstream allocates ids as openedFiles.size(); an id can be reused after close.",
+   "python": {
+    "namespace": "filesystem",
+    "name": "open_file",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_FILOPER",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [
+    "openedFile"
+   ],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.readBinaryFile",
+   "namespace": "filesystem",
+   "upstream_name": "readBinaryFile",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-read",
+   "returns": "bytes",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "read_binary_file",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "pos",
+     "python_name": "pos",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "size",
+     "python_name": "size",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_FILRDER",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.readDirectory",
+   "namespace": "filesystem",
+   "upstream_name": "readDirectory",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-read",
+   "returns": "list[DirectoryEntry]",
+   "notes": "On a scope error the response carries both error and an empty returnValue; the error wins.",
+   "python": {
+    "namespace": "filesystem",
+    "name": "read_directory",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "recursive",
+     "python_name": "recursive",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_NOPATHE",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.readFile",
+   "namespace": "filesystem",
+   "upstream_name": "readFile",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-read",
+   "returns": "str",
+   "notes": "Invalid UTF-8 bytes are replaced with U+FFFD by the runtime (probe). Use read_binary_file for exact bytes.",
+   "python": {
+    "namespace": "filesystem",
+    "name": "read_file",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "pos",
+     "python_name": "pos",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "size",
+     "python_name": "size",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_FILRDER",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.remove",
+   "namespace": "filesystem",
+   "upstream_name": "remove",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-write",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "remove",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_REMVERR",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.removeWatcher",
+   "namespace": "filesystem",
+   "upstream_name": "removeWatcher",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-read",
+   "returns": "int",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "remove_watcher",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "id",
+     "python_name": "watcher_id",
+     "type": "int",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_NOWATID"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.setPermissions",
+   "namespace": "filesystem",
+   "upstream_name": "setPermissions",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-write",
+   "returns": "int",
+   "notes": "The client spreads the permissions object into the payload and types the result void; the native route returns the requested permission bits as an integer (std::filesystem::perms).",
+   "python": {
+    "namespace": "filesystem",
+    "name": "set_permissions",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "permissions",
+     "python_name": "permissions",
+     "type": "PermissionsInput",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": "Spread into the payload"
+    },
+    {
+     "name": "mode",
+     "python_name": "mode",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": "ADD | REPLACE | REMOVE"
+    }
+   ],
+   "errors": [
+    "NE_FS_UNLSTPR",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.updateOpenedFile",
+   "namespace": "filesystem",
+   "upstream_name": "updateOpenedFile",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-read",
+   "returns": "void",
+   "notes": "event: read | readAll | readBinary | readAllBinary (data=chunk size) | seek (data=pos) | close.",
+   "python": {
+    "namespace": "filesystem",
+    "name": "update_opened_file",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "id",
+     "python_name": "file_id",
+     "type": "int",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "event",
+     "python_name": "event",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "data",
+     "python_name": "data",
+     "type": "JSON",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_UNLTOUP"
+   ],
+   "events": [
+    "openedFile"
+   ],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.writeBinaryFile",
+   "namespace": "filesystem",
+   "upstream_name": "writeBinaryFile",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-write",
+   "returns": "void",
+   "notes": "The runtime silently writes an empty file for invalid base64; the SDK always encodes bytes itself.",
+   "python": {
+    "namespace": "filesystem",
+    "name": "write_binary_file",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "data",
+     "python_name": "data",
+     "type": "bytes",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_FILWRER",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "filesystem.writeFile",
+   "namespace": "filesystem",
+   "upstream_name": "writeFile",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-write",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "filesystem",
+    "name": "write_file",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "data",
+     "python_name": "data",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_FILWRER",
+    "NE_FS_SCOPERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "init",
+   "namespace": "init",
+   "upstream_name": "init",
+   "category": "browser-only",
+   "status": "sdk-equivalent",
+   "safety": "safe",
+   "returns": "void",
+   "notes": "Official client initialisation (WebSocket, globals, custom methods). Python uses AsyncClient.connect()/Extension.from_stdin(); frontends keep calling Neutralino.init().",
+   "python": {
+    "namespace": "init",
+    "name": null,
+    "kind": "sdk-equivalent"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "net.delete",
+   "namespace": "net",
+   "upstream_name": "delete",
+   "category": "client-helper",
+   "status": "wrapped",
+   "safety": "network",
+   "returns": "NetResponse",
+   "notes": "request(url, 'DELETE', options).",
+   "python": {
+    "namespace": "net",
+    "name": "delete",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "url",
+     "python_name": "url",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "timeout",
+     "python_name": "timeout_ms",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "params",
+     "python_name": "params",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "headers",
+     "python_name": "headers",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "auth",
+     "python_name": "auth",
+     "type": "NetAuth",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "body",
+     "python_name": "body",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "allowRedirects",
+     "python_name": "allow_redirects",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "encodePath",
+     "python_name": "encode_path",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "keepAlive",
+     "python_name": "keep_alive",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "contentType",
+     "python_name": "content_type",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "net.get",
+   "namespace": "net",
+   "upstream_name": "get",
+   "category": "client-helper",
+   "status": "wrapped",
+   "safety": "network",
+   "returns": "NetResponse",
+   "notes": "request(url, 'GET', options).",
+   "python": {
+    "namespace": "net",
+    "name": "get",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "url",
+     "python_name": "url",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "timeout",
+     "python_name": "timeout_ms",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "params",
+     "python_name": "params",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "headers",
+     "python_name": "headers",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "auth",
+     "python_name": "auth",
+     "type": "NetAuth",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "body",
+     "python_name": "body",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "allowRedirects",
+     "python_name": "allow_redirects",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "encodePath",
+     "python_name": "encode_path",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "keepAlive",
+     "python_name": "keep_alive",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "contentType",
+     "python_name": "content_type",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "net.head",
+   "namespace": "net",
+   "upstream_name": "head",
+   "category": "client-helper",
+   "status": "wrapped",
+   "safety": "network",
+   "returns": "NetResponse",
+   "notes": "request(url, 'HEAD', options).",
+   "python": {
+    "namespace": "net",
+    "name": "head",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "url",
+     "python_name": "url",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "timeout",
+     "python_name": "timeout_ms",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "params",
+     "python_name": "params",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "headers",
+     "python_name": "headers",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "auth",
+     "python_name": "auth",
+     "type": "NetAuth",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "body",
+     "python_name": "body",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "allowRedirects",
+     "python_name": "allow_redirects",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "encodePath",
+     "python_name": "encode_path",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "keepAlive",
+     "python_name": "keep_alive",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "contentType",
+     "python_name": "content_type",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "net.options",
+   "namespace": "net",
+   "upstream_name": "options",
+   "category": "client-helper",
+   "status": "wrapped",
+   "safety": "network",
+   "returns": "NetResponse",
+   "notes": "request(url, 'OPTIONS', options).",
+   "python": {
+    "namespace": "net",
+    "name": "options",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "url",
+     "python_name": "url",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "timeout",
+     "python_name": "timeout_ms",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "params",
+     "python_name": "params",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "headers",
+     "python_name": "headers",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "auth",
+     "python_name": "auth",
+     "type": "NetAuth",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "body",
+     "python_name": "body",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "allowRedirects",
+     "python_name": "allow_redirects",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "encodePath",
+     "python_name": "encode_path",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "keepAlive",
+     "python_name": "keep_alive",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "contentType",
+     "python_name": "content_type",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "net.patch",
+   "namespace": "net",
+   "upstream_name": "patch",
+   "category": "client-helper",
+   "status": "wrapped",
+   "safety": "network",
+   "returns": "NetResponse",
+   "notes": "request(url, 'PATCH', options).",
+   "python": {
+    "namespace": "net",
+    "name": "patch",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "url",
+     "python_name": "url",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "timeout",
+     "python_name": "timeout_ms",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "params",
+     "python_name": "params",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "headers",
+     "python_name": "headers",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "auth",
+     "python_name": "auth",
+     "type": "NetAuth",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "body",
+     "python_name": "body",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "allowRedirects",
+     "python_name": "allow_redirects",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "encodePath",
+     "python_name": "encode_path",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "keepAlive",
+     "python_name": "keep_alive",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "contentType",
+     "python_name": "content_type",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "net.post",
+   "namespace": "net",
+   "upstream_name": "post",
+   "category": "client-helper",
+   "status": "wrapped",
+   "safety": "network",
+   "returns": "NetResponse",
+   "notes": "request(url, 'POST', options).",
+   "python": {
+    "namespace": "net",
+    "name": "post",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "url",
+     "python_name": "url",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "timeout",
+     "python_name": "timeout_ms",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "params",
+     "python_name": "params",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "headers",
+     "python_name": "headers",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "auth",
+     "python_name": "auth",
+     "type": "NetAuth",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "body",
+     "python_name": "body",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "allowRedirects",
+     "python_name": "allow_redirects",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "encodePath",
+     "python_name": "encode_path",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "keepAlive",
+     "python_name": "keep_alive",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "contentType",
+     "python_name": "content_type",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "net.put",
+   "namespace": "net",
+   "upstream_name": "put",
+   "category": "client-helper",
+   "status": "wrapped",
+   "safety": "network",
+   "returns": "NetResponse",
+   "notes": "request(url, 'PUT', options).",
+   "python": {
+    "namespace": "net",
+    "name": "put",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "url",
+     "python_name": "url",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "timeout",
+     "python_name": "timeout_ms",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "params",
+     "python_name": "params",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "headers",
+     "python_name": "headers",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "auth",
+     "python_name": "auth",
+     "type": "NetAuth",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "body",
+     "python_name": "body",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "allowRedirects",
+     "python_name": "allow_redirects",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "encodePath",
+     "python_name": "encode_path",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "keepAlive",
+     "python_name": "keep_alive",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "contentType",
+     "python_name": "content_type",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "net.request",
+   "namespace": "net",
+   "upstream_name": "request",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "network",
+   "returns": "NetResponse",
+   "notes": "Client upper-cases method (default GET). Native reads params/headers as objects (the client .d.ts says arrays) and also reads body, allowRedirects and contentType. Response bodies are JSON strings; invalid UTF-8 is replaced, so binary bodies are lossy.",
+   "python": {
+    "namespace": "net",
+    "name": "request",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "url",
+     "python_name": "url",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "method",
+     "python_name": "method",
+     "type": "str",
+     "required": false,
+     "default": "GET",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "timeout",
+     "python_name": "timeout_ms",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "params",
+     "python_name": "params",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "headers",
+     "python_name": "headers",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "auth",
+     "python_name": "auth",
+     "type": "NetAuth",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "body",
+     "python_name": "body",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "allowRedirects",
+     "python_name": "allow_redirects",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "encodePath",
+     "python_name": "encode_path",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "keepAlive",
+     "python_name": "keep_alive",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "contentType",
+     "python_name": "content_type",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_NW_HTTPERR",
+    "NE_NW_SSLCONN",
+    "NE_NW_SSLLOAD",
+    "NE_NW_SSLVERI",
+    "NE_NW_SSLHOST"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.execCommand",
+   "namespace": "os",
+   "upstream_name": "execCommand",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "process-spawn",
+   "returns": "ExecCommandResult",
+   "notes": "Runs the command with /bin/sh -c (POSIX). commandAllowList matches the first token only and rejects shell metacharacters (; | & > < $ ` ( ) { }, backslash, newline) only outside quotes: a quoted substitution such as echo \"$(id -u)\" passes the check for an allowed `echo` and the shell then runs it. The allow list is not a sandbox; never pass untrusted input in the command. `envs` is read natively although absent from the client .d.ts; the client spreads options so it is forwarded.",
+   "python": {
+    "namespace": "os",
+    "name": "exec_command",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "command",
+     "python_name": "command",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "stdIn",
+     "python_name": "stdin",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "background",
+     "python_name": "background",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "cwd",
+     "python_name": "cwd",
+     "type": "path",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "envs",
+     "python_name": "envs",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_OS_CMDNALW"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.getEnv",
+   "namespace": "os",
+   "upstream_name": "getEnv",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "str",
+   "notes": "Missing variables return '' (probe).",
+   "python": {
+    "namespace": "os",
+    "name": "get_env",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "key",
+     "python_name": "key",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.getEnvs",
+   "namespace": "os",
+   "upstream_name": "getEnvs",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "dict[str, str]",
+   "notes": "",
+   "python": {
+    "namespace": "os",
+    "name": "get_envs",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.getLocaleInfo",
+   "namespace": "os",
+   "upstream_name": "getLocaleInfo",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "LocaleInfo",
+   "notes": "",
+   "python": {
+    "namespace": "os",
+    "name": "get_locale_info",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.getPath",
+   "namespace": "os",
+   "upstream_name": "getPath",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "str",
+   "notes": "name: config|data|cache|documents|pictures|music|video|downloads|savedGames1|savedGames2|temp.",
+   "python": {
+    "namespace": "os",
+    "name": "get_path",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "name",
+     "python_name": "name",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_OS_INVKNPT"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.getSpawnedProcesses",
+   "namespace": "os",
+   "upstream_name": "getSpawnedProcesses",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "list[SpawnedProcess]",
+   "notes": "",
+   "python": {
+    "namespace": "os",
+    "name": "get_spawned_processes",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.open",
+   "namespace": "os",
+   "upstream_name": "open",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "desktop-open",
+   "returns": "void",
+   "notes": "Linux: xdg-open. Never run against the live session in tests.",
+   "python": {
+    "namespace": "os",
+    "name": "open",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "url",
+     "python_name": "url",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.setEnv",
+   "namespace": "os",
+   "upstream_name": "setEnv",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "runtime-state",
+   "returns": "void",
+   "notes": "Changes the runtime process environment.",
+   "python": {
+    "namespace": "os",
+    "name": "set_env",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "key",
+     "python_name": "key",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "value",
+     "python_name": "value",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_OS_UNLTOUV"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.setTray",
+   "namespace": "os",
+   "upstream_name": "setTray",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "desktop-tray",
+   "returns": "void",
+   "notes": "At most 50 menu items are used.",
+   "python": {
+    "namespace": "os",
+    "name": "set_tray",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "icon",
+     "python_name": "icon",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "menuItems",
+     "python_name": "menu_items",
+     "type": "list[TrayMenuItem]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "useTemplateIcon",
+     "python_name": "use_template_icon",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_OS_TRAYIER"
+   ],
+   "events": [
+    "trayMenuItemClicked"
+   ],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.showFolderDialog",
+   "namespace": "os",
+   "upstream_name": "showFolderDialog",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "gui-dialog",
+   "returns": "str",
+   "notes": "",
+   "python": {
+    "namespace": "os",
+    "name": "show_folder_dialog",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "title",
+     "python_name": "title",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "defaultPath",
+     "python_name": "default_path",
+     "type": "path",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.showMessageBox",
+   "namespace": "os",
+   "upstream_name": "showMessageBox",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "gui-dialog",
+   "returns": "str",
+   "notes": "Returns OK|CANCEL|YES|NO|ABORT|RETRY|IGNORE.",
+   "python": {
+    "namespace": "os",
+    "name": "show_message_box",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "title",
+     "python_name": "title",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "content",
+     "python_name": "content",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "choice",
+     "python_name": "choice",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "icon",
+     "python_name": "icon",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_OS_INVMSGA"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.showNotification",
+   "namespace": "os",
+   "upstream_name": "showNotification",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "desktop-notification",
+   "returns": "void",
+   "notes": "icon: INFO | WARNING | ERROR | QUESTION. Linux: notify-send via portable-file-dialogs.",
+   "python": {
+    "namespace": "os",
+    "name": "show_notification",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "title",
+     "python_name": "title",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "content",
+     "python_name": "content",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "icon",
+     "python_name": "icon",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_OS_INVNOTA"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.showOpenDialog",
+   "namespace": "os",
+   "upstream_name": "showOpenDialog",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "gui-dialog",
+   "returns": "list[str]",
+   "notes": "Linux: portable-file-dialogs shells out to zenity/kdialog/qarma/matedialog.",
+   "python": {
+    "namespace": "os",
+    "name": "show_open_dialog",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "title",
+     "python_name": "title",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "multiSelections",
+     "python_name": "multi_selections",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "filters",
+     "python_name": "filters",
+     "type": "list[FileFilter]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "defaultPath",
+     "python_name": "default_path",
+     "type": "path",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.showSaveDialog",
+   "namespace": "os",
+   "upstream_name": "showSaveDialog",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "gui-dialog",
+   "returns": "str",
+   "notes": "",
+   "python": {
+    "namespace": "os",
+    "name": "show_save_dialog",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "title",
+     "python_name": "title",
+     "type": "str",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "forceOverwrite",
+     "python_name": "force_overwrite",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "filters",
+     "python_name": "filters",
+     "type": "list[FileFilter]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "defaultPath",
+     "python_name": "default_path",
+     "type": "path",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.spawnProcess",
+   "namespace": "os",
+   "upstream_name": "spawnProcess",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "process-spawn",
+   "returns": "SpawnedProcess",
+   "notes": "Starts the command with /bin/sh -c (POSIX). commandAllowList matches the first token only and rejects shell metacharacters (; | & > < $ ` ( ) { }, backslash, newline) only outside quotes: a quoted substitution such as echo \"$(id -u)\" passes the check for an allowed `echo` and the shell then runs it. The allow list is not a sandbox; never pass untrusted input in the command.",
+   "python": {
+    "namespace": "os",
+    "name": "spawn_process",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "command",
+     "python_name": "command",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "cwd",
+     "python_name": "cwd",
+     "type": "path",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "envs",
+     "python_name": "envs",
+     "type": "dict[str, str]",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_OS_CMDNALW"
+   ],
+   "events": [
+    "spawnedProcess"
+   ],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.trashItem",
+   "namespace": "os",
+   "upstream_name": "trashItem",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "desktop-trash",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "os",
+    "name": "trash_item",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_OS_UNLTRAS"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "os.updateSpawnedProcess",
+   "namespace": "os",
+   "upstream_name": "updateSpawnedProcess",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "process-spawn",
+   "returns": "void",
+   "notes": "event: stdIn (data=str) | stdInEnd | exit. exit sends SIGINT to the child's process group (POSIX); the child creates that group right after fork, so an exit sent immediately after spawnProcess can be lost (observed).",
+   "python": {
+    "namespace": "os",
+    "name": "update_spawned_process",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "id",
+     "python_name": "process_id",
+     "type": "int",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "event",
+     "python_name": "event",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "data",
+     "python_name": "data",
+     "type": "JSON",
+     "required": false,
+     "default": "<omit>",
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_OS_UNLTOUP"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "resources.extractDirectory",
+   "namespace": "resources",
+   "upstream_name": "extractDirectory",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-write",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "resources",
+    "name": "extract_directory",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "destination",
+     "python_name": "destination",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_RS_DIREXTF"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "resources.extractFile",
+   "namespace": "resources",
+   "upstream_name": "extractFile",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "fs-write",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "resources",
+    "name": "extract_file",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "destination",
+     "python_name": "destination",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_RS_FILEXTF"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "resources.getFiles",
+   "namespace": "resources",
+   "upstream_name": "getFiles",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "list[str]",
+   "notes": "",
+   "python": {
+    "namespace": "resources",
+    "name": "get_files",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "resources.getStats",
+   "namespace": "resources",
+   "upstream_name": "getStats",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "ResourceStats",
+   "notes": "",
+   "python": {
+    "namespace": "resources",
+    "name": "get_stats",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_RS_NOPATHE"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "resources.readBinaryFile",
+   "namespace": "resources",
+   "upstream_name": "readBinaryFile",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "bytes",
+   "notes": "",
+   "python": {
+    "namespace": "resources",
+    "name": "read_binary_file",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_RS_NOPATHE"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "resources.readFile",
+   "namespace": "resources",
+   "upstream_name": "readFile",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "str",
+   "notes": "",
+   "python": {
+    "namespace": "resources",
+    "name": "read_file",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_RS_NOPATHE"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "server.getMounts",
+   "namespace": "server",
+   "upstream_name": "getMounts",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "safe",
+   "returns": "dict[str, str]",
+   "notes": "",
+   "python": {
+    "namespace": "server",
+    "name": "get_mounts",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "server.mount",
+   "namespace": "server",
+   "upstream_name": "mount",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "runtime-state",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "server",
+    "name": "mount",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "target",
+     "python_name": "target",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_FS_NOPATHE",
+    "NE_FS_NOTADIR",
+    "NE_SR_MPINUSE"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "server.unmount",
+   "namespace": "server",
+   "upstream_name": "unmount",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "runtime-state",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "server",
+    "name": "unmount",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_SR_NOMTPTH"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "storage.clear",
+   "namespace": "storage",
+   "upstream_name": "clear",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "storage",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "storage",
+    "name": "clear",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "storage.getData",
+   "namespace": "storage",
+   "upstream_name": "getData",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "storage",
+   "returns": "str",
+   "notes": "",
+   "python": {
+    "namespace": "storage",
+    "name": "get_data",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "key",
+     "python_name": "key",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_ST_INVSTKY",
+    "NE_ST_NOSTKEX"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "storage.getKeys",
+   "namespace": "storage",
+   "upstream_name": "getKeys",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "storage",
+   "returns": "list[str]",
+   "notes": "",
+   "python": {
+    "namespace": "storage",
+    "name": "get_keys",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [
+    "NE_ST_NOSTDIR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "storage.removeData",
+   "namespace": "storage",
+   "upstream_name": "removeData",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "storage",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "storage",
+    "name": "remove_data",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "key",
+     "python_name": "key",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_ST_INVSTKY",
+    "NE_ST_STKEYRE"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "storage.setData",
+   "namespace": "storage",
+   "upstream_name": "setData",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "storage",
+   "returns": "void",
+   "notes": "data=None (JSON null) removes the key; removing a missing key raises NE_ST_STKEYRE.",
+   "python": {
+    "namespace": "storage",
+    "name": "set_data",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "key",
+     "python_name": "key",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "data",
+     "python_name": "data",
+     "type": "str | None",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_ST_INVSTKY",
+    "NE_ST_STKEYWE",
+    "NE_ST_STKEYRE"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "updater.checkForUpdates",
+   "namespace": "updater",
+   "upstream_name": "checkForUpdates",
+   "category": "client-helper",
+   "status": "wrapped",
+   "safety": "network",
+   "returns": "UpdateManifest",
+   "notes": "Client uses browser fetch() and validates applicationId == NL_APPID, version, resourcesURL. Python reproduces this with a stdlib HTTP(S) fetch; the id comes from the config the SDK staged (directory mode) or native app.getConfig when unknown (ADR-009).",
+   "python": {
+    "namespace": "updater",
+    "name": "check_for_updates",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "url",
+     "python_name": "url",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_RT_NATRTER",
+    "NE_UP_CUPDMER",
+    "NE_UP_CUPDERR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "updater.install",
+   "namespace": "updater",
+   "upstream_name": "install",
+   "category": "client-helper",
+   "status": "wrapped",
+   "safety": "fs-write",
+   "returns": "void",
+   "notes": "Client fetches manifest.resourcesURL and writes NL_PATH/resources.neu with filesystem.writeBinaryFile. Python replaces the bundle the Application was started from (or app_path=) via a chunked .download file and filesystem.move; directory-mode apps raise UnsupportedError (ADR-009).",
+   "python": {
+    "namespace": "updater",
+    "name": "install",
+    "kind": "handwritten"
+   },
+   "args": [],
+   "errors": [
+    "NE_UP_UPDNOUF",
+    "NE_UP_UPDINER"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "window.beginDrag",
+   "namespace": "window",
+   "upstream_name": "beginDrag",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window-input",
+   "returns": "void",
+   "notes": "Client sends screenX/screenY (default 0); the native controller ignores them and starts a native drag at the pointer. Meaningful only during a pointer press.",
+   "python": {
+    "namespace": "window",
+    "name": "begin_drag",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "screenX",
+     "python_name": "screen_x",
+     "type": "int",
+     "required": false,
+     "default": 0,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "screenY",
+     "python_name": "screen_y",
+     "type": "int",
+     "required": false,
+     "default": 0,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.center",
+   "namespace": "window",
+   "upstream_name": "center",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "center",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.create",
+   "namespace": "window",
+   "upstream_name": "create",
+   "category": "client-helper",
+   "status": "wrapped",
+   "safety": "process-spawn",
+   "returns": "void",
+   "notes": "Spawns a new runtime process with os.execCommand({background:true}) built from NL_ARGS (argv[0], --path=, --debug-mode, --load-dir-res) + --url + --window-* flags. Returns the execCommand result. The child is a separate runtime with its own token; the parent socket cannot address it (ADR-008). The SDK-managed equivalent is app.windows.create().",
+   "python": {
+    "namespace": "window",
+    "name": "create",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "url",
+     "python_name": "url",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "options",
+     "python_name": "options",
+     "type": "WindowCreateOptions",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "window.exitFullScreen",
+   "namespace": "window",
+   "upstream_name": "exitFullScreen",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "exit_full_screen",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.focus",
+   "namespace": "window",
+   "upstream_name": "focus",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "focus",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.getPosition",
+   "namespace": "window",
+   "upstream_name": "getPosition",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "WindowPosition",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "get_position",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.getSize",
+   "namespace": "window",
+   "upstream_name": "getSize",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "WindowSize",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "get_size",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.getTitle",
+   "namespace": "window",
+   "upstream_name": "getTitle",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "str",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "get_title",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.hide",
+   "namespace": "window",
+   "upstream_name": "hide",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "hide",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.isFullScreen",
+   "namespace": "window",
+   "upstream_name": "isFullScreen",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "bool",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "is_full_screen",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.isMaximized",
+   "namespace": "window",
+   "upstream_name": "isMaximized",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "bool",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "is_maximized",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.isMinimized",
+   "namespace": "window",
+   "upstream_name": "isMinimized",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "bool",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "is_minimized",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.isVisible",
+   "namespace": "window",
+   "upstream_name": "isVisible",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "bool",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "is_visible",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.maximize",
+   "namespace": "window",
+   "upstream_name": "maximize",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "maximize",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.minimize",
+   "namespace": "window",
+   "upstream_name": "minimize",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "minimize",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.move",
+   "namespace": "window",
+   "upstream_name": "move",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "move",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "x",
+     "python_name": "x",
+     "type": "int",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    },
+    {
+     "name": "y",
+     "python_name": "y",
+     "type": "int",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.print",
+   "namespace": "window",
+   "upstream_name": "print",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window-gui",
+   "returns": "void",
+   "notes": "Opens the webview print dialog; blocks until dismissed. Manual gate.",
+   "python": {
+    "namespace": "window",
+    "name": "print",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.setAlwaysOnTop",
+   "namespace": "window",
+   "upstream_name": "setAlwaysOnTop",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "Native defaults onTop to true when omitted.",
+   "python": {
+    "namespace": "window",
+    "name": "set_always_on_top",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "onTop",
+     "python_name": "on_top",
+     "type": "bool",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.setBadge",
+   "namespace": "window",
+   "upstream_name": "setBadge",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "Native route with no official client export at v6.11.0; count must be a JSON integer. Silent no-op on Linux and FreeBSD: the pinned core discards the count there (window.cpp:1023-1024, `(void)count`), so the call succeeds and nothing is shown.",
+   "python": {
+    "namespace": "window",
+    "name": "set_badge",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "count",
+     "python_name": "count",
+     "type": "int",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "windows",
+    "darwin"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.setBorderless",
+   "namespace": "window",
+   "upstream_name": "setBorderless",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "Native defaults borderless to true when omitted.",
+   "python": {
+    "namespace": "window",
+    "name": "set_borderless",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "borderless",
+     "python_name": "borderless",
+     "type": "bool",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.setDraggableRegion",
+   "namespace": "window",
+   "upstream_name": "setDraggableRegion",
+   "category": "browser-only",
+   "status": "js-only",
+   "safety": "safe",
+   "returns": "void",
+   "notes": "DOM pointer listener that calls window.beginDrag; use the official JS client.",
+   "python": {
+    "namespace": "window",
+    "name": null,
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  },
+  {
+   "id": "window.setFullScreen",
+   "namespace": "window",
+   "upstream_name": "setFullScreen",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "set_full_screen",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.setIcon",
+   "namespace": "window",
+   "upstream_name": "setIcon",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "set_icon",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "icon",
+     "python_name": "icon",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": "Resource path, e.g. /resources/icon.png"
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.setMainMenu",
+   "namespace": "window",
+   "upstream_name": "setMainMenu",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "The data payload is the menu array itself, not an object. On Linux and FreeBSD the pinned core packs a GTK menu bar at the top of the window, above the webview, replacing the previous one (window.cpp:1366-1378); on macOS it sets the application main menu, on Windows the window menu.",
+   "python": {
+    "namespace": "window",
+    "name": "set_main_menu",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "menu",
+     "python_name": "menu",
+     "type": "list[WindowMenuItem]",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [
+    "mainMenuItemClicked"
+   ],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.setSize",
+   "namespace": "window",
+   "upstream_name": "setSize",
+   "category": "client-helper",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "Client first calls window.getSize and merges the given options over it, then sends the merged object to window.setSize. The wrapper reproduces both calls.",
+   "python": {
+    "namespace": "window",
+    "name": "set_size",
+    "kind": "handwritten"
+   },
+   "args": [
+    {
+     "name": "width",
+     "python_name": "width",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "height",
+     "python_name": "height",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "minWidth",
+     "python_name": "min_width",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "minHeight",
+     "python_name": "min_height",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "maxWidth",
+     "python_name": "max_width",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "maxHeight",
+     "python_name": "max_height",
+     "type": "int",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    },
+    {
+     "name": "resizable",
+     "python_name": "resizable",
+     "type": "bool",
+     "required": false,
+     "default": "<omit>",
+     "positional": false,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.setTitle",
+   "namespace": "window",
+   "upstream_name": "setTitle",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "Native defaults title to '' when omitted; the client always sends it.",
+   "python": {
+    "namespace": "window",
+    "name": "set_title",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "title",
+     "python_name": "title",
+     "type": "str",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.show",
+   "namespace": "window",
+   "upstream_name": "show",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "show",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.snapshot",
+   "namespace": "window",
+   "upstream_name": "snapshot",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window-fs",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "snapshot",
+    "kind": "generated"
+   },
+   "args": [
+    {
+     "name": "path",
+     "python_name": "path",
+     "type": "path",
+     "required": true,
+     "default": null,
+     "positional": true,
+     "doc": ""
+    }
+   ],
+   "errors": [
+    "NE_WI_UNBSWSR"
+   ],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.unmaximize",
+   "namespace": "window",
+   "upstream_name": "unmaximize",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "unmaximize",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.unminimize",
+   "namespace": "window",
+   "upstream_name": "unminimize",
+   "category": "native",
+   "status": "wrapped",
+   "safety": "window",
+   "returns": "void",
+   "notes": "",
+   "python": {
+    "namespace": "window",
+    "name": "unminimize",
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window"
+   ]
+  },
+  {
+   "id": "window.unsetDraggableRegion",
+   "namespace": "window",
+   "upstream_name": "unsetDraggableRegion",
+   "category": "browser-only",
+   "status": "js-only",
+   "safety": "safe",
+   "returns": "void",
+   "notes": "DOM helper; use the official JS client.",
+   "python": {
+    "namespace": "window",
+    "name": null,
+    "kind": "generated"
+   },
+   "args": [],
+   "errors": [],
+   "events": [],
+   "os": [
+    "linux",
+    "windows",
+    "darwin",
+    "freebsd"
+   ],
+   "modes": [
+    "window",
+    "browser",
+    "cloud",
+    "chrome"
+   ]
+  }
+ ]
+}

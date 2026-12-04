@@ -1,0 +1,32 @@
+{
+ "applicationId": "org.fixture.app",
+ "cli": {
+  "binaryName": "neutralino",
+  "resourcesPath": "/resources/"
+ },
+ "defaultMode": "browser",
+ "documentRoot": "/resources/",
+ "enableExtensions": true,
+ "enableNativeAPI": true,
+ "enableServer": true,
+ "exportAuthInfo": true,
+ "extensions": [
+  {
+   "id": "org.neutralinopython.test"
+  }
+ ],
+ "logging": {
+  "enabled": true,
+  "writeToLogFile": false
+ },
+ "modes": {
+  "window": {
+   "height": 480,
+   "title": "neutralino-python tests",
+   "width": 640
+  }
+ },
+ "port": 0,
+ "url": "/",
+ "version": "1.0.0"
+}

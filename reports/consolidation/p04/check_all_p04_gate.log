@@ -1,0 +1,143 @@
+All checks passed!
+329 files already formatted
+0 errors, 0 warnings, 0 informations
+api inventory matches its author script
+generated API matches inventory
+explorer assets match inventory
+bridge copies OK (17 files)
+generated UI contracts: 245 components (no changes)
+emoji data up to date
+renderer assets OK (51 files, build 54c283bc5a3d)
+upstream scan matches
+contracts match the upstream scan
+................................s....................................... [  2%]
+...........................................s............................ [  4%]
+....................................................F................... [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+....................................s................................... [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_____________ test_environment_responsive_hotkeys_idle_and_scroll ______________
+
+sandbox = Sandbox(display=':3', home=PosixPath('/tmp/neu-sdk-test-home-y36c1rn9'), stub_dir=PosixPath('/tmp/neu-sdk-test-home-y36c1rn9/stubs'), stub_log=PosixPath('/tmp/neu-sdk-test-home-y36c1rn9/stub.log'))
+runtime_bin = PosixPath('/tmp/neu-sdk-test-home-y36c1rn9/bin/neutralino-linux_x64')
+
+    async def test_environment_responsive_hotkeys_idle_and_scroll(
+        sandbox: native.Sandbox, runtime_bin: Path
+    ) -> None:
+        app = ui.AsyncApplication(
+            title="Behaviours",
+            width=1100,
+            height=700,
+            runtime=runtime_bin,
+            env=sandbox.env(),
+            native_allow_list=["window.setSize", "window.getSize"],
+        )
+        app.add_js_module(DRIVER)
+        hotkeys: list[str] = []
+        envs: list[ui.EnvironmentEvent] = []
+        idles: list[bool] = []
+        with app.page("/"):
+            keys = ui.Hotkeys(
+                ["mod+s", "ctrl+k", "escape"], on_hotkey=lambda e: hotkeys.append(e.payload["value"])
+            )
+            loose = ui.Hotkeys(["alt+n"], ignore_inputs=False, prevent_default=False)
+            loose.on("hotkey", lambda e: hotkeys.append("loose:" + e.payload["value"]))
+            field = ui.TextInput(label="Name", value="")
+            wide = ui.Text("wide only", visible_from="md")
+            narrow = ui.Text("narrow only", hidden_from="md")
+            ui.Stack(styles={"height": "3000px"})
+            bottom = ui.Text("bottom")
+        await app.start()
+        try:
+            w = await app.wait_for_window()
+            s = w.session
+            await wait_driver(s)
+            w.on_environment_change(envs.append)
+            w.on_idle_change(lambda e: idles.append(e.idle))
+    
+            # -- environment reported on load
+            env = await until(lambda: w.environment)
+            assert env.viewport == tuple(await drive(s, "viewport"))
+            assert env.viewport.width >= 992 and env.breakpoint in ("md", "lg")
+            assert env.online is True and env.visible is True
+            assert env.color_scheme in ("light", "dark") and env.languages
+            assert env.orientation == "landscape"
+            assert await drive(s, "displayed", id=wide.id) is True
+            assert await drive(s, "displayed", id=narrow.id) is False
+    
+            # -- resize (native) -> one debounced viewport report; responsive props flip
+            before = len(envs)
+            await app.native.window.set_size(width=700, height=600)
+            await until(lambda: w.environment and w.environment.viewport.width < 768, timeout=10)
+            await asyncio.sleep(0.5)
+            resize_reports = envs[before:]
+            assert 1 <= len(resize_reports) <= 2, [e.changed for e in resize_reports]
+            assert "viewport" in resize_reports[-1].changed
+            assert w.environment.breakpoint in ("xs", "sm")
+            assert await drive(s, "displayed", id=wide.id) is False
+            assert await drive(s, "displayed", id=narrow.id) is True
+    
+            # -- online / visibility / colour scheme
+            await drive(s, "setOnline", online=False)
+            await until(lambda: w.environment.online is False)
+>           assert envs[-1].changed == frozenset({"online"})
+E           AssertionError: assert frozenset({'viewport'}) == frozenset({'online'})
+E             
+E             Extra items in the left set:
+E             'viewport'
+E             Extra items in the right set:
+E             'online'
+E             Use -v to get more diff
+
+tests/ui/test_behaviours_native.py:87: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/test_wayland_smoke.py:46: live Wayland smoke is opt-in (NEUTRALINO_TEST_WAYLAND=1)
+SKIPPED [1] tests/integration/test_windows_native.py:114: no window manager on the private Xvfb: GTK takes X input focus for the first focused window only (observed 2026-12-03), so per-window focus is not observable here; it stays in the manual checklist (MC-ICON)
+SKIPPED [1] tests/unit/test_devtools_security.py:262: NTFS junctions exist on Windows only
+FAILED tests/ui/test_behaviours_native.py::test_environment_responsive_hotkeys_idle_and_scroll
+1 failed, 3467 passed, 3 skipped in 491.91s (0:08:11)
+exit=1

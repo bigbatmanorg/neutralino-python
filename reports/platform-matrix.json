@@ -1,0 +1,123 @@
+{
+ "schema_version": 1,
+ "runtime": "6.11.0",
+ "entries": [
+  {
+   "platform": "linux-x86_64",
+   "session": "KDE Plasma Wayland (live)",
+   "evidence": "reports/test-results/wayland-smoke.json",
+   "scope": "launch, title, RPC round trip, second window, clean exit",
+   "status": "verified-smoke",
+   "recorded_at": "2026-12-03T20:55:30+0100",
+   "commit": "91b7b9ca2af47b84783539edda30354f1c528dfd",
+   "outcomes": {
+    "passed": 1
+   },
+   "stale": false,
+   "stale_reason": null
+  },
+  {
+   "platform": "linux-x86_64",
+   "session": "Xvfb (X11, GDK_BACKEND=x11)",
+   "status": "verified",
+   "evidence": "reports/test-results/pytest-results.json",
+   "recorded_at": "2026-12-03T20:52:41+0100",
+   "commit": "91b7b9ca2af47b84783539edda30354f1c528dfd",
+   "git_dirty": false,
+   "command": [
+    "./.venv/bin/pytest",
+    "-q",
+    "-rs",
+    "-p",
+    "no:cacheprovider"
+   ],
+   "os": "Linux 6.12.118+deb13-amd64",
+   "webkitgtk": "2.54.3-1~deb13u1",
+   "python": "3.13.5",
+   "python_3_11": {
+    "python": "3.11.18",
+    "evidence": "reports/test-results/pytest-results-py311.json",
+    "recorded_at": "2026-12-03T20:55:29+0100",
+    "exit_status": 0,
+    "commit": "91b7b9ca2af47b84783539edda30354f1c528dfd",
+    "tests": 827,
+    "by_category": {
+     "e2e": {
+      "passed": 5
+     },
+     "frontend": {
+      "passed": 1
+     },
+     "native": {
+      "passed": 92,
+      "skipped": 1
+     },
+     "protocol": {
+      "passed": 51
+     },
+     "unit": {
+      "passed": 676
+     },
+     "wayland": {
+      "skipped": 1
+     }
+    },
+    "stale": false,
+    "stale_reason": null
+   },
+   "note": "Xvfb proves the X11 code path, not a real X11 desktop session"
+  },
+  {
+   "platform": "linux-x86_64",
+   "session": "real X11 desktop",
+   "status": "BLOCKED",
+   "reason": "no X11 desktop session on this machine",
+   "commands": [
+    "(in an X11 session) uv sync --locked && uv run neutralino runtime install && uv run neutralino doctor --smoke && uv run pytest -q -rs",
+    "then run docs/manual-checklist.md"
+   ]
+  },
+  {
+   "platform": "linux-aarch64",
+   "status": "BLOCKED",
+   "reason": "no arm64 machine available; official binary neutralino-linux_arm64 exists",
+   "commands": [
+    "uv sync --locked && uv run neutralino runtime install && uv run neutralino doctor --smoke && uv run pytest -q -rs"
+   ]
+  },
+  {
+   "platform": "windows-amd64 (Windows 11, Server 2022 Desktop Experience)",
+   "status": "BLOCKED",
+   "reason": "no Windows machine/VM available here",
+   "commands": [
+    "winget install astral-sh.uv",
+    "uv sync --locked",
+    "uv run neutralino runtime install",
+    "uv run neutralino doctor --smoke",
+    "set NEUTRALINO_SKIP_NATIVE=1 && uv run pytest -q -rs",
+    "uv run python examples\\hello_world\\app.py  (then docs/manual-checklist.md)"
+   ],
+   "unverified_code_paths": [
+    "icacls user-only ACL",
+    "directory junctions",
+    "CREATE_NEW_PROCESS_GROUP + app.exit shutdown",
+    "msvcrt file lock",
+    "run.bat launcher"
+   ]
+  },
+  {
+   "platform": "darwin-arm64 / darwin-x86_64",
+   "status": "BLOCKED",
+   "reason": "no macOS machine available here",
+   "commands": [
+    "uv sync --locked && uv run neutralino runtime install && uv run neutralino doctor --smoke && uv run pytest -q -rs -m 'not native'",
+    "uv run python examples/hello_world/app.py"
+   ]
+  },
+  {
+   "platform": "windows-arm64",
+   "status": "UNSUPPORTED",
+   "reason": "no official v6.11.0 binary"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "data": {
+      "action": "stdOut",
+      "data": "out\n",
+      "id": 0
+    },
+    "event": "spawnedProcess"
+  },
+  {
+    "data": {
+      "action": "stdErr",
+      "data": "err\n",
+      "id": 0
+    },
+    "event": "spawnedProcess"
+  },
+  {
+    "data": {
+      "action": "exit",
+      "data": 3,
+      "id": 0
+    },
+    "event": "spawnedProcess"
+  }
+]

@@ -1,0 +1,695 @@
+{
+ "schema_version": 1,
+ "blocks": {
+  "Sidebar": {
+   "name": "ui.blocks.Sidebar",
+   "purpose": "Vertical navigation panel for ui.AppShell navbar: link groups, icons, active state, optional search, section switcher and footer.",
+   "variants": [
+    "simple",
+    "simple-colored",
+    "minimal",
+    "minimal-colored",
+    "nested",
+    "links-group",
+    "search",
+    "segmented",
+    "double"
+   ],
+   "composes": [
+    "AppShell",
+    "AppShellNavbar",
+    "NavLink",
+    "ScrollArea",
+    "Stack",
+    "Group",
+    "Tooltip",
+    "UnstyledButton",
+    "ThemeIcon",
+    "Collapse",
+    "TextInput",
+    "SegmentedControl",
+    "Badge",
+    "Code",
+    "Avatar",
+    "Indicator"
+   ],
+   "rows": [
+    "ui.application.navbars.navbar-simple",
+    "ui.application.navbars.navbar-simple-colored",
+    "ui.application.navbars.navbar-minimal",
+    "ui.application.navbars.navbar-minimal-colored",
+    "ui.application.navbars.navbar-nested",
+    "ui.application.navbars.navbar-links-group",
+    "ui.application.navbars.navbar-search",
+    "ui.application.navbars.navbar-segmented",
+    "ui.application.navbars.double-navbar"
+   ],
+   "row_count": 9,
+   "seed": [
+    "Sidebar"
+   ]
+  },
+  "Header": {
+   "name": "ui.blocks.Header",
+   "purpose": "Top application header for ui.AppShell: logo, link row, menus/mega-menu, search, tabs, burger-collapsed drawer on small screens.",
+   "variants": [
+    "simple",
+    "double",
+    "menu",
+    "mega-menu",
+    "search",
+    "tabs"
+   ],
+   "composes": [
+    "AppShell",
+    "AppShellHeader",
+    "Group",
+    "Burger",
+    "Drawer",
+    "Menu",
+    "HoverCard",
+    "Tabs",
+    "Autocomplete",
+    "Button",
+    "Avatar",
+    "Collapse",
+    "Divider",
+    "Container",
+    "ScrollArea"
+   ],
+   "rows": [
+    "ui.application.headers.header-simple",
+    "ui.application.headers.double-header",
+    "ui.application.headers.header-menu",
+    "ui.application.headers.header-mega-menu",
+    "ui.application.headers.header-search",
+    "ui.application.headers.header-tabs"
+   ],
+   "row_count": 6,
+   "seed": [
+    "Header"
+   ]
+  },
+  "Footer": {
+   "name": "ui.blocks.Footer",
+   "purpose": "Application footer with brand, link columns, social icon actions or newsletter-style input.",
+   "variants": [
+    "centered",
+    "links",
+    "simple",
+    "social"
+   ],
+   "composes": [
+    "AppShellFooter",
+    "Group",
+    "Anchor",
+    "ActionIcon",
+    "Text",
+    "Container",
+    "TextInput",
+    "Button",
+    "Divider"
+   ],
+   "rows": [
+    "ui.application.footers.footer-centered",
+    "ui.application.footers.footer-links",
+    "ui.application.footers.footer-simple",
+    "ui.application.footers.footer-social"
+   ],
+   "row_count": 4,
+   "seed": []
+  },
+  "StatsCard": {
+   "name": "ui.blocks.StatsCard",
+   "purpose": "Single metric card with value, delta/trend, optional progress, ring, goal controls and period selector.",
+   "variants": [
+    "progress",
+    "progress-colored",
+    "challenge",
+    "stepper",
+    "ring"
+   ],
+   "composes": [
+    "Paper",
+    "Card",
+    "Group",
+    "Text",
+    "Progress",
+    "RingProgress",
+    "ThemeIcon",
+    "SegmentedControl",
+    "NumberInput",
+    "Switch",
+    "ActionIcon",
+    "Badge",
+    "Stack",
+    "Alert"
+   ],
+   "rows": [
+    "ui.application.stats.progress-card",
+    "ui.application.stats.progress-card-colored",
+    "ui.application.stats.stats-card",
+    "ui.application.stats.stats-controls",
+    "ui.application.app-cards.stats-ring-card"
+   ],
+   "row_count": 5,
+   "seed": [
+    "StatsCard"
+   ]
+  },
+  "StatsGrid": {
+   "name": "ui.blocks.StatsGrid",
+   "purpose": "Responsive grid of several metric cards driven by one data list (KPI strip).",
+   "variants": [
+    "plain",
+    "icons",
+    "group",
+    "ring",
+    "segments"
+   ],
+   "composes": [
+    "SimpleGrid",
+    "Paper",
+    "Group",
+    "Text",
+    "ThemeIcon",
+    "RingProgress",
+    "Progress",
+    "SegmentedControl",
+    "Switch",
+    "Center",
+    "Box",
+    "Alert"
+   ],
+   "rows": [
+    "ui.application.stats.stats-grid",
+    "ui.application.stats.stats-grid-icons",
+    "ui.application.stats.stats-group",
+    "ui.application.stats.stats-ring",
+    "ui.application.stats.stats-segments"
+   ],
+   "row_count": 5,
+   "seed": []
+  },
+  "InfoCard": {
+   "name": "ui.blocks.InfoCard",
+   "purpose": "Content card with image/header, title, text, badges, stats or task progress and an action row; one parameterised card layout.",
+   "variants": [
+    "badge",
+    "features",
+    "stats",
+    "task"
+   ],
+   "composes": [
+    "Card",
+    "CardSection",
+    "Image",
+    "Group",
+    "Badge",
+    "Text",
+    "Button",
+    "ActionIcon",
+    "Avatar",
+    "Progress",
+    "RingProgress",
+    "ThemeIcon",
+    "Select",
+    "Center",
+    "Stack"
+   ],
+   "rows": [
+    "ui.application.app-cards.badge-card",
+    "ui.application.app-cards.features-card",
+    "ui.application.app-cards.card-with-stats",
+    "ui.application.app-cards.task-card"
+   ],
+   "row_count": 4,
+   "seed": []
+  },
+  "UserCard": {
+   "name": "ui.blocks.UserCard",
+   "purpose": "Profile card for one person: avatar, name, role/email, contact icons and action; variants for image header, icon list, expandable action.",
+   "variants": [
+    "image",
+    "action",
+    "icons"
+   ],
+   "composes": [
+    "Card",
+    "Avatar",
+    "Group",
+    "Text",
+    "Button",
+    "Collapse",
+    "Textarea",
+    "Select",
+    "Stack",
+    "Paper",
+    "Image"
+   ],
+   "rows": [
+    "ui.application.users.user-card-image",
+    "ui.application.users.user-info-action",
+    "ui.application.users.user-info-icons"
+   ],
+   "row_count": 3,
+   "seed": []
+  },
+  "UserMenu": {
+   "name": "ui.blocks.UserMenu",
+   "purpose": "Clickable user identity (avatar + name) with dropdown actions (profile, settings, sign out).",
+   "variants": [
+    "button",
+    "menu"
+   ],
+   "composes": [
+    "Menu",
+    "Avatar",
+    "UnstyledButton",
+    "Group",
+    "Text",
+    "Paper",
+    "ActionIcon",
+    "Button"
+   ],
+   "rows": [
+    "ui.application.users.user-button",
+    "ui.application.users.user-menu"
+   ],
+   "row_count": 2,
+   "seed": [
+    "UserMenu"
+   ]
+  },
+  "UsersTable": {
+   "name": "ui.blocks.UsersTable",
+   "purpose": "Table of people with avatar, role and actions, sorting/search/paging, add/edit modal; data from application page provider.",
+   "variants": [
+    "table",
+    "roles",
+    "stack"
+   ],
+   "composes": [
+    "Table",
+    "Avatar",
+    "Badge",
+    "Group",
+    "Text",
+    "Pagination",
+    "TextInput",
+    "Select",
+    "Modal",
+    "ActionIcon",
+    "Menu",
+    "Button",
+    "Anchor",
+    "Stack",
+    "Textarea",
+    "UnstyledButton"
+   ],
+   "rows": [
+    "ui.application.users.users-table",
+    "ui.application.users.users-roles-table",
+    "ui.application.users.users-stack"
+   ],
+   "row_count": 3,
+   "seed": []
+  },
+  "SettingsPanel": {
+   "name": "ui.blocks.SettingsPanel",
+   "purpose": "Card/panel of labelled switches, checkboxes and selects that commit as one settings snapshot.",
+   "variants": [
+    "switches",
+    "custom-switch"
+   ],
+   "composes": [
+    "Card",
+    "Switch",
+    "Checkbox",
+    "Select",
+    "Group",
+    "Text",
+    "Stack",
+    "Button"
+   ],
+   "rows": [
+    "ui.application.app-cards.switches-card",
+    "ui.application.inputs.custom-switch"
+   ],
+   "row_count": 2,
+   "seed": [
+    "SettingsPanel"
+   ]
+  },
+  "DashboardGrid": {
+   "name": "ui.blocks.DashboardGrid",
+   "purpose": "Responsive grid layout for dashboard tiles: asymmetric, lead-tile, subgrid and action-tile arrangements; children are arbitrary components.",
+   "variants": [
+    "asymmetrical",
+    "lead",
+    "subgrid",
+    "actions"
+   ],
+   "composes": [
+    "Grid",
+    "GridColumn",
+    "SimpleGrid",
+    "Container",
+    "Skeleton",
+    "Stack",
+    "Card",
+    "UnstyledButton",
+    "Text",
+    "Badge",
+    "Anchor",
+    "Loader"
+   ],
+   "rows": [
+    "ui.application.grids.grid-asymmetrical",
+    "ui.application.grids.lead-grid",
+    "ui.application.grids.subgrid",
+    "ui.application.app-cards.actions-grid"
+   ],
+   "row_count": 4,
+   "seed": [
+    "DashboardGrid"
+   ]
+  },
+  "ActionButton": {
+   "name": "ui.blocks.ActionButton",
+   "purpose": "Buttons with a built-in behaviour: colour-scheme toggle, copy-to-clipboard feedback, progress-while-working, branded social buttons.",
+   "variants": [
+    "color-scheme-toggle",
+    "copy",
+    "progress",
+    "social"
+   ],
+   "composes": [
+    "ActionIcon",
+    "Button",
+    "CopyButton",
+    "Tooltip",
+    "Progress",
+    "Group",
+    "Code",
+    "Alert"
+   ],
+   "rows": [
+    "ui.application.buttons.action-toggle",
+    "ui.application.buttons.button-copy",
+    "ui.application.buttons.button-progress",
+    "ui.application.buttons.social-buttons"
+   ],
+   "row_count": 4,
+   "seed": []
+  },
+  "SplitButton": {
+   "name": "ui.blocks.SplitButton",
+   "purpose": "Primary button joined to a dropdown of alternative actions (one Menu).",
+   "variants": [
+    "split",
+    "menu"
+   ],
+   "composes": [
+    "Button",
+    "ButtonGroup",
+    "ActionIcon",
+    "Menu",
+    "TextInput",
+    "Group"
+   ],
+   "rows": [
+    "ui.application.buttons.split-button",
+    "ui.application.buttons.button-menu"
+   ],
+   "row_count": 2,
+   "seed": []
+  },
+  "CardCarousel": {
+   "name": "ui.blocks.CardCarousel",
+   "purpose": "Carousel of cards/slides with indicators and optional controls and card contents.",
+   "variants": [
+    "cards",
+    "card"
+   ],
+   "composes": [
+    "Carousel",
+    "CarouselSlide",
+    "Card",
+    "Paper",
+    "Image",
+    "Button",
+    "Title",
+    "Text",
+    "Group",
+    "NumberInput",
+    "Select"
+   ],
+   "rows": [
+    "ui.application.carousels.cards-carousel",
+    "ui.application.carousels.carousel-card"
+   ],
+   "row_count": 2,
+   "seed": []
+  },
+  "SortableList": {
+   "name": "ui.blocks.SortableList",
+   "purpose": "Drag-and-drop reorderable list or table; reports new key order; no state outside Python.",
+   "variants": [
+    "list",
+    "handle",
+    "table"
+   ],
+   "composes": [
+    "DragDropList",
+    "Table",
+    "Text",
+    "Group",
+    "VisuallyHidden"
+   ],
+   "rows": [
+    "ui.application.dnd.dnd-list",
+    "ui.application.dnd.dnd-list-handle",
+    "ui.application.dnd.dnd-table"
+   ],
+   "row_count": 3,
+   "seed": []
+  },
+  "UploadPanel": {
+   "name": "ui.blocks.UploadPanel",
+   "purpose": "Dropzone with a select-files button, accepted types/size limits and upload progress table.",
+   "variants": [
+    "dropzone-button"
+   ],
+   "composes": [
+    "Dropzone",
+    "Button",
+    "Group",
+    "Progress",
+    "Table",
+    "Text",
+    "Code"
+   ],
+   "rows": [
+    "ui.application.dropzones.dropzone-button"
+   ],
+   "row_count": 1,
+   "seed": []
+  },
+  "InputBlock": {
+   "name": "ui.blocks.InputBlock",
+   "purpose": "Single-field input patterns: validation, tooltip, loading autocomplete, contained/floating labels, currency, password strength, button-in-input.",
+   "variants": [
+    "autocomplete-loading",
+    "contained",
+    "currency",
+    "floating-label",
+    "forgot-password",
+    "tooltip",
+    "validation",
+    "with-button",
+    "password-strength"
+   ],
+   "composes": [
+    "TextInput",
+    "PasswordInput",
+    "Autocomplete",
+    "Select",
+    "NativeSelect",
+    "Progress",
+    "Popover",
+    "Tooltip",
+    "ActionIcon",
+    "Button",
+    "Group",
+    "Box",
+    "Anchor",
+    "Text"
+   ],
+   "rows": [
+    "ui.application.inputs.autocomplete-loading",
+    "ui.application.inputs.contained-inputs",
+    "ui.application.inputs.currency-input",
+    "ui.application.inputs.floating-label-input",
+    "ui.application.inputs.forgot-password-input",
+    "ui.application.inputs.input-tooltip",
+    "ui.application.inputs.input-validation",
+    "ui.application.inputs.input-with-button",
+    "ui.application.inputs.password-strength"
+   ],
+   "row_count": 9,
+   "seed": []
+  },
+  "ChoiceCard": {
+   "name": "ui.blocks.ChoiceCard",
+   "purpose": "Selectable cards and rich segmented choices: checkbox card, image checkboxes, gradient segmented control.",
+   "variants": [
+    "checkbox",
+    "image",
+    "segmented"
+   ],
+   "composes": [
+    "CheckboxCard",
+    "Checkbox",
+    "Image",
+    "SimpleGrid",
+    "SegmentedControl",
+    "UnstyledButton",
+    "Text",
+    "Badge",
+    "Group"
+   ],
+   "rows": [
+    "ui.application.inputs.checkbox-card",
+    "ui.application.inputs.image-checkboxes",
+    "ui.application.inputs.gradient-segmented-control"
+   ],
+   "row_count": 3,
+   "seed": []
+  },
+  "LanguagePicker": {
+   "name": "ui.blocks.LanguagePicker",
+   "purpose": "Menu-based picker with flag/icon and label to choose a language/locale.",
+   "variants": [
+    "default"
+   ],
+   "composes": [
+    "Menu",
+    "UnstyledButton",
+    "Image",
+    "Group",
+    "Text"
+   ],
+   "rows": [
+    "ui.application.inputs.language-picker"
+   ],
+   "row_count": 1,
+   "seed": []
+  },
+  "LabeledSlider": {
+   "name": "ui.blocks.LabeledSlider",
+   "purpose": "Slider/RangeSlider presets: hover thumb, icon thumb, number input sync, always-visible labels, marks, white thumb.",
+   "variants": [
+    "hover",
+    "icon",
+    "input",
+    "label",
+    "marks",
+    "white"
+   ],
+   "composes": [
+    "Slider",
+    "RangeSlider",
+    "NumberInput",
+    "Group",
+    "Text",
+    "Box",
+    "Badge"
+   ],
+   "rows": [
+    "ui.application.sliders.slider-hover",
+    "ui.application.sliders.slider-icon",
+    "ui.application.sliders.slider-input",
+    "ui.application.sliders.slider-label",
+    "ui.application.sliders.slider-marks",
+    "ui.application.sliders.slider-white"
+   ],
+   "row_count": 6,
+   "seed": []
+  },
+  "TableBlock": {
+   "name": "ui.blocks.TableBlock",
+   "purpose": "Generic data table presets: review rows with progress, scroll area with sticky header, row selection, sort and search with paging.",
+   "variants": [
+    "reviews",
+    "scroll",
+    "selection",
+    "sort"
+   ],
+   "composes": [
+    "Table",
+    "ScrollArea",
+    "Checkbox",
+    "Avatar",
+    "Badge",
+    "Progress",
+    "Pagination",
+    "TextInput",
+    "NumberInput",
+    "Group",
+    "Text",
+    "Anchor",
+    "UnstyledButton",
+    "Center"
+   ],
+   "rows": [
+    "ui.application.tables.table-reviews",
+    "ui.application.tables.table-scroll-area",
+    "ui.application.tables.table-selection",
+    "ui.application.tables.table-sort"
+   ],
+   "row_count": 4,
+   "seed": []
+  },
+  "FilterPanel": {
+   "name": "ui.blocks.FilterPanel",
+   "purpose": "Reusable panel of search, select, chip and date-range filters that emits one typed filter snapshot (seed block; no direct PMO row).",
+   "variants": [],
+   "composes": [
+    "Paper",
+    "Group",
+    "TextInput",
+    "Select",
+    "MultiSelect",
+    "Chip",
+    "ChipGroup",
+    "DatePickerInput",
+    "Button",
+    "Collapse"
+   ],
+   "rows": [],
+   "row_count": 0,
+   "seed": [
+    "FilterPanel"
+   ]
+  },
+  "EmptyState": {
+   "name": "ui.blocks.EmptyState",
+   "purpose": "Empty/error/loading placeholder with illustration, title, description and action (seed block; wraps Mantine EmptyState; no direct PMO row).",
+   "variants": [],
+   "composes": [
+    "EmptyState",
+    "Title",
+    "Text",
+    "Button",
+    "Loader",
+    "Alert"
+   ],
+   "rows": [],
+   "row_count": 0,
+   "seed": [
+    "EmptyState"
+   ]
+  }
+ }
+}

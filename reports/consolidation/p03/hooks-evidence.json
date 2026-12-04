@@ -1,0 +1,914 @@
+{
+ "schema_version": 1,
+ "task": "P03.06",
+ "note": "Every hooks row of contracts/ui/showcase-coverage.json mapped to its typed Python API (canonical targets), the tests that exercise it, or the renderer-internal / other-family justification. Rows whose target is another family's component record that target only.",
+ "rows": {
+  "hooks.lifecycle.use-did-update": {
+   "api": "renderer-internal",
+   "tests": [
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_state_subscribe_notifies_and_unsubscribes",
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_state_equal_set_does_not_notify"
+   ],
+   "notes": "Excluded (React effect). Python equivalent ui.State.subscribe fires on change only.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.lifecycle.use-force-update": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Excluded: pure React re-render helper; Python changes re-render through patches.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.lifecycle.use-is-first-render": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Excluded: pure React render bookkeeping.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.lifecycle.use-isomorphic-effect": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Excluded: layout effect timing inside the renderer.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.lifecycle.use-logger": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Excluded: console logging of React lifecycle; Python uses logging.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.lifecycle.use-mounted": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Excluded: React mount flag; Python knows mounting via Window.wait_for_window / page builders.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.lifecycle.use-shallow-effect": {
+   "api": "renderer-internal",
+   "tests": [
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_state_equal_set_does_not_notify"
+   ],
+   "notes": "Excluded: React effect dependency comparison; ui.State skips equal values.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.state.use-counter": {
+   "api": "renderer-internal",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_state_covers_counter_toggle_set_map_list_history_previous"
+   ],
+   "notes": "Counter is a ui.State[int]; bounds via NumberInput min/max (server-checked). Hook stays renderer-internal.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-debounced-callback": {
+   "api": "ui.debounce(wait_ms) decorator -> ui.Limited (per-window, flush()/cancel(), pending cancelled on window close)",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_debounce_runs_once_with_latest_arguments",
+    "tests/unit/ui/test_ui_behaviours.py::test_debounce_cancel_and_flush",
+    "tests/unit/ui/test_ui_behaviours.py::test_debounce_is_per_window_and_cancelled_on_close",
+    "tests/unit/ui/test_ui_behaviours.py::test_debounced_handler_in_a_real_window_session",
+    "tests/unit/ui/test_ui_behaviours.py::test_async_limited_runs_on_the_running_loop"
+   ],
+   "notes": "Sync or async callbacks; in a window they run like event handlers (worker thread / loop) with error isolation.",
+   "targets": [
+    "ui.debounce"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-debounced-state": {
+   "api": "prop:ValueComponent.debounce (existing sync policy) + ui.State.debounced(wait_ms)",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_state_debounced_follows_after_quiet_period"
+   ],
+   "notes": "Input-side debounce is the existing debounce prop of text inputs (P00 engine tests); derived debounced State added here.",
+   "targets": [
+    "prop:TextInput.debounce",
+    "ui.State.debounced"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-debounced-value": {
+   "api": "prop:ValueComponent.debounce + ui.State.debounced(wait_ms)",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_state_debounced_follows_after_quiet_period"
+   ],
+   "notes": "Same API as use-debounced-state; flush/cancel on ui.debounce for callbacks.",
+   "targets": [
+    "prop:TextInput.debounce",
+    "ui.State.debounced"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-disclosure": {
+   "api": "ui.State[bool] bound to Modal/Collapse/Drawer opened",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_state_bound_to_modal_opened_is_disclosure"
+   ],
+   "notes": "State.bind(modal, 'opened'); no wrapper.",
+   "targets": [
+    "ui.State"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-id": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Renderer generates ids/ARIA wiring; Python components have stable Component.id.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-input-state": {
+   "api": "renderer-internal",
+   "tests": [
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_state_bind_value_two_way_without_echo"
+   ],
+   "notes": "ValueComponent.value and State.bind_value cover value sync.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-list-state": {
+   "api": "ui.State[list] (+ ui.DragDropList reorder event, data family)",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_state_covers_counter_toggle_set_map_list_history_previous"
+   ],
+   "notes": "List handlers are plain list operations producing a new list; ui.DragDropList covered by its own family contract.",
+   "targets": [
+    "ui.State",
+    "ui.DragDropList"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-local-storage": {
+   "api": "ui.State.persist(settings, key, decode=None)",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_state_persist_loads_saves_and_follows_settings",
+    "tests/unit/ui/test_ui_behaviours.py::test_state_persist_decode_and_missing_key"
+   ],
+   "notes": "Backed by the atomic Settings of P02.06 (app.settings); restart round trip simulated with a fresh Settings on the same file. WebView localStorage stays non-authoritative.",
+   "targets": [
+    "ui.State.persist"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-map": {
+   "api": "ui.State[dict]",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_state_covers_counter_toggle_set_map_list_history_previous"
+   ],
+   "notes": "Python dict in State; Map re-render trick is React-only.",
+   "targets": [
+    "ui.State"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-pagination": {
+   "api": "ui.Pagination, ui.TableQuery",
+   "tests": [],
+   "notes": "covered by navigation (Pagination) and data (TableQuery) contract",
+   "targets": [
+    "ui.Pagination",
+    "ui.TableQuery"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-previous": {
+   "api": "renderer-internal",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_state_covers_counter_toggle_set_map_list_history_previous"
+   ],
+   "notes": "State.subscribe receives every new value; keep the previous one in the callback.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-queue": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Python asyncio.Queue / semaphores and the long-tasks pattern serialise jobs; the React queue is renderer-only.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-selection": {
+   "api": "ui.DataTable, event:DataTable.selection_change",
+   "tests": [],
+   "notes": "covered by data (DataTable) contract; selection events exist in TableComponent",
+   "targets": [
+    "ui.DataTable",
+    "event:DataTable.selection_change"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-set": {
+   "api": "ui.State[frozenset|set] (+ TagsInput value)",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_state_covers_counter_toggle_set_map_list_history_previous"
+   ],
+   "notes": "Equal sets do not notify.",
+   "targets": [
+    "ui.State"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-set-state": {
+   "api": "ui.State[dict] with explicit merge, or component.update(**props)",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_state_covers_counter_toggle_set_map_list_history_previous"
+   ],
+   "notes": "",
+   "targets": [
+    "ui.State"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-state-history": {
+   "api": "ui.State with a history list in the subscriber",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_state_covers_counter_toggle_set_map_list_history_previous"
+   ],
+   "notes": "Editors provide their own undo/redo.",
+   "targets": [
+    "ui.State"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-throttled-callback": {
+   "api": "ui.throttle(wait_ms) decorator -> ui.Limited (leading + trailing, per-window)",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_throttle_leading_and_trailing",
+    "tests/unit/ui/test_ui_behaviours.py::test_limited_trims_event_argument_for_zero_arg_functions"
+   ],
+   "notes": "",
+   "targets": [
+    "ui.throttle"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-throttled-state": {
+   "api": "ui.State.throttled(wait_ms), ui.throttle",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_state_throttled_leading_then_latest",
+    "tests/unit/ui/test_ui_behaviours.py::test_throttle_leading_and_trailing"
+   ],
+   "notes": "prop:ValueComponent.throttle_ms is not implemented as a prop: covered by ui.State.throttled / ui.throttle (a throttled State bound to the input value, or a throttled change handler).",
+   "targets": [
+    "ui.State.throttled"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-throttled-value": {
+   "api": "ui.State.throttled(wait_ms), ui.throttle",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_state_throttled_leading_then_latest"
+   ],
+   "notes": "prop:ValueComponent.throttle_ms covered by ui.State.throttled / ui.throttle (no prop).",
+   "targets": [
+    "ui.State.throttled"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-toggle": {
+   "api": "ui.State[bool] / State over a list of values",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_state_covers_counter_toggle_set_map_list_history_previous"
+   ],
+   "notes": "",
+   "targets": [
+    "ui.State"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-uncontrolled": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "ValueComponent defines the Python-owned value contract; the hook is for React component authors (custom components, spec 17).",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.state.use-validated-state": {
+   "api": "ui.Form, prop:ValueComponent.validator",
+   "tests": [],
+   "notes": "covered by forms (Form) and the existing ValueComponent validator contract; server-authoritative validator tested in test_ui_forms_state_theme",
+   "targets": [
+    "ui.Form",
+    "prop:ValueComponent.validator"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-active-element": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Focus restoration is built into overlays; Component.focus() moves focus from Python.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-click-outside": {
+   "api": "prop:Popover.close_on_click_outside",
+   "tests": [],
+   "notes": "covered by overlays (Popover) contract; inline edits use the blur sync policy",
+   "targets": [
+    "prop:Popover.close_on_click_outside"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-collapse": {
+   "api": "ui.Collapse",
+   "tests": [],
+   "notes": "covered by layout/disclosure (Collapse) contract",
+   "targets": [
+    "ui.Collapse"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-color-scheme": {
+   "api": "Window.environment.system_color_scheme / .color_scheme, Window.on_environment_change, ui.theme(color_scheme='system')",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_parse_environment_accepts_a_full_report",
+    "tests/unit/ui/test_ui_behaviours.py::test_environment_report_is_stored_and_dispatched_with_changes",
+    "tests/unit/ui/test_ui_behaviours.py::test_bad_environment_report_is_rejected",
+    "tests/ui/test_behaviours_native.py::test_environment_responsive_hotkeys_idle_and_scroll"
+   ],
+   "notes": "OS preference and the shown scheme are both reported; native test flips the scheme through Window.set_theme and observes the report.",
+   "targets": [
+    "ui.theme",
+    "event:Window.environment_change"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-drag": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Excluded in the frozen coverage (pointer gesture); FloatingWindow/DragDropList cover draggable UI.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.ui-dom.use-element-size": {
+   "api": "renderer-internal",
+   "tests": [
+    "tests/ui/test_behaviours_native.py::test_environment_responsive_hotkeys_idle_and_scroll"
+   ],
+   "notes": "Charts/ScrollArea measure internally; Python gets the window viewport via Window.environment.viewport.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-event-listener": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Excluded: arbitrary DOM listeners are not exposed.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.ui-dom.use-file-dialog": {
+   "api": "app.open_file (native dialog) / ui.FileInput (inputs family)",
+   "tests": [
+    "tests/ui/test_desktop_native.py::test_dialogs_notifications_and_open_url_route_to_native_stubs"
+   ],
+   "notes": "Native dialog from P02.06; FileInput covered by the inputs family contract.",
+   "targets": [
+    "app.open_file",
+    "ui.FileInput"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-floating-window": {
+   "api": "ui.FloatingWindow",
+   "tests": [],
+   "notes": "covered by overlays (FloatingWindow) contract",
+   "targets": [
+    "ui.FloatingWindow"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-focus-return": {
+   "api": "prop:Modal.return_focus",
+   "tests": [],
+   "notes": "covered by overlays (Modal focus props) contract",
+   "targets": [
+    "prop:Modal.return_focus"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-focus-trap": {
+   "api": "prop:Modal.trap_focus",
+   "tests": [],
+   "notes": "covered by overlays (Modal focus props) contract",
+   "targets": [
+    "prop:Modal.trap_focus"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-focus-within": {
+   "api": "ui.Form, prop:ValueComponent.sync",
+   "tests": [],
+   "notes": "covered by forms (Form) and the existing blur sync policy contract",
+   "targets": [
+    "ui.Form",
+    "prop:ValueComponent.sync"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-fullscreen": {
+   "api": "Window.set_fullscreen(fullscreen=True) -> ui.Pending[None]",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_fullscreen_and_icon_need_a_running_window",
+    "tests/unit/ui/test_ui_behaviours.py::test_desktop_routes_for_window_behaviours",
+    "tests/ui/test_behaviours_native.py::test_native_title_fullscreen_icon_main_and_secondary"
+   ],
+   "notes": "Native window.setFullScreen/exitFullScreen (desktop_routes('set_fullscreen')). Under the private Xvfb (no window manager) the calls succeed but GTK never reports the full-screen state, so the resulting state is not verified here.",
+   "targets": [
+    "Window.set_fullscreen"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-hotkeys": {
+   "api": "ui.Hotkeys(bindings, prevent_default=, ignore_inputs=, on_hotkey=) / event:Hotkeys.hotkey (value = binding)",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_binding_grammar_normalises",
+    "tests/unit/ui/test_ui_behaviours.py::test_binding_grammar_rejects",
+    "tests/unit/ui/test_ui_behaviours.py::test_hotkeys_component_normalises_and_validates_bindings",
+    "tests/unit/ui/test_ui_behaviours.py::test_hotkey_event_only_for_bound_keys",
+    "tests/ui/test_behaviours_native.py::test_environment_responsive_hotkeys_idle_and_scroll",
+    "tests/ui/test_contracts_native.py::test_family_examples_render[behaviours]"
+   ],
+   "notes": "Renderer adapter uses @mantine/hooks useHotkeys; bindings validated/normalised in Python; events for unbound keys rejected.",
+   "targets": [
+    "ui.Hotkeys",
+    "event:Hotkeys.hotkey"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-hover": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Pure styling: CSS :hover via classes/add_css_file, or HoverCard.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-in-viewport": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "DataTable virtualisation / Image lazy loading; Python lazy loading via query events.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-intersection": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "DataTable server paging via TableQuery covers infinite loading.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-long-press": {
+   "api": "renderer-internal",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_confirm_resolves_true_on_confirm_and_false_on_close"
+   ],
+   "notes": "Excluded in the frozen coverage (pointer gesture); use a button + Window.confirm.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.ui-dom.use-mask": {
+   "api": "ui.MaskInput",
+   "tests": [],
+   "notes": "covered by inputs (MaskInput) contract",
+   "targets": [
+    "ui.MaskInput"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-media-query": {
+   "api": "prop:Box.visible_from / prop:Box.hidden_from (common Component props, xs..xl) + Window.environment.viewport/.breakpoint + environment_change",
+   "tests": [
+    "tests/unit/ui/test_ui_engine_overlays.py::test_visible_from_hidden_from_are_common_breakpoint_props",
+    "tests/unit/ui/test_ui_behaviours.py::test_environment_breakpoint",
+    "tests/ui/test_behaviours_native.py::test_environment_responsive_hotkeys_idle_and_scroll"
+   ],
+   "notes": "Native test checks both props at 1100 px and 700 px window widths.",
+   "targets": [
+    "prop:Component.visible_from",
+    "prop:Component.hidden_from",
+    "event:Window.environment_change"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-mouse": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Excluded: pointer position is renderer-only.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.ui-dom.use-move": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Excluded: scrub gesture is renderer-only; Slider/AngleSlider cover value input.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.ui-dom.use-mutation-observer": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Excluded: DOM mutation records are renderer-only.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.ui-dom.use-orientation": {
+   "api": "Window.environment.orientation + environment_change",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_parse_environment_accepts_a_full_report",
+    "tests/unit/ui/test_ui_behaviours.py::test_environment_report_is_stored_and_dispatched_with_changes",
+    "tests/unit/ui/test_ui_behaviours.py::test_bad_environment_report_is_rejected",
+    "tests/ui/test_behaviours_native.py::test_environment_responsive_hotkeys_idle_and_scroll"
+   ],
+   "notes": "From screen.orientation, or the viewport when the WebView reports none; angle not exposed.",
+   "targets": [
+    "Window.environment",
+    "event:Window.environment_change"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-radial-move": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Excluded: dial gesture is renderer-only; AngleSlider covers the value.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.ui-dom.use-reduced-motion": {
+   "api": "Window.environment.reduced_motion + environment_change",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_parse_environment_accepts_a_full_report",
+    "tests/unit/ui/test_ui_behaviours.py::test_environment_report_is_stored_and_dispatched_with_changes",
+    "tests/unit/ui/test_ui_behaviours.py::test_bad_environment_report_is_rejected",
+    "tests/ui/test_behaviours_native.py::test_environment_responsive_hotkeys_idle_and_scroll"
+   ],
+   "notes": "Renderer listens to prefers-reduced-motion; theme reduced_motion honours it for transitions.",
+   "targets": [
+    "Window.environment",
+    "event:Window.environment_change"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-resize-observer": {
+   "api": "renderer-internal",
+   "tests": [
+    "tests/ui/test_behaviours_native.py::test_environment_responsive_hotkeys_idle_and_scroll"
+   ],
+   "notes": "Used internally; Python gets the window viewport.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-roving-index": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Menu/Tabs/RadioGroup/SegmentedControl implement roving focus internally.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-scroll-into-view": {
+   "api": "ui.Component.scroll_into_view(smooth=False, align='nearest')",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_scroll_to_and_scroll_into_view",
+    "tests/ui/test_behaviours_native.py::test_environment_responsive_hotkeys_idle_and_scroll"
+   ],
+   "notes": "Now works for every component (falls back to the element with data-ui-id) with smooth/align options.",
+   "targets": [
+    "ui.Component.scroll_into_view"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-scroll-spy": {
+   "api": "ui.TableOfContents",
+   "tests": [],
+   "notes": "covered by navigation (TableOfContents) contract",
+   "targets": [
+    "ui.TableOfContents"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-scroller": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Excluded: horizontal scroller affordances are renderer-only (ScrollArea).",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.ui-dom.use-splitter": {
+   "api": "ui.SplitPane, prop:SplitPane.sizes, event:SplitPane.sizes_change",
+   "tests": [],
+   "notes": "covered by layout (SplitPane) contract",
+   "targets": [
+    "ui.SplitPane",
+    "prop:SplitPane.sizes",
+    "event:SplitPane.sizes_change"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-viewport-size": {
+   "api": "Window.environment.viewport (ui.Viewport width/height) + environment_change (resize debounced ~150 ms)",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_parse_environment_accepts_a_full_report",
+    "tests/unit/ui/test_ui_behaviours.py::test_environment_report_is_stored_and_dispatched_with_changes",
+    "tests/unit/ui/test_ui_behaviours.py::test_bad_environment_report_is_rejected",
+    "tests/ui/test_behaviours_native.py::test_environment_responsive_hotkeys_idle_and_scroll"
+   ],
+   "notes": "Native test resizes the window through window.setSize and gets one or two debounced reports.",
+   "targets": [
+    "Window.environment",
+    "event:Window.environment_change"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-window-event": {
+   "api": "Window.on_environment_change (online/offline, visibility) + ui.Hotkeys (keys)",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_parse_environment_accepts_a_full_report",
+    "tests/unit/ui/test_ui_behaviours.py::test_environment_report_is_stored_and_dispatched_with_changes",
+    "tests/unit/ui/test_ui_behaviours.py::test_bad_environment_report_is_rejected",
+    "tests/ui/test_behaviours_native.py::test_environment_responsive_hotkeys_idle_and_scroll",
+    "tests/unit/ui/test_ui_behaviours.py::test_hotkey_event_only_for_bound_keys"
+   ],
+   "notes": "Arbitrary window listeners are intentionally not exposed.",
+   "targets": [
+    "event:Window.environment_change",
+    "ui.Hotkeys"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.ui-dom.use-window-scroll": {
+   "api": "Window.scroll_to(x=0, y=0, smooth=False)",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_scroll_to_and_scroll_into_view",
+    "tests/ui/test_behaviours_native.py::test_environment_responsive_hotkeys_idle_and_scroll"
+   ],
+   "notes": "Scroll position streaming stays renderer-internal.",
+   "targets": [
+    "Window.scroll_to"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.utilities.use-browser-language": {
+   "api": "Window.environment.languages; app.os.get_locale_info (native)",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_parse_environment_accepts_a_full_report",
+    "tests/unit/ui/test_ui_behaviours.py::test_environment_report_is_stored_and_dispatched_with_changes",
+    "tests/unit/ui/test_ui_behaviours.py::test_bad_environment_report_is_rejected",
+    "tests/ui/test_behaviours_native.py::test_environment_responsive_hotkeys_idle_and_scroll",
+    "tests/integration/test_api_native_io.py::test_os_environment_and_paths"
+   ],
+   "notes": "",
+   "targets": [
+    "Window.environment",
+    "app.native.os.get_locale_info"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.utilities.use-clipboard": {
+   "api": "app.set_clipboard_text (native) / ui.CopyButton (buttons family)",
+   "tests": [
+    "tests/ui/test_desktop_native.py::test_clipboard_text_round_trip"
+   ],
+   "notes": "CopyButton covered by its family contract.",
+   "targets": [
+    "ui.CopyButton",
+    "app.set_clipboard_text"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.utilities.use-document-title": {
+   "api": "Window.set_title(title) -> ui.Pending[None]",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_set_title_before_running_keeps_title_and_queues_op_when_live",
+    "tests/ui/test_behaviours_native.py::test_native_title_fullscreen_icon_main_and_secondary",
+    "tests/ui/test_behaviours_native.py::test_native_title_without_allow_list_names_the_fix"
+   ],
+   "notes": "Native window.setTitle of that window (main or managed) plus document.title through the existing 'title' patch op; desktop_routes('set_title').",
+   "targets": [
+    "Window.set_title"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.utilities.use-document-visibility": {
+   "api": "Window.environment.visible + environment_change",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_parse_environment_accepts_a_full_report",
+    "tests/unit/ui/test_ui_behaviours.py::test_environment_report_is_stored_and_dispatched_with_changes",
+    "tests/unit/ui/test_ui_behaviours.py::test_bad_environment_report_is_rejected",
+    "tests/ui/test_behaviours_native.py::test_environment_responsive_hotkeys_idle_and_scroll"
+   ],
+   "notes": "Native windowHide/windowShow events cover OS-level state.",
+   "targets": [
+    "Window.environment",
+    "event:Window.environment_change"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.utilities.use-eye-dropper": {
+   "api": "prop:ColorInput.with_eye_dropper",
+   "tests": [],
+   "notes": "covered by inputs (ColorInput eye dropper) contract; unavailable on WebKitGTK (documented platform limitation)",
+   "targets": [
+    "prop:ColorInput.with_eye_dropper"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.utilities.use-favicon": {
+   "api": "Window.set_icon(path) -> ui.Pending[None]",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_read_icon_validates_local_files",
+    "tests/unit/ui/test_ui_behaviours.py::test_stage_icon_writes_private_copy",
+    "tests/ui/test_behaviours_native.py::test_native_title_fullscreen_icon_main_and_secondary"
+   ],
+   "notes": "Local PNG/JPEG/ICO/BMP/GIF <= 4 MiB, content checked, copied into the runtime's private instance root and passed to native window.setIcon (desktop_routes('set_icon')). The icon pixels are not observable under Xvfb; the test checks the call succeeds and the staged copy.",
+   "targets": [
+    "Window.set_icon"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.utilities.use-fetch": {
+   "api": "app.net.get / app.net.request (native)",
+   "tests": [
+    "tests/integration/test_api_native_io.py::test_net_against_loopback"
+   ],
+   "notes": "Renderer fetch stays internal.",
+   "targets": [
+    "app.native.net.get"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.utilities.use-hash": {
+   "api": "Window.navigate(route)",
+   "tests": [
+    "tests/ui/test_engine_native.py::test_hash_routing_back_forward_reload"
+   ],
+   "notes": "Raw hash access stays renderer-internal (Amendment 1 routing).",
+   "targets": [
+    "Window.navigate"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.utilities.use-headroom": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Cosmetic header behaviour in the renderer.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.utilities.use-idle": {
+   "api": "Window.set_idle_timeout(ms | None), Window.idle, Window.on_idle_change / event idle_change (ui.IdleEvent.idle)",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_idle_timeout_command_and_validation",
+    "tests/unit/ui/test_ui_behaviours.py::test_idle_report_updates_state_and_reload_reapplies_timeout",
+    "tests/ui/test_behaviours_native.py::test_environment_responsive_hotkeys_idle_and_scroll"
+   ],
+   "notes": "Opt-in; milliseconds (1000..86400000); only the idle flag is sent (no input contents); re-applied after reload.",
+   "targets": [
+    "event:Window.idle_change",
+    "Window.set_idle_timeout"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.utilities.use-interval": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Python owns timers (asyncio tasks / scheduled jobs).",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.utilities.use-merged-ref": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Excluded: React ref plumbing.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.utilities.use-network": {
+   "api": "Window.environment.online + environment_change",
+   "tests": [
+    "tests/unit/ui/test_ui_behaviours.py::test_parse_environment_accepts_a_full_report",
+    "tests/unit/ui/test_ui_behaviours.py::test_environment_report_is_stored_and_dispatched_with_changes",
+    "tests/unit/ui/test_ui_behaviours.py::test_bad_environment_report_is_rejected",
+    "tests/ui/test_behaviours_native.py::test_environment_responsive_hotkeys_idle_and_scroll"
+   ],
+   "notes": "Connection details (effectiveType ...) are WebView dependent and not exposed.",
+   "targets": [
+    "Window.environment",
+    "event:Window.environment_change"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.utilities.use-os": {
+   "api": "app.computer.get_os_info (native)",
+   "tests": [
+    "tests/integration/test_api_native_core.py::test_computer_info_shapes"
+   ],
+   "notes": "UA parsing stays renderer-internal.",
+   "targets": [
+    "app.native.computer.get_os_info"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.utilities.use-page-leave": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Excluded: pointer leaving the document is renderer-only.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "excluded"
+  },
+  "hooks.utilities.use-scroll-direction": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Cosmetic; no Python API.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.utilities.use-text-selection": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Editors expose selection events; generic document selection not exposed for privacy.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  },
+  "hooks.utilities.use-timeout": {
+   "api": "renderer-internal",
+   "tests": [],
+   "notes": "Python asyncio call_later / tasks; page-side timeouts are renderer-internal.",
+   "targets": [
+    "renderer-internal"
+   ],
+   "disposition": "frozen"
+  }
+ }
+}

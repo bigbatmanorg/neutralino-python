@@ -1,0 +1,1 @@
+{"closedAt":null,"n":1,"state":"OPEN","title":"Bug: HTTP server serves files outside documentRoot via relative path segments in directory mode","updatedAt":"2026-09-26T06:11:35Z"}

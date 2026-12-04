@@ -1,0 +1,257 @@
+All checks passed!
+442 files already formatted
+0 errors, 0 warnings, 0 informations
+api inventory matches its author script
+generated API matches inventory
+explorer assets match inventory
+Explorer catalogue up to date
+bridge copies OK (17 files)
+generated UI contracts: 245 components (no changes)
+emoji data up to date
+renderer assets OK (194 files, build c2dd2422aee7, 140 bundled packages with allowed licences)
+upstream scan matches
+contracts match the upstream scan
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+............................................F........................... [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+....................................s................................... [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+....................................................................s... [ 97%]
+.......F.....................................................s.......... [ 99%]
+......................................                                   [100%]
+=================================== FAILURES ===================================
+_________________________ test_fresh_wheel_offline_cli _________________________
+[gw13] linux -- Python 3.13.5 $REPO/.venv/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-USER/pytest-738/popen-gw13/test_fresh_wheel_offline_cli0')
+
+    @pytest.mark.slow
+    def test_fresh_wheel_offline_cli(tmp_path: Path) -> None:
+        uv = shutil.which("uv")
+        unshare = shutil.which("unshare")
+        if uv is None or unshare is None:
+            pytest.skip("BLOCKED: uv and unshare(1) are needed for the offline wheel check")
+        if subprocess.run([unshare, "-rn", "true"], capture_output=True).returncode != 0:
+            pytest.skip("BLOCKED: unshare -rn not permitted here")
+        root = tmp_path / "wheel test ✓"
+        dist = root / "dist"
+        subprocess.run(
+            [uv, "build", "--wheel", "--out-dir", str(dist)],
+            cwd=REPO,
+            check=True,
+            capture_output=True,
+            timeout=300,
+        )
+        wheel = next(dist.glob("*.whl"))
+        venv = root / "venv"
+        subprocess.run([uv, "venv", "--quiet", str(venv)], check=True, capture_output=True)
+        r = subprocess.run(
+            [
+                unshare,
+                "-rn",
+                uv,
+                "pip",
+                "install",
+                "--quiet",
+                "--offline",
+                "--python",
+                str(venv / "bin" / "python"),
+                str(wheel),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+        if r.returncode != 0 and "offline" in r.stderr.lower():
+            pytest.skip(f"BLOCKED: dependencies not in the uv cache ({r.stderr.strip()[-200:]})")
+        assert r.returncode == 0, r.stderr
+        home = root / "home"
+        home.mkdir()
+        env = {
+            "HOME": str(home),
+            "PATH": f"{venv / 'bin'}:/usr/bin:/bin",
+            "LANG": "C.UTF-8",
+            "XDG_CACHE_HOME": str(home / "cache"),
+        }
+    
+        def cli(*argv: str, cwd: Path = root) -> subprocess.CompletedProcess[str]:
+            return subprocess.run(
+                [unshare, "-rn", str(venv / "bin" / "neutralino"), *argv],
+                cwd=cwd,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+    
+        for template in ("python-ui", "hybrid", "vanilla", "react"):
+            dest = root / f"app {template} é"
+            r = cli("init", str(dest), "--template", template, "--name", "Wheel App é")
+            assert r.returncode == 0, r.stderr
+            meta = tomllib.loads((dest / "app.toml").read_text())
+            assert meta["app"]["name"] == "Wheel App é"
+        assert (root / "app react é" / "components" / "widget.mjs").is_file()
+        r = cli("components", "list", "--json")
+        assert r.returncode == 0 and "Button" in {c["name"] for c in json.loads(r.stdout)}
+        r = cli("components", "describe", "TextInput", "--json")
+        assert r.returncode == 0 and json.loads(r.stdout)["name"] == "TextInput"
+        r = cli("examples", "list", "--json")
+        assert r.returncode == 0 and isinstance(json.loads(r.stdout), list)
+        r = cli("skills", "list", "--json")
+        assert r.returncode == 0 and isinstance(json.loads(r.stdout), list)
+        r = cli("explorer")
+>       assert r.returncode == 4 and "Explorer is not installed" in r.stderr
+E       AssertionError: assert (1 == 4)
+E        +  where 1 = CompletedProcess(args=['/usr/bin/unshare', '-rn', '/tmp/pytest-of-USER/pytest-738/popen-gw13/test_fresh_wheel_offline_...wheel_offline_cli0/wheel test ✓/home/cache/neutralino-python\'` and retry\nerror: the Explorer exited with status 1\n').returncode
+
+tests/unit/test_cli_wheel.py:93: AssertionError
+_____________________ test_source_view_shows_example_code ______________________
+[gw4] linux -- Python 3.13.5 $REPO/.venv/bin/python
+
+sandbox = Sandbox(display=':4', home=PosixPath('/tmp/neu-sdk-test-home-3uuhanf2'), stub_dir=PosixPath('/tmp/neu-sdk-test-home-3uuhanf2/stubs'), stub_log=PosixPath('/tmp/neu-sdk-test-home-3uuhanf2/stub.log'))
+runtime_bin = PosixPath('/tmp/neu-sdk-test-home-3uuhanf2/bin/neutralino-linux_x64')
+
+    async def test_source_view_shows_example_code(sandbox: native.Sandbox, runtime_bin: Path) -> None:
+        async with explorer(sandbox, runtime_bin, "explorer source") as (ex, w):
+            s = w.session
+            parts = await open_route(ex, w, "/entry/native.app.broadcast", "Broadcast events")
+            await drive(s, "waitExists", id=parts["source"].id)
+            text = await drive(s, "text", id=parts["source"].id)
+            assert "def build(" in text and "app.native.app.broadcast" in text
+            # a row whose example is missing says so instead of showing code
+>           missing = next(
+                e
+                for e in CATALOGUE["entries"]
+                if e["example"] and e["example"]["missing"] and not e["components"]
+            )
+E           StopIteration
+
+tests/ui/test_explorer_native.py:167: StopIteration
+
+The above exception was the direct cause of the following exception:
+
+self = <Coroutine test_source_view_shows_example_code>
+
+    def runtest(self) -> None:
+        runner_fixture_id = f"_{self._loop_scope}_scoped_runner"
+        runner = self._request.getfixturevalue(runner_fixture_id)
+        context = contextvars.copy_context()
+        synchronized_obj = _synchronize_coroutine(
+            getattr(*self._synchronization_target_attr), runner, context
+        )
+        with MonkeyPatch.context() as c:
+            c.setattr(*self._synchronization_target_attr, synchronized_obj)
+>           super().runtest()
+
+.venv/lib/python3.13/site-packages/pytest_asyncio/plugin.py:576: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.13/site-packages/pytest_asyncio/plugin.py:915: in inner
+    runner.run(coro, context=context)
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_UnixSelectorEventLoop running=False closed=False debug=False>
+future = <Task finished name='Task-3606' coro=<test_source_view_shows_example_code() done, defined at ~/projects/neutr...oject/neutralino-python/tests/ui/test_explorer_native.py:159> exception=RuntimeError('coroutine raised StopIteration')>
+
+    def run_until_complete(self, future):
+        """Run until the Future is done.
+    
+        If the argument is a coroutine, it is wrapped in a Task.
+    
+        WARNING: It would be disastrous to call run_until_complete()
+        with the same coroutine twice -- it would wrap it in two
+        different Tasks and that can't be good.
+    
+        Return the Future's result, or raise its exception.
+        """
+        self._check_closed()
+        self._check_running()
+    
+        new_task = not futures.isfuture(future)
+        future = tasks.ensure_future(future, loop=self)
+        if new_task:
+            # An exception is raised if the future didn't complete, so there
+            # is no need to log the "destroy pending task" message
+            future._log_destroy_pending = False
+    
+        future.add_done_callback(_run_until_complete_cb)
+        try:
+            self.run_forever()
+        except:
+            if new_task and future.done() and not future.cancelled():
+                # The coroutine raised a BaseException. Consume the exception
+                # to not log a warning, the caller doesn't have access to the
+                # local task.
+                future.exception()
+            raise
+        finally:
+            future.remove_done_callback(_run_until_complete_cb)
+        if not future.done():
+            raise RuntimeError('Event loop stopped before Future completed.')
+    
+>       return future.result()
+               ^^^^^^^^^^^^^^^
+E       RuntimeError: coroutine raised StopIteration
+
+/usr/lib/python3.13/asyncio/base_events.py:725: RuntimeError
+=========================== short test summary info ============================
+SKIPPED [1] tests/unit/test_devtools_security.py:262: NTFS junctions exist on Windows only
+SKIPPED [1] tests/e2e/test_wayland_smoke.py:46: live Wayland smoke is opt-in (NEUTRALINO_TEST_WAYLAND=1)
+SKIPPED [1] tests/integration/test_windows_native.py:114: no window manager on the private Xvfb: GTK takes X input focus for the first focused window only (observed 2026-12-03), so per-window focus is not observable here; it stays in the manual checklist (MC-ICON)
+FAILED tests/unit/test_cli_wheel.py::test_fresh_wheel_offline_cli - Assertion...
+FAILED tests/ui/test_explorer_native.py::test_source_view_shows_example_code
+2 failed, 3921 passed, 3 skipped in 274.27s (0:04:34)
+nice -n 10 ./tools/check_all.sh -p no:cacheprovider  578.00s user 58.08s system 198% cpu 5:20.37 total
+exit=1

@@ -1,0 +1,13 @@
+# LIC-002: supplement texts vs upstream LICENSE files, 2026-12-04T14:04Z, gh api read only
+## embla-carousel: repo licence MIT; tag v8.6.0 LICENSE == default-branch LICENSE: yes
+diff upstream(v8.6.0) vs tools/licences/MIT-embla-carousel.txt (-w):
+3c3
+< Copyright (c) David Jerleke.
+---
+> Copyright (c) 2019-present David Jerleke (Embla Carousel)
+## react-remove-scroll-bar: repo licence MIT; no v2.3.8 tag exists (newest tag v2.3.7, which has no LICENSE file); default-branch LICENSE compared
+diff upstream(default branch) vs tools/licences/MIT-react-remove-scroll-bar.txt (-w), e-mail redacted:
+3c3
+< Copyright (c) 2025 Anton Korzunov <e-mail>
+---
+> Copyright (c) Anton Korzunov

@@ -1,0 +1,30 @@
+$ env npm_config_offline=true nice -n 10 timeout 1800 uv run pytest -p no:cacheprovider -v tests/e2e/test_examples.py tests/e2e/test_example_react.py
+# date: 2026-12-04T11:31:41+01:00  cwd: wt/assets  commit: af290fc
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- ~/projects/neutralino-python-project/wt/assets/.venv/bin/python
+rootdir: ~/projects/neutralino-python-project/wt/assets
+configfile: pyproject.toml
+plugins: asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 15 items
+
+tests/e2e/test_examples.py::test_sync_examples_start_and_page_calls_python[hello_world-expected0] PASSED [  6%]
+tests/e2e/test_examples.py::test_sync_examples_start_and_page_calls_python[monitor-expected1] PASSED [ 13%]
+tests/e2e/test_examples.py::test_sync_examples_start_and_page_calls_python[file_manager-expected2] PASSED [ 20%]
+tests/e2e/test_examples.py::test_sync_examples_start_and_page_calls_python[long_task-expected3] PASSED [ 26%]
+tests/e2e/test_examples.py::test_hello_world_functions_as_written PASSED [ 33%]
+tests/e2e/test_examples.py::test_hello_world_page_users_and_count_stream PASSED [ 40%]
+tests/e2e/test_examples.py::test_long_task_crunch_progress_cancel PASSED [ 46%]
+tests/e2e/test_examples.py::test_monitor_snapshot_watch_pause_resume PASSED [ 53%]
+tests/e2e/test_examples.py::test_file_manager_page_edits_inside_root PASSED [ 60%]
+tests/e2e/test_examples.py::test_multi_window_example PASSED             [ 66%]
+tests/e2e/test_examples.py::test_react_main_as_written SKIPPED (exam...) [ 73%]
+tests/e2e/test_examples.py::test_extension_mode_readme_command_as_written PASSED [ 80%]
+tests/e2e/test_examples.py::test_extension_mode_example PASSED           [ 86%]
+tests/e2e/test_examples.py::test_portable_build_example PASSED           [ 93%]
+tests/e2e/test_example_react.py::test_react_example_calls_python PASSED  [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/test_examples.py:497: examples/react/frontend/dist not built (npm ci && npm run build)
+======================== 14 passed, 1 skipped in 27.95s ========================
+# exit: 0

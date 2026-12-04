@@ -1,0 +1,11 @@
+
+> neutralino-python-react-example@0.1.0 typecheck
+> npm run prepare-bridge && tsc --noEmit -p tsconfig.json
+
+
+> neutralino-python-react-example@0.1.0 prepare-bridge
+> node scripts/prepare-bridge.mjs
+
+copied frontend/python-bridge.mjs -> src/bridge/python-bridge.mjs
+copied frontend/python-bridge.d.ts -> src/bridge/python-bridge.d.mts
+copied templates/default/frontend/neutralino.js -> public/neutralino.js

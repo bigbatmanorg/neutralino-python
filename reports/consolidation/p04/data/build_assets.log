@@ -1,0 +1,15 @@
+vite v8.4.1 building client environment for production...
+transforming...
+<script src="neutralino.js"> in "/index.html" can't be bundled without type="module" attribute
+✓ 8537 modules transformed.
+rendering chunks...
+computing gzip size...
+build/renderer/vite-manifest.json                 0.84 kB │ gzip:   0.29 kB
+build/renderer/index.html                         1.08 kB │ gzip:   0.60 kB
+build/renderer/assets/index-TWpF4Lef.css        269.16 kB │ gzip:  39.07 kB
+build/renderer/assets/icon-chunk-BM_Uhd4U.js     48.10 kB │ gzip:  10.82 kB
+build/renderer/assets/esm-DIIhQcAG.js           730.26 kB │ gzip: 196.62 kB
+build/renderer/assets/index-CLHTv1FT.js       1,181.35 kB │ gzip: 350.06 kB
+
+✓ built in 865ms
+renderer staged: 12 files, 2.26 MB, build c45b42fede67445b
