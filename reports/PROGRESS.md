@@ -283,3 +283,20 @@ Next: P01 transport.
   - plain `pip install neutralino-python` on Python 3.13: runtime installed, `doctor --smoke` ok, the python-ui app rendered;
   - sdist with `--no-binary` on Python 3.11 without Node: ok.
 - **Not done:** no GitHub release was created. GitHub CI is not green (environment causes, see `reports/remediation/README.md`); fixing it is follow-up work. The `testpypi` environment the owner created is no longer used.
+
+## Final release (2026-12-04): neutralino-python 0.1.0, public
+- **Owner decisions:** final public release; repository public; production PyPI only; `testpypi` environment removed; the history squashed into one fresh commit; the archived PMO sources removed.
+- **Changes:**
+  - removed `explorer/`, `migration/`, `tools/verify_provenance.py` and its test, the explorer Vite/TS config and npm scripts, and the old handoff prompts (`IMPLEMENTATION_*`, `START_PROMPT.md`, `REPLACEMENT_README.md`);
+  - the bridge checks live on in `tests/unit/maintenance/test_bridge_copies.py`, plus a test that no dependency comes from git;
+  - `AGENTS.md` rewritten for the released project; local paths in report logs replaced with placeholders; version `0.1.0`, README requirements, CHANGELOG.
+- **History:** squashed into `b7f5d61`. Register evidence was repointed in `2608283`. The pre-release history exists only in the owner's local backup branch. The remote tag `v0.1.0rc1` and its old workflow runs were deleted; 0.1.0rc1 stays on PyPI.
+- **Evidence:**
+  - gate before the squash: exit 0, 4137 passed, 3 skipped; serial 6 passed, 1 xpassed;
+  - clean-clone build: wheel `8287b0a0…3414b`, sdist `39f3cd82…8fd8b3`; `twine check --strict` passed;
+  - both installed offline without Node: 19/19 steps each, 376 suite tests passed each, 0 skipped;
+  - GitHub CI on `2608283` (run 47439122757): all 12 jobs succeeded;
+  - `release.yml` on tag `v0.1.0` (run 47442271751): build and pypi succeeded; the PyPI files are byte-identical to the local build;
+  - GitHub release `v0.1.0` carries the same files and `SHA256SUMS`;
+  - fresh `pip install neutralino-python` from PyPI gives 0.1.0, `doctor --smoke` ok, and the python-ui template renders on a private Xvfb; `uvx --from neutralino-python neutralino --version` gives 0.1.0.
+- **Not verified:** the owner's desktop checklist (PLAT-001); Windows and macOS beyond CI unit and native jobs. GitHub may keep the force-pushed commits reachable by SHA until its own garbage collection.
