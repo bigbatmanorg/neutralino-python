@@ -5,6 +5,10 @@ the processes of that session only (Linux: ``/proc/<pid>/stat`` field 6;
 elsewhere the leader's process group). The leader is not reaped before
 teardown ends (``waitid(WNOWAIT)`` reports its exit), so its pid, which is the
 session id, cannot be reused by an unrelated process in the meantime.
+Python before 3.13 on macOS has no ``os.waitid``: there the leader is reaped
+when it exits; its id stays reserved only while other processes are in its
+group, so a teardown after every member ended could, in a very small window,
+signal a new group that reused the id.
 A process that leaves the session (``setsid``, daemons) is out of reach.
 """
 
@@ -125,6 +129,8 @@ def _session_gone(sid: int, proc: subprocess.Popen[bytes], timeout: float) -> bo
 def _leader_exited(proc: subprocess.Popen[bytes]) -> bool:
     if proc.returncode is not None:
         return True
+    if not hasattr(os, "waitid"):  # macOS before Python 3.13: reap (see the module doc)
+        return proc.poll() is not None
     try:
         info = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
     except ChildProcessError:
@@ -194,6 +200,8 @@ class _PosixBackend(Backend):
     def wait_child(self) -> int:
         proc = self.proc
         assert proc is not None
+        if not hasattr(os, "waitid"):  # macOS before Python 3.13: reap (see the module doc)
+            return proc.wait()
         try:
             while True:
                 try:

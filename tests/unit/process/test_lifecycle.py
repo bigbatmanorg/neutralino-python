@@ -232,6 +232,38 @@ def test_cancelled_reason_kills_child_and_grandchild(kind: Kind, tmp_path: Path)
         s.write(b"x")
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX backend")
+@pytest.mark.parametrize("kind", KINDS)
+def test_without_os_waitid_exit_and_close_still_work(
+    kind: Kind, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # CI on macOS: Python < 3.13 has no os.waitid there (F02A CI run 47576860735).
+    monkeypatch.delattr(os, "waitid")
+    with kind([PY, "-c", "print('done')"], cwd=tmp_path) as s:
+        s.start()
+        assert b"done" in _read_text(s)
+        assert s.wait(timeout=15) == ExitInfo("exited", 0)
+    s = kind([PY, "-c", TREE], cwd=tmp_path)
+    s.start()
+    child, grandchild = parse_pids(_read_until_pids(s))
+    info = s.close(grace=2.0)
+    assert info.reason == "cancelled"
+    wait_until(lambda: not alive(child) and not alive(grandchild), "the tree to end")
+
+
+def _read_until_pids(s: TerminalSession | ProcessSession) -> bytes:
+    out = b""
+    while b"PIDS" not in out or b"\n" not in out.split(b"PIDS", 1)[1]:
+        if isinstance(s, TerminalSession):
+            got: bytes | None = s.read(timeout=15)
+        else:
+            pair = s.read(timeout=15)
+            got = None if pair is None else pair[1]
+        assert got is not None, out
+        out += got
+    return out.replace(b"\r", b"")
+
+
 @linux_only
 def test_close_escalates_to_sigkill_for_a_program_ignoring_sigterm_and_sighup(
     tmp_path: Path,
