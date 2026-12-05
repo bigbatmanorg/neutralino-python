@@ -95,7 +95,7 @@ def test_reset_starts_a_new_generation() -> None:
     gen = log.reset()
     assert gen == 1 and log.room() == 100
     item, pos = log.next_item(0, 0, timeout=0)
-    assert item == {"reset": True, "generation": 1} and pos == 3
+    assert item == {"reset": True, "epoch": 1} and pos == 3
     log.ack(0, 3)  # stale generation: ignored
     log.append(b"new")
     got, _, _ = drain(log, 1, pos)

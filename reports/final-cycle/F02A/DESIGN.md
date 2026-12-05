@@ -86,10 +86,14 @@ replay ring of `replay_bytes`. Python never pushes terminal bytes through the lo
 
 | Direction | Method | Params / items |
 |---|---|---|
-| page → Python, **stream** | `ui_internal.terminal_stream` | `{"component", "generation", "from": offset}`; items `{"o": offset, "b": base64}` (at most 32 KiB decoded), `{"gap": {"from", "to"}}` when `from` is older than the ring (the page shows a visible gap marker and continues), `{"reset": true}`, `{"exit": {"reason", "returncode"}}`. A newer `generation` (after `reset()`) ends older streams. |
-| page → Python | `ui_internal.terminal_ack` | `{"component", "generation", "offset"}`: bytes up to `offset` were consumed by xterm (sent from the `write` callback). Python's room = `replay_bytes` − (head − acked). |
-| page → Python | `ui_internal.terminal_input` | `{"component", "data": str}` (refused when read-only) |
-| page → Python | `ui_internal.terminal_resize` | `{"component", "cols", "rows"}` (page coalesces; 1-1000 each) |
+| page → Python, **stream** | `ui_internal.terminal_stream` | `{"generation", "id", "epoch", "from": offset}`; items `{"o": offset, "b": base64}` (at most 32 KiB decoded), `{"gap": {"from", "to"}}` when `from` is older than the ring (the page shows a visible gap marker and continues), `{"reset": true, "epoch": n}` (the page resets xterm and continues with epoch n on the same stream), `{"exit": {"reason", "returncode"}}`. |
+| page → Python | `ui_internal.terminal_ack` | `{"generation", "id", "epoch", "offset"}`: bytes up to `offset` were consumed by xterm (sent from the `write` callback). Python's room = `replay_bytes` − (head − acked). |
+| page → Python | `ui_internal.terminal_input` | `{"generation", "id", "data": str}` (refused when read-only) |
+| page → Python | `ui_internal.terminal_resize` | `{"generation", "id", "cols", "rows"}` (page coalesces; 1-1000 each) |
+
+`generation` is the window's UI session generation, as in every `ui_internal.*` call
+(`ui_internal.query` and friends); `id` is the component id; `epoch` is the terminal's
+reset counter (starts at 0, +1 on each `reset()`).
 | Python → page | component command (`_command`) | `clear`, `reset` (new generation), `search`, `focus`, `copy_selection` |
 
 The RPC stream's own credit gives the transport backpressure; the page requests the next

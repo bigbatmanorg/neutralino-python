@@ -176,7 +176,7 @@ class TermLog:
         with self._cond:
             while True:
                 if generation != self._generation:
-                    return {"reset": True, "generation": self._generation}, self._start
+                    return {"reset": True, "epoch": self._generation}, self._start
                 if position < self._start:
                     return {"gap": {"from": position, "to": self._start}}, self._start
                 if position < self._head:
