@@ -1,0 +1,17 @@
+START 2026-12-05T23:15:17.6016955+01:00 session=1 user=<local non-admin test user>
+installed Neutralino 6.11.0 for windows-amd64: C:\Users\<test user>\AppData\Local\neutralino-python\Cache\runtime\6.11.0\windows-amd64\neutralino-win_x64.exe
+sha256 878d5a7c5057adfbdfdb5ae6ae410e06a3246cb5c5dec34b9990c058b1330fa6 (matches the pinned release lock)
+built C:\npt\work-term\termdemo\dist\termdemo (634 files)
+CHECK build: PASS exit 0
+CHECK manifest abi_payloads: PASS [{"name": "pywinpty", "version": "3.1.2", "wheel": "pywinpty-3.1.2-cp313-cp313-win_amd64.whl", "sha256": "d968dc4300b497f048318387781ed9931dc0038815f25b4f642a1749448769cb"}]
+CHECK vendor-abi folder: PASS 
+CHECK target python has no pywinpty: PASS 
+CHECK cmd prompt shown: PASS b'?7l\x1b[?7hMicrosoft Windows [Version 10.0.20348.5870]\r\n(c) Microsoft Corporation. All rights reserved.\r\n\r\nC:\\Users\\<test user>>'
+CHECK typing reaches cmd and output returns: PASS 
+CHECK ctrl+c interrupts the program: PASS 
+CHECK resize reaches the program: PASS 115 -> 135
+CHECK cmd.exe running before close: PASS pid 2892
+CHECK run.bat exits 0: PASS 
+CHECK cmd.exe ended with the app: PASS 
+RESULT 11/11
+EXIT 0

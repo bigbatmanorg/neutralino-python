@@ -701,6 +701,21 @@
       ]
     },
     {
+      "id": "WIN-TLS-001",
+      "title": "neutralino runtime install fails TLS verification on a fresh Windows",
+      "severity": "medium",
+      "status": "blocked",
+      "source": "F02A Windows lab run, 2026-12-05",
+      "mitigation_or_action": "On a fresh Windows Server 2022 `neutralino runtime install` failed with CERTIFICATE_VERIFY_FAILED (unable to get local issuer certificate): Python's OpenSSL verifies against the roots already in the Windows store, and Windows adds a missing root only when its own TLS stack (SChannel) first needs it. One Invoke-WebRequest to github.com added the root (19 to 20 roots) and Python then worked. Users hit this on a new machine before any browser use. Options for the owner: (a) verify with the OS through the `truststore` package (a new runtime dependency on Windows), (b) keep OpenSSL and turn the error into a message that names the cause and the fix (open the URL once in a browser, or `certutil -generateSSTFromWU`). Not yet decided.",
+      "review_trigger": "owner decision on the TLS verification approach",
+      "target_phase": "F02A",
+      "last_verified": "2026-12-05",
+      "acceptance_reason": null,
+      "evidence": [
+        "reports/final-cycle/F02A/README.md"
+      ]
+    },
+    {
       "id": "STREAM-001",
       "title": "Compressed SSE bodies, proxy and TLS streaming not tested",
       "severity": "low",
