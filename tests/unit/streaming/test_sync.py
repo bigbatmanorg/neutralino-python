@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import subprocess
+import sys
 import threading
 import time
 from collections.abc import Iterator
@@ -98,6 +100,24 @@ def test_client_close_closes_open_streams_and_the_thread(server: StreamServer) -
     with pytest.raises(StreamError, match="closed"):
         c.connect(method="GET", url=server.url("/sse"))
     c.close()  # idempotent
+
+
+def test_an_unclosed_client_does_not_hang_interpreter_exit(server: StreamServer) -> None:
+    # The loop thread is a daemon and atexit closes the client: the open
+    # connection must be closed and the process must exit.
+    code = (
+        "import sys\n"
+        "from neutralino.streaming import SyncSSEClient\n"
+        "c = SyncSSEClient()\n"
+        "s = c.connect(method='GET', url=sys.argv[1])\n"
+        "print(next(s).data, flush=True)\n"
+    )
+    url = server.url("/idle?label=at-exit")
+    out = subprocess.run(
+        [sys.executable, "-c", code, url], capture_output=True, text=True, timeout=30, check=False
+    )
+    assert out.returncode == 0 and out.stdout.strip() == "ready", out.stderr
+    assert server.wait_closed("at-exit") is not None
 
 
 def test_a_bad_option_leaves_no_thread() -> None:

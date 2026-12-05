@@ -177,3 +177,16 @@ batched (F00: 64 per chunk gave 47.6k events/s against 15.5k at one per chunk).
     window is pulled; cancel closes the socket);
   - **native end-to-end:** a page consumes the relay stream through the real runtime,
     checks the hash, then cancels.
+
+## Changes made during implementation (2026-12-05)
+
+Each was found by a test; the public names above stay, except the first.
+
+| Change | Why | Evidence |
+|---|---|---|
+| The sync stream class is `SyncStream`, not `SyncEventStream`; `ndjson`, `text` and `raw` return it too | one class serves all four kinds | `tests/unit/streaming/test_sync.py` |
+| The sync loop thread is a **daemon**, closed by an `atexit` hook | Python joins non-daemon threads *before* atexit hooks run, so an unclosed client would hang interpreter exit | `test_an_unclosed_client_does_not_hang_interpreter_exit` (hangs with `daemon=False`, checked) |
+| Reconnect sends the id of the last **dispatched** event (`SSEDecoder.dispatched_id`), not the last `id:` line | WHATWG keeps the "last event ID buffer" and the dispatched "last event ID string" apart; an `id:` of a block cut off by the break would skip that event | `test_resume_uses_the_id_of_the_last_dispatched_event`, `test_dispatched_id_follows_dispatch_not_the_id_line` |
+| `relay_events` gains `max_wait=0.05` and `convert=` | without a time cut a slow source would hold a batch until 64 items came; `convert` lets an app send other fields | `test_relay.py` |
+| 204 is an empty stream for every kind, with or without reconnect | the server says there is no content; an error would force every caller to catch it | `test_client.py` |
+| `StreamFrameTooLarge(..., unit=)` | the `max_event_lines` message said "bytes" | `test_sse_event_lines_limit_exact` |
