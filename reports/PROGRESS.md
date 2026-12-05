@@ -426,3 +426,17 @@ verified; the managed install on Windows stays out of scope.
   3.13 venv hid it). Fixed in `cfd1182` (run.bat strips quotes from PYTHON); reproduced and
   verified locally on 3.11 and 3.13, and a rebuilt portable app started through a quoted
   PYTHON. Not tagged on the red run.
+- **Release 0.3.0 (delivered 2026-12-05):**
+  - CI on `5cf8fd2` (run 47547776479): all 12 jobs succeeded, Windows unit jobs now blocking.
+  - tag `v0.3.0`: `release.yml` run 47548917223 succeeded; PyPI files are byte-identical to the
+    workflow artifacts (wheel `58847bbf…dfeb`, sdist `cb3e852e…d1c9`); PyPI shows the classifiers
+    `Operating System :: Microsoft :: Windows` and `Operating System :: POSIX :: Linux`. GitHub
+    release `v0.3.0` carries the same files and `SHA256SUMS`.
+  - fresh install from PyPI on Windows 11 Pro (CPython 3.11.18 and 3.13.18, private cache and
+    app data): `--version` 0.3.0, `runtime install` hash matches the lock, `doctor --json --smoke`
+    ok (warnings only: WebView2 note, Node/npm absent); `doctor --smoke` (hidden window) 1.55 s.
+  - fresh install from PyPI on GitHub ubuntu-24.04 and windows-2022, CPython 3.11 and 3.13 (run
+    47549288441, temporary branch deleted afterwards; test HOME, Xvfb on Linux): `--version`,
+    `runtime install`, `doctor --json --smoke`, `init --template python-ui` passed on all four.
+    The first attempt (run 47549110985) failed on Linux only in the workflow's own `pip show |
+    head` under pipefail, after the install had succeeded.
