@@ -322,6 +322,18 @@ async def wait_window_or_exit(
         )
 
 
+async def _exit_once_window_exists(client: AsyncClient, process: RuntimeProcess) -> None:
+    """Windows graceful stop: ``app.exit``, but not while the window is being created.
+
+    The pinned runtime drops ``app.exit`` sent during WebView2 setup (its setup
+    loop discards the thread message that closes the window), so a hidden window,
+    which ``start()`` does not wait for, would be killed after the grace instead.
+    """
+    with contextlib.suppress(Exception):
+        await client.wait_window_ready(process.limits.shutdown_grace)
+    await client.app.exit()
+
+
 async def stop_session(client: AsyncClient | None, process: RuntimeProcess | None) -> None:
     """Close one owned runtime session (ADR-005).
 
@@ -330,7 +342,7 @@ async def stop_session(client: AsyncClient | None, process: RuntimeProcess | Non
     TerminateProcess after the grace period; the socket is closed after.
     """
     if is_windows() and client is not None and not client.closed and process is not None:
-        await process.stop(graceful=client.app.exit())
+        await process.stop(graceful=_exit_once_window_exists(client, process))
         with contextlib.suppress(Exception):
             await client.close()
         return
