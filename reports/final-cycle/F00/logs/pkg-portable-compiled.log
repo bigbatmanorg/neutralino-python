@@ -1,0 +1,1 @@
+error: the app imports modules the portable build does not provide: psutil (demo_app/functions/sysinfo.py:1). A build ships the standard library, the app's own modules (next to app.py), neutralino and websockets. Vendor a pure-Python distribution installed here with --vendor NAME, guard an optional import with try/except ImportError, or remove it.

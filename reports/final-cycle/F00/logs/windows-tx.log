@@ -1,0 +1,139 @@
+{
+ "platform": "Windows-2022Server-10.0.20348-SP0",
+ "python": "3.13.18",
+ "lock": "msvcrt.locking",
+ "seconds": 57.4,
+ "counts": {
+  "kill@staged_partial/clean": {
+   "on_disk_before_recovery_old": 10,
+   "pass": 70,
+   "generation_old": 10
+  },
+  "kill@staged_partial/external_edit": {
+   "on_disk_before_recovery_old": 10,
+   "pass": 60,
+   "others_old": 10,
+   "recovery_no_journal_or_committed": 10,
+   "retry_conflict": 10
+  },
+  "kill@prepared/clean": {
+   "on_disk_before_recovery_old": 10,
+   "pass": 70,
+   "generation_old": 10
+  },
+  "kill@prepared/external_edit": {
+   "on_disk_before_recovery_old": 10,
+   "pass": 60,
+   "others_old": 10,
+   "recovery_reported_conflict": 10,
+   "retry_conflict": 10
+  },
+  "kill@applying/clean": {
+   "on_disk_before_recovery_old": 10,
+   "pass": 70,
+   "generation_old": 10
+  },
+  "kill@applying/external_edit": {
+   "on_disk_before_recovery_old": 10,
+   "pass": 60,
+   "others_old": 10,
+   "recovery_reported_conflict": 10,
+   "retry_conflict": 10
+  },
+  "kill@applied_1/clean": {
+   "on_disk_before_recovery_mixed": 10,
+   "pass": 70,
+   "generation_old": 10
+  },
+  "kill@applied_1/external_edit": {
+   "on_disk_before_recovery_mixed": 10,
+   "pass": 60,
+   "others_old": 10,
+   "recovery_reported_conflict": 10,
+   "retry_conflict": 10
+  },
+  "kill@applied_all/clean": {
+   "on_disk_before_recovery_new": 10,
+   "pass": 70,
+   "generation_old": 10
+  },
+  "kill@applied_all/external_edit": {
+   "on_disk_before_recovery_new": 10,
+   "pass": 60,
+   "others_old": 10,
+   "recovery_reported_conflict": 10,
+   "retry_conflict": 10
+  },
+  "kill@published/clean": {
+   "on_disk_before_recovery_new": 10,
+   "pass": 70,
+   "generation_new": 10
+  },
+  "kill@published/external_edit": {
+   "on_disk_before_recovery_new": 10,
+   "pass": 60,
+   "others_new": 10,
+   "recovery_reported_conflict": 10,
+   "retry_conflict": 10
+  },
+  "kill@committed/clean": {
+   "on_disk_before_recovery_new": 10,
+   "pass": 70,
+   "generation_new": 10
+  },
+  "kill@committed/external_edit": {
+   "on_disk_before_recovery_new": 10,
+   "pass": 60,
+   "others_new": 10,
+   "recovery_no_journal_or_committed": 10,
+   "retry_replayed_published": 10
+  },
+  "stale_revision": {
+   "pass": 10
+  },
+  "concurrent_writers": {
+   "pass": 100
+  },
+  "idempotent_same_request": {
+   "pass": 20
+  },
+  "idempotent_token_reuse": {
+   "pass": 10
+  },
+  "external_edit_detected": {
+   "pass": 40
+  },
+  "lock_os": {
+   "pass": 20,
+   "fail": 10,
+   "max_reacquire_ms": 10
+  },
+  "lock_excl": {
+   "pass": 20,
+   "fail": 10,
+   "stale_after_kill": 10
+  }
+ },
+ "failures": [
+  "lock_os: owner record {'pid': 5300, 'host': 'windows-lab', 'acquired': 1796498315.320836}",
+  "lock_excl: owner record {'pid': 4116, 'host': 'windows-lab', 'acquired': 1796498315.7746227}",
+  "lock_os: owner record {'pid': 4768, 'host': 'windows-lab', 'acquired': 1796498316.7237315}",
+  "lock_excl: owner record {'pid': 6004, 'host': 'windows-lab', 'acquired': 1796498317.1816442}",
+  "lock_os: owner record {'pid': 400, 'host': 'windows-lab', 'acquired': 1796498318.1321301}",
+  "lock_excl: owner record {'pid': 504, 'host': 'windows-lab', 'acquired': 1796498318.590115}",
+  "lock_os: owner record {'pid': 5096, 'host': 'windows-lab', 'acquired': 1796498319.5376382}",
+  "lock_excl: owner record {'pid': 4940, 'host': 'windows-lab', 'acquired': 1796498320.0021}",
+  "lock_os: owner record {'pid': 5480, 'host': 'windows-lab', 'acquired': 1796498320.9569182}",
+  "lock_excl: owner record {'pid': 3120, 'host': 'windows-lab', 'acquired': 1796498321.420533}",
+  "lock_os: owner record {'pid': 3564, 'host': 'windows-lab', 'acquired': 1796498322.369778}",
+  "lock_excl: owner record {'pid': 2524, 'host': 'windows-lab', 'acquired': 1796498322.8411822}",
+  "lock_os: owner record {'pid': 3232, 'host': 'windows-lab', 'acquired': 1796498323.7882547}",
+  "lock_excl: owner record {'pid': 7084, 'host': 'windows-lab', 'acquired': 1796498324.2475936}",
+  "lock_os: owner record {'pid': 4500, 'host': 'windows-lab', 'acquired': 1796498325.1950305}",
+  "lock_excl: owner record {'pid': 7140, 'host': 'windows-lab', 'acquired': 1796498325.6525178}",
+  "lock_os: owner record {'pid': 1568, 'host': 'windows-lab', 'acquired': 1796498326.6051044}",
+  "lock_excl: owner record {'pid': 5180, 'host': 'windows-lab', 'acquired': 1796498327.0633695}",
+  "lock_os: owner record {'pid': 3408, 'host': 'windows-lab', 'acquired': 1796498328.0085268}",
+  "lock_excl: owner record {'pid': 1072, 'host': 'windows-lab', 'acquired': 1796498328.4635043}"
+ ]
+}

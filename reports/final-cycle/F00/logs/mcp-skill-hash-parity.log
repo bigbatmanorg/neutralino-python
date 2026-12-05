@@ -1,0 +1,42 @@
+$ uv run --frozen neutralino skills export <scratch>/uvexport
+created   <scratch>/uvexport/neutralino-updates/references/config-and-api.md
+created   <scratch>/uvexport/neutralino-updates/references/releases-and-install.md
+created   <scratch>/uvexport/neutralino-updates/references/security-rollback.md
+--- sha256 parity: skills/<name>/... vs export vs MCP resource meta (from mcp_server build())
+OK   296e1f6a42caa9d851ee4c1971c94050fe6ed1398fc82c6b0a9d6475096e72e9 neutralino-app-patterns/SKILL.md
+OK   ab38b9a888bfbd380c0f430a29be8a6487c49e317bec52671ddbd8ba9300bfc6 neutralino-app-patterns/references/dashboards-and-background-work.md
+OK   56419b87ec90bb4d87f7813a6d8c7329929e7cd9364ef9d87c7b6cee1999f01d neutralino-app-patterns/references/storage-and-settings.md
+OK   98a5a5aec7fa551647cfe763541ef187a8373e46e4755d0efae7ac0092e9746b neutralino-app-patterns/references/tables-and-crud.md
+OK   81ff17d6f0ef8d8920442dd38dafadc7f542203b2dc4dcf3b52788b38b750b20 neutralino-frontend/SKILL.md
+OK   fc3bc01c08814a31643175ba62f2e77db780575abc72aee7e6d7556e5940f991 neutralino-frontend/references/bridge.md
+OK   277511aef1bf7eba0eee71aaa11ea94b948aee904ce23073f23693c1eb6e6bc6 neutralino-frontend/references/custom-components.md
+OK   7015c8569322c37ae6ad8ac95af5c271e82c3f0aaa8516ff9fbd7f587ac71bf2 neutralino-frontend/references/frameworks.md
+OK   b21177e93fba05a4ae5c8979e6c526e339b7f9e8b7a05bba9d22de1f75702389 neutralino-maintenance/SKILL.md
+OK   1db4487b0361355d9c7dcf78de877bd55424d8d43e9e73b75ae8d03067071ae2 neutralino-maintenance/references/platforms-and-gates.md
+OK   460c1794de66e2332d35755c3e4c05941ec567cf45598db7a2dd93a62afb6b96 neutralino-maintenance/references/records.md
+OK   cd2af91856313ba4963435d01a883c1b264c95f9d80d30ef4a5c3ee21a1b1051 neutralino-maintenance/references/review-process.md
+OK   54bcf243d4341ba5c2767ee22c28b92ee0a3d1a06812d44937db48581bed45fb neutralino-native/SKILL.md
+OK   0c7573146f52b7554acb0e8f6139a5fe58c26940a83fec4be68b12e66f4a8b1f neutralino-native/references/api-conventions.md
+OK   63d546d9cea832bf3ac0a5b20549fcc310afd8f7038b4b5e6ec9f6995d202808 neutralino-native/references/desktop-helpers.md
+OK   873966800c1f1a2981d57af1a588fcf3c59f56f5db4b4b9619d601b67a3902d9 neutralino-native/references/permissions-windows.md
+OK   b8f38ba7404fc4e93a0cc7be9739e410021a682ab24c827809981e81a46ace74 neutralino-packaging/SKILL.md
+OK   5d69da6ddcafd219a583d757c90a4872261e9aa8f20f718c866dd5cd0ad833ba neutralino-packaging/references/build-layout.md
+OK   454dbce98c52f7f5e7d2c13f400590dacbb4a44e58644826730a996e60892ed4 neutralino-packaging/references/managed-install.md
+OK   5469132f57910c3dac67ff1bdfad585cccd490bb150ff2da172fdd62c20eb285 neutralino-packaging/references/templates-and-config.md
+OK   82ab47eb359843a956aa69aec501eff1a98a196379eee73d8c745497aa157a43 neutralino-python/SKILL.md
+OK   c76967a7e27bafc9bda27b28f2d8e36d6f3a588262cee0563756eb8edb5c46b3 neutralino-python/references/architecture.md
+OK   54618579cd032580d592dd19cf9a617fc46b8128a76d327b316e1e57da5c2647 neutralino-python/references/cli.md
+OK   cfa6a9b8f055ccbd441ef94bbd269501cd9f7088b843b057e34bb47c886cd79e neutralino-python/references/platforms-security.md
+OK   d1f63aae49286705aefbb23a4ddeb2d298996906e1bf40c7b44fbfee134fe011 neutralino-rpc/SKILL.md
+OK   6d2018ffea8cf61fcdabca7adcf2b9b33da6ba4e3f70dff2efdd84bcf04f7752 neutralino-rpc/references/errors-and-limits.md
+OK   b9dfd4809e89917cbd1c7968fba77c046b96bd82b2cb1b3a7760d717df31f490 neutralino-rpc/references/expose-and-context.md
+OK   9aaa387dd47dd40e6eee7ddaab9cc11c44d379612c44b6a55037822aadf60a8b neutralino-rpc/references/streams-and-cancellation.md
+OK   4d684e2d0783be67ee4a983f62cce17f762bfdb90e12ba8803d3344da9889b51 neutralino-ui/SKILL.md
+OK   42e7b725e777a8afc209bf3973f60cca9e03de1c25f19704138394ac580491d4 neutralino-ui/references/components-and-tree.md
+OK   b08494a0e127ee5e432bdfec925f6c9dd052617ac1a6c7a819b85835f2dd6f1d neutralino-ui/references/state-forms-events.md
+OK   32f390f5df56ac07971a2cea3235b0c59b80e777210aa9122d5b48d58fbe4f9d neutralino-ui/references/themes-profiles-assets.md
+OK   9105041a630b614c81ed4e843496cffca2efd89ca7ea7df4601a7d17de4138f7 neutralino-updates/SKILL.md
+OK   bad837473c870beee45dce905864113d3ab629f5548ba3a038c0f9f648c7b2fd neutralino-updates/references/config-and-api.md
+OK   9170a31523744c9f53a2e827456247b8fe0fceccacba47f46b4b47fbfb8ceeea neutralino-updates/references/releases-and-install.md
+OK   ab32302b127132ef53af8e8097618263ebe7abfc6d8781e0ed5e68f94fef4ef7 neutralino-updates/references/security-rollback.md
+36/36 files identical (canonical skills/ == uv run export == MCP resource meta); exported files total: 36

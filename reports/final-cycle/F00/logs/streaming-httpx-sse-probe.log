@@ -1,0 +1,59 @@
+httpx 0.29.0, httpx-sse 0.4.3, python 3.13.5 linux
+conformance cases (sse_cases.py):
+  ok   basic
+  ok   lf_crlf_cr_mix
+  ok   cr_only
+  ok   crlf_split_across_chunks
+  ok   cr_then_data_next_chunk
+  DIFF leading_bom_stripped: got [] want [('message', 'a', '')]
+  DIFF bom_split: got [] want [('message', 'a', '')]
+  ok   second_bom_not_stripped
+  ok   multiline_data
+  ok   empty_data_is_event
+  ok   data_no_colon_is_event
+  DIFF event_without_data_no_dispatch: got [('x', '', ''), ('message', 'y', '')] want [('message', 'y', '')]
+  ok   event_type
+  ok   comment_ignored
+  DIFF heartbeat_after_id_no_event: got [('message', 'a', '1'), ('message', '', '1'), ('message', '', '1')] want [('message', 'a', '1')]
+  ok   id_persists
+  ok   empty_id_resets
+  ok   id_with_nul_ignored
+  DIFF retry_valid: got [('message', '', '')] want []
+  DIFF retry_plus_sign_ignored: got [('message', '', '')] want []
+  DIFF retry_space_inside_ignored: got [('message', '', '')] want []
+  DIFF retry_negative_ignored: got [('message', '', '')] want []
+  DIFF retry_unicode_digit_ignored: got [('message', '', '')] want []
+  DIFF retry_underscore_ignored: got [('message', '', '')] want []
+  DIFF retry_only_no_event: got [('message', '', ''), ('message', 'a', '')] want [('message', 'a', '')]
+  ok   unknown_field_ignored
+  ok   one_space_only_removed
+  ok   colon_in_value
+  ok   unfinished_event_at_eof
+  ok   unterminated_line_at_eof
+  ok   invalid_utf8_replaced
+  ok   utf8_split_across_chunks
+  ok   field_name_case_sensitive
+  ok   multiple_events_one_chunk
+  -> 11 of 34 cases differ
+retry parsing:
+  retry: b'1500' -> event.retry=1500 (WHATWG: 1500)
+  retry: b'+5' -> event.retry=5 (WHATWG: None)
+  retry: b' 5' -> event.retry=5 (WHATWG: None)
+  retry: b'-5' -> event.retry=-5 (WHATWG: None)
+  retry: b'\xd9\xa5' -> event.retry=5 (WHATWG: None)
+  retry: b'1_000' -> event.retry=1000 (WHATWG: None)
+  retry: b'5 ' -> event.retry=5 (WHATWG: None)
+charset and content-type:
+  UTF-8 'e-acute' with charset=iso-8859-1 header -> data='Ã©' (WHATWG: always UTF-8 -> 'é')
+  content-type 'text/event-streaming': accepted
+  content-type 'application/text/event-stream+x': accepted
+  content-type 'TEXT/EVENT-STREAM': rejected (SSEError)
+  content-type 'Text/Event-Stream; charset=utf-8': rejected (SSEError)
+memory bounds (no limit options exist in the API):
+  64 MiB single line without newline: 0 events, no error, tracemalloc peak 192.1 MiB, 0.08 s
+  64 MiB of data lines in one unfinished event: 0 events, tracemalloc peak 66.9 MiB
+differential fuzz:
+  133 of 3000 random streams differ from the WHATWG oracle
+   e.g. b'\r\nid\xef\xbb\xbfevent:retry12idx5:\xe2\x82\xc3\xa9\r\nretrydataxdata\xac:\xac  event\xe2\x82\xac12'... got [('x�eventevent\x00event5x\x00édata\ufeff�retry:55\ufeff', '', '')] want []
+   e.g. b'\xe2\x82\xc3\xa9\xe2\x82\xffretry\xacid\r\r\n\xac \xac\xac\xc3\xa95id\xac\r\xe2\x825data\xe2\x82\xac\xe2\x825\r\n\nid\xc3\xa9: dataevent'... got [('��x', '', '')] want []
+   e.g. b'x\n\x00xxevent\r\nid\xac5\xc3\xa95\r\n\r\n id\nretry\r\n512data\rid:xxx:event\n\xc3\xa9 ev'... got [('message', '', 'xxx:event')] want []

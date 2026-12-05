@@ -1,0 +1,6 @@
+# trace of mcp_client_test.py session 'noext' (stdio_tee.py; each line cut at 400 chars; full raw stdout was 1006 bytes, 2 lines)
+   0.001 C>S {"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"mcp","version":"0.1.0"},"io.modelcontextprotocol/clientCapabilities":{}}}}
+   0.739 S>C {"jsonrpc":"2.0","id":1,"result":{"cacheScope":"private","capabilities":{"prompts":{"listChanged":true},"resources":{"listChanged":true,"subscribe":true},"tools":{"listChanged":true}},"instructions":"neutralino-python: Python desktop apps on the stock Neutralinojs runtime.\nStart by reading skill://neutralino-python/SKILL.md (resources/read) or call the\nlist_skills / get_skill tools 
+   0.740 C>S {"jsonrpc":"2.0","id":2,"method":"skills/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"mcp","version":"0.1.0"},"io.modelcontextprotocol/clientCapabilities":{}}}}
+   0.741 S>C {"jsonrpc":"2.0","id":2,"error":{"code":-32601,"message":"Method not found","data":"skills/list"}}
+# server stderr:

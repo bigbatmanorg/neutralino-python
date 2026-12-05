@@ -1,0 +1,80 @@
+node v22.23.5 (engines ^20.19.0 || >=22.12.0, pinned 22.23.5)
++ npm ci --no-audit --no-fund
+
+added 219 packages in 5s
++ <repo>/.venv/bin/python tools/sync_bridge.py
++ <repo>/.venv/bin/python tools/emoji_data.py
+emoji data up to date
++ <repo>/.venv/bin/python tools/build_assets.py
+vite v8.4.1 building client environment for production...
+transforming...
+<script src="neutralino.js"> in "/index.html" can't be bundled without type="module" attribute
+✓ 9145 modules transformed.
+rendering chunks...
+computing gzip size...
+build/renderer/index.html                                       1.10 kB │ gzip:   0.61 kB
+build/renderer/vite-manifest.json                               8.79 kB │ gzip:   1.38 kB
+build/renderer/bundle-packages.json                            14.74 kB │ gzip:   1.53 kB
+build/renderer/assets/dropzone-aPCBPjDN.css                     1.98 kB │ gzip:   0.52 kB
+build/renderer/assets/highlight-Dlb5DJwL.css                    2.75 kB │ gzip:   0.66 kB
+build/renderer/assets/spotlight-Ccstaz1-.css                    3.24 kB │ gzip:   0.83 kB
+build/renderer/assets/carousel-D1j1SkWR.css                     3.27 kB │ gzip:   0.84 kB
+build/renderer/assets/lightbox-BzKDpkAD.css                     3.97 kB │ gzip:   1.09 kB
+build/renderer/assets/emoji-DV8OzU1E.css                        4.00 kB │ gzip:   0.97 kB
+build/renderer/assets/richtext-DIAsHMuK.css                    15.10 kB │ gzip:   3.00 kB
+build/renderer/assets/codehighlight-THJMNDh8.css               23.72 kB │ gzip:   3.37 kB
+build/renderer/assets/chunk-CCkLOSkX.css                      124.76 kB │ gzip:  13.64 kB
+build/renderer/assets/index-TWpF4Lef.css                      269.16 kB │ gzip:  39.07 kB
+build/renderer/assets/css-DnUj-TJ2.js                           0.07 kB │ gzip:   0.08 kB
+build/renderer/assets/html-CVNvD58T.js                          0.07 kB │ gzip:   0.08 kB
+build/renderer/assets/javascript-DYO7B0CS.js                    0.07 kB │ gzip:   0.08 kB
+build/renderer/assets/IconGripVertical-px3WI-r0.js              1.27 kB │ gzip:   0.57 kB
+build/renderer/assets/with-selector-BBplgDwO.js                 1.62 kB │ gzip:   0.71 kB
+build/renderer/assets/json-C12rs3Ry.js                          2.04 kB │ gzip:   1.29 kB
+build/renderer/assets/carousel-q-_XNZpW.js                      8.53 kB │ gzip:   3.19 kB
+build/renderer/assets/spotlight-a_BwR6Z3.js                    11.32 kB │ gzip:   4.24 kB
+build/renderer/assets/yaml-GWig6rdv.js                         11.59 kB │ gzip:   5.20 kB
+build/renderer/assets/sql-BEma9r6p.js                          13.77 kB │ gzip:   5.95 kB
+build/renderer/assets/embla-carousel-react.esm-G69cjpbE.js     19.17 kB │ gzip:   7.64 kB
+build/renderer/assets/dropzone-D_C2j6we.js                     23.91 kB │ gzip:   8.68 kB
+build/renderer/assets/dist-BzQLtZ1s.js                         26.73 kB │ gzip:  12.70 kB
+build/renderer/assets/lightbox-B60bU11y.js                     26.78 kB │ gzip:   9.10 kB
+build/renderer/assets/dist-BbsFWNqu.js                         26.93 kB │ gzip:   8.82 kB
+build/renderer/assets/dist-DAbjBtH9.js                         28.38 kB │ gzip:  11.53 kB
+build/renderer/assets/dist-BiwsjypE.js                         35.02 kB │ gzip:  12.35 kB
+build/renderer/assets/highlight-BtLWp9JZ.js                    37.38 kB │ gzip:  12.86 kB
+build/renderer/assets/codehighlight-D0fLBQhM.js                41.85 kB │ gzip:  13.51 kB
+build/renderer/assets/python-DJTi6eqG.js                       44.02 kB │ gzip:  19.31 kB
+build/renderer/assets/markdown-BE9BUFem.js                     45.08 kB │ gzip:  15.48 kB
+build/renderer/assets/dnd-nExXyN4f.js                          46.93 kB │ gzip:  15.52 kB
+build/renderer/assets/icon-chunk-BqikjS5G.js                   46.95 kB │ gzip:  10.36 kB
+build/renderer/assets/codemirror-BkzgHk4N.js                   49.50 kB │ gzip:  16.35 kB
+build/renderer/assets/markdown-ChKJNveM.js                     56.46 kB │ gzip:  17.24 kB
+build/renderer/assets/dist-6UPMe8k6.js                         84.46 kB │ gzip:  33.67 kB
+build/renderer/assets/dist-Cbgt3Ynv.js                        270.10 kB │ gzip:  87.61 kB
+build/renderer/assets/chunk-CfQOdxzH.js                       418.37 kB │ gzip: 113.30 kB
+build/renderer/assets/richtext-jbShgfxX.js                    443.87 kB │ gzip: 137.27 kB
+build/renderer/assets/emoji-DGUC7XKm.js                       487.69 kB │ gzip: 101.14 kB
+build/renderer/assets/esm-CARZilHO.js                         728.78 kB │ gzip: 196.16 kB
+build/renderer/assets/index-BViQvHva.js                     1,269.07 kB │ gzip: 364.51 kB
+
+[IMPORT_IS_UNDEFINED] Import `default` will always be undefined because there is no matching export in 'node_modules/rrule/dist/esm/index.js'
+   ╭─[ node_modules/@mantine/schedule/esm/utils/expand-recurring-events/expand-recurring-events.mjs:6:39 ]
+   │
+ 6 │ const RRule = "default" in rruleAll ? rruleAll.default.RRule : rruleAll.RRule;
+   │                                       ───────────┬──────────  
+   │                                                  ╰──────────── 
+───╯
+
+✓ built in 866ms
+renderer staged: 193 files, 5.13 MB, build 61b728a0b5f299df, 140 bundled packages licensed
++ <repo>/.venv/bin/python tools/sync_bridge.py --check
+bridge copies OK (15 files)
++ <repo>/.venv/bin/python tools/emoji_data.py --check
+emoji data up to date
++ <repo>/.venv/bin/python tools/build_assets.py --check
+renderer assets OK (193 files, build 61b728a0b5f2, 140 bundled packages with allowed licences)
+
+real	0m6.731s
+user	0m11.033s
+sys	0m4.420s

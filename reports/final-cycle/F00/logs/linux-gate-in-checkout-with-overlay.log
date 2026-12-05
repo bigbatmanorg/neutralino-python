@@ -1,0 +1,40 @@
+2026-12-05T19:27:49+01:00
+I001 [*] Import block is un-sorted or un-formatted
+  --> final-cycle/tools/check_handoff.py:6:1
+   |
+ 4 |   This verifies the handoff, not the SDK implementation.
+ 5 |   """
+ 6 | / from pathlib import Path
+ 7 | | import json
+ 8 | | import ast
+   | |__________^
+ 9 |
+10 |   root = Path(__file__).resolve().parents[1]
+   |
+help: Organize imports
+  |
+5 | """
+6 + import ast
+7 + import json
+8 | from pathlib import Path
+  - import json
+  - import ast
+9 |
+  |
+
+E501 Line too long (128 > 100)
+  --> final-cycle/tools/check_handoff.py:47:101
+   |
+45 |         jsonschema.Draft202012Validator(s).validate(load(f"fixtures/example-{fixture}.json"))
+46 |     print("Draft schemas and fixtures: valid")
+47 | print(f"OK: {len(phases)} phases, {len(seen_tasks)} tasks, {len(aids)} acceptance criteria. No implementation results claimed.")
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Found 2 errors.
+[*] 1 fixable with `--fix`.
+
+real	0m0.192s
+user	0m0.563s
+sys	0m0.088s
+EXIT=1
+2026-12-05T19:27:49+01:00

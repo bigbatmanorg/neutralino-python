@@ -1,0 +1,5 @@
+{
+  "extends": "../../../../../tsconfig.renderer.json",
+  "compilerOptions": { "paths": { "@bridge": ["../../../../../src/neutralino/frontend/python-bridge.d.ts"] }, "types": [] },
+  "include": ["src"]
+}

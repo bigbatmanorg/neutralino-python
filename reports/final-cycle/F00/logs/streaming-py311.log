@@ -1,0 +1,32 @@
+python 3.11.18 on linux
+PASS sse conformance (1 ms) 34 cases x (as given, byte-by-byte, oracle)
+PASS sse 10k fragmentation (764 ms) 10000 events, 576453 bytes, sha256 434c8bb2bf737fbb; whole 52 ms, random 1..97-byte fragments 71 ms, byte-by-byte 520 ms
+PASS sse line limit (0 ms) 1024-byte line accepted, 1100-byte line refused before accumulation, decoder stays failed
+PASS sse event/total limit (0 ms) event data limit 250 bytes exact; total quota enforced
+PASS sse 64 MiB line memory (8 ms) refused after 0.94 MiB fed; tracemalloc peak 1.06 MiB
+PASS sse differential fuzz (990 ms) 3000 random streams: oracle == whole == fragmented == byte-by-byte; 1157 hit the small limits
+PASS ndjson rules (0 ms) LF/CRLF/blank lines, split CRLF, final-line parse/error, malformed raise/skip (counted), line limit
+PASS ndjson 10k fragmentation (456 ms) 10000 records 562170 bytes identical whole/fragmented/byte-by-byte, sha256 a0cd6600f53e916e
+PASS text decoder (0 ms) incremental UTF-8 byte-by-byte, replace/strict, truncated end, quota
+SUMMARY 9 passed, 0 failed
+exit 0
+httpx 0.29.0, python 3.11.18 on linux
+PASS idle cancel (task.cancel) (640 ms) task.cancel() -> task done: median 1.85 ms, max 2.33 ms (n=20); server saw socket close: median 0.99 ms, max 1.35 ms (n=20)
+PASS idle cancel (break) (43 ms) break + context exit -> server saw close: median 0.21 ms, max 0.78 ms (n=10)
+PASS idle cancel (sync facade) (249 ms) close() from another thread returns: median 1.92 ms, max 2.15 ms (n=10); server saw close: median 0.52 ms, max 1.08 ms (n=10); blocked next() raised 'cancelled'
+PASS POST never retried (509 ms) abrupt POST: 2 events then TransportError(RemoteProtocolError); server saw 1 POST; reconnect policy for POST refused (ValueError)
+PASS POST body + SSE (9 ms) POST SSE: 3 events with ids
+PASS reconnect resumes with Last-Event-ID (172 ms) 9 events exactly once over 4 connections; Last-Event-ID sent [None, '2', '5', '8']; 204 ended it; gaps [53, 54, 55] ms (retry: 50)
+PASS reconnect retry capped (227 ms) server retry: 600000 ms capped to max_delay 100 ms: gaps [106, 108] ms
+PASS reconnect invalid retry ignored (217 ms) retry: abc ignored, own backoff used: gap 205 ms (initial_delay 200 ms)
+PASS reconnect attempts capped (354 ms) gave up after 3 attempts (network); server saw 4 connections (1 + 3 retries), none after
+PASS reconnect cancel during backoff (623 ms) cancel during 20 s backoff returned in 0.07 ms; no further connection (server saw 1)
+PASS 3 concurrent streams (291 ms) A and C: 200 ordered events each; B stopped at 50 without affecting A/C; no cross-talk
+PASS status/content-type/auth/error body (21 ms) 500 with 1 MiB body -> body 65536 bytes truncated=True; 404 -> 100 bytes; text/html refused before parsing (expected text/event-stream, got 'text/html'); 401 without auth, event with auth
+PASS oversized line over HTTP (17 ms) SSE line exceeds the 1048576-byte limit at stream offset 1048582; server stopped after 1.8 MiB of 64 MiB (socket buffers included)
+PASS NDJSON over HTTP (9 ms) 5 NDJSON records
+PASS 10k fragmented events over HTTP (1254 ms) 10000 events fragmented 1..97 bytes over HTTP: sha256 434c8bb2bf737fbb == expected; 1180 ms (8474 events/s)
+PASS sync facade (9 ms) sync iterator: 5 events, loop thread stopped on exit
+threads after run: +0 relative to start
+SUMMARY 16 passed, 0 failed
+exit 0

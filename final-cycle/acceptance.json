@@ -1,0 +1,831 @@
+{
+  "schema_version": 1,
+  "criteria": [
+    {
+      "id": "A-F00-01",
+      "task": "F00-01",
+      "phase": "F00",
+      "mandatory": true,
+      "criterion": "Capture checkout/runtime/dependencies, baseline full Linux gate and available Windows baseline; inventory all existing components, skills, commands, features and artifacts.",
+      "evidence_required": "Actual logs, inventories, source hash and recovery reference.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F00-02",
+      "task": "F00-02",
+      "phase": "F00",
+      "mandatory": true,
+      "criterion": "Native canvas prototype with nested AppShell, tabs, compound slots, form, table, chart, modal, scoped portals and independent canvases; design cannot run app actions. Existing renderer parity.",
+      "evidence_required": "WebKitGTK and WebView2 logs/screenshots and comparison.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F00-03",
+      "task": "F00-03",
+      "phase": "F00",
+      "mandatory": true,
+      "criterion": "Direct uv generation, compile native source, installed wheel outside checkout, portable both OS and Linux managed; confirm package resource metadata and choose layout/payload strategy.",
+      "evidence_required": "Generated package, wheel install/run/build logs, ADR.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F00-04",
+      "task": "F00-04",
+      "phase": "F00",
+      "mandatory": true,
+      "criterion": "Real POSIX PTY and Windows ConPTY, xterm, resize, Ctrl+C, split bytes, slow consumer ACK, teardown; Windows compiled dependencies in portable app.",
+      "evidence_required": "Native test logs, transcript hashes, bounded queue measurements, wheel evidence.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F00-05",
+      "task": "F00-05",
+      "phase": "F00",
+      "mandatory": true,
+      "criterion": "Local SSE/NDJSON fixtures, bounded fragmented decoder, cancellation and no implicit POST retry; existing RPC integration, text/Markdown final parity.",
+      "evidence_required": "Fixture tests, stream hashes, memory/cadence measurements.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F00-06",
+      "task": "F00-06",
+      "phase": "F00",
+      "mandatory": true,
+      "criterion": "Cross-process lock and recoverable multi-file write, revision conflict; one service callable from GUI/CLI/MCP, actual STDIO tool/resources/fallback skill discovery.",
+      "evidence_required": "Crash/recovery tests, protocol trace, version and client compatibility report.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F00-07",
+      "task": "F00-07",
+      "phase": "F00",
+      "mandatory": true,
+      "criterion": "Resolve F00 options, pin validated dependencies, document blockers; owner explicitly approves before production implementation.",
+      "evidence_required": "DECISION.md, signed-off owner decision reference; STOP before F01.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F01-01",
+      "task": "F01-01",
+      "phase": "F01",
+      "mandatory": true,
+      "criterion": "Migrate scaffold, export, generator to validated path/file service; preflight conflicts and atomic individual writes; test existing behavior and new strict mode.",
+      "evidence_required": "Caller inventory, tests, no duplicate unsafe writers.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F01-02",
+      "task": "F01-02",
+      "phase": "F01",
+      "mandatory": true,
+      "criterion": "Unify _catalog, Explorer, schema construction and property validation; retain canonical contract source, example and JS export.",
+      "evidence_required": "Parity fixtures, caller map, generated checks.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F01-03",
+      "task": "F01-03",
+      "phase": "F01",
+      "mandatory": true,
+      "criterion": "Extract coherent config, lifecycle, generation and packaging modules; remove obsolete duplicate logic after migration; preserve native/RPC/UI behavior.",
+      "evidence_required": "Import graph before/after, deletion ledger, full regression log.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F01-04",
+      "task": "F01-04",
+      "phase": "F01",
+      "mandatory": true,
+      "criterion": "Canonical skills/docs/templates/examples and build generators; no manual packaged copy edits.",
+      "evidence_required": "Generated file checks and installed catalogue parity.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02-01",
+      "task": "F02-01",
+      "phase": "F02",
+      "mandatory": true,
+      "criterion": "One validated spec and generation plan for CLI/GUI/Explorer/MCP; uv default, existing templates retained by capability, no string app.run rewriting.",
+      "evidence_required": "Planner tests and golden templates.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02-02",
+      "task": "F02-02",
+      "phase": "F02",
+      "mandatory": true,
+      "criterion": "Stable IDs, strict authoring model, typed transactions, optimistic revision, journal, recovery and migration.",
+      "evidence_required": "Schema fixtures, stale/invalid/concurrent/fault injection tests.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02-03",
+      "task": "F02-03",
+      "phase": "F02",
+      "mandatory": true,
+      "criterion": "Deterministic source, slots, named variables, page/window factories, imports/events, AST compile, no runtime design loader.",
+      "evidence_required": "Generated source snapshots, actual SDK validation and native run.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02-04",
+      "task": "F02-04",
+      "phase": "F02",
+      "mandatory": true,
+      "criterion": "Generated hashes, plan/apply, all conflicts before write, protect user source, explicit detach/recover.",
+      "evidence_required": "Tests for external edit, partial failure, regen idempotency.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02-05",
+      "task": "F02-05",
+      "phase": "F02",
+      "mandatory": true,
+      "criterion": "Unified init/generate/validate, preserve existing command capabilities and source export.",
+      "evidence_required": "CLI integration tests and old-to-new behavior map.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02-06",
+      "task": "F02-06",
+      "phase": "F02",
+      "mandatory": true,
+      "criterion": "One tested entry point, valid lock via uv, installed resources and actual independently installed wheel.",
+      "evidence_required": "Fresh environment run outside checkout, build logs.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02A-01",
+      "task": "F02A-01",
+      "phase": "F02A",
+      "mandatory": true,
+      "criterion": "Common lifecycle for explicit process sessions, stdout/stderr, cancellation and exit metadata.",
+      "evidence_required": "Real child/grandchild lifecycle tests.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02A-02",
+      "task": "F02A-02",
+      "phase": "F02A",
+      "mandatory": true,
+      "criterion": "Controlling tty, safe spawn, resize, interrupt, cleanup.",
+      "evidence_required": "Linux interactive shell/TUI tests and leak checks.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02A-03",
+      "task": "F02A-03",
+      "phase": "F02A",
+      "mandatory": true,
+      "criterion": "Pinned Windows dependency, real interactive shell, resize, interrupt, tree ownership and compiled wheels.",
+      "evidence_required": "Windows WebView/PTY and portable build logs.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02A-04",
+      "task": "F02A-04",
+      "phase": "F02A",
+      "mandatory": true,
+      "criterion": "Sequenced bytes, bounded queue, ACK on emulator consumption, no silent drops, resync/replay/gap.",
+      "evidence_required": "Slow reader stress, hashes and native measurements.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02A-05",
+      "task": "F02A-05",
+      "phase": "F02A",
+      "mandatory": true,
+      "criterion": "xterm, search, copy/paste, readonly, fit/theme, attach/custom/replay, TerminalPanel, ProcessOutput, safe output.",
+      "evidence_required": "Native screenshots, input/resize/security tests, contract coverage.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02A-06",
+      "task": "F02A-06",
+      "phase": "F02A",
+      "mandatory": true,
+      "criterion": "Contract generation, Explorer, design/mock metadata, emitter and skills, optional dependency and packaging.",
+      "evidence_required": "Installed sample terminal app, no shell in design.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02B-01",
+      "task": "F02B-01",
+      "phase": "F02B",
+      "mandatory": true,
+      "criterion": "SSE standard framing/ID/retry/UTF8, NDJSON/raw, no unbounded buffering.",
+      "evidence_required": "Byte-fragmentation/fuzz/limits fixtures.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02B-02",
+      "task": "F02B-02",
+      "phase": "F02B",
+      "mandatory": true,
+      "criterion": "GET/POST, auth/body, TLS/proxy/timeouts, status/content type, explicit close and concurrency.",
+      "evidence_required": "Deterministic local server and cancellation tests.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02B-03",
+      "task": "F02B-03",
+      "phase": "F02B",
+      "mandatory": true,
+      "criterion": "Explicit safe reconnect, no repeated POST by default, Last-Event-ID and bounded retries; reuse existing RPC credits/cancel.",
+      "evidence_required": "Reconnect fixtures and native end-to-end stream test.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02C-01",
+      "task": "F02C-01",
+      "phase": "F02C",
+      "mandatory": true,
+      "criterion": "Ordered deltas, bounded cadence, final content parity, reset/finish, user scroll intent, sanitizer.",
+      "evidence_required": "Native concurrent streaming and parity/performance results.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02C-02",
+      "task": "F02C-02",
+      "phase": "F02C",
+      "mandatory": true,
+      "criterion": "Virtualized/paged logs, filter/search, explicit retention and dropped count, bounded records.",
+      "evidence_required": "100k-record test, UI measurements.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F02C-03",
+      "task": "F02C-03",
+      "phase": "F02C",
+      "mandatory": true,
+      "criterion": "Register all terminal/stream components/blocks in contracts/generators, examples, docs and designer metadata.",
+      "evidence_required": "Expanded ledger and generated checks.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F03-01",
+      "task": "F03-01",
+      "phase": "F03",
+      "mandatory": true,
+      "criterion": "One shared adapter implementation, runtime parity and scoped DesignerSession, no real app bridge.",
+      "evidence_required": "Native parity and isolated canvas tests.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F03-02",
+      "task": "F03-02",
+      "phase": "F03",
+      "mandatory": true,
+      "criterion": "Two compiled asset entries, custom frontend host, lazy loading, no Node runtime.",
+      "evidence_required": "Installed Designer launch and reproducibility logs.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F03-03",
+      "task": "F03-03",
+      "phase": "F03",
+      "mandatory": true,
+      "criterion": "Palette, inspector, outline/canvas, selection, local dnd, commit/reconcile, new/open/save.",
+      "evidence_required": "Native GUI tests and transaction traces.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F03-04",
+      "task": "F03-04",
+      "phase": "F03",
+      "mandatory": true,
+      "criterion": "Deterministic mock interaction, separate approved real uv child process, true screenshot.",
+      "evidence_required": "Design no-execution test and real application behavior.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F04-01",
+      "task": "F04-01",
+      "phase": "F04",
+      "mandatory": true,
+      "criterion": "All supported nesting/reparent/resize/slots, pages, windows, modal/overlay scope.",
+      "evidence_required": "Native complex component fixture, keyboard DnD.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F04-02",
+      "task": "F04-02",
+      "phase": "F04",
+      "mandatory": true,
+      "criterion": "All baseline and added types classified, all kinds supported generically, specialized table/chart/records/date/schedule editors.",
+      "evidence_required": "Machine coverage ledger and property parity tests.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F04-03",
+      "task": "F04-03",
+      "phase": "F04",
+      "mandatory": true,
+      "criterion": "Multi-select, copy/paste/duplicate, undo/redo, file watch/conflicts, recovery across processes.",
+      "evidence_required": "Concurrent and crash tests, no lost user edits.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F04-04",
+      "task": "F04-04",
+      "phase": "F04",
+      "mandatory": true,
+      "criterion": "Theme and responsive preview, local resource validation, fragments with remapped IDs, context documentation.",
+      "evidence_required": "Native theme/screenshots and fragment tests.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F04-05",
+      "task": "F04-05",
+      "phase": "F04",
+      "mandatory": true,
+      "criterion": "Static supported subset import, unsupported constructs diagnosed, code-managed freedom and detach.",
+      "evidence_required": "Import/partial adoption fixtures; never execute on import.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F05-01",
+      "task": "F05-01",
+      "phase": "F05",
+      "mandatory": true,
+      "criterion": "AST, types/defaults/docstrings/async/generator, manual overrides, explicit dynamic worker.",
+      "evidence_required": "No-side-effect fixture and parameter edge-case tests.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F05-02",
+      "task": "F05-02",
+      "phase": "F05",
+      "mandatory": true,
+      "criterion": "Input/event/state/selection/output/provider/lifecycle, required/default/null, valid native forms.",
+      "evidence_required": "Binding validation and generated runtime behavior.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F05-03",
+      "task": "F05-03",
+      "phase": "F05",
+      "mandatory": true,
+      "criterion": "Sync/async/progress/stream/error/cancel, single-flight policy and no stale results.",
+      "evidence_required": "Cancellation/race/error tests and user-visible output.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F05-04",
+      "task": "F05-04",
+      "phase": "F05",
+      "mandatory": true,
+      "criterion": "Import script/function, generate same editable design/package, data inspector mapping.",
+      "evidence_required": "Complete generated file processor and SSE/terminal integration where applicable.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F06-01",
+      "task": "F06-01",
+      "phase": "F06",
+      "mandatory": true,
+      "criterion": "All specified working templates including AI chat and terminal console via same generator.",
+      "evidence_required": "Template inventory, fresh run and test evidence.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F06-02",
+      "task": "F06-02",
+      "phase": "F06",
+      "mandatory": true,
+      "criterion": "Settings, theme, tray, logging, self-update, tests, skills, optional release workflow.",
+      "evidence_required": "Feature combination tests and no duplicated implementation.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F06-03",
+      "task": "F06-03",
+      "phase": "F06",
+      "mandatory": true,
+      "criterion": "Project uv environment, owned run/watch/test/build, logs/cancel/screenshot, external editor.",
+      "evidence_required": "Actual lifecycle/log/diagnostic tests.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F06-04",
+      "task": "F06-04",
+      "phase": "F06",
+      "mandatory": true,
+      "criterion": "Recent projects, settings, generation diff, distribution wizard, data inspector, reusable fragments and docs.",
+      "evidence_required": "Native usability and workflow evidence.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F06-05",
+      "task": "F06-05",
+      "phase": "F06",
+      "mandatory": true,
+      "criterion": "Retain existing Explorer UX/capability and export; common service and no duplicate generator.",
+      "evidence_required": "Existing Explorer regression tests and generator parity.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F07-01",
+      "task": "F07-01",
+      "phase": "F07",
+      "mandatory": true,
+      "criterion": "Run installed wheel outside checkout, one version and entry, no design runtime.",
+      "evidence_required": "Clean venv install/run both platforms.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F07-02",
+      "task": "F07-02",
+      "phase": "F07",
+      "mandatory": true,
+      "criterion": "Verified binary deps, runtime-only manifest, exclusions/licenses and checksums, Windows terminal build.",
+      "evidence_required": "Clean target portable tests, artifact content inventory.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F07-03",
+      "task": "F07-03",
+      "phase": "F07",
+      "mandatory": true,
+      "criterion": "uv lock/ABI markers, offline wheelhouse, updater config, trial/confirm/rollback, Windows portable updater.",
+      "evidence_required": "Linux installer and both OS update logs.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F07-04",
+      "task": "F07-04",
+      "phase": "F07",
+      "mandatory": true,
+      "criterion": "Build both assets, wheel/sdist verified, no Node on target, lazy dev imports and no development payload by default.",
+      "evidence_required": "Reproducibility/asset/import/size tests and full build checks.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F08-01",
+      "task": "F08-01",
+      "phase": "F08",
+      "mandatory": true,
+      "criterion": "Update nine skills and new generator/designer/testing/terminal/stream guidance, exact version-matched resources.",
+      "evidence_required": "Skill export/MCP digests and example tests.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F08-02",
+      "task": "F08-02",
+      "phase": "F08",
+      "mandatory": true,
+      "criterion": "STDIO, discovery fallback, shared typed operations, scoped write/exec/network; no generic shell.",
+      "evidence_required": "Protocol client tests and authorization failures.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F08-03",
+      "task": "F08-03",
+      "phase": "F08",
+      "mandatory": true,
+      "criterion": "Negotiate beta where supported; mandatory explicit fallback and documented actual client compatibility.",
+      "evidence_required": "Client capability traces and honest compatibility matrix.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F08-04",
+      "task": "F08-04",
+      "phase": "F08",
+      "mandatory": true,
+      "criterion": "Create/modify/generate/validate/run/test/build, job lifecycle, GUI notices revisions, stale conflicts.",
+      "evidence_required": "Headless installed tool run, concurrent GUI/MCP test.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F09-01",
+      "task": "F09-01",
+      "phase": "F09",
+      "mandatory": true,
+      "criterion": "Revalidate existing risks/upstream and new execution/MCP/stream/UI issues; owner approval of residual high risk.",
+      "evidence_required": "Updated register, upstream evidence and licenses.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F09-02",
+      "task": "F09-02",
+      "phase": "F09",
+      "mandatory": true,
+      "criterion": "Actual Linux Xvfb/KDE Wayland and Windows WebView2 desktop Designer/terminal/stream tests.",
+      "evidence_required": "Platform logs, videos/screenshots where applicable, actual skips.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F09-03",
+      "task": "F09-03",
+      "phase": "F09",
+      "mandatory": true,
+      "criterion": "Baseline regression, canvas, PTY flow, SSE, incremental Markdown/log, import and payload budgets.",
+      "evidence_required": "Measured p95/RSS/limits and test results.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F09-04",
+      "task": "F09-04",
+      "phase": "F09",
+      "mandatory": true,
+      "criterion": "Path/locks, untrusted markup/ANSI, scope, cancellation and process/stream closure.",
+      "evidence_required": "Security fixture tests and owned process leak checks.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F10-01",
+      "task": "F10-01",
+      "phase": "F10",
+      "mandatory": true,
+      "criterion": "Create/modify/validate/run/build real acceptance apps from installed SDK, no checkout.",
+      "evidence_required": "App artifacts, actual screenshots and test logs.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F10-02",
+      "task": "F10-02",
+      "phase": "F10",
+      "mandatory": true,
+      "criterion": "Agent with exported skills and no MCP develops normal app, tests and builds.",
+      "evidence_required": "Agent transcript, app code and actual test results.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F10-03",
+      "task": "F10-03",
+      "phase": "F10",
+      "mandatory": true,
+      "criterion": "Agent receives server only; discovers skills/resources/tools, builds/modifies app and verifies.",
+      "evidence_required": "Actual protocol/agent transcript, artifacts and test results.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F10-04",
+      "task": "F10-04",
+      "phase": "F10",
+      "mandatory": true,
+      "criterion": "Cover all 11 demos, user logic preservation, terminal/SSE/updates, remove design metadata and run.",
+      "evidence_required": "Filled consumer matrix and independent verification evidence.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F11-01",
+      "task": "F11-01",
+      "phase": "F11",
+      "mandatory": true,
+      "criterion": "No unused duplicate generators/validators/catalogues; intentional derived copies documented; final docs and skills.",
+      "evidence_required": "Deletion ledger, import graph and review findings.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F11-02",
+      "task": "F11-02",
+      "phase": "F11",
+      "mandatory": true,
+      "criterion": "Separate reviewer audits code, security, feature completeness and tests; fix and rerun.",
+      "evidence_required": "Independent audit and remediation evidence.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F11-03",
+      "task": "F11-03",
+      "phase": "F11",
+      "mandatory": true,
+      "criterion": "Full regression/generator/lint/type gates, Linux/Windows CI green, build wheel/sdist/checksums and fresh install.",
+      "evidence_required": "Actual logs, artifact hashes and CI evidence.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A-F11-04",
+      "task": "F11-04",
+      "phase": "F11",
+      "mandatory": true,
+      "criterion": "All mandatory acceptance IDs satisfied or owner-approved exception, platform claims honest; no publishing/tagging.",
+      "evidence_required": "FINAL.md with every criterion, residual risks and proposed release version.",
+      "status": "pending",
+      "evidence": []
+    }
+  ],
+  "consumer_apps": [
+    {
+      "id": "APP-01",
+      "name": "System administration",
+      "required_capabilities": [
+        "tables",
+        "filter",
+        "native actions"
+      ],
+      "suggested_workflow": "GUI",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "APP-02",
+      "name": "File processor",
+      "required_capabilities": [
+        "static discovery",
+        "forms",
+        "progress",
+        "cancel"
+      ],
+      "suggested_workflow": "GUI",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "APP-03",
+      "name": "SQLite CRUD",
+      "required_capabilities": [
+        "forms",
+        "validation",
+        "state",
+        "database"
+      ],
+      "suggested_workflow": "MCP",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "APP-04",
+      "name": "Live monitoring",
+      "required_capabilities": [
+        "charts",
+        "streaming",
+        "timers"
+      ],
+      "suggested_workflow": "CLI",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "APP-05",
+      "name": "Multi-window document editor",
+      "required_capabilities": [
+        "routes",
+        "dialogs",
+        "files",
+        "windows"
+      ],
+      "suggested_workflow": "GUI",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "APP-06",
+      "name": "Self-updating app",
+      "required_capabilities": [
+        "release",
+        "install",
+        "rollback"
+      ],
+      "suggested_workflow": "CLI",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "APP-07",
+      "name": "Hybrid app",
+      "required_capabilities": [
+        "custom JS/React",
+        "normal SDK"
+      ],
+      "suggested_workflow": "skills-only",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "APP-08",
+      "name": "API client",
+      "required_capabilities": [
+        "async",
+        "dependencies",
+        "errors"
+      ],
+      "suggested_workflow": "skills-only",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "APP-09",
+      "name": "Terminal workspace",
+      "required_capabilities": [
+        "PTY/ConPTY",
+        "resize",
+        "interrupt",
+        "cleanup"
+      ],
+      "suggested_workflow": "GUI",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "APP-10",
+      "name": "SSE AI chat",
+      "required_capabilities": [
+        "POST SSE",
+        "Markdown",
+        "concurrent",
+        "cancel"
+      ],
+      "suggested_workflow": "MCP",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "APP-11",
+      "name": "Coding agent console",
+      "required_capabilities": [
+        "terminal",
+        "NDJSON",
+        "progress",
+        "lifecycle"
+      ],
+      "suggested_workflow": "MCP",
+      "status": "pending",
+      "evidence": []
+    }
+  ],
+  "workflow_matrix": {
+    "workflows": [
+      "GUI",
+      "CLI",
+      "skills-only",
+      "MCP-only"
+    ],
+    "operations": [
+      "create",
+      "modify",
+      "validate",
+      "run",
+      "test",
+      "build"
+    ],
+    "status": "pending"
+  }
+}

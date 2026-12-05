@@ -1,0 +1,99 @@
+Using Python 3.11.18 environment at: mcp-venv
+Resolved 28 packages in 333ms
+Prepared 1 package in 63ms
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 28 packages in 65ms
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + attrs==26.1.0
+ + cffi==2.1.1
+ + click==8.5.1
+ + cryptography==51.0.1
+ + h11==0.16.0
+ + httpcore2==2.18.0
+ + httpx2==2.18.0
+ + idna==3.21
+ + jsonschema==4.26.0
+ + jsonschema-specifications==2025.9.1
+ + mcp==2.3.0
+ + mcp-types==2.3.0
+ + opentelemetry-api==1.46.1
+ + pycparser==3.12
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pyjwt==2.15.1
+ + python-multipart==0.0.34
+ + referencing==0.37.0
+ + rpds-py==2026.9.1
+ + sse-starlette==3.7.1
+ + starlette==1.10.0
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + uvicorn==0.55.0
+--- freeze after mcp only
+Using Python 3.11.18 environment at: mcp-venv
+annotated-types==0.8.0
+anyio==4.16.0
+attrs==26.1.0
+cffi==2.1.1
+click==8.5.1
+cryptography==51.0.1
+h11==0.16.0
+httpcore2==2.18.0
+httpx2==2.18.0
+idna==3.21
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+mcp==2.3.0
+mcp-types==2.3.0
+opentelemetry-api==1.46.1
+pycparser==3.12
+pydantic==2.14.4
+pydantic-core==2.50.5
+pyjwt==2.15.1
+python-multipart==0.0.34
+referencing==0.37.0
+rpds-py==2026.9.1
+sse-starlette==3.7.1
+starlette==1.10.0
+truststore==0.10.5
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+uvicorn==0.55.0
+--- python
+Python 3.11.18 (main, Nov 24 2026, 16:57:34) [Clang 23.1.3 ]
+--- site-packages size (du -sk)
+32508	<scratch>/mcp-venv/lib/python3.11/site-packages
+--- per-distribution licence and installed size (from RECORD)
+annotated-types              0.8.0               36 KiB  MIT
+anyio                        4.16.0             540 KiB  MIT
+attrs                        26.1.0             228 KiB  MIT
+cffi                         2.1.1              703 KiB  MIT-0
+click                        8.5.1              439 KiB  BSD-3-Clause
+cryptography                 51.0.1           15094 KiB  Apache-2.0 OR BSD-3-Clause
+h11                          0.16.0             102 KiB  MIT
+httpcore2                    2.18.0             307 KiB  BSD-3-Clause
+httpx2                       2.18.0             409 KiB  BSD-3-Clause
+idna                         3.21               335 KiB  BSD-3-Clause
+jsonschema                   4.26.0             466 KiB  MIT
+jsonschema-specifications    2025.9.1            46 KiB  MIT
+mcp                          2.3.0             1183 KiB  MIT
+mcp-types                    2.3.0              348 KiB  MIT
+opentelemetry-api            1.46.1             209 KiB  Apache-2.0
+pycparser                    3.12               256 KiB  BSD-3-Clause
+pydantic                     2.14.4            1944 KiB  MIT
+pydantic_core                2.50.5            5256 KiB  MIT
+PyJWT                        2.15.1             119 KiB  MIT
+python-multipart             0.0.34             111 KiB  Apache-2.0
+referencing                  0.37.0             113 KiB  MIT
+rpds-py                      2026.9.1          1061 KiB  MIT
+sse-starlette                3.7.1               50 KiB  BSD-3-Clause
+starlette                    1.10.0             269 KiB  BSD-3-Clause
+truststore                   0.10.5              62 KiB  MIT
+typing-inspection            0.4.5               54 KiB  MIT
+typing_extensions            4.16.0             179 KiB  PSF-2.0
+uvicorn                      0.55.0             287 KiB  BSD-3-Clause
+TOTAL 29.5 MiB

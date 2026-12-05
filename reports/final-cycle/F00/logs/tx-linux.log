@@ -1,0 +1,118 @@
+$ <scratch>/mcp-venv/bin/python -I tx_test.py --repeat 10 --rounds 50 --tmp <scratch>  (git c6ae4bd, 2026-12-05T18:51:39Z, mcp 2.3.0)
+{
+ "platform": "Linux-6.12.118+deb13-amd64-x86_64-with-glibc2.41",
+ "python": "3.11.18",
+ "lock": "fcntl.flock",
+ "seconds": 40.2,
+ "counts": {
+  "kill@staged_partial/clean": {
+   "on_disk_before_recovery_old": 10,
+   "pass": 70,
+   "generation_old": 10
+  },
+  "kill@staged_partial/external_edit": {
+   "on_disk_before_recovery_old": 10,
+   "pass": 60,
+   "others_old": 10,
+   "recovery_no_journal_or_committed": 10,
+   "retry_conflict": 10
+  },
+  "kill@prepared/clean": {
+   "on_disk_before_recovery_old": 10,
+   "pass": 70,
+   "generation_old": 10
+  },
+  "kill@prepared/external_edit": {
+   "on_disk_before_recovery_old": 10,
+   "pass": 60,
+   "others_old": 10,
+   "recovery_reported_conflict": 10,
+   "retry_conflict": 10
+  },
+  "kill@applying/clean": {
+   "on_disk_before_recovery_old": 10,
+   "pass": 70,
+   "generation_old": 10
+  },
+  "kill@applying/external_edit": {
+   "on_disk_before_recovery_old": 10,
+   "pass": 60,
+   "others_old": 10,
+   "recovery_reported_conflict": 10,
+   "retry_conflict": 10
+  },
+  "kill@applied_1/clean": {
+   "on_disk_before_recovery_mixed": 10,
+   "pass": 70,
+   "generation_old": 10
+  },
+  "kill@applied_1/external_edit": {
+   "on_disk_before_recovery_mixed": 10,
+   "pass": 60,
+   "others_old": 10,
+   "recovery_reported_conflict": 10,
+   "retry_conflict": 10
+  },
+  "kill@applied_all/clean": {
+   "on_disk_before_recovery_new": 10,
+   "pass": 70,
+   "generation_old": 10
+  },
+  "kill@applied_all/external_edit": {
+   "on_disk_before_recovery_new": 10,
+   "pass": 60,
+   "others_old": 10,
+   "recovery_reported_conflict": 10,
+   "retry_conflict": 10
+  },
+  "kill@published/clean": {
+   "on_disk_before_recovery_new": 10,
+   "pass": 70,
+   "generation_new": 10
+  },
+  "kill@published/external_edit": {
+   "on_disk_before_recovery_new": 10,
+   "pass": 60,
+   "others_new": 10,
+   "recovery_reported_conflict": 10,
+   "retry_conflict": 10
+  },
+  "kill@committed/clean": {
+   "on_disk_before_recovery_new": 10,
+   "pass": 70,
+   "generation_new": 10
+  },
+  "kill@committed/external_edit": {
+   "on_disk_before_recovery_new": 10,
+   "pass": 60,
+   "others_new": 10,
+   "recovery_no_journal_or_committed": 10,
+   "retry_replayed_published": 10
+  },
+  "stale_revision": {
+   "pass": 10
+  },
+  "concurrent_writers": {
+   "pass": 100
+  },
+  "idempotent_same_request": {
+   "pass": 20
+  },
+  "idempotent_token_reuse": {
+   "pass": 10
+  },
+  "external_edit_detected": {
+   "pass": 40
+  },
+  "lock_os": {
+   "pass": 30,
+   "max_reacquire_ms": 0
+  },
+  "lock_excl": {
+   "pass": 30,
+   "stale_after_kill": 10
+  }
+ },
+ "failures": []
+}
+exit=0

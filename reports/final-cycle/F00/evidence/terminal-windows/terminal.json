@@ -1,0 +1,167 @@
+{
+ "python": "3.13.18 (main, Nov 11 2026, 00:19:14) [MSC v.1944 64 bit (AMD64)]",
+ "executable": "C:\\Users\\Administrator\\AppData\\Roaming\\uv\\python\\cpython-3.13-windows-x86_64-none\\python.exe",
+ "pywinpty": {
+  "version": "3.1.2",
+  "file": "C:\\f00\\port\\build\\vendor-abi\\cp313-win_amd64\\winpty\\__init__.py"
+ },
+ "winsize": {
+  "size_before": "size=122x36",
+  "size_after": "size=164x49",
+  "term": [
+   164,
+   49
+  ],
+  "unicode_line": true,
+  "exit": 0,
+  "error": null
+ },
+ "ctrl_c": {
+  "got_sigint": true,
+  "exit": 130,
+  "grandchild_alive": false
+ },
+ "teardown": {
+  "job_members_before": [
+   1112,
+   6684
+  ],
+  "report": {
+   "job_members": [
+    1112,
+    6684
+   ],
+   "left": [],
+   "pid_os": 5228
+  },
+  "child_alive": false,
+  "grandchild_alive": false
+ },
+ "split": {
+  "line": "A\u6f22B RED \ud83d\ude00 END",
+  "transport_hash_equal": true,
+  "bytes": [
+   52,
+   52
+  ]
+ },
+ "flood_10mib": {
+  "seconds": 1.91,
+  "page_bytes": 10610595,
+  "py_bytes": 10610595,
+  "transport_hash_equal": true,
+  "seq_errors": 0,
+  "chunks": 305,
+  "done_line": "DONE 124831 10485720",
+  "page_max_event_loop_lag_ms": 4,
+  "py_working_set_kib": [
+   45500,
+   62996
+  ],
+  "error": null
+ },
+ "slow_consumer": {
+  "max_unacked_bytes": 554991,
+  "credit_window_items": 16,
+  "max_item_bytes_hint": 32768,
+  "transport_hash_equal": true,
+  "seq_errors": 0,
+  "seconds": 1.85
+ },
+ "idle_40s": {
+  "end_seen": true,
+  "heartbeats": 3,
+  "error": null
+ },
+ "results": {
+  "s1": {
+   "key": "winsize",
+   "yielded": 96,
+   "pid": 4572,
+   "exit": 0,
+   "sha256": "ecc9acc1f8fc8188ab3c895705f1d91d60678fef4185d3630897b4a11596257a",
+   "bytes": 96,
+   "close": {
+    "job_members": [],
+    "left": [],
+    "pid_os": 5228
+   }
+  },
+  "s2": {
+   "key": "sleep",
+   "yielded": 70,
+   "pid": 6760,
+   "exit": 130,
+   "sha256": "e89053c530f70c723c4f803aa02fcfed221174d1ed9acfa04cd9c64986dc2b16",
+   "bytes": 70,
+   "close": {
+    "job_members": [],
+    "left": [],
+    "pid_os": 5228
+   }
+  },
+  "s3": {
+   "key": "sleep",
+   "yielded": 58,
+   "pid": 1112,
+   "sha256": "5d9db066a42b78dea8db79275b41a6b5500832bddc073fc4e3fd639a37f982f2",
+   "bytes": 58,
+   "close": {
+    "already": true
+   }
+  },
+  "s4": {
+   "key": "split",
+   "yielded": 52,
+   "pid": 3732,
+   "exit": 0,
+   "sha256": "cc89bbe56348055f739309e58a975b4930fd6c82718f758bcb2b67e0ab52a752",
+   "bytes": 52,
+   "close": {
+    "job_members": [],
+    "left": [],
+    "pid_os": 5228
+   }
+  },
+  "s5": {
+   "key": "flood",
+   "yielded": 10610595,
+   "pid": 696,
+   "exit": 0,
+   "sha256": "000f8c965373e700661dbc99dc8b89b6ad5e3b6bf41780fe8636c22caaeab9b6",
+   "bytes": 10610595,
+   "close": {
+    "job_members": [],
+    "left": [],
+    "pid_os": 5228
+   }
+  },
+  "s6": {
+   "key": "flood",
+   "yielded": 2122153,
+   "pid": 3600,
+   "exit": 0,
+   "sha256": "61cf1119cea99848f8a4740d4fb64015bb7e40f591ab4c51a2326f6fe8c95f97",
+   "bytes": 2122153,
+   "close": {
+    "job_members": [],
+    "left": [],
+    "pid_os": 5228
+   }
+  },
+  "s7": {
+   "key": "idle",
+   "yielded": 45,
+   "pid": 2708,
+   "exit": 0,
+   "sha256": "de0300e7b765210dfca5a94569d752e6f86d1c8c6d091b901ec489e64e210ea7",
+   "bytes": 45,
+   "close": {
+    "job_members": [],
+    "left": [],
+    "pid_os": 5228
+   }
+  }
+ },
+ "inputs_received": 19
+}

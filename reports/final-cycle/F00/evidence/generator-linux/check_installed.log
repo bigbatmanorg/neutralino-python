@@ -1,0 +1,14 @@
+{
+ "sys_path_has_checkout": false,
+ "platform": "linux",
+ "console_window": true,
+ "icon_set": true,
+ "icon_detail": "_NET_WM_ICON(CARDINAL) = \n",
+ "console_exit": -15,
+ "window_gone_after_stop": true,
+ "console_output_tail": "",
+ "page_module": "<scratch>/venv-app/lib/python3.11/site-packages/demo_app/ui/main.py",
+ "before": "Ready",
+ "after_click": "Report: all records",
+ "after_details": "Report: all records (details included)"
+}

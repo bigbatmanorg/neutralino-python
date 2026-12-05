@@ -1,0 +1,62 @@
+{
+ "type": "AppShell",
+ "key": "shell",
+ "props": {"header_height": 48, "navbar_width": 180, "navbar_breakpoint": "xs", "padding": "md", "with_border": true, "mode": "static"},
+ "slots": {
+  "header": [
+   {"type": "Group", "key": "header_row", "props": {"justify": "space-between", "p": "xs"}, "children": [
+    {"type": "Title", "key": "app_title", "props": {"text": "F00 canvas fixture", "order": 4}},
+    {"type": "Menu", "key": "actions_menu", "props": {"opened": false},
+     "slots": {"target": [{"type": "Button", "key": "menu_button", "props": {"label": "Actions", "variant": "light"}}]},
+     "children": [
+      {"type": "MenuItem", "props": {"label": "Edit"}},
+      {"type": "MenuItem", "props": {"color": "red", "label": "Delete"}}
+     ]}
+   ]}
+  ],
+  "navbar": [
+   {"type": "Stack", "key": "nav", "props": {"gap": "xs", "p": "sm"}, "children": [
+    {"type": "Text", "key": "nav_a", "props": {"text": "Overview"}},
+    {"type": "Text", "key": "nav_b", "props": {"text": "Reports"}},
+    {"type": "Text", "key": "nav_c", "props": {"text": "Settings"}}
+   ]}
+  ]
+ },
+ "children": [
+  {"type": "Stack", "key": "main", "props": {"gap": "md"}, "children": [
+   {"type": "Tabs", "key": "tabs", "props": {"value": "form"}, "children": [
+    {"type": "TabsList", "children": [
+     {"type": "TabsTab", "key": "tab_form", "props": {"label": "Form", "value": "form"}},
+     {"type": "TabsTab", "key": "tab_table", "props": {"label": "Table", "value": "table"}}
+    ]},
+    {"type": "TabsPanel", "key": "panel_form", "props": {"value": "form"}, "children": [
+     {"type": "Form", "key": "form", "children": [
+      {"type": "Stack", "props": {"gap": "sm"}, "children": [
+       {"type": "TextInput", "key": "name", "props": {"name": "name", "label": "Name", "value": "Ada"}},
+       {"type": "Select", "key": "role", "props": {"name": "role", "label": "Role", "data": ["admin", "user"], "value": "user"}},
+       {"type": "Button", "key": "submit", "props": {"label": "Save", "type": "submit"}}
+      ]}
+     ]}
+    ]},
+    {"type": "TabsPanel", "key": "panel_table", "props": {"value": "table"}, "children": [
+     {"type": "DataTable", "key": "table", "props": {"columns": [{"key": "id"}, {"key": "name"}], "page_size": 10,
+      "rows": [{"id": 1, "name": "alpha"}, {"id": 2, "name": "beta"}, {"id": 3, "name": "gamma"}]}}
+    ]}
+   ]},
+   {"type": "SimpleGrid", "key": "grid", "props": {"cols": 2}, "children": [
+    {"type": "Card", "key": "chart_card", "props": {"with_border": true, "padding": "sm"}, "children": [
+     {"type": "LineChart", "key": "chart", "props": {"data": [{"a": 3, "b": 5, "t": "mon"}, {"a": 4, "b": 1, "t": "tue"}, {"a": 6, "b": 2, "t": "wed"}],
+      "data_key": "t", "series": [{"color": "blue.6", "name": "a"}, {"color": "teal.6", "name": "b"}], "with_legend": true, "h": 160}}
+    ]},
+    {"type": "Card", "key": "info_card", "props": {"with_border": true, "padding": "sm"}, "children": [
+     {"type": "Text", "key": "info", "props": {"text": "Second card"}},
+     {"type": "Popover", "key": "popover", "props": {"opened": true, "position": "bottom"},
+      "slots": {"target": [{"type": "Button", "key": "pop_button", "props": {"label": "Popover target", "variant": "outline"}}]},
+      "children": [{"type": "Text", "key": "pop_text", "props": {"text": "Popover body"}}]}
+    ]}
+   ]},
+   {"type": "Modal", "key": "modal", "props": {"opened": true, "title": "Modal title", "lock_scroll": true},
+    "children": [{"type": "Text", "key": "modal_text", "props": {"text": "Modal body text"}}]}
+  ]}
+ ]
+}

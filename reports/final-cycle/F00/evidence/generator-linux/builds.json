@@ -1,0 +1,36 @@
+{
+ "portable": {
+  "window": true,
+  "exit": -15,
+  "output_tail": ""
+ },
+ "managed_install": {
+  "exit": 0,
+  "tail": "installed Demo App 0.1.0\n  files:     /tmp/f00-home-n0hkjuub/.local/share/org.example.demoapp/versions/0.1.0\n  pointer:   /tmp/f00-home-n0hkjuub/.local/share/org.example.demoapp/current.json\n  launcher:  /tmp/f00-home-n0hkjuub/.local/bin/org.example.demoapp\n  uninstall: python3 /tmp/f00-home-n0hkjuub/.local/share/org.example.demoapp/uninstall.py [--purge]\n  note: /tmp/f00-home-n0hkjuub/.local/bin is not on PATH\n"
+ },
+ "managed_launchers": [
+  ".local/bin/org.example.demoapp"
+ ],
+ "managed_run": {
+  "window": true,
+  "exit": -15,
+  "output_tail": ""
+ },
+ "installed_tree": [
+  ".local/share/org.example.demoapp",
+  ".local/share/org.example.demoapp/.launch.lock",
+  ".local/share/org.example.demoapp/current.json",
+  ".local/share/org.example.demoapp/hsts-storage.sqlite",
+  ".local/share/org.example.demoapp/install.json",
+  ".local/share/org.example.demoapp/install.lock",
+  ".local/share/org.example.demoapp/launcher.log",
+  ".local/share/org.example.demoapp/launcher.py",
+  ".local/share/org.example.demoapp/mediakeys",
+  ".local/share/org.example.demoapp/mediakeys/v1",
+  ".local/share/org.example.demoapp/storage",
+  ".local/share/org.example.demoapp/storage/salt",
+  ".local/share/org.example.demoapp/uninstall.py",
+  ".local/share/org.example.demoapp/versions",
+  ".local/share/org.example.demoapp/versions/0.1.0"
+ ]
+}

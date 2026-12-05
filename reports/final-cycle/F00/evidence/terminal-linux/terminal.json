@@ -1,0 +1,83 @@
+{
+ "tui": {
+  "size_before": "size=109x36",
+  "size_after": "size=147x50",
+  "term": [
+   147,
+   50
+  ],
+  "exit": 0,
+  "error": null,
+  "alt_buffer_seen": true
+ },
+ "ctrl_c": {
+  "got_sigint": true,
+  "exit": 130,
+  "grandchild_alive": false
+ },
+ "teardown": {
+  "report": {
+   "session_members": [
+    76009
+   ],
+   "left": [],
+   "exit": -1
+  },
+  "child_alive": false,
+  "grandchild_alive": false,
+  "session_left": []
+ },
+ "split": {
+  "line": "A\u6f22B RED \ud83d\ude00 END",
+  "hash_equal": true,
+  "bytes": [
+   30,
+   30
+  ]
+ },
+ "flood_10mib": {
+  "seconds": 4.89,
+  "page_bytes": 10610572,
+  "py_bytes": 10610572,
+  "hash_equal": true,
+  "seq_errors": 0,
+  "chunks": 386,
+  "last_line": "DONE 124831 10485720",
+  "page_max_event_loop_lag_ms": 27,
+  "py_rss_kib": [
+   34616,
+   34644
+  ],
+  "error": null
+ },
+ "slow_consumer": {
+  "max_unacked_bytes": 394110,
+  "credit_window_bytes": 524288,
+  "hash_equal": true,
+  "seq_errors": 0,
+  "seconds": 3.26
+ },
+ "idle_40s": {
+  "end_seen": true,
+  "heartbeats": 3,
+  "error": null
+ },
+ "search_finds_done": true,
+ "serialize": {
+  "length": 28,
+  "tail": "idle start\r\nidle end\u001b[1B\u001b[8D"
+ },
+ "fds": {
+  "before": 14,
+  "after_close": 14
+ },
+ "sessions_left": {
+  "s1": [],
+  "s2": [],
+  "s3": [],
+  "s4": [],
+  "s5": [],
+  "s6": [],
+  "s7": []
+ }
+}

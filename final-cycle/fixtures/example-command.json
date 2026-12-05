@@ -1,0 +1,15 @@
+{
+  "project_id": "32380f39-b671-4ab1-b76b-93cce07a276f",
+  "expected_revision": 0,
+  "transaction_id": "b15af95d-536a-42af-87a2-7f6da5f772de",
+  "commands": [
+    {
+      "op": "update_props",
+      "page": "main",
+      "node": "run",
+      "props": {
+        "label": "Generate report"
+      }
+    }
+  ]
+}

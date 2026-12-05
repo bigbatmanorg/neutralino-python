@@ -1,0 +1,5115 @@
+{
+ "mount": {
+  "mainId": "n10",
+  "ok": true
+ },
+ "initial": {
+  "accessed": {
+   "A": [
+    "store"
+   ],
+   "B": [
+    "store"
+   ]
+  },
+  "activeElement": {
+   "inA": false,
+   "inB": true,
+   "tag": "BUTTON"
+  },
+  "activeOutline": null,
+  "background": {
+   "A": "rgba(0, 0, 0, 0)",
+   "B": "rgba(0, 0, 0, 0)",
+   "body": "rgb(241, 243, 245)"
+  },
+  "bodyAttrs": [
+   "data-scroll-locked=2"
+  ],
+  "bodyOverflow": "hidden",
+  "bodyPortals": 0,
+  "bodyStyle": {
+   "overflow": "hidden",
+   "removeScroll": ""
+  },
+  "cardBackground": {
+   "A": "rgb(255, 255, 255)",
+   "B": "rgb(46, 46, 46)"
+  },
+  "commits": {
+   "A": 0,
+   "B": 0
+  },
+  "documentScheme": "light",
+  "duplicateIdsInDocument": 33,
+  "errors": [],
+  "frameScheme": {
+   "A": "light",
+   "B": "dark"
+  },
+  "frameText": {
+   "A": false,
+   "B": false
+  },
+  "logs": {
+   "A": [],
+   "B": []
+  },
+  "overlaysInsideFrame": {
+   "A": [
+    false,
+    true,
+    true
+   ],
+   "B": [
+    false,
+    true,
+    true
+   ]
+  },
+  "portalLayer": {
+   "A": [
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_38a85659 mantine-Popover-dropdown m_88b62a41",
+     "inside": false,
+     "role": "listbox",
+     "text": "adminuser"
+    },
+    {
+     "cls": "m_38a85659 mantine-Popover-dropdown",
+     "inside": true,
+     "role": null,
+     "text": "Popover body"
+    },
+    {
+     "cls": "",
+     "inside": true,
+     "role": "dialog",
+     "text": "Modal title Modal body text"
+    }
+   ],
+   "B": [
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_38a85659 mantine-Popover-dropdown m_88b62a41",
+     "inside": false,
+     "role": "listbox",
+     "text": "adminuser"
+    },
+    {
+     "cls": "m_38a85659 mantine-Popover-dropdown",
+     "inside": true,
+     "role": null,
+     "text": "Popover body"
+    },
+    {
+     "cls": "",
+     "inside": true,
+     "role": "dialog",
+     "text": "Modal title Modal body text"
+    }
+   ]
+  },
+  "portalsIn": {
+   "A": 0,
+   "B": 0
+  },
+  "selected": null,
+  "semanticsA": {
+   "n1": {
+    "h": 531,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "Page",
+    "w": 1000
+   },
+   "n10": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "Stack",
+    "w": 756
+   },
+   "n11": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "TextInput",
+    "w": 756
+   },
+   "n12": {
+    "h": 36,
+    "inPortal": false,
+    "role": "combobox",
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "Select",
+    "w": 756
+   },
+   "n13": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Save",
+    "type": "Button",
+    "w": 756
+   },
+   "n14": {
+    "h": 0,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "TabsPanel",
+    "w": 0
+   },
+   "n15": {
+    "h": 0,
+    "inPortal": false,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "DataTable",
+    "w": 0
+   },
+   "n16": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "SimpleGrid",
+    "w": 756
+   },
+   "n17": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "Card",
+    "w": 370
+   },
+   "n18": {
+    "h": 160,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "LineChart",
+    "w": 345
+   },
+   "n19": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Second card Popover target",
+    "type": "Card",
+    "w": 370
+   },
+   "n2": {
+    "h": 499,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "AppShell",
+    "w": 968
+   },
+   "n20": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Second card",
+    "type": "Text",
+    "w": 345
+   },
+   "n21": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Popover target",
+    "type": "Popover",
+    "w": 345
+   },
+   "n22": {
+    "h": 25,
+    "inPortal": true,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Popover body",
+    "type": "Text",
+    "w": 98
+   },
+   "n23": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Popover target",
+    "type": "Button",
+    "w": 132
+   },
+   "n24": {
+    "h": 0,
+    "inPortal": true,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "Modal title Modal body text",
+    "type": "Modal",
+    "w": 1000
+   },
+   "n25": {
+    "h": 25,
+    "inPortal": true,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Modal body text",
+    "type": "Text",
+    "w": 408
+   },
+   "n26": {
+    "h": 56,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions",
+    "type": "Group",
+    "w": 968
+   },
+   "n27": {
+    "h": 26,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "h4",
+    "text": "F00 canvas fixture",
+    "type": "Title",
+    "w": 153
+   },
+   "n28": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Actions",
+    "type": "Menu",
+    "w": 85
+   },
+   "n3": {
+    "h": 419,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "Stack",
+    "w": 756
+   },
+   "n31": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Actions",
+    "type": "Button",
+    "w": 85
+   },
+   "n32": {
+    "h": 118,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Overview Reports Settings",
+    "type": "Stack",
+    "w": 179
+   },
+   "n33": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Overview",
+    "type": "Text",
+    "w": 155
+   },
+   "n34": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Reports",
+    "type": "Text",
+    "w": 155
+   },
+   "n35": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Settings",
+    "type": "Text",
+    "w": 155
+   },
+   "n4": {
+    "h": 218,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save",
+    "type": "Tabs",
+    "w": 756
+   },
+   "n5": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tablist",
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table",
+    "type": "TabsList",
+    "w": 756
+   },
+   "n6": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Form",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n7": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Table",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n8": {
+    "h": 182,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "TabsPanel",
+    "w": 756
+   },
+   "n9": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "form",
+    "text": "Name Role Save",
+    "type": "Form",
+    "w": 756
+   }
+  },
+  "semanticsB": {
+   "n1": {
+    "h": 531,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "Page",
+    "w": 1000
+   },
+   "n10": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "Stack",
+    "w": 756
+   },
+   "n11": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "TextInput",
+    "w": 756
+   },
+   "n12": {
+    "h": 36,
+    "inPortal": false,
+    "role": "combobox",
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "Select",
+    "w": 756
+   },
+   "n13": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Save",
+    "type": "Button",
+    "w": 756
+   },
+   "n14": {
+    "h": 0,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "TabsPanel",
+    "w": 0
+   },
+   "n15": {
+    "h": 0,
+    "inPortal": false,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "DataTable",
+    "w": 0
+   },
+   "n16": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "SimpleGrid",
+    "w": 756
+   },
+   "n17": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "Card",
+    "w": 370
+   },
+   "n18": {
+    "h": 160,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "LineChart",
+    "w": 345
+   },
+   "n19": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Second card Popover target",
+    "type": "Card",
+    "w": 370
+   },
+   "n2": {
+    "h": 499,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "AppShell",
+    "w": 968
+   },
+   "n20": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Second card",
+    "type": "Text",
+    "w": 345
+   },
+   "n21": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Popover target",
+    "type": "Popover",
+    "w": 345
+   },
+   "n22": {
+    "h": 25,
+    "inPortal": true,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Popover body",
+    "type": "Text",
+    "w": 98
+   },
+   "n23": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Popover target",
+    "type": "Button",
+    "w": 132
+   },
+   "n24": {
+    "h": 0,
+    "inPortal": true,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "Modal title Modal body text",
+    "type": "Modal",
+    "w": 1000
+   },
+   "n25": {
+    "h": 25,
+    "inPortal": true,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Modal body text",
+    "type": "Text",
+    "w": 408
+   },
+   "n26": {
+    "h": 56,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions",
+    "type": "Group",
+    "w": 968
+   },
+   "n27": {
+    "h": 26,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "h4",
+    "text": "F00 canvas fixture",
+    "type": "Title",
+    "w": 153
+   },
+   "n28": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Actions",
+    "type": "Menu",
+    "w": 85
+   },
+   "n3": {
+    "h": 419,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "Stack",
+    "w": 756
+   },
+   "n31": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Actions",
+    "type": "Button",
+    "w": 85
+   },
+   "n32": {
+    "h": 118,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Overview Reports Settings",
+    "type": "Stack",
+    "w": 179
+   },
+   "n33": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Overview",
+    "type": "Text",
+    "w": 155
+   },
+   "n34": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Reports",
+    "type": "Text",
+    "w": 155
+   },
+   "n35": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Settings",
+    "type": "Text",
+    "w": 155
+   },
+   "n4": {
+    "h": 218,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save",
+    "type": "Tabs",
+    "w": 756
+   },
+   "n5": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tablist",
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table",
+    "type": "TabsList",
+    "w": 756
+   },
+   "n6": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Form",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n7": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Table",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n8": {
+    "h": 182,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "TabsPanel",
+    "w": 756
+   },
+   "n9": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "form",
+    "text": "Name Role Save",
+    "type": "Form",
+    "w": 756
+   }
+  },
+  "titleColor": {
+   "A": "rgb(0, 0, 0)",
+   "B": "rgb(201, 201, 201)"
+  }
+ },
+ "mount_policy": {
+  "mainId": "n10",
+  "ok": true
+ },
+ "policy": {
+  "accessed": {
+   "A": [
+    "store"
+   ],
+   "B": [
+    "store"
+   ]
+  },
+  "activeElement": {
+   "inA": false,
+   "inB": false,
+   "tag": "BODY"
+  },
+  "activeOutline": null,
+  "background": {
+   "A": "rgba(0, 0, 0, 0)",
+   "B": "rgba(0, 0, 0, 0)",
+   "body": "rgb(241, 243, 245)"
+  },
+  "bodyAttrs": [],
+  "bodyOverflow": "visible",
+  "bodyPortals": 0,
+  "bodyStyle": {
+   "overflow": "visible",
+   "removeScroll": ""
+  },
+  "cardBackground": {
+   "A": "rgb(255, 255, 255)",
+   "B": "rgb(46, 46, 46)"
+  },
+  "commits": {
+   "A": 0,
+   "B": 0
+  },
+  "documentScheme": "light",
+  "duplicateIdsInDocument": 33,
+  "errors": [],
+  "frameScheme": {
+   "A": "light",
+   "B": "dark"
+  },
+  "frameText": {
+   "A": false,
+   "B": false
+  },
+  "logs": {
+   "A": [],
+   "B": []
+  },
+  "overlaysInsideFrame": {
+   "A": [
+    false,
+    true,
+    true
+   ],
+   "B": [
+    false,
+    true,
+    true
+   ]
+  },
+  "portalLayer": {
+   "A": [
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_38a85659 mantine-Popover-dropdown m_88b62a41",
+     "inside": false,
+     "role": "listbox",
+     "text": "adminuser"
+    },
+    {
+     "cls": "m_38a85659 mantine-Popover-dropdown",
+     "inside": true,
+     "role": null,
+     "text": "Popover body"
+    },
+    {
+     "cls": "",
+     "inside": true,
+     "role": "dialog",
+     "text": "Modal title Modal body text"
+    }
+   ],
+   "B": [
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_38a85659 mantine-Popover-dropdown m_88b62a41",
+     "inside": false,
+     "role": "listbox",
+     "text": "adminuser"
+    },
+    {
+     "cls": "m_38a85659 mantine-Popover-dropdown",
+     "inside": true,
+     "role": null,
+     "text": "Popover body"
+    },
+    {
+     "cls": "",
+     "inside": true,
+     "role": "dialog",
+     "text": "Modal title Modal body text"
+    }
+   ]
+  },
+  "portalsIn": {
+   "A": 0,
+   "B": 0
+  },
+  "selected": null,
+  "semanticsA": {
+   "n1": {
+    "h": 531,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "Page",
+    "w": 1000
+   },
+   "n10": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "Stack",
+    "w": 756
+   },
+   "n11": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "TextInput",
+    "w": 756
+   },
+   "n12": {
+    "h": 36,
+    "inPortal": false,
+    "role": "combobox",
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "Select",
+    "w": 756
+   },
+   "n13": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Save",
+    "type": "Button",
+    "w": 756
+   },
+   "n14": {
+    "h": 0,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "TabsPanel",
+    "w": 0
+   },
+   "n15": {
+    "h": 0,
+    "inPortal": false,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "DataTable",
+    "w": 0
+   },
+   "n16": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "SimpleGrid",
+    "w": 756
+   },
+   "n17": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "Card",
+    "w": 370
+   },
+   "n18": {
+    "h": 160,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "LineChart",
+    "w": 345
+   },
+   "n19": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Second card Popover target",
+    "type": "Card",
+    "w": 370
+   },
+   "n2": {
+    "h": 499,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "AppShell",
+    "w": 968
+   },
+   "n20": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Second card",
+    "type": "Text",
+    "w": 345
+   },
+   "n21": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Popover target",
+    "type": "Popover",
+    "w": 345
+   },
+   "n22": {
+    "h": 25,
+    "inPortal": true,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Popover body",
+    "type": "Text",
+    "w": 98
+   },
+   "n23": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Popover target",
+    "type": "Button",
+    "w": 132
+   },
+   "n24": {
+    "h": 0,
+    "inPortal": true,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "Modal title Modal body text",
+    "type": "Modal",
+    "w": 1000
+   },
+   "n25": {
+    "h": 25,
+    "inPortal": true,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Modal body text",
+    "type": "Text",
+    "w": 408
+   },
+   "n26": {
+    "h": 56,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions",
+    "type": "Group",
+    "w": 968
+   },
+   "n27": {
+    "h": 26,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "h4",
+    "text": "F00 canvas fixture",
+    "type": "Title",
+    "w": 153
+   },
+   "n28": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Actions",
+    "type": "Menu",
+    "w": 85
+   },
+   "n3": {
+    "h": 419,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "Stack",
+    "w": 756
+   },
+   "n31": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Actions",
+    "type": "Button",
+    "w": 85
+   },
+   "n32": {
+    "h": 118,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Overview Reports Settings",
+    "type": "Stack",
+    "w": 179
+   },
+   "n33": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Overview",
+    "type": "Text",
+    "w": 155
+   },
+   "n34": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Reports",
+    "type": "Text",
+    "w": 155
+   },
+   "n35": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Settings",
+    "type": "Text",
+    "w": 155
+   },
+   "n4": {
+    "h": 218,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save",
+    "type": "Tabs",
+    "w": 756
+   },
+   "n5": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tablist",
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table",
+    "type": "TabsList",
+    "w": 756
+   },
+   "n6": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Form",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n7": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Table",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n8": {
+    "h": 182,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "TabsPanel",
+    "w": 756
+   },
+   "n9": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "form",
+    "text": "Name Role Save",
+    "type": "Form",
+    "w": 756
+   }
+  },
+  "semanticsB": {
+   "n1": {
+    "h": 531,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "Page",
+    "w": 1000
+   },
+   "n10": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "Stack",
+    "w": 756
+   },
+   "n11": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "TextInput",
+    "w": 756
+   },
+   "n12": {
+    "h": 36,
+    "inPortal": false,
+    "role": "combobox",
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "Select",
+    "w": 756
+   },
+   "n13": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Save",
+    "type": "Button",
+    "w": 756
+   },
+   "n14": {
+    "h": 0,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "TabsPanel",
+    "w": 0
+   },
+   "n15": {
+    "h": 0,
+    "inPortal": false,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "DataTable",
+    "w": 0
+   },
+   "n16": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "SimpleGrid",
+    "w": 756
+   },
+   "n17": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "Card",
+    "w": 370
+   },
+   "n18": {
+    "h": 160,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "LineChart",
+    "w": 345
+   },
+   "n19": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Second card Popover target",
+    "type": "Card",
+    "w": 370
+   },
+   "n2": {
+    "h": 499,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "AppShell",
+    "w": 968
+   },
+   "n20": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Second card",
+    "type": "Text",
+    "w": 345
+   },
+   "n21": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Popover target",
+    "type": "Popover",
+    "w": 345
+   },
+   "n22": {
+    "h": 25,
+    "inPortal": true,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Popover body",
+    "type": "Text",
+    "w": 98
+   },
+   "n23": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Popover target",
+    "type": "Button",
+    "w": 132
+   },
+   "n24": {
+    "h": 0,
+    "inPortal": true,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "Modal title Modal body text",
+    "type": "Modal",
+    "w": 1000
+   },
+   "n25": {
+    "h": 25,
+    "inPortal": true,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Modal body text",
+    "type": "Text",
+    "w": 408
+   },
+   "n26": {
+    "h": 56,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions",
+    "type": "Group",
+    "w": 968
+   },
+   "n27": {
+    "h": 26,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "h4",
+    "text": "F00 canvas fixture",
+    "type": "Title",
+    "w": 153
+   },
+   "n28": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Actions",
+    "type": "Menu",
+    "w": 85
+   },
+   "n3": {
+    "h": 419,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "Stack",
+    "w": 756
+   },
+   "n31": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Actions",
+    "type": "Button",
+    "w": 85
+   },
+   "n32": {
+    "h": 118,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Overview Reports Settings",
+    "type": "Stack",
+    "w": 179
+   },
+   "n33": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Overview",
+    "type": "Text",
+    "w": 155
+   },
+   "n34": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Reports",
+    "type": "Text",
+    "w": 155
+   },
+   "n35": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Settings",
+    "type": "Text",
+    "w": 155
+   },
+   "n4": {
+    "h": 218,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save",
+    "type": "Tabs",
+    "w": 756
+   },
+   "n5": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tablist",
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table",
+    "type": "TabsList",
+    "w": 756
+   },
+   "n6": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Form",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n7": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Table",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n8": {
+    "h": 182,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "TabsPanel",
+    "w": 756
+   },
+   "n9": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "form",
+    "text": "Name Role Save",
+    "type": "Form",
+    "w": 756
+   }
+  },
+  "titleColor": {
+   "A": "rgb(0, 0, 0)",
+   "B": "rgb(201, 201, 201)"
+  }
+ },
+ "design_mode": {
+  "accessed": {
+   "A": [
+    "store"
+   ],
+   "B": [
+    "store"
+   ]
+  },
+  "activeElement": {
+   "inA": false,
+   "inB": false,
+   "tag": "BODY"
+  },
+  "activeOutline": null,
+  "background": {
+   "A": "rgba(0, 0, 0, 0)",
+   "B": "rgba(0, 0, 0, 0)",
+   "body": "rgb(241, 243, 245)"
+  },
+  "bodyAttrs": [],
+  "bodyOverflow": "visible",
+  "bodyPortals": 0,
+  "bodyStyle": {
+   "overflow": "visible",
+   "removeScroll": ""
+  },
+  "cardBackground": {
+   "A": "rgb(255, 255, 255)",
+   "B": "rgb(46, 46, 46)"
+  },
+  "commits": {
+   "A": 0,
+   "B": 0
+  },
+  "documentScheme": "light",
+  "duplicateIdsInDocument": 33,
+  "errors": [],
+  "frameScheme": {
+   "A": "light",
+   "B": "dark"
+  },
+  "frameText": {
+   "A": false,
+   "B": false
+  },
+  "logs": {
+   "A": [],
+   "B": []
+  },
+  "overlaysInsideFrame": {
+   "A": [
+    false,
+    true,
+    true
+   ],
+   "B": [
+    false,
+    true,
+    true
+   ]
+  },
+  "portalLayer": {
+   "A": [
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_38a85659 mantine-Popover-dropdown m_88b62a41",
+     "inside": false,
+     "role": "listbox",
+     "text": "adminuser"
+    },
+    {
+     "cls": "m_38a85659 mantine-Popover-dropdown",
+     "inside": true,
+     "role": null,
+     "text": "Popover body"
+    },
+    {
+     "cls": "",
+     "inside": true,
+     "role": "dialog",
+     "text": "Modal title Modal body text"
+    }
+   ],
+   "B": [
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_38a85659 mantine-Popover-dropdown m_88b62a41",
+     "inside": false,
+     "role": "listbox",
+     "text": "adminuser"
+    },
+    {
+     "cls": "m_38a85659 mantine-Popover-dropdown",
+     "inside": true,
+     "role": null,
+     "text": "Popover body"
+    },
+    {
+     "cls": "",
+     "inside": true,
+     "role": "dialog",
+     "text": "Modal title Modal body text"
+    }
+   ]
+  },
+  "portalsIn": {
+   "A": 0,
+   "B": 0
+  },
+  "selected": "n24",
+  "semanticsA": {
+   "n1": {
+    "h": 531,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "Page",
+    "w": 1000
+   },
+   "n10": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "Stack",
+    "w": 756
+   },
+   "n11": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "TextInput",
+    "w": 756
+   },
+   "n12": {
+    "h": 36,
+    "inPortal": false,
+    "role": "combobox",
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "Select",
+    "w": 756
+   },
+   "n13": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Save",
+    "type": "Button",
+    "w": 756
+   },
+   "n14": {
+    "h": 0,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "TabsPanel",
+    "w": 0
+   },
+   "n15": {
+    "h": 0,
+    "inPortal": false,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "DataTable",
+    "w": 0
+   },
+   "n16": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "SimpleGrid",
+    "w": 756
+   },
+   "n17": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "Card",
+    "w": 370
+   },
+   "n18": {
+    "h": 160,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "LineChart",
+    "w": 345
+   },
+   "n19": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Second card Popover target",
+    "type": "Card",
+    "w": 370
+   },
+   "n2": {
+    "h": 499,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "AppShell",
+    "w": 968
+   },
+   "n20": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Second card",
+    "type": "Text",
+    "w": 345
+   },
+   "n21": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Popover target",
+    "type": "Popover",
+    "w": 345
+   },
+   "n22": {
+    "h": 25,
+    "inPortal": true,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Popover body",
+    "type": "Text",
+    "w": 98
+   },
+   "n23": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Popover target",
+    "type": "Button",
+    "w": 132
+   },
+   "n24": {
+    "h": 0,
+    "inPortal": true,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "Modal title Modal body text",
+    "type": "Modal",
+    "w": 1000
+   },
+   "n25": {
+    "h": 25,
+    "inPortal": true,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Modal body text",
+    "type": "Text",
+    "w": 408
+   },
+   "n26": {
+    "h": 56,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions",
+    "type": "Group",
+    "w": 968
+   },
+   "n27": {
+    "h": 26,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "h4",
+    "text": "F00 canvas fixture",
+    "type": "Title",
+    "w": 153
+   },
+   "n28": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Actions",
+    "type": "Menu",
+    "w": 85
+   },
+   "n3": {
+    "h": 419,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "Stack",
+    "w": 756
+   },
+   "n31": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Actions",
+    "type": "Button",
+    "w": 85
+   },
+   "n32": {
+    "h": 118,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Overview Reports Settings",
+    "type": "Stack",
+    "w": 179
+   },
+   "n33": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Overview",
+    "type": "Text",
+    "w": 155
+   },
+   "n34": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Reports",
+    "type": "Text",
+    "w": 155
+   },
+   "n35": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Settings",
+    "type": "Text",
+    "w": 155
+   },
+   "n4": {
+    "h": 218,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save",
+    "type": "Tabs",
+    "w": 756
+   },
+   "n5": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tablist",
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table",
+    "type": "TabsList",
+    "w": 756
+   },
+   "n6": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Form",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n7": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Table",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n8": {
+    "h": 182,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "TabsPanel",
+    "w": 756
+   },
+   "n9": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "form",
+    "text": "Name Role Save",
+    "type": "Form",
+    "w": 756
+   }
+  },
+  "semanticsB": {
+   "n1": {
+    "h": 531,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "Page",
+    "w": 1000
+   },
+   "n10": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "Stack",
+    "w": 756
+   },
+   "n11": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "TextInput",
+    "w": 756
+   },
+   "n12": {
+    "h": 36,
+    "inPortal": false,
+    "role": "combobox",
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "Select",
+    "w": 756
+   },
+   "n13": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Save",
+    "type": "Button",
+    "w": 756
+   },
+   "n14": {
+    "h": 0,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "TabsPanel",
+    "w": 0
+   },
+   "n15": {
+    "h": 0,
+    "inPortal": false,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "DataTable",
+    "w": 0
+   },
+   "n16": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "SimpleGrid",
+    "w": 756
+   },
+   "n17": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "Card",
+    "w": 370
+   },
+   "n18": {
+    "h": 160,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "LineChart",
+    "w": 345
+   },
+   "n19": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Second card Popover target",
+    "type": "Card",
+    "w": 370
+   },
+   "n2": {
+    "h": 499,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "AppShell",
+    "w": 968
+   },
+   "n20": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Second card",
+    "type": "Text",
+    "w": 345
+   },
+   "n21": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Popover target",
+    "type": "Popover",
+    "w": 345
+   },
+   "n22": {
+    "h": 25,
+    "inPortal": true,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Popover body",
+    "type": "Text",
+    "w": 98
+   },
+   "n23": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Popover target",
+    "type": "Button",
+    "w": 132
+   },
+   "n24": {
+    "h": 0,
+    "inPortal": true,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "Modal title Modal body text",
+    "type": "Modal",
+    "w": 1000
+   },
+   "n25": {
+    "h": 25,
+    "inPortal": true,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Modal body text",
+    "type": "Text",
+    "w": 408
+   },
+   "n26": {
+    "h": 56,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions",
+    "type": "Group",
+    "w": 968
+   },
+   "n27": {
+    "h": 26,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "h4",
+    "text": "F00 canvas fixture",
+    "type": "Title",
+    "w": 153
+   },
+   "n28": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Actions",
+    "type": "Menu",
+    "w": 85
+   },
+   "n3": {
+    "h": 419,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "Stack",
+    "w": 756
+   },
+   "n31": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Actions",
+    "type": "Button",
+    "w": 85
+   },
+   "n32": {
+    "h": 118,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Overview Reports Settings",
+    "type": "Stack",
+    "w": 179
+   },
+   "n33": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Overview",
+    "type": "Text",
+    "w": 155
+   },
+   "n34": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Reports",
+    "type": "Text",
+    "w": 155
+   },
+   "n35": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Settings",
+    "type": "Text",
+    "w": 155
+   },
+   "n4": {
+    "h": 218,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save",
+    "type": "Tabs",
+    "w": 756
+   },
+   "n5": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tablist",
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table",
+    "type": "TabsList",
+    "w": 756
+   },
+   "n6": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Form",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n7": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Table",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n8": {
+    "h": 182,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "TabsPanel",
+    "w": 756
+   },
+   "n9": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "form",
+    "text": "Name Role Save",
+    "type": "Form",
+    "w": 756
+   }
+  },
+  "titleColor": {
+   "A": "rgb(0, 0, 0)",
+   "B": "rgb(201, 201, 201)"
+  }
+ },
+ "simulate_mode": {
+  "accessed": {
+   "A": [
+    "emit",
+    "log",
+    "mode",
+    "store"
+   ],
+   "B": [
+    "emit",
+    "log",
+    "mode",
+    "store"
+   ]
+  },
+  "activeElement": {
+   "inA": false,
+   "inB": false,
+   "tag": "BODY"
+  },
+  "activeOutline": null,
+  "background": {
+   "A": "rgba(0, 0, 0, 0)",
+   "B": "rgba(0, 0, 0, 0)",
+   "body": "rgb(241, 243, 245)"
+  },
+  "bodyAttrs": [],
+  "bodyOverflow": "visible",
+  "bodyPortals": 0,
+  "bodyStyle": {
+   "overflow": "visible",
+   "removeScroll": ""
+  },
+  "cardBackground": {
+   "A": "rgb(255, 255, 255)",
+   "B": "rgb(46, 46, 46)"
+  },
+  "commits": {
+   "A": 0,
+   "B": 0
+  },
+  "documentScheme": "light",
+  "duplicateIdsInDocument": 31,
+  "errors": [],
+  "frameScheme": {
+   "A": "light",
+   "B": "dark"
+  },
+  "frameText": {
+   "A": false,
+   "B": false
+  },
+  "logs": {
+   "A": [
+    {
+     "id": "n21",
+     "kind": "event",
+     "mode": "simulate",
+     "name": "close",
+     "payload": {}
+    },
+    {
+     "id": "n24",
+     "kind": "event",
+     "mode": "simulate",
+     "name": "close",
+     "payload": {}
+    }
+   ],
+   "B": [
+    {
+     "id": "n21",
+     "kind": "event",
+     "mode": "design",
+     "name": "close",
+     "payload": {}
+    }
+   ]
+  },
+  "overlaysInsideFrame": {
+   "A": [
+    false
+   ],
+   "B": [
+    false,
+    true
+   ]
+  },
+  "portalLayer": {
+   "A": [
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_38a85659 mantine-Popover-dropdown m_88b62a41",
+     "inside": false,
+     "role": "listbox",
+     "text": "adminuser"
+    },
+    {
+     "cls": "",
+     "inside": true,
+     "role": null,
+     "text": ""
+    }
+   ],
+   "B": [
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_38a85659 mantine-Popover-dropdown m_88b62a41",
+     "inside": false,
+     "role": "listbox",
+     "text": "adminuser"
+    },
+    {
+     "cls": "",
+     "inside": true,
+     "role": "dialog",
+     "text": "Modal title Modal body text"
+    }
+   ]
+  },
+  "portalsIn": {
+   "A": 0,
+   "B": 0
+  },
+  "selected": "n24",
+  "semanticsA": {
+   "n1": {
+    "h": 531,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "Page",
+    "w": 1000
+   },
+   "n10": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "Stack",
+    "w": 756
+   },
+   "n11": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "TextInput",
+    "w": 756
+   },
+   "n12": {
+    "h": 36,
+    "inPortal": false,
+    "role": "combobox",
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "Select",
+    "w": 756
+   },
+   "n13": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Save",
+    "type": "Button",
+    "w": 756
+   },
+   "n14": {
+    "h": 0,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "TabsPanel",
+    "w": 0
+   },
+   "n15": {
+    "h": 0,
+    "inPortal": false,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "DataTable",
+    "w": 0
+   },
+   "n16": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "SimpleGrid",
+    "w": 756
+   },
+   "n17": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "Card",
+    "w": 370
+   },
+   "n18": {
+    "h": 160,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "LineChart",
+    "w": 345
+   },
+   "n19": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Second card Popover target",
+    "type": "Card",
+    "w": 370
+   },
+   "n2": {
+    "h": 499,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "AppShell",
+    "w": 968
+   },
+   "n20": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Second card",
+    "type": "Text",
+    "w": 345
+   },
+   "n21": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Popover target",
+    "type": "Popover",
+    "w": 345
+   },
+   "n23": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Popover target",
+    "type": "Button",
+    "w": 132
+   },
+   "n24": {
+    "h": 0,
+    "inPortal": true,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "",
+    "type": "Modal",
+    "w": 1000
+   },
+   "n26": {
+    "h": 56,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions",
+    "type": "Group",
+    "w": 968
+   },
+   "n27": {
+    "h": 26,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "h4",
+    "text": "F00 canvas fixture",
+    "type": "Title",
+    "w": 153
+   },
+   "n28": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Actions",
+    "type": "Menu",
+    "w": 85
+   },
+   "n3": {
+    "h": 419,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "Stack",
+    "w": 756
+   },
+   "n31": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Actions",
+    "type": "Button",
+    "w": 85
+   },
+   "n32": {
+    "h": 118,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Overview Reports Settings",
+    "type": "Stack",
+    "w": 179
+   },
+   "n33": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Overview",
+    "type": "Text",
+    "w": 155
+   },
+   "n34": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Reports",
+    "type": "Text",
+    "w": 155
+   },
+   "n35": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Settings",
+    "type": "Text",
+    "w": 155
+   },
+   "n4": {
+    "h": 218,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save",
+    "type": "Tabs",
+    "w": 756
+   },
+   "n5": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tablist",
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table",
+    "type": "TabsList",
+    "w": 756
+   },
+   "n6": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Form",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n7": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Table",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n8": {
+    "h": 182,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "TabsPanel",
+    "w": 756
+   },
+   "n9": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "form",
+    "text": "Name Role Save",
+    "type": "Form",
+    "w": 756
+   }
+  },
+  "semanticsB": {
+   "n1": {
+    "h": 531,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "Page",
+    "w": 1000
+   },
+   "n10": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "Stack",
+    "w": 756
+   },
+   "n11": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "TextInput",
+    "w": 756
+   },
+   "n12": {
+    "h": 36,
+    "inPortal": false,
+    "role": "combobox",
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "Select",
+    "w": 756
+   },
+   "n13": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Save",
+    "type": "Button",
+    "w": 756
+   },
+   "n14": {
+    "h": 0,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "TabsPanel",
+    "w": 0
+   },
+   "n15": {
+    "h": 0,
+    "inPortal": false,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "DataTable",
+    "w": 0
+   },
+   "n16": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "SimpleGrid",
+    "w": 756
+   },
+   "n17": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "Card",
+    "w": 370
+   },
+   "n18": {
+    "h": 160,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "LineChart",
+    "w": 345
+   },
+   "n19": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Second card Popover target",
+    "type": "Card",
+    "w": 370
+   },
+   "n2": {
+    "h": 499,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "AppShell",
+    "w": 968
+   },
+   "n20": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Second card",
+    "type": "Text",
+    "w": 345
+   },
+   "n21": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Popover target",
+    "type": "Popover",
+    "w": 345
+   },
+   "n23": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Popover target",
+    "type": "Button",
+    "w": 132
+   },
+   "n24": {
+    "h": 0,
+    "inPortal": true,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "Modal title Modal body text",
+    "type": "Modal",
+    "w": 1000
+   },
+   "n25": {
+    "h": 25,
+    "inPortal": true,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Modal body text",
+    "type": "Text",
+    "w": 408
+   },
+   "n26": {
+    "h": 56,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions",
+    "type": "Group",
+    "w": 968
+   },
+   "n27": {
+    "h": 26,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "h4",
+    "text": "F00 canvas fixture",
+    "type": "Title",
+    "w": 153
+   },
+   "n28": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Actions",
+    "type": "Menu",
+    "w": 85
+   },
+   "n3": {
+    "h": 419,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "Stack",
+    "w": 756
+   },
+   "n31": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Actions",
+    "type": "Button",
+    "w": 85
+   },
+   "n32": {
+    "h": 118,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Overview Reports Settings",
+    "type": "Stack",
+    "w": 179
+   },
+   "n33": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Overview",
+    "type": "Text",
+    "w": 155
+   },
+   "n34": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Reports",
+    "type": "Text",
+    "w": 155
+   },
+   "n35": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Settings",
+    "type": "Text",
+    "w": 155
+   },
+   "n4": {
+    "h": 218,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save",
+    "type": "Tabs",
+    "w": 756
+   },
+   "n5": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tablist",
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table",
+    "type": "TabsList",
+    "w": 756
+   },
+   "n6": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Form",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n7": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Table",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n8": {
+    "h": 182,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "TabsPanel",
+    "w": 756
+   },
+   "n9": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "form",
+    "text": "Name Role Save",
+    "type": "Form",
+    "w": 756
+   }
+  },
+  "titleColor": {
+   "A": "rgb(0, 0, 0)",
+   "B": "rgb(201, 201, 201)"
+  }
+ },
+ "notify": {
+  "accessed": {
+   "A": [
+    "emit",
+    "log",
+    "mode",
+    "store"
+   ],
+   "B": [
+    "emit",
+    "log",
+    "mode",
+    "store"
+   ]
+  },
+  "activeElement": {
+   "inA": false,
+   "inB": false,
+   "tag": "BODY"
+  },
+  "activeOutline": null,
+  "background": {
+   "A": "rgba(0, 0, 0, 0)",
+   "B": "rgba(0, 0, 0, 0)",
+   "body": "rgb(241, 243, 245)"
+  },
+  "bodyAttrs": [],
+  "bodyOverflow": "visible",
+  "bodyPortals": 0,
+  "bodyStyle": {
+   "overflow": "visible",
+   "removeScroll": ""
+  },
+  "cardBackground": {
+   "A": "rgb(255, 255, 255)",
+   "B": "rgb(46, 46, 46)"
+  },
+  "commits": {
+   "A": 0,
+   "B": 0
+  },
+  "documentScheme": "light",
+  "duplicateIdsInDocument": 31,
+  "errors": [],
+  "frameScheme": {
+   "A": "light",
+   "B": "dark"
+  },
+  "frameText": {
+   "A": false,
+   "B": true
+  },
+  "logs": {
+   "A": [
+    {
+     "id": "n21",
+     "kind": "event",
+     "mode": "simulate",
+     "name": "close",
+     "payload": {}
+    },
+    {
+     "id": "n24",
+     "kind": "event",
+     "mode": "simulate",
+     "name": "close",
+     "payload": {}
+    }
+   ],
+   "B": [
+    {
+     "id": "n21",
+     "kind": "event",
+     "mode": "design",
+     "name": "close",
+     "payload": {}
+    }
+   ]
+  },
+  "overlaysInsideFrame": {
+   "A": [
+    false
+   ],
+   "B": [
+    false,
+    true
+   ]
+  },
+  "portalLayer": {
+   "A": [
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_38a85659 mantine-Popover-dropdown m_88b62a41",
+     "inside": false,
+     "role": "listbox",
+     "text": "adminuser"
+    },
+    {
+     "cls": "",
+     "inside": true,
+     "role": null,
+     "text": ""
+    }
+   ],
+   "B": [
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": "alert",
+     "text": "F00 only in B"
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_b37d9ac7 mantine-Notifications-root",
+     "inside": true,
+     "role": null,
+     "text": ""
+    },
+    {
+     "cls": "m_38a85659 mantine-Popover-dropdown m_88b62a41",
+     "inside": false,
+     "role": "listbox",
+     "text": "adminuser"
+    },
+    {
+     "cls": "",
+     "inside": true,
+     "role": "dialog",
+     "text": "Modal title Modal body text"
+    }
+   ]
+  },
+  "portalsIn": {
+   "A": 0,
+   "B": 0
+  },
+  "selected": "n24",
+  "semanticsA": {
+   "n1": {
+    "h": 531,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "Page",
+    "w": 1000
+   },
+   "n10": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "Stack",
+    "w": 756
+   },
+   "n11": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "TextInput",
+    "w": 756
+   },
+   "n12": {
+    "h": 36,
+    "inPortal": false,
+    "role": "combobox",
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "Select",
+    "w": 756
+   },
+   "n13": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Save",
+    "type": "Button",
+    "w": 756
+   },
+   "n14": {
+    "h": 0,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "TabsPanel",
+    "w": 0
+   },
+   "n15": {
+    "h": 0,
+    "inPortal": false,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "DataTable",
+    "w": 0
+   },
+   "n16": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "SimpleGrid",
+    "w": 756
+   },
+   "n17": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "Card",
+    "w": 370
+   },
+   "n18": {
+    "h": 160,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "LineChart",
+    "w": 345
+   },
+   "n19": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Second card Popover target",
+    "type": "Card",
+    "w": 370
+   },
+   "n2": {
+    "h": 499,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "AppShell",
+    "w": 968
+   },
+   "n20": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Second card",
+    "type": "Text",
+    "w": 345
+   },
+   "n21": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Popover target",
+    "type": "Popover",
+    "w": 345
+   },
+   "n23": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Popover target",
+    "type": "Button",
+    "w": 132
+   },
+   "n24": {
+    "h": 0,
+    "inPortal": true,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "",
+    "type": "Modal",
+    "w": 1000
+   },
+   "n26": {
+    "h": 56,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions",
+    "type": "Group",
+    "w": 968
+   },
+   "n27": {
+    "h": 26,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "h4",
+    "text": "F00 canvas fixture",
+    "type": "Title",
+    "w": 153
+   },
+   "n28": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Actions",
+    "type": "Menu",
+    "w": 85
+   },
+   "n3": {
+    "h": 419,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "Stack",
+    "w": 756
+   },
+   "n31": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Actions",
+    "type": "Button",
+    "w": 85
+   },
+   "n32": {
+    "h": 118,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Overview Reports Settings",
+    "type": "Stack",
+    "w": 179
+   },
+   "n33": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Overview",
+    "type": "Text",
+    "w": 155
+   },
+   "n34": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Reports",
+    "type": "Text",
+    "w": 155
+   },
+   "n35": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Settings",
+    "type": "Text",
+    "w": 155
+   },
+   "n4": {
+    "h": 218,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save",
+    "type": "Tabs",
+    "w": 756
+   },
+   "n5": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tablist",
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table",
+    "type": "TabsList",
+    "w": 756
+   },
+   "n6": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Form",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n7": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Table",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n8": {
+    "h": 182,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "TabsPanel",
+    "w": 756
+   },
+   "n9": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "form",
+    "text": "Name Role Save",
+    "type": "Form",
+    "w": 756
+   }
+  },
+  "semanticsB": {
+   "n1": {
+    "h": 531,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "Page",
+    "w": 1000
+   },
+   "n10": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "Stack",
+    "w": 756
+   },
+   "n11": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "TextInput",
+    "w": 756
+   },
+   "n12": {
+    "h": 36,
+    "inPortal": false,
+    "role": "combobox",
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "Select",
+    "w": 756
+   },
+   "n13": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Save",
+    "type": "Button",
+    "w": 756
+   },
+   "n14": {
+    "h": 0,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "TabsPanel",
+    "w": 0
+   },
+   "n15": {
+    "h": 0,
+    "inPortal": false,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "idname1alpha2beta3gamma3 rows",
+    "type": "DataTable",
+    "w": 0
+   },
+   "n16": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "SimpleGrid",
+    "w": 756
+   },
+   "n17": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "Card",
+    "w": 370
+   },
+   "n18": {
+    "h": 160,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "a b mon tue wed 0 4 8",
+    "type": "LineChart",
+    "w": 345
+   },
+   "n19": {
+    "h": 185,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Second card Popover target",
+    "type": "Card",
+    "w": 370
+   },
+   "n2": {
+    "h": 499,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+    "type": "AppShell",
+    "w": 968
+   },
+   "n20": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Second card",
+    "type": "Text",
+    "w": 345
+   },
+   "n21": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Popover target",
+    "type": "Popover",
+    "w": 345
+   },
+   "n23": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Popover target",
+    "type": "Button",
+    "w": 132
+   },
+   "n24": {
+    "h": 0,
+    "inPortal": true,
+    "role": null,
+    "shown": false,
+    "tag": "div",
+    "text": "Modal title Modal body text",
+    "type": "Modal",
+    "w": 1000
+   },
+   "n25": {
+    "h": 25,
+    "inPortal": true,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Modal body text",
+    "type": "Text",
+    "w": 408
+   },
+   "n26": {
+    "h": 56,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "F00 canvas fixture Actions",
+    "type": "Group",
+    "w": 968
+   },
+   "n27": {
+    "h": 26,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "h4",
+    "text": "F00 canvas fixture",
+    "type": "Title",
+    "w": 153
+   },
+   "n28": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "span",
+    "text": "Actions",
+    "type": "Menu",
+    "w": 85
+   },
+   "n3": {
+    "h": 419,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover target",
+    "type": "Stack",
+    "w": 756
+   },
+   "n31": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Actions",
+    "type": "Button",
+    "w": 85
+   },
+   "n32": {
+    "h": 118,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Overview Reports Settings",
+    "type": "Stack",
+    "w": 179
+   },
+   "n33": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Overview",
+    "type": "Text",
+    "w": 155
+   },
+   "n34": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Reports",
+    "type": "Text",
+    "w": 155
+   },
+   "n35": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Settings",
+    "type": "Text",
+    "w": 155
+   },
+   "n4": {
+    "h": 218,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table Name Role Save",
+    "type": "Tabs",
+    "w": 756
+   },
+   "n5": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tablist",
+    "shown": true,
+    "tag": "div",
+    "text": "Form Table",
+    "type": "TabsList",
+    "w": 756
+   },
+   "n6": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Form",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n7": {
+    "h": 36,
+    "inPortal": false,
+    "role": "tab",
+    "shown": true,
+    "tag": "button",
+    "text": "Table",
+    "type": "TabsTab",
+    "w": 64
+   },
+   "n8": {
+    "h": 182,
+    "inPortal": false,
+    "role": "tabpanel",
+    "shown": true,
+    "tag": "div",
+    "text": "Name Role Save",
+    "type": "TabsPanel",
+    "w": 756
+   },
+   "n9": {
+    "h": 182,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "form",
+    "text": "Name Role Save",
+    "type": "Form",
+    "w": 756
+   }
+  },
+  "titleColor": {
+   "A": "rgb(0, 0, 0)",
+   "B": "rgb(201, 201, 201)"
+  }
+ },
+ "keyboard_move": {
+  "focused": true,
+  "before": [
+   "n11",
+   "n12",
+   "n13"
+  ],
+  "after": [
+   "n12",
+   "n11",
+   "n13"
+  ],
+  "commits": {
+   "A": 1,
+   "B": 0
+  },
+  "rendered_order": [
+   "n11",
+   "n12",
+   "n13"
+  ]
+ },
+ "resize": {
+  "before": 370,
+  "after": 250,
+  "props": {
+   "padding": "sm",
+   "w": 250,
+   "withBorder": true
+  },
+  "inspect": {
+   "accessed": {
+    "A": [
+     "emit",
+     "log",
+     "mode",
+     "store"
+    ],
+    "B": [
+     "emit",
+     "log",
+     "mode",
+     "store"
+    ]
+   },
+   "activeElement": {
+    "inA": false,
+    "inB": false,
+    "tag": "LI"
+   },
+   "activeOutline": "n11",
+   "background": {
+    "A": "rgba(0, 0, 0, 0)",
+    "B": "rgba(0, 0, 0, 0)",
+    "body": "rgb(241, 243, 245)"
+   },
+   "bodyAttrs": [],
+   "bodyOverflow": "visible",
+   "bodyPortals": 0,
+   "bodyStyle": {
+    "overflow": "visible",
+    "removeScroll": ""
+   },
+   "cardBackground": {
+    "A": "rgb(255, 255, 255)",
+    "B": "rgb(46, 46, 46)"
+   },
+   "commits": {
+    "A": 2,
+    "B": 0
+   },
+   "documentScheme": "light",
+   "duplicateIdsInDocument": 31,
+   "errors": [],
+   "frameScheme": {
+    "A": "light",
+    "B": "dark"
+   },
+   "frameText": {
+    "A": false,
+    "B": true
+   },
+   "logs": {
+    "A": [
+     {
+      "id": "n21",
+      "kind": "event",
+      "mode": "simulate",
+      "name": "close",
+      "payload": {}
+     },
+     {
+      "id": "n24",
+      "kind": "event",
+      "mode": "simulate",
+      "name": "close",
+      "payload": {}
+     }
+    ],
+    "B": [
+     {
+      "id": "n21",
+      "kind": "event",
+      "mode": "design",
+      "name": "close",
+      "payload": {}
+     }
+    ]
+   },
+   "overlaysInsideFrame": {
+    "A": [
+     false
+    ],
+    "B": [
+     false,
+     true
+    ]
+   },
+   "portalLayer": {
+    "A": [
+     {
+      "cls": "m_b37d9ac7 mantine-Notifications-root",
+      "inside": true,
+      "role": null,
+      "text": ""
+     },
+     {
+      "cls": "m_b37d9ac7 mantine-Notifications-root",
+      "inside": true,
+      "role": null,
+      "text": ""
+     },
+     {
+      "cls": "m_b37d9ac7 mantine-Notifications-root",
+      "inside": true,
+      "role": null,
+      "text": ""
+     },
+     {
+      "cls": "m_b37d9ac7 mantine-Notifications-root",
+      "inside": true,
+      "role": null,
+      "text": ""
+     },
+     {
+      "cls": "m_b37d9ac7 mantine-Notifications-root",
+      "inside": true,
+      "role": null,
+      "text": ""
+     },
+     {
+      "cls": "m_b37d9ac7 mantine-Notifications-root",
+      "inside": true,
+      "role": null,
+      "text": ""
+     },
+     {
+      "cls": "m_38a85659 mantine-Popover-dropdown m_88b62a41",
+      "inside": false,
+      "role": "listbox",
+      "text": "adminuser"
+     },
+     {
+      "cls": "",
+      "inside": true,
+      "role": null,
+      "text": ""
+     }
+    ],
+    "B": [
+     {
+      "cls": "m_b37d9ac7 mantine-Notifications-root",
+      "inside": true,
+      "role": null,
+      "text": ""
+     },
+     {
+      "cls": "m_b37d9ac7 mantine-Notifications-root",
+      "inside": true,
+      "role": null,
+      "text": ""
+     },
+     {
+      "cls": "m_b37d9ac7 mantine-Notifications-root",
+      "inside": true,
+      "role": "alert",
+      "text": "F00 only in B"
+     },
+     {
+      "cls": "m_b37d9ac7 mantine-Notifications-root",
+      "inside": true,
+      "role": null,
+      "text": ""
+     },
+     {
+      "cls": "m_b37d9ac7 mantine-Notifications-root",
+      "inside": true,
+      "role": null,
+      "text": ""
+     },
+     {
+      "cls": "m_b37d9ac7 mantine-Notifications-root",
+      "inside": true,
+      "role": null,
+      "text": ""
+     },
+     {
+      "cls": "m_38a85659 mantine-Popover-dropdown m_88b62a41",
+      "inside": false,
+      "role": "listbox",
+      "text": "adminuser"
+     },
+     {
+      "cls": "",
+      "inside": true,
+      "role": "dialog",
+      "text": "Modal title Modal body text"
+     }
+    ]
+   },
+   "portalsIn": {
+    "A": 0,
+    "B": 0
+   },
+   "selected": "n19",
+   "semanticsA": {
+    "n1": {
+     "h": 531,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Role Name Save a b mon tue wed 0 4 8 Second card Popover",
+     "type": "Page",
+     "w": 1000
+    },
+    "n10": {
+     "h": 182,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "Role Name Save",
+     "type": "Stack",
+     "w": 756
+    },
+    "n11": {
+     "h": 36,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "input",
+     "text": "",
+     "type": "TextInput",
+     "w": 756
+    },
+    "n12": {
+     "h": 36,
+     "inPortal": false,
+     "role": "combobox",
+     "shown": true,
+     "tag": "input",
+     "text": "",
+     "type": "Select",
+     "w": 756
+    },
+    "n13": {
+     "h": 36,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "button",
+     "text": "Save",
+     "type": "Button",
+     "w": 756
+    },
+    "n14": {
+     "h": 0,
+     "inPortal": false,
+     "role": "tabpanel",
+     "shown": false,
+     "tag": "div",
+     "text": "idname1alpha2beta3gamma3 rows",
+     "type": "TabsPanel",
+     "w": 0
+    },
+    "n15": {
+     "h": 0,
+     "inPortal": false,
+     "role": null,
+     "shown": false,
+     "tag": "div",
+     "text": "idname1alpha2beta3gamma3 rows",
+     "type": "DataTable",
+     "w": 0
+    },
+    "n16": {
+     "h": 185,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "a b mon tue wed 0 4 8 Second card Popover target",
+     "type": "SimpleGrid",
+     "w": 756
+    },
+    "n17": {
+     "h": 185,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "a b mon tue wed 0 4 8",
+     "type": "Card",
+     "w": 370
+    },
+    "n18": {
+     "h": 160,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "a b mon tue wed 0 4 8",
+     "type": "LineChart",
+     "w": 345
+    },
+    "n19": {
+     "h": 185,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "Second card Popover target",
+     "type": "Card",
+     "w": 250
+    },
+    "n2": {
+     "h": 499,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Role Name Save a b mon tue wed 0 4 8 Second card Popover",
+     "type": "AppShell",
+     "w": 968
+    },
+    "n20": {
+     "h": 25,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "p",
+     "text": "Second card",
+     "type": "Text",
+     "w": 225
+    },
+    "n21": {
+     "h": 36,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "span",
+     "text": "Popover target",
+     "type": "Popover",
+     "w": 225
+    },
+    "n23": {
+     "h": 36,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "button",
+     "text": "Popover target",
+     "type": "Button",
+     "w": 132
+    },
+    "n24": {
+     "h": 0,
+     "inPortal": true,
+     "role": null,
+     "shown": false,
+     "tag": "div",
+     "text": "",
+     "type": "Modal",
+     "w": 1000
+    },
+    "n26": {
+     "h": 56,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "F00 canvas fixture Actions",
+     "type": "Group",
+     "w": 968
+    },
+    "n27": {
+     "h": 26,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "h4",
+     "text": "F00 canvas fixture",
+     "type": "Title",
+     "w": 153
+    },
+    "n28": {
+     "h": 36,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "span",
+     "text": "Actions",
+     "type": "Menu",
+     "w": 85
+    },
+    "n3": {
+     "h": 419,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "Form Table Role Name Save a b mon tue wed 0 4 8 Second card Popover target",
+     "type": "Stack",
+     "w": 756
+    },
+    "n31": {
+     "h": 36,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "button",
+     "text": "Actions",
+     "type": "Button",
+     "w": 85
+    },
+    "n32": {
+     "h": 118,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "Overview Reports Settings",
+     "type": "Stack",
+     "w": 179
+    },
+    "n33": {
+     "h": 25,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "p",
+     "text": "Overview",
+     "type": "Text",
+     "w": 155
+    },
+    "n34": {
+     "h": 25,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "p",
+     "text": "Reports",
+     "type": "Text",
+     "w": 155
+    },
+    "n35": {
+     "h": 25,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "p",
+     "text": "Settings",
+     "type": "Text",
+     "w": 155
+    },
+    "n4": {
+     "h": 218,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "Form Table Role Name Save",
+     "type": "Tabs",
+     "w": 756
+    },
+    "n5": {
+     "h": 36,
+     "inPortal": false,
+     "role": "tablist",
+     "shown": true,
+     "tag": "div",
+     "text": "Form Table",
+     "type": "TabsList",
+     "w": 756
+    },
+    "n6": {
+     "h": 36,
+     "inPortal": false,
+     "role": "tab",
+     "shown": true,
+     "tag": "button",
+     "text": "Form",
+     "type": "TabsTab",
+     "w": 64
+    },
+    "n7": {
+     "h": 36,
+     "inPortal": false,
+     "role": "tab",
+     "shown": true,
+     "tag": "button",
+     "text": "Table",
+     "type": "TabsTab",
+     "w": 64
+    },
+    "n8": {
+     "h": 182,
+     "inPortal": false,
+     "role": "tabpanel",
+     "shown": true,
+     "tag": "div",
+     "text": "Role Name Save",
+     "type": "TabsPanel",
+     "w": 756
+    },
+    "n9": {
+     "h": 182,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "form",
+     "text": "Role Name Save",
+     "type": "Form",
+     "w": 756
+    }
+   },
+   "semanticsB": {
+    "n1": {
+     "h": 531,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+     "type": "Page",
+     "w": 1000
+    },
+    "n10": {
+     "h": 182,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "Name Role Save",
+     "type": "Stack",
+     "w": 756
+    },
+    "n11": {
+     "h": 36,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "input",
+     "text": "",
+     "type": "TextInput",
+     "w": 756
+    },
+    "n12": {
+     "h": 36,
+     "inPortal": false,
+     "role": "combobox",
+     "shown": true,
+     "tag": "input",
+     "text": "",
+     "type": "Select",
+     "w": 756
+    },
+    "n13": {
+     "h": 36,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "button",
+     "text": "Save",
+     "type": "Button",
+     "w": 756
+    },
+    "n14": {
+     "h": 0,
+     "inPortal": false,
+     "role": "tabpanel",
+     "shown": false,
+     "tag": "div",
+     "text": "idname1alpha2beta3gamma3 rows",
+     "type": "TabsPanel",
+     "w": 0
+    },
+    "n15": {
+     "h": 0,
+     "inPortal": false,
+     "role": null,
+     "shown": false,
+     "tag": "div",
+     "text": "idname1alpha2beta3gamma3 rows",
+     "type": "DataTable",
+     "w": 0
+    },
+    "n16": {
+     "h": 185,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "a b mon tue wed 0 4 8 Second card Popover target",
+     "type": "SimpleGrid",
+     "w": 756
+    },
+    "n17": {
+     "h": 185,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "a b mon tue wed 0 4 8",
+     "type": "Card",
+     "w": 370
+    },
+    "n18": {
+     "h": 160,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "a b mon tue wed 0 4 8",
+     "type": "LineChart",
+     "w": 345
+    },
+    "n19": {
+     "h": 185,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "Second card Popover target",
+     "type": "Card",
+     "w": 370
+    },
+    "n2": {
+     "h": 499,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+     "type": "AppShell",
+     "w": 968
+    },
+    "n20": {
+     "h": 25,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "p",
+     "text": "Second card",
+     "type": "Text",
+     "w": 345
+    },
+    "n21": {
+     "h": 36,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "span",
+     "text": "Popover target",
+     "type": "Popover",
+     "w": 345
+    },
+    "n23": {
+     "h": 36,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "button",
+     "text": "Popover target",
+     "type": "Button",
+     "w": 132
+    },
+    "n24": {
+     "h": 0,
+     "inPortal": true,
+     "role": null,
+     "shown": false,
+     "tag": "div",
+     "text": "Modal title Modal body text",
+     "type": "Modal",
+     "w": 1000
+    },
+    "n25": {
+     "h": 25,
+     "inPortal": true,
+     "role": null,
+     "shown": true,
+     "tag": "p",
+     "text": "Modal body text",
+     "type": "Text",
+     "w": 408
+    },
+    "n26": {
+     "h": 56,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "F00 canvas fixture Actions",
+     "type": "Group",
+     "w": 968
+    },
+    "n27": {
+     "h": 26,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "h4",
+     "text": "F00 canvas fixture",
+     "type": "Title",
+     "w": 153
+    },
+    "n28": {
+     "h": 36,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "span",
+     "text": "Actions",
+     "type": "Menu",
+     "w": 85
+    },
+    "n3": {
+     "h": 419,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover target",
+     "type": "Stack",
+     "w": 756
+    },
+    "n31": {
+     "h": 36,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "button",
+     "text": "Actions",
+     "type": "Button",
+     "w": 85
+    },
+    "n32": {
+     "h": 118,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "Overview Reports Settings",
+     "type": "Stack",
+     "w": 179
+    },
+    "n33": {
+     "h": 25,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "p",
+     "text": "Overview",
+     "type": "Text",
+     "w": 155
+    },
+    "n34": {
+     "h": 25,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "p",
+     "text": "Reports",
+     "type": "Text",
+     "w": 155
+    },
+    "n35": {
+     "h": 25,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "p",
+     "text": "Settings",
+     "type": "Text",
+     "w": 155
+    },
+    "n4": {
+     "h": 218,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "div",
+     "text": "Form Table Name Role Save",
+     "type": "Tabs",
+     "w": 756
+    },
+    "n5": {
+     "h": 36,
+     "inPortal": false,
+     "role": "tablist",
+     "shown": true,
+     "tag": "div",
+     "text": "Form Table",
+     "type": "TabsList",
+     "w": 756
+    },
+    "n6": {
+     "h": 36,
+     "inPortal": false,
+     "role": "tab",
+     "shown": true,
+     "tag": "button",
+     "text": "Form",
+     "type": "TabsTab",
+     "w": 64
+    },
+    "n7": {
+     "h": 36,
+     "inPortal": false,
+     "role": "tab",
+     "shown": true,
+     "tag": "button",
+     "text": "Table",
+     "type": "TabsTab",
+     "w": 64
+    },
+    "n8": {
+     "h": 182,
+     "inPortal": false,
+     "role": "tabpanel",
+     "shown": true,
+     "tag": "div",
+     "text": "Name Role Save",
+     "type": "TabsPanel",
+     "w": 756
+    },
+    "n9": {
+     "h": 182,
+     "inPortal": false,
+     "role": null,
+     "shown": true,
+     "tag": "form",
+     "text": "Name Role Save",
+     "type": "Form",
+     "w": 756
+    }
+   },
+   "titleColor": {
+    "A": "rgb(0, 0, 0)",
+    "B": "rgb(201, 201, 201)"
+   }
+  }
+ },
+ "perf_1000": {
+  "commitP50": 31,
+  "commitP95": 33,
+  "domNodes": 2273,
+  "heapMB": 26510052,
+  "hitP50": 0,
+  "hitP95": 0.10000000894069672,
+  "mountMs": 123,
+  "nodes": 1002
+ },
+ "perf_2000": {
+  "commitP50": 31.200000002980232,
+  "commitP95": 32.79999999701977,
+  "domNodes": 4523,
+  "heapMB": 46583749,
+  "hitP50": 0,
+  "hitP95": 0.10000000894069672,
+  "mountMs": 181,
+  "nodes": 2002
+ }
+}

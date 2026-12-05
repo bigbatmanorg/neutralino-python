@@ -1,0 +1,21 @@
+CAUGHT retry accepts non-digits: 2 failing checks
+    FAIL sse conformance (1 ms) ValueError: invalid literal for int() with base 10: b'\xd9\xa5'
+    FAIL sse differential fuzz (17 ms) ValueError: invalid literal for int() with base 10: b'data'
+CAUGHT dispatch without data: 3 failing checks
+    FAIL sse conformance (1 ms) AssertionError: second_bom_not_stripped: got [('message', '', '')] id='' retry=Non
+    FAIL sse 10k fragmentation (625 ms) AssertionError: {'4fb59a9bd2dfe2d225da000ab38333a7a5dd57084eb9d459886954ed
+    FAIL sse differential fuzz (0 ms) AssertionError: (b'\r\n12\xc3\xa9x5event\xef\xbb\xbf\xac \xacidid12data\n\xe
+CAUGHT CRLF split across chunks: 3 failing checks
+    FAIL sse conformance (1 ms) AssertionError: lf_crlf_cr_mix: byte-by-byte [('message', 'a', ''), ('message', 'b
+    FAIL sse 10k fragmentation (663 ms) AssertionError: {'d5020bc06e9e98c17c3774f39c6da6de5906677b3fb6848cb19dccf5
+    FAIL sse differential fuzz (5 ms) AssertionError: b'\x00retry\xe2\x82\xff:data12retry\n\xff\x00data\xef\xbb\xb
+CAUGHT BOM kept: 2 failing checks
+    FAIL sse conformance (1 ms) AssertionError: leading_bom_stripped: got [] id='' retry=None; leading_bom_strippe
+    FAIL sse differential fuzz (19 ms) AssertionError: (b'\xef\xbb\xbfdata\r\n\n\xc3\xa9\xe2\x82:12\xef\xbb\xbfret
+CAUGHT NUL id accepted: 2 failing checks
+    FAIL sse conformance (1 ms) AssertionError: id_with_nul_ignored: got [('message', 'a', '5'), ('message', 'b', 
+    FAIL sse differential fuzz (10 ms) AssertionError: (b'12\n\xe2\x82\xe2\x82\x00retryretryevent\xff :event\xef\x
+CAUGHT line limit not checked: 2 failing checks
+    FAIL sse line limit (0 ms) AssertionError: no FrameTooLarge
+    FAIL sse 64 MiB line memory (250 ms) AssertionError: 64 MiB line accepted
+SUMMARY 6 of 6 mutations caught

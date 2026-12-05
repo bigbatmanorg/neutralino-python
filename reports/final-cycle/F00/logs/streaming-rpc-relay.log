@@ -1,0 +1,7 @@
+PASS batch=1 http-fragments=1..97 B: 10000 events in 10000 RPC chunks, 1979 ms (5053 events/s), sha256 434c8bb2bf737fbb == decoder corpus
+PASS batch=64 http-fragments=1..97 B: 10000 events in 157 RPC chunks, 1166 ms (8580 events/s), sha256 434c8bb2bf737fbb == decoder corpus
+PASS batch=1 http-fragments=1..4096 B: 10000 events in 10000 RPC chunks, 643 ms (15553 events/s), sha256 434c8bb2bf737fbb == decoder corpus
+PASS batch=64 http-fragments=1..4096 B: 10000 events in 157 RPC chunks, 210 ms (47649 events/s), sha256 434c8bb2bf737fbb == decoder corpus
+PASS no credit for 500 ms: 16 chunks sent, 17 events pulled from HTTP (credit 16 + 1 in hand); cancel -> CANCELLED
+PASS RPC cancel of an idle relay closes the HTTP response: server saw close median 0.65 ms, max 1.25 ms (n=10)
+SUMMARY all passed

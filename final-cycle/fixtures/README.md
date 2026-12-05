@@ -1,0 +1,3 @@
+# Draft fixtures
+
+`example-design.json` illustrates authoring metadata, not an SDK wire snapshot or currently runnable project. `example-command.json` illustrates an optimistic revision transaction. Place the example user function into `demo_app/functions/reports.py` in a generated project. The full implementation must generate ordinary Python and verify it against the actual selected SDK. The fixture references the baseline SDK contract digest; migrations must update it deliberately. These schemas are seed structures, not claims that the complete future API is frozen. F00/F02 extend them and validate semantic references, properties, bindings, limits and exact native code.

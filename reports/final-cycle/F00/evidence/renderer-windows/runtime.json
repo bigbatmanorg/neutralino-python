@@ -1,0 +1,815 @@
+{
+ "bodyPortals": 1,
+ "errors": [],
+ "scheme": "light",
+ "semantics": {
+  "n1": {
+   "h": 531,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "div",
+   "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+   "type": "Page",
+   "w": 985
+  },
+  "n10": {
+   "h": 182,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "div",
+   "text": "Name Role Save",
+   "type": "Stack",
+   "w": 741
+  },
+  "n11": {
+   "h": 36,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "input",
+   "text": "",
+   "type": "TextInput",
+   "w": 741
+  },
+  "n12": {
+   "h": 36,
+   "inPortal": false,
+   "role": "combobox",
+   "shown": true,
+   "tag": "input",
+   "text": "",
+   "type": "Select",
+   "w": 741
+  },
+  "n13": {
+   "h": 36,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "button",
+   "text": "Save",
+   "type": "Button",
+   "w": 741
+  },
+  "n14": {
+   "h": 0,
+   "inPortal": false,
+   "role": "tabpanel",
+   "shown": false,
+   "tag": "div",
+   "text": "idname1alpha2beta3gamma3 rows",
+   "type": "TabsPanel",
+   "w": 0
+  },
+  "n15": {
+   "h": 0,
+   "inPortal": false,
+   "role": null,
+   "shown": false,
+   "tag": "div",
+   "text": "idname1alpha2beta3gamma3 rows",
+   "type": "DataTable",
+   "w": 0
+  },
+  "n16": {
+   "h": 185,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "div",
+   "text": "a b mon tue wed 0 4 8 Second card Popover target",
+   "type": "SimpleGrid",
+   "w": 741
+  },
+  "n17": {
+   "h": 185,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "div",
+   "text": "a b mon tue wed 0 4 8",
+   "type": "Card",
+   "w": 363
+  },
+  "n18": {
+   "h": 160,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "div",
+   "text": "a b mon tue wed 0 4 8",
+   "type": "LineChart",
+   "w": 337
+  },
+  "n19": {
+   "h": 185,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "div",
+   "text": "Second card Popover target",
+   "type": "Card",
+   "w": 363
+  },
+  "n2": {
+   "h": 499,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "div",
+   "text": "F00 canvas fixture Actions Overview Reports Settings Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover",
+   "type": "AppShell",
+   "w": 953
+  },
+  "n20": {
+   "h": 25,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "p",
+   "text": "Second card",
+   "type": "Text",
+   "w": 337
+  },
+  "n21": {
+   "h": 36,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "span",
+   "text": "Popover target",
+   "type": "Popover",
+   "w": 337
+  },
+  "n22": {
+   "h": 25,
+   "inPortal": true,
+   "role": null,
+   "shown": true,
+   "tag": "p",
+   "text": "Popover body",
+   "type": "Text",
+   "w": 98
+  },
+  "n23": {
+   "h": 36,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "button",
+   "text": "Popover target",
+   "type": "Button",
+   "w": 132
+  },
+  "n24": {
+   "h": 0,
+   "inPortal": true,
+   "role": null,
+   "shown": false,
+   "tag": "div",
+   "text": "Modal title Modal body text",
+   "type": "Modal",
+   "w": 985
+  },
+  "n25": {
+   "h": 25,
+   "inPortal": true,
+   "role": null,
+   "shown": true,
+   "tag": "p",
+   "text": "Modal body text",
+   "type": "Text",
+   "w": 408
+  },
+  "n26": {
+   "h": 56,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "div",
+   "text": "F00 canvas fixture Actions",
+   "type": "Group",
+   "w": 953
+  },
+  "n27": {
+   "h": 26,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "h4",
+   "text": "F00 canvas fixture",
+   "type": "Title",
+   "w": 153
+  },
+  "n28": {
+   "h": 36,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "span",
+   "text": "Actions",
+   "type": "Menu",
+   "w": 85
+  },
+  "n3": {
+   "h": 419,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "div",
+   "text": "Form Table Name Role Save a b mon tue wed 0 4 8 Second card Popover target",
+   "type": "Stack",
+   "w": 741
+  },
+  "n31": {
+   "h": 36,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "button",
+   "text": "Actions",
+   "type": "Button",
+   "w": 85
+  },
+  "n32": {
+   "h": 118,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "div",
+   "text": "Overview Reports Settings",
+   "type": "Stack",
+   "w": 179
+  },
+  "n33": {
+   "h": 25,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "p",
+   "text": "Overview",
+   "type": "Text",
+   "w": 155
+  },
+  "n34": {
+   "h": 25,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "p",
+   "text": "Reports",
+   "type": "Text",
+   "w": 155
+  },
+  "n35": {
+   "h": 25,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "p",
+   "text": "Settings",
+   "type": "Text",
+   "w": 155
+  },
+  "n4": {
+   "h": 218,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "div",
+   "text": "Form Table Name Role Save",
+   "type": "Tabs",
+   "w": 741
+  },
+  "n5": {
+   "h": 36,
+   "inPortal": false,
+   "role": "tablist",
+   "shown": true,
+   "tag": "div",
+   "text": "Form Table",
+   "type": "TabsList",
+   "w": 741
+  },
+  "n6": {
+   "h": 36,
+   "inPortal": false,
+   "role": "tab",
+   "shown": true,
+   "tag": "button",
+   "text": "Form",
+   "type": "TabsTab",
+   "w": 64
+  },
+  "n7": {
+   "h": 36,
+   "inPortal": false,
+   "role": "tab",
+   "shown": true,
+   "tag": "button",
+   "text": "Table",
+   "type": "TabsTab",
+   "w": 64
+  },
+  "n8": {
+   "h": 182,
+   "inPortal": false,
+   "role": "tabpanel",
+   "shown": true,
+   "tag": "div",
+   "text": "Name Role Save",
+   "type": "TabsPanel",
+   "w": 741
+  },
+  "n9": {
+   "h": 182,
+   "inPortal": false,
+   "role": null,
+   "shown": true,
+   "tag": "form",
+   "text": "Name Role Save",
+   "type": "Form",
+   "w": 741
+  }
+ },
+ "viewport": {
+  "h": 720,
+  "w": 1000
+ },
+ "wire": {
+  "events": [
+   "environment_change",
+   "idle_change"
+  ],
+  "id": "n1",
+  "props": {},
+  "slots": {
+   "children": [
+    {
+     "events": [],
+     "id": "n2",
+     "props": {
+      "headerHeight": 48,
+      "mode": "static",
+      "navbarBreakpoint": "xs",
+      "navbarWidth": 180,
+      "padding": "md",
+      "withBorder": true
+     },
+     "slots": {
+      "children": [
+       {
+        "events": [],
+        "id": "n3",
+        "props": {
+         "gap": "md"
+        },
+        "slots": {
+         "children": [
+          {
+           "events": [
+            "change"
+           ],
+           "id": "n4",
+           "props": {
+            "value": "form"
+           },
+           "slots": {
+            "children": [
+             {
+              "events": [],
+              "id": "n5",
+              "props": {},
+              "slots": {
+               "children": [
+                {
+                 "events": [],
+                 "id": "n6",
+                 "props": {
+                  "label": "Form",
+                  "value": "form"
+                 },
+                 "slots": {},
+                 "type": "TabsTab"
+                },
+                {
+                 "events": [],
+                 "id": "n7",
+                 "props": {
+                  "label": "Table",
+                  "value": "table"
+                 },
+                 "slots": {},
+                 "type": "TabsTab"
+                }
+               ]
+              },
+              "type": "TabsList"
+             },
+             {
+              "events": [],
+              "id": "n8",
+              "props": {
+               "value": "form"
+              },
+              "slots": {
+               "children": [
+                {
+                 "events": [
+                  "cancel",
+                  "reset"
+                 ],
+                 "id": "n9",
+                 "props": {},
+                 "slots": {
+                  "children": [
+                   {
+                    "events": [],
+                    "id": "n10",
+                    "props": {
+                     "gap": "sm"
+                    },
+                    "slots": {
+                     "children": [
+                      {
+                       "events": [
+                        "change"
+                       ],
+                       "id": "n11",
+                       "props": {
+                        "label": "Name",
+                        "name": "name",
+                        "value": "Ada"
+                       },
+                       "slots": {},
+                       "type": "TextInput"
+                      },
+                      {
+                       "events": [
+                        "change"
+                       ],
+                       "id": "n12",
+                       "props": {
+                        "data": [
+                         {
+                          "label": "admin",
+                          "value": "admin"
+                         },
+                         {
+                          "label": "user",
+                          "value": "user"
+                         }
+                        ],
+                        "label": "Role",
+                        "name": "role",
+                        "value": "user"
+                       },
+                       "slots": {},
+                       "type": "Select"
+                      },
+                      {
+                       "events": [],
+                       "id": "n13",
+                       "props": {
+                        "label": "Save",
+                        "type": "submit"
+                       },
+                       "slots": {},
+                       "type": "Button"
+                      }
+                     ]
+                    },
+                    "type": "Stack"
+                   }
+                  ]
+                 },
+                 "type": "Form"
+                }
+               ]
+              },
+              "type": "TabsPanel"
+             },
+             {
+              "events": [],
+              "id": "n14",
+              "props": {
+               "value": "table"
+              },
+              "slots": {
+               "children": [
+                {
+                 "events": [
+                  "selection_change"
+                 ],
+                 "id": "n15",
+                 "props": {
+                  "columns": [
+                   {
+                    "key": "id"
+                   },
+                   {
+                    "key": "name"
+                   }
+                  ],
+                  "pageSize": 10,
+                  "rows": [
+                   {
+                    "id": 1,
+                    "name": "alpha"
+                   },
+                   {
+                    "id": 2,
+                    "name": "beta"
+                   },
+                   {
+                    "id": 3,
+                    "name": "gamma"
+                   }
+                  ]
+                 },
+                 "slots": {},
+                 "type": "DataTable"
+                }
+               ]
+              },
+              "type": "TabsPanel"
+             }
+            ]
+           },
+           "type": "Tabs"
+          },
+          {
+           "events": [],
+           "id": "n16",
+           "props": {
+            "cols": 2
+           },
+           "slots": {
+            "children": [
+             {
+              "events": [],
+              "id": "n17",
+              "props": {
+               "padding": "sm",
+               "withBorder": true
+              },
+              "slots": {
+               "children": [
+                {
+                 "events": [],
+                 "id": "n18",
+                 "props": {
+                  "data": [
+                   {
+                    "a": 3,
+                    "b": 5,
+                    "t": "mon"
+                   },
+                   {
+                    "a": 4,
+                    "b": 1,
+                    "t": "tue"
+                   },
+                   {
+                    "a": 6,
+                    "b": 2,
+                    "t": "wed"
+                   }
+                  ],
+                  "dataKey": "t",
+                  "h": 160,
+                  "series": [
+                   {
+                    "color": "blue.6",
+                    "name": "a"
+                   },
+                   {
+                    "color": "teal.6",
+                    "name": "b"
+                   }
+                  ],
+                  "withLegend": true
+                 },
+                 "slots": {},
+                 "type": "LineChart"
+                }
+               ]
+              },
+              "type": "Card"
+             },
+             {
+              "events": [],
+              "id": "n19",
+              "props": {
+               "padding": "sm",
+               "withBorder": true
+              },
+              "slots": {
+               "children": [
+                {
+                 "events": [],
+                 "id": "n20",
+                 "props": {
+                  "text": "Second card"
+                 },
+                 "slots": {},
+                 "type": "Text"
+                },
+                {
+                 "events": [
+                  "close",
+                  "open"
+                 ],
+                 "id": "n21",
+                 "props": {
+                  "opened": true,
+                  "position": "bottom"
+                 },
+                 "slots": {
+                  "children": [
+                   {
+                    "events": [],
+                    "id": "n22",
+                    "props": {
+                     "text": "Popover body"
+                    },
+                    "slots": {},
+                    "type": "Text"
+                   }
+                  ],
+                  "target": [
+                   {
+                    "events": [],
+                    "id": "n23",
+                    "props": {
+                     "label": "Popover target",
+                     "variant": "outline"
+                    },
+                    "slots": {},
+                    "type": "Button"
+                   }
+                  ]
+                 },
+                 "type": "Popover"
+                }
+               ]
+              },
+              "type": "Card"
+             }
+            ]
+           },
+           "type": "SimpleGrid"
+          },
+          {
+           "events": [
+            "close"
+           ],
+           "id": "n24",
+           "props": {
+            "lockScroll": true,
+            "opened": true,
+            "title": "Modal title"
+           },
+           "slots": {
+            "children": [
+             {
+              "events": [],
+              "id": "n25",
+              "props": {
+               "text": "Modal body text"
+              },
+              "slots": {},
+              "type": "Text"
+             }
+            ]
+           },
+           "type": "Modal"
+          }
+         ]
+        },
+        "type": "Stack"
+       }
+      ],
+      "header": [
+       {
+        "events": [],
+        "id": "n26",
+        "props": {
+         "justify": "space-between",
+         "p": "xs"
+        },
+        "slots": {
+         "children": [
+          {
+           "events": [],
+           "id": "n27",
+           "props": {
+            "order": 4,
+            "text": "F00 canvas fixture"
+           },
+           "slots": {},
+           "type": "Title"
+          },
+          {
+           "events": [
+            "close",
+            "open"
+           ],
+           "id": "n28",
+           "props": {
+            "opened": false
+           },
+           "slots": {
+            "children": [
+             {
+              "events": [],
+              "id": "n29",
+              "props": {
+               "label": "Edit"
+              },
+              "slots": {},
+              "type": "MenuItem"
+             },
+             {
+              "events": [],
+              "id": "n30",
+              "props": {
+               "color": "red",
+               "label": "Delete"
+              },
+              "slots": {},
+              "type": "MenuItem"
+             }
+            ],
+            "target": [
+             {
+              "events": [],
+              "id": "n31",
+              "props": {
+               "label": "Actions",
+               "variant": "light"
+              },
+              "slots": {},
+              "type": "Button"
+             }
+            ]
+           },
+           "type": "Menu"
+          }
+         ]
+        },
+        "type": "Group"
+       }
+      ],
+      "navbar": [
+       {
+        "events": [],
+        "id": "n32",
+        "props": {
+         "gap": "xs",
+         "p": "sm"
+        },
+        "slots": {
+         "children": [
+          {
+           "events": [],
+           "id": "n33",
+           "props": {
+            "text": "Overview"
+           },
+           "slots": {},
+           "type": "Text"
+          },
+          {
+           "events": [],
+           "id": "n34",
+           "props": {
+            "text": "Reports"
+           },
+           "slots": {},
+           "type": "Text"
+          },
+          {
+           "events": [],
+           "id": "n35",
+           "props": {
+            "text": "Settings"
+           },
+           "slots": {},
+           "type": "Text"
+          }
+         ]
+        },
+        "type": "Stack"
+       }
+      ]
+     },
+     "type": "AppShell"
+    }
+   ]
+  },
+  "type": "Page"
+ }
+}

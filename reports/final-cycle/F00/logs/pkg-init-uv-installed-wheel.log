@@ -1,0 +1,31 @@
+# 0.3.0: neutralino init --template python-ui --uv, uv build, install the wheel in a clean venv, run its console script from an empty cwd
+$ neutralino init --template python-ui --uv <scratch>/demo-app
+created   <scratch>/uvrepro/demo-app/icon.png
+created   <scratch>/uvrepro/demo-app/pyproject.toml
+
+Next: cd <scratch>/uvrepro/demo-app && uv sync && uv run neutralino runtime install && uv run neutralino run
+$ uv build
+# wheel contents:
+demo_app/
+demo_app/__init__.py
+demo_app/app.py
+demo_app-0.1.0.dist-info/
+demo_app-0.1.0.dist-info/WHEEL
+demo_app-0.1.0.dist-info/entry_points.txt
+demo_app-0.1.0.dist-info/METADATA
+demo_app-0.1.0.dist-info/RECORD
+# project files:
+app.py
+app.toml
+demo_app
+icon.png
+pyproject.toml
+README.md
+[project.scripts]
+demo-app = "demo_app.app:main"
+$ (empty cwd) <venv>/bin/demo-app
+           ^^^^^^^^^^^^^^
+  File "<scratch>/uvrepro/venv/lib/python3.11/site-packages/neutralino/application.py", line 268, in app_metadata
+    raise ValidationError(f"no app.toml in {where}; neutralino init writes one")
+neutralino.errors.ValidationError: no app.toml in <scratch>/uvrepro/venv/lib/python3.11/site-packages/demo_app or <scratch>/uvrepro/venv/lib/python3.11/site-packages; neutralino init writes one
+EXIT=1

@@ -1,0 +1,80 @@
+{
+ "ok": true,
+ "plan": [
+  {
+   "path": ".gitignore",
+   "owner": "generated",
+   "sha256": "3fe2fe9f6347580586e7279d02fd47fe35de82ac8b1ebcec91777a9b732ad045"
+  },
+  {
+   "path": "README.md",
+   "owner": "generated",
+   "sha256": "e8046133e37f067deb3bcb98b3fd24d84858913dc88ae73932e7f465d387de07"
+  },
+  {
+   "path": "app.py",
+   "owner": "generated",
+   "sha256": "85586363c54325a1d843cd3a9780f6efa247b3a0eba8566307885cf89afd13a6"
+  },
+  {
+   "path": "app.toml",
+   "owner": "generated",
+   "sha256": "0b41ccb1afc7488671d3b41cf2c5d28ff6085a71abc21e79767c54f118ede99a"
+  },
+  {
+   "path": "demo_app/__init__.py",
+   "owner": "generated",
+   "sha256": "35e37d2df7c739da6f0f35349884550cf6a53f668e2a509fcdf40a7112960f9f"
+  },
+  {
+   "path": "demo_app/__main__.py",
+   "owner": "generated",
+   "sha256": "e6251a33179d89e9af77f15dd151207a36c685fd6514cb99aecbff57282d7c3e"
+  },
+  {
+   "path": "demo_app/_app_metadata.json",
+   "owner": "generated",
+   "sha256": "bbc67e94f76c92fb126c505a4922d48ba1667d5a052587cbaea5b79778dcdce9"
+  },
+  {
+   "path": "demo_app/app.py",
+   "owner": "generated",
+   "sha256": "e44d18a6ca81f4b5643b77dde375f5c4daa6f5fb85182dc7f6a83d8106518378"
+  },
+  {
+   "path": "demo_app/assets/icon.png",
+   "owner": "generated",
+   "sha256": "0d99ccf455139ad2d12b4c0560389a26bb7871e8730a0e2e35d4e588d1f86c3c"
+  },
+  {
+   "path": "demo_app/functions/__init__.py",
+   "owner": "starter",
+   "sha256": "82231e1bebbe9b18a9d890d5d9aabc7d5df005e0511c2691e3b92f447f4727b0"
+  },
+  {
+   "path": "demo_app/functions/reports.py",
+   "owner": "starter",
+   "sha256": "79e0b1fdd270f3ce8ce5659fe4f703fe03341ada54d0fbb2907fcef75e8b5801"
+  },
+  {
+   "path": "demo_app/ui/__init__.py",
+   "owner": "generated",
+   "sha256": "1691aa035e9dfe3a76ee92da29eca3505702b29eb0b4e74165d01797cc327576"
+  },
+  {
+   "path": "demo_app/ui/main.py",
+   "owner": "generated",
+   "sha256": "00c4734ed365bf690cb4b000ab7f0468555d3d2b1a9ee78cf598e13217073455"
+  },
+  {
+   "path": "design/project.json",
+   "owner": "generated",
+   "sha256": "81831554ad9974514bd494e0c6af77d8a82fda1d80ee50bdcedf49ea00b7b8c2"
+  },
+  {
+   "path": "pyproject.toml",
+   "owner": "generated",
+   "sha256": "bf518b6661fbcb89a83258623f8b777230d884055f50aa940281bf51f0c2546d"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+httpx 2.18.0, python 3.14.10 on linux
+PASS idle cancel (task.cancel) (657 ms) task.cancel() -> task done: median 0.41 ms, max 0.68 ms (n=20); server saw socket close: median 0.67 ms, max 1.20 ms (n=20)
+PASS idle cancel (break) (16 ms) break + context exit -> server saw close: median 0.08 ms, max 0.24 ms (n=10)
+PASS idle cancel (sync facade) (236 ms) close() from another thread returns: median 1.64 ms, max 1.82 ms (n=10); server saw close: median 0.48 ms, max 0.70 ms (n=10); blocked next() raised 'cancelled'
+PASS POST never retried (505 ms) abrupt POST: 2 events then TransportError(RemoteProtocolError); server saw 1 POST; reconnect policy for POST refused (ValueError)
+PASS POST body + SSE (2 ms) POST SSE: 3 events with ids
+PASS reconnect resumes with Last-Event-ID (163 ms) 9 events exactly once over 4 connections; Last-Event-ID sent [None, '2', '5', '8']; 204 ended it; gaps [52, 52, 53] ms (retry: 50)
+PASS reconnect retry capped (221 ms) server retry: 600000 ms capped to max_delay 100 ms: gaps [107, 108] ms
+PASS reconnect invalid retry ignored (211 ms) retry: abc ignored, own backoff used: gap 205 ms (initial_delay 200 ms)
+PASS reconnect attempts capped (354 ms) gave up after 3 attempts (network); server saw 4 connections (1 + 3 retries), none after
+PASS reconnect cancel during backoff (605 ms) cancel during 20 s backoff returned in 0.14 ms; no further connection (server saw 1)
+PASS 3 concurrent streams (282 ms) A and C: 200 ordered events each; B stopped at 50 without affecting A/C; no cross-talk
+PASS status/content-type/auth/error body (15 ms) 500 with 1 MiB body -> body 65536 bytes truncated=True; 404 -> 100 bytes; text/html refused before parsing (expected text/event-stream, got 'text/html'); 401 without auth, event with auth
+PASS oversized line over HTTP (8 ms) SSE line exceeds the 1048576-byte limit at stream offset 1048582; server stopped after 1.1 MiB of 64 MiB (socket buffers included)
+PASS NDJSON over HTTP (2 ms) 5 NDJSON records
+PASS 10k fragmented events over HTTP (956 ms) 10000 events fragmented 1..97 bytes over HTTP: sha256 434c8bb2bf737fbb == expected; 901 ms (11102 events/s)
+PASS sync facade (4 ms) sync iterator: 5 events, loop thread stopped on exit
+threads after run: +0 relative to start
+SUMMARY 16 passed, 0 failed

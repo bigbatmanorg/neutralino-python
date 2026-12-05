@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "project_id": "32380f39-b671-4ab1-b76b-93cce07a276f",
+  "revision": 0,
+  "sdk_version": "0.3.0",
+  "contract_digest": "6d27dd632a77963ae63e6b1eb810cba5fcb5e40a36efa875a16848830b50d100",
+  "pages": [
+    {
+      "id": "main",
+      "route": "/",
+      "title": "Directory report",
+      "root": {
+        "id": "root",
+        "type": "Stack",
+        "props": {
+          "gap": "md"
+        },
+        "children": [
+          {
+            "id": "heading",
+            "type": "Title",
+            "props": {
+              "text": "Directory report",
+              "order": 2
+            }
+          },
+          {
+            "id": "query",
+            "type": "TextInput",
+            "props": {
+              "label": "Filter",
+              "value": ""
+            }
+          },
+          {
+            "id": "recursive",
+            "type": "Checkbox",
+            "props": {
+              "label": "Include details",
+              "checked": false
+            }
+          },
+          {
+            "id": "run",
+            "type": "Button",
+            "props": {
+              "label": "Run report"
+            }
+          },
+          {
+            "id": "output",
+            "type": "Text",
+            "props": {
+              "text": "Ready"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "functions": [
+    {
+      "id": "make_report",
+      "module": "demo_app.functions.reports",
+      "callable": "make_report",
+      "execution": "sync",
+      "parameters": [
+        {
+          "name": "query",
+          "kind": "positional_or_keyword",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "include_details",
+          "kind": "keyword_only",
+          "type": "bool",
+          "required": false,
+          "default": false
+        }
+      ],
+      "returns": "str"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "run_report",
+      "page": "main",
+      "trigger": {
+        "node": "run",
+        "event": "click"
+      },
+      "function": "make_report",
+      "arguments": {
+        "query": {
+          "kind": "component",
+          "node": "query",
+          "property": "value"
+        },
+        "include_details": {
+          "kind": "component",
+          "node": "recursive",
+          "property": "checked"
+        }
+      },
+      "result": {
+        "node": "output",
+        "property": "text"
+      },
+      "concurrency": "single_flight"
+    }
+  ]
+}

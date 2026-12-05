@@ -1,0 +1,32 @@
+--- 2026-12-05T18:52:55Z gh api repos/modelcontextprotocol/ext-skills
+{"archived":false,"default_branch":"main","full_name":"modelcontextprotocol/ext-skills","license":"Apache-2.0","pushed_at":"2026-12-01T22:52:11Z"}
+--- main HEAD
+c040fe23ec084fbb540390f994a50c8c75e72f7b 2026-11-29T16:09:28Z
+--- releases (tag published prerelease)
+v0.1.0	2026-11-20T14:27:01Z	true
+--- spec specification/beta/skills.mdx @c040fe23: key lines
+27:This extension is identified as: `io.modelcontextprotocol/skills`.
+31:This page specifies the extension against base protocol revision `2026-07-28` or later. Type names it references without defining (`MetaObject`, `JSONRPCRequest`, `JSONRPCResultResponse`, `RequestParams`, `PaginatedRequest`, `PaginatedRequestParams`, `PaginatedResult`, `CacheableResult`, `Resource`) are those of the base schema at that revision.
+58:| `directoryRead` | boolean | `false` | The server implements [`resources/directory/read`](#reading-directories). |
+--- docs/implementations.md @c040fe23: SDK paragraph and Python/host rows
+15:The extension ships in the TypeScript SDK v2.4.0, the C# SDK v2.4.0, the Rust SDK (rmcp) v3.9.0, the Ruby SDK v1.9.0, and FastMCP v4.2.0; the Python SDK has it merged but not yet released. Implementations built before those releases register `skills/list`, `skills/get` and `resources/directory/read` as custom request handlers. The Inspector's [`schemas.ts`](https://github.com/modelcontextprotocol/inspector/blob/main/core/extension/skills/schemas.ts) is a worked example for TypeScript; its comments record the pitfalls ([typescript-sdk#2789](https://github.com/modelcontextprotocol/typescript-sdk/issues/2789)).
+24:| [Python SDK](https://github.com/modelcontextprotocol/python-sdk) | `official` | Python | `beta` ([#3485](https://github.com/modelcontextprotocol/python-sdk/pull/3485)) | Merged, not yet released. Filesystem provider in [#3795](https://github.com/modelcontextprotocol/python-sdk/pull/3795) |
+30:| [FastMCP](https://gofastmcp.com/servers/skills) | | Python | `beta` ([#5057](https://github.com/PrefectHQ/fastmcp/pull/5057)) | Experimental. v4.2.0 adds `SkillCatalogProvider`, client `read_skill()`, and discovery through proxies and mounted servers ([announcement](https://jlowin.dev/blog/fastmcp-4-2)); the 4.1 skills API is deprecated |
+122:| [ChatGPT and Codex](https://developers.openai.com/plugins) | | `planned` | Skill import at plugin submission was rolled back in November 2026 until support ships across ChatGPT and Codex ([OpenAI in the working group Discord](https://discord.com/channels/1358869848138059966/1566650178935726231)) |
+124:| [Claude](https://claude.ai) | | `beta` | Public beta for connectors; on by default for Pro, Max and Ultra plans ([announcement](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more)) |
+125:| [Claude Code](https://github.com/anthropics/claude-code) | | `beta` | Public beta since v2.1.331; server skills run as `/<server>:<skill>` with per-version approval ([docs](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers)) |
+129:| [Goose](https://github.com/aaif-goose/goose) | | `planned` ([#12068](https://github.com/aaif-goose/goose/issues/12068)) | Earlier host PRs closed; to be built on rmcp's support |
+133:| [MCP Inspector](https://github.com/modelcontextprotocol/inspector/blob/main/clients/cli/README.md#skill-verification---verify) | `official` | `partial` | Since 2.6.0, including CLI skill verification; 2.13.0 moved onto the SDK's `ext/skills` |
+143:| [VS Code](https://github.com/microsoft/vscode) | | `beta` ([#345956](https://github.com/microsoft/vscode/pull/345956)) | GitHub Copilot; on by default since 1.147, with per-server consent ([announcement](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/skills-over-mcp-are-now-available-in-vs-code/4574580)) |
+--- python-sdk PRs
+{"mergedAt":"2026-10-11T14:44:20Z","number":3485,"state":"MERGED","title":"Add `Skills` extension"}
+{"mergedAt":null,"number":3795,"state":"OPEN","title":"Add SkillCatalog and FilesystemSkillProvider for serving skills from a directory "}
+--- python-sdk releases (latest 6)
+v2.3.0	Latest	v2.3.0	2026-10-02T22:02:27Z
+v2.2.0		v2.2.0	2026-09-07T15:53:57Z
+v1.30.0		v1.30.0	2026-09-07T14:03:59Z
+v2.0.1		v2.0.1	2026-08-26T10:42:44Z
+v2.1.1		v2.1.1	2026-08-25T15:58:21Z
+v2.1.0		v2.1.0	2026-08-24T19:00:24Z
+--- python-sdk licence
+MIT

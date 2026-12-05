@@ -1,0 +1,39 @@
+pypi mcp info.version: 2.3.0 license: MIT requires_python: >=3.10
+requires_dist:
+   anyio>=4.10; python_version >= "3.14"
+   anyio>=4.9; python_version < "3.14"
+   httpx2>=2.10.0
+   jsonschema>=4.20.0
+   mcp-types==2.3.0
+   opentelemetry-api>=1.28.0
+   pydantic>=2.12.0
+   pyjwt[crypto]>=2.10.1
+   python-multipart>=0.0.9
+   pywin32>=311; sys_platform == "win32"
+   sse-starlette>=3.0.0
+   starlette>=0.27; python_version < "3.14"
+   starlette>=0.48.0; python_version >= "3.14"
+   typing-extensions>=4.13.0
+   typing-inspection>=0.4.1
+   uvicorn>=0.31.1; sys_platform != "emscripten"
+   python-dotenv>=1.0.0; extra == "cli"
+   typer>=0.16.0; extra == "cli"
+   rich>=13.9.4; extra == "rich"
+release history (upload_time, version, yanked):
+   2026-06-26T08:49:10 2.0.0a3 False
+   2026-06-26T12:57:27 1.28.1 False
+   2026-06-30T23:24:34 2.0.0b1 False
+   2026-07-14T16:47:54 2.0.0b2 False
+   2026-07-27T13:35:13 2.0.0rc1 False
+   2026-07-28T13:41:40 1.29.0 False
+   2026-07-28T13:45:28 2.0.0 False
+   2026-08-24T18:30:39 1.29.1 False
+   2026-08-24T19:04:29 2.1.0 False
+   2026-08-25T16:13:59 2.1.1 False
+   2026-08-26T10:48:35 2.0.1 False
+   2026-09-07T14:34:14 1.30.0 False
+   2026-09-07T16:06:19 2.2.0 False
+   2026-10-02T22:06:52 2.3.0 False
+2.3.0 files:
+   mcp-2.3.0-py3-none-any.whl 368664 dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377
+   mcp-2.3.0.tar.gz 4171955 8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8

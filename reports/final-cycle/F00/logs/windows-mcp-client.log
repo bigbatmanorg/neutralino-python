@@ -1,0 +1,146 @@
+Failed to parse JSONRPC message from server
+Traceback (most recent call last):
+  File "C:\f00\venv-probes\Lib\site-packages\mcp\client\stdio.py", line 222, in _parse_line
+    message = types.jsonrpc_message_adapter.validate_json(line, by_name=False)
+  File "C:\f00\venv-probes\Lib\site-packages\pydantic\type_adapter.py", line 466, in validate_json
+    return self.validator.validate_json(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        data,
+        ^^^^^
+    ...<5 lines>...
+        by_name=by_name,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+pydantic_core._pydantic_core.ValidationError: 1 validation error for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]
+  Invalid JSON: expected ident at line 1 column 2 [type=json_invalid, input_value='NOISE-EARLY marker\r', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid
+{
+ "platform": "Windows-2022Server-10.0.20348-SP0",
+ "python": "3.13.18",
+ "mcp": "2.3.0",
+ "seconds": 7.3,
+ "links_tested": {
+  "escape": true,
+  "linked": true,
+  "leak": true
+ },
+ "facts": {
+  "legacy_protocol_version": "2025-11-25",
+  "legacy_server_info": {
+   "name": "neutralino",
+   "title": null,
+   "version": "0.3.0",
+   "description": null,
+   "website_url": null,
+   "icons": null
+  },
+  "legacy_server_capabilities": {
+   "prompts": {
+    "listChanged": false
+   },
+   "resources": {
+    "subscribe": false,
+    "listChanged": false
+   },
+   "tools": {
+    "listChanged": false
+   }
+  },
+  "skills_ext_legacy_ad0_server_extensions": {},
+  "skills_ext_legacy_ad1_server_extensions": {},
+  "auto_protocol_version": "2026-07-28",
+  "auto_server_info": {
+   "name": "neutralino",
+   "title": null,
+   "version": "0.3.0",
+   "description": null,
+   "website_url": null,
+   "icons": null
+  },
+  "auto_server_capabilities": {
+   "prompts": {
+    "listChanged": true
+   },
+   "resources": {
+    "subscribe": true,
+    "listChanged": true
+   },
+   "tools": {
+    "listChanged": true
+   }
+  },
+  "skills_ext_auto_ad0_server_extensions": {
+   "io.modelcontextprotocol/skills": {}
+  },
+  "skills_ext_auto_ad1_server_extensions": {
+   "io.modelcontextprotocol/skills": {}
+  },
+  "negative_control_client_survived": true
+ },
+ "counts": {
+  "readonly/legacy": {
+   "pass": 72,
+   "fail": 0,
+   "skill_files_hash_equal": 36,
+   "escapes_denied": 11,
+   "stdout_lines": 62,
+   "stdout_non_jsonrpc": 0
+  },
+  "write/legacy": {
+   "pass": 9,
+   "fail": 0,
+   "stdout_lines": 11,
+   "stdout_non_jsonrpc": 0
+  },
+  "skills_ext/legacy/client_ad=False": {
+   "pass": 3,
+   "fail": 0,
+   "stdout_lines": 2,
+   "stdout_non_jsonrpc": 0
+  },
+  "skills_ext/legacy/client_ad=True": {
+   "pass": 3,
+   "fail": 0,
+   "stdout_lines": 2,
+   "stdout_non_jsonrpc": 0
+  },
+  "readonly/auto": {
+   "pass": 72,
+   "fail": 0,
+   "skill_files_hash_equal": 36,
+   "escapes_denied": 11,
+   "stdout_lines": 62,
+   "stdout_non_jsonrpc": 0
+  },
+  "write/auto": {
+   "pass": 9,
+   "fail": 0,
+   "stdout_lines": 11,
+   "stdout_non_jsonrpc": 0
+  },
+  "skills_ext/auto/client_ad=False": {
+   "pass": 6,
+   "fail": 0,
+   "stdout_lines": 5,
+   "stdout_non_jsonrpc": 0
+  },
+  "skills_ext/auto/client_ad=True": {
+   "pass": 6,
+   "fail": 0,
+   "stdout_lines": 5,
+   "stdout_non_jsonrpc": 0
+  },
+  "skills_ext/off": {
+   "pass": 3,
+   "fail": 0,
+   "stdout_lines": 2,
+   "stdout_non_jsonrpc": 0
+  },
+  "negative_control_early_print": {
+   "pass": 1,
+   "fail": 0
+  }
+ },
+ "failures": []
+}

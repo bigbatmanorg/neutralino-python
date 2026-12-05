@@ -1,0 +1,7 @@
+Using CPython 3.13.5 interpreter at: .venv/bin/python
+Resolved 1 package in 148ms
+Downloading pywinpty (2.0MiB)
+ Downloaded pywinpty
+Prepared 1 package in 195ms
+Installed 1 package in 5ms
+ + pywinpty==3.1.2

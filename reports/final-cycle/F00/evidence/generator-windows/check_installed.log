@@ -1,0 +1,15 @@
+{
+ "sys_path_has_checkout": false,
+ "platform": "win32",
+ "console_window": true,
+ "icon_set": true,
+ "icon_detail": "big=3539465 small=3539465 class=None",
+ "console_exit": 1,
+ "window_gone_after_stop": false,
+ "console_output_tail": "",
+ "page_module": "C:\\f00\\consumer\\Lib\\site-packages\\demo_app\\ui\\main.py",
+ "before": "Ready",
+ "after_click": "Report: all records",
+ "after_details": "Report: all records (details included)"
+}
+EXIT=0 

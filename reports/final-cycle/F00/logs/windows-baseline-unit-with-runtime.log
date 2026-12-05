@@ -1,0 +1,2496 @@
+bringing up nodes...
+bringing up nodes...
+
+sssssssssssssssssssssssssss.sss.ss.sss.ssss.sss.ss.ss.ss.ssss.sss.sss.ss [  1%]
+s.ssss.s.sss.ssss.sss.s.ss.ss.s.ss...ss.ss.ss.s.ss.sss.s.sss..ssss..ssss [  3%]
+.sss.sss.ssssssss.sssssssssssssssssssss...............s................. [  4%]
+.........ss.sssss.ssssssss.ssssss.ssss.................................. [  6%]
+........................................................................ [  8%]
+................................F........F.F.........F................F. [  9%]
+....Fssssss.....F....................................................... [ 11%]
+..FF.................................................................... [ 13%]
+................................F..F.................sssssss.ss...ssssss [ 14%]
+sssssF.F................................................................ [ 16%]
+........................................................................ [ 18%]
+............................F.F......................................... [ 19%]
+..............F......................................................... [ 21%]
+..........................F...............F............................. [ 23%]
+....F.................sssssssssssssssssssssssssssFssssssssss............ [ 24%]
+........................sss............................................. [ 26%]
+.........sssssssssss.........ss...ss.s.................................. [ 28%]
+...........ssF........................................................ss [ 29%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 31%]
+sssssssssssssssssssssssssss.......................F........s.FF.......F. [ 33%]
+sss......Fssss...FF...............s...........................F..s...... [ 34%]
+............sss.ss...................................................... [ 36%]
+.............................sssssssssssssss............................ [ 38%]
+........................................................................ [ 39%]
+.....................................s...........................sss.... [ 41%]
+...ssss.......FFs..FssssssssssF......F..F.F.FFF.sss.s................... [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+.sss..ss................................................................ [ 68%]
+.....................................................................s.. [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+..........................................s............................. [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+...............................................................s........ [ 86%]
+.......................................................sss.............. [ 88%]
+........................................................................ [ 89%]
+.....................................................s..sssssssss....... [ 91%]
+...s.................s.............sF.......s..sss......s.......sFFFF..F [ 93%]
+FF...................................................................... [ 94%]
+..................................ssssssssssssssssssssssssssssssssssssss [ 96%]
+sssssss..........s...................................................... [ 98%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+___________________ test_first_install_public_and_uninstall ___________________
+[gw0] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\e2e\test_updates_e2e.py:96: in test_first_install_public_and_uninstall
+    release = build_release(project, tmp_path / "out", runtime_path=runtime)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\updates\release.py:244: in build_release
+    devtools.build(
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw0\rt0\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+___________________ test_installer_rejects_tampered_archive ___________________
+[gw0] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\e2e\test_updates_e2e.py:131: in test_installer_rejects_tampered_archive
+    release = build_release(project, tmp_path / "out", runtime_path=runtime)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\updates\release.py:244: in build_release
+    devtools.build(
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw0\rt0\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+_______________ test_portable_build_of_each_template[python-ui] _______________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_build_packaging.py:119: in test_portable_build_of_each_template
+    assert code == 0, out
+E   AssertionError: created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te0\proj\.gitignore
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te0\proj\README.md
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te0\proj\app.py
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te0\proj\app.toml
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te0\proj\icon.png
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te0\proj\requirements.txt
+E     
+E     Next: cd C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te0\proj && neutralino runtime install && neutralino run
+E     error: C:\f00\repo\.upstream\core-bin\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+E     
+E   assert 4 == 0
+_____ test_private_install_through_gh[None-github.com-owner/private-app] ______
+[gw0] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\e2e\test_updates_e2e.py:167: in test_private_install_through_gh
+    release = github_project(tmp_path, runtime, github_url)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\e2e\test_updates_e2e.py:152: in github_project
+    return build_release(project, tmp_path / "out", runtime_path=runtime)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\updates\release.py:244: in build_release
+    devtools.build(
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw0\rt0\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+_ test_private_install_through_gh[https://ghe.example.test-ghe.example.test-ghe.example.test/owner/private-app] _
+[gw0] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\e2e\test_updates_e2e.py:167: in test_private_install_through_gh
+    release = github_project(tmp_path, runtime, github_url)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\e2e\test_updates_e2e.py:152: in github_project
+    return build_release(project, tmp_path / "out", runtime_path=runtime)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\updates\release.py:244: in build_release
+    devtools.build(
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw0\rt0\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+________________ test_private_install_without_gh_fails_clearly ________________
+[gw0] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\e2e\test_updates_e2e.py:205: in test_private_install_without_gh_fails_clearly
+    release = github_project(tmp_path, runtime)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\e2e\test_updates_e2e.py:152: in github_project
+    return build_release(project, tmp_path / "out", runtime_path=runtime)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\updates\release.py:244: in build_release
+    devtools.build(
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw0\rt0\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+________________ test_portable_build_of_each_template[hybrid] _________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_build_packaging.py:119: in test_portable_build_of_each_template
+    assert code == 0, out
+E   AssertionError: created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te1\proj\.gitignore
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te1\proj\README.md
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te1\proj\app.py
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te1\proj\app.toml
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te1\proj\components\counter.mjs
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te1\proj\icon.png
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te1\proj\requirements.txt
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te1\proj\styles.css
+E     
+E     Next: cd C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te1\proj && neutralino runtime install && neutralino run
+E     error: C:\f00\repo\.upstream\core-bin\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+E     
+E   assert 4 == 0
+_________________ test_portable_build_of_each_template[react] _________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_build_packaging.py:119: in test_portable_build_of_each_template
+    assert code == 0, out
+E   AssertionError: created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te2\proj\.gitignore
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te2\proj\README.md
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te2\proj\app.py
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te2\proj\app.toml
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te2\proj\components\widget.mjs
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te2\proj\icon.png
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te2\proj\requirements.txt
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te2\proj\widget\package.json
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te2\proj\widget\src\Widget.jsx
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te2\proj\widget\vite.config.mjs
+E     
+E     Next: cd C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te2\proj && neutralino runtime install && neutralino run
+E     error: C:\f00\repo\.upstream\core-bin\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+E     
+E   assert 4 == 0
+________________ test_portable_build_of_each_template[vanilla] ________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_build_packaging.py:119: in test_portable_build_of_each_template
+    assert code == 0, out
+E   AssertionError: created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te3\proj\.gitignore
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te3\proj\app.py
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te3\proj\app.toml
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te3\proj\frontend\app.js
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te3\proj\frontend\icon.png
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te3\proj\frontend\index.html
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te3\proj\frontend\neutralino.js
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te3\proj\frontend\python-bridge.d.ts
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te3\proj\frontend\python-bridge.mjs
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te3\proj\frontend\styles.css
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te3\proj\neutralino.config.json
+E     
+E     Next: cd C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_of_each_te3\proj && neutralino runtime install && neutralino run
+E     error: C:\f00\repo\.upstream\core-bin\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+E     
+E   assert 4 == 0
+______________________ test_build_refuses_unsafe_sources ______________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_build_packaging.py:155: in test_build_refuses_unsafe_sources
+    assert code == cli.EXIT_VALIDATION and "outside the project" in out
+E   assert (4 == 3)
+E    +  where 3 = cli.EXIT_VALIDATION
+____________________ test_build_refuses_the_home_directory ____________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_build_packaging.py:181: in test_build_refuses_the_home_directory
+    assert code == cli.EXIT_VALIDATION and "home directory" in out
+E   assert (4 == 3)
+E    +  where 3 = cli.EXIT_VALIDATION
+_________________ test_portable_build_honours_package_exclude _________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_build_packaging.py:225: in test_portable_build_honours_package_exclude
+    assert code == 0, out
+E   AssertionError: created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_honours_pa0\proj\.gitignore
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_honours_pa0\proj\README.md
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_honours_pa0\proj\app.py
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_honours_pa0\proj\app.toml
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_honours_pa0\proj\icon.png
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_honours_pa0\proj\requirements.txt
+E     
+E     Next: cd C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_build_honours_pa0\proj && neutralino runtime install && neutralino run
+E     error: C:\f00\repo\.upstream\core-bin\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+E     
+E   assert 4 == 0
+_________________ test_managed_build_honours_package_exclude __________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_build_packaging.py:237: in test_managed_build_honours_package_exclude
+    assert code == 0, out
+E   AssertionError: created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_build_honours_pac0\proj\.gitignore
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_build_honours_pac0\proj\README.md
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_build_honours_pac0\proj\app.py
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_build_honours_pac0\proj\app.toml
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_build_honours_pac0\proj\icon.png
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_build_honours_pac0\proj\requirements.txt
+E     
+E     Next: cd C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_build_honours_pac0\proj && neutralino runtime install && neutralino run
+E     error: managed packaging targets Linux; on other systems pass --platform explicitly only to prepare a Linux bundle (installing is supported on Linux only)
+E     
+E   assert 4 == 0
+_____________________ test_managed_wheelhouse_is_checked ______________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_build_packaging.py:433: in test_managed_wheelhouse_is_checked
+    assert code == 0, out
+E   AssertionError: error: C:\f00\repo\.upstream\core-bin\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+E     
+E   assert 4 == 0
+___________ test_managed_import_check_still_catches_missing_modules ___________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_build_packaging.py:464: in test_managed_import_check_still_catches_missing_modules
+    assert code == cli.EXIT_VALIDATION and "numpy" in out
+E   assert (4 == 3)
+E    +  where 3 = cli.EXIT_VALIDATION
+________________ test_install_upgrade_uninstall_keep_and_purge ________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_build_packaging.py:502: in test_install_upgrade_uninstall_keep_and_purge
+    b1 = _build_version(proj, "0.1.0")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_build_packaging.py:492: in _build_version
+    assert (
+E   AssertionError: assert 4 == 0
+E    +  where 4 = <function main at 0x000001FB7C754B80>(['build', '--project', 'C:\\Users\\Administrator\\AppData\\Local\\Temp\\pytest-of-administrator\\pytest-98\\popen-gw3\\test_install_upgrade_uninstall0\\proj', '--mode', 'managed', '--out', ...])
+E    +    where <function main at 0x000001FB7C754B80> = cli.main
+---------------------------- Captured stdout call -----------------------------
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_upgrade_uninstall0\proj\.gitignore
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_upgrade_uninstall0\proj\README.md
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_upgrade_uninstall0\proj\app.py
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_upgrade_uninstall0\proj\app.toml
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_upgrade_uninstall0\proj\icon.png
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_upgrade_uninstall0\proj\requirements.txt
+
+Next: cd C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_upgrade_uninstall0\proj && neutralino runtime install && neutralino run
+---------------------------- Captured stderr call -----------------------------
+error: managed packaging targets Linux; on other systems pass --platform explicitly only to prepare a Linux bundle (installing is supported on Linux only)
+___________ test_managed_install_gives_the_menu_entry_the_app_icon ____________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_build_packaging.py:614: in test_managed_install_gives_the_menu_entry_the_app_icon
+    b = _build_version(proj, "1.0.0")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_build_packaging.py:492: in _build_version
+    assert (
+E   AssertionError: assert 4 == 0
+E    +  where 4 = <function main at 0x000001FB7C754B80>(['build', '--project', 'C:\\Users\\Administrator\\AppData\\Local\\Temp\\pytest-of-administrator\\pytest-98\\popen-gw3\\test_managed_install_gives_the0\\proj', '--mode', 'managed', '--out', ...])
+E    +    where <function main at 0x000001FB7C754B80> = cli.main
+---------------------------- Captured stdout call -----------------------------
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_install_gives_the0\proj\.gitignore
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_install_gives_the0\proj\README.md
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_install_gives_the0\proj\app.py
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_install_gives_the0\proj\app.toml
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_install_gives_the0\proj\icon.png
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_install_gives_the0\proj\requirements.txt
+
+Next: cd C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_install_gives_the0\proj && neutralino runtime install && neutralino run
+---------------------------- Captured stderr call -----------------------------
+error: managed packaging targets Linux; on other systems pass --platform explicitly only to prepare a Linux bundle (installing is supported on Linux only)
+___ test_managed_launcher_applies_trial_rollback_and_uninstall_is_complete ____
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_build_packaging.py:662: in test_managed_launcher_applies_trial_rollback_and_uninstall_is_complete
+    b1 = _build_version(proj, "0.1.0")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_build_packaging.py:492: in _build_version
+    assert (
+E   AssertionError: assert 4 == 0
+E    +  where 4 = <function main at 0x000001FB7C754B80>(['build', '--project', 'C:\\Users\\Administrator\\AppData\\Local\\Temp\\pytest-of-administrator\\pytest-98\\popen-gw3\\test_managed_launcher_applies_0\\proj', '--mode', 'managed', '--out', ...])
+E    +    where <function main at 0x000001FB7C754B80> = cli.main
+---------------------------- Captured stdout call -----------------------------
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_launcher_applies_0\proj\.gitignore
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_launcher_applies_0\proj\README.md
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_launcher_applies_0\proj\app.py
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_launcher_applies_0\proj\app.toml
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_launcher_applies_0\proj\icon.png
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_launcher_applies_0\proj\requirements.txt
+
+Next: cd C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_launcher_applies_0\proj && neutralino runtime install && neutralino run
+---------------------------- Captured stderr call -----------------------------
+error: managed packaging targets Linux; on other systems pass --platform explicitly only to prepare a Linux bundle (installing is supported on Linux only)
+____ test_install_refuses_corrupt_bundle_foreign_launcher_and_wrong_python ____
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_build_packaging.py:720: in test_install_refuses_corrupt_bundle_foreign_launcher_and_wrong_python
+    b = _build_version(proj, "1.0.0")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_build_packaging.py:492: in _build_version
+    assert (
+E   AssertionError: assert 4 == 0
+E    +  where 4 = <function main at 0x000001FB7C754B80>(['build', '--project', 'C:\\Users\\Administrator\\AppData\\Local\\Temp\\pytest-of-administrator\\pytest-98\\popen-gw3\\test_install_refuses_corrupt_b0\\proj', '--mode', 'managed', '--out', ...])
+E    +    where <function main at 0x000001FB7C754B80> = cli.main
+---------------------------- Captured stdout call -----------------------------
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_refuses_corrupt_b0\proj\.gitignore
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_refuses_corrupt_b0\proj\README.md
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_refuses_corrupt_b0\proj\app.py
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_refuses_corrupt_b0\proj\app.toml
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_refuses_corrupt_b0\proj\icon.png
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_refuses_corrupt_b0\proj\requirements.txt
+
+Next: cd C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_refuses_corrupt_b0\proj && neutralino runtime install && neutralino run
+---------------------------- Captured stderr call -----------------------------
+error: managed packaging targets Linux; on other systems pass --platform explicitly only to prepare a Linux bundle (installing is supported on Linux only)
+___ test_install_never_replaces_a_running_version_or_races_another_install ____
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_build_packaging.py:765: in test_install_never_replaces_a_running_version_or_races_another_install
+    b = _build_version(proj, "0.1.0")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_build_packaging.py:492: in _build_version
+    assert (
+E   AssertionError: assert 4 == 0
+E    +  where 4 = <function main at 0x000001FB7C754B80>(['build', '--project', 'C:\\Users\\Administrator\\AppData\\Local\\Temp\\pytest-of-administrator\\pytest-98\\popen-gw3\\test_install_never_replaces_a_0\\proj', '--mode', 'managed', '--out', ...])
+E    +    where <function main at 0x000001FB7C754B80> = cli.main
+---------------------------- Captured stdout call -----------------------------
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_never_replaces_a_0\proj\.gitignore
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_never_replaces_a_0\proj\README.md
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_never_replaces_a_0\proj\app.py
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_never_replaces_a_0\proj\app.toml
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_never_replaces_a_0\proj\icon.png
+created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_never_replaces_a_0\proj\requirements.txt
+
+Next: cd C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_install_never_replaces_a_0\proj && neutralino runtime install && neutralino run
+---------------------------- Captured stderr call -----------------------------
+error: managed packaging targets Linux; on other systems pass --platform explicitly only to prepare a Linux bundle (installing is supported on Linux only)
+______________ test_managed_build_of_a_uv_project_reads_uv_lock _______________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_build_packaging.py:999: in test_managed_build_of_a_uv_project_reads_uv_lock
+    assert code == 0, out
+E   AssertionError: created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_build_of_a_uv_pro0\my-app\.gitignore
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_build_of_a_uv_pro0\my-app\README.md
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_build_of_a_uv_pro0\my-app\app.py
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_build_of_a_uv_pro0\my-app\app.toml
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_build_of_a_uv_pro0\my-app\icon.png
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_build_of_a_uv_pro0\my-app\my_app\__init__.py
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_build_of_a_uv_pro0\my-app\my_app\app.py
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_build_of_a_uv_pro0\my-app\pyproject.toml
+E     
+E     Next: cd C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_managed_build_of_a_uv_pro0\my-app && uv sync && uv run neutralino runtime install && uv run neutralino run
+E     error: managed packaging targets Linux; on other systems pass --platform explicitly only to prepare a Linux bundle (installing is supported on Linux only)
+E     
+E   assert 4 == 0
+______________________________ test_build_layout ______________________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_cli.py:123: in test_build_layout
+    assert code == 0, out
+E   AssertionError: created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_layout0\proj\.gitignore
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_layout0\proj\app.py
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_layout0\proj\frontend\app.js
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_layout0\proj\frontend\icon.png
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_layout0\proj\frontend\index.html
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_layout0\proj\frontend\neutralino.js
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_layout0\proj\frontend\python-bridge.d.ts
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_layout0\proj\frontend\python-bridge.mjs
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_layout0\proj\frontend\styles.css
+E     created   C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_layout0\proj\neutralino.config.json
+E     
+E     Next: cd C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_layout0\proj && neutralino runtime install && neutralino run
+E     error: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_layout0\rt\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+E     
+E   assert 4 == 0
+________________ test_build_never_deletes_foreign_directories _________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_cli.py:186: in test_build_never_deletes_foreign_directories
+    assert code == cli.EXIT_VALIDATION and "not a previous neutralino build" in out
+E   assert (4 == 3)
+E    +  where 3 = cli.EXIT_VALIDATION
+______________ test_install_from_archive_offline_and_idempotent _______________
+[gw1] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_runtime_install.py:77: in test_install_from_archive_offline_and_idempotent
+    assert stat.S_IMODE(info.path.stat().st_mode) == 0o755
+E   AssertionError: assert 511 == 493
+E    +  where 511 = <built-in function S_IMODE>(33279)
+E    +    where <built-in function S_IMODE> = stat.S_IMODE
+E    +    and   33279 = os.stat_result(st_mode=33279, st_ino=1125899907498399, st_dev=731516846231952975, st_nlink=1, st_uid=0, st_gid=0, st_size=2455040, st_atime=1796497127, st_mtime=1796497127, st_ctime=1796497127).st_mode
+E    +      where os.stat_result(st_mode=33279, st_ino=1125899907498399, st_dev=731516846231952975, st_nlink=1, st_uid=0, st_gid=0, st_size=2455040, st_atime=1796497127, st_mtime=1796497127, st_ctime=1796497127) = stat()
+E    +        where stat = WindowsPath('C:/Users/Administrator/AppData/Local/Temp/pytest-of-administrator/pytest-98/popen-gw1/test_install_from_archive_offl0/cache/runtime/6.11.0/windows-amd64/neutralino-win_x64.exe').stat
+E    +          where WindowsPath('C:/Users/Administrator/AppData/Local/Temp/pytest-of-administrator/pytest-98/popen-gw1/test_install_from_archive_offl0/cache/runtime/6.11.0/windows-amd64/neutralino-win_x64.exe') = RuntimeInfo(path=WindowsPath('C:/Users/Administrator/AppData/Local/Temp/pytest-of-administrator/pytest-98/popen-gw1/te...windows-amd64', sha256='878d5a7c5057adfbdfdb5ae6ae410e06a3246cb5c5dec34b9990c058b1330fa6', source='cache', pinned=True).path
+________________ test_build_keeps_a_compiled_frontend_in_dist _________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_cli.py:217: in test_build_keeps_a_compiled_frontend_in_dist
+    out = build(proj, frontend_dir=frontend, runtime_path=rt, out=tmp_path / "out").out
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_keeps_a_compiled_fr0\rt is not the pinned neutralino-win_x64.exe
+______________ test_build_ships_data_and_licences_but_no_secrets ______________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_cli.py:400: in test_build_ships_data_and_licences_but_no_secrets
+    out = build(proj, entry="backend/main.py", runtime_path=rt, out=tmp_path / "out").out
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_ships_data_and_lice0\rt is not the pinned neutralino-win_x64.exe
+_________________ test_failed_build_keeps_the_previous_build __________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_cli.py:704: in test_failed_build_keeps_the_previous_build
+    assert code == 0, msg
+E   AssertionError: error: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_failed_build_keeps_the_pr0\rt\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+E     
+E   assert 4 == 0
+_____________ test_build_checks_tools_before_touching_the_output ______________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_cli.py:758: in test_build_checks_tools_before_touching_the_output
+    assert code == cli.EXIT_ENVIRONMENT and "no-such-frontend-tool-xyz" in msg, msg
+E   AssertionError: error: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_checks_tools_before0\rt\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+E     
+E   assert (4 == 4 and 'no-such-frontend-tool-xyz' in 'error: C:\\Users\\Administrator\\AppData\\Local\\Temp\\pytest-of-administrator\\pytest-98\\popen-gw3\\test_build_checks_tools_before0\\rt\\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe\n')
+E    +  where 4 = cli.EXIT_ENVIRONMENT
+________________ test_portable_example_removes_its_temp_build _________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_cli.py:891: in test_portable_example_removes_its_temp_build
+    assert r.returncode == 0 and "checksums OK" in r.stdout, r.stdout + r.stderr
+E   AssertionError: Traceback (most recent call last):
+E       File "C:\f00\repo\examples\portable\build_and_check.py", line 30, in <module>
+E         sys.exit(main())
+E                  ~~~~^^
+E       File "C:\f00\repo\examples\portable\build_and_check.py", line 18, in main
+E         result = build(HERE.parent / "hello_world", out=out, frontend_dir="frontend")
+E       File "C:\f00\repo\src\neutralino\devtools.py", line 1412, in build
+E         raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E     neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_portable_example_removes_0\rt\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+E     
+E   assert (1 == 0)
+E    +  where 1 = CompletedProcess(args=['C:\\f00\\repo\\.venv\\Scripts\\python.exe', 'C:\\f00\\repo\\examples\\portable\\build_and_chec...t-98\\popen-gw3\\test_portable_example_removes_0\\rt\\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe\n').returncode
+____________ test_build_refuses_an_entry_the_build_would_not_ship _____________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_devtools_security.py:206: in test_build_refuses_an_entry_the_build_would_not_ship
+    build(proj, entry="node_modules/x.py", runtime_path=rt, out=tmp_path / "out")
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_refuses_an_entry_th0\rt\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+__________ test_build_excludes_secrets_and_records_what_it_left_out ___________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_devtools_security.py:220: in test_build_excludes_secrets_and_records_what_it_left_out
+    out = build(proj, runtime_path=rt, out=tmp_path / "out")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_excludes_secrets_an0\rt\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+____________________ test_build_refuses_a_windows_junction ____________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_devtools_security.py:271: in test_build_refuses_a_windows_junction
+    build(proj, runtime_path=rt, out=tmp_path / "out")
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_refuses_a_windows_j0\rt\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+___________ test_launchers_are_fixed_text_independent_of_the_entry ____________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_devtools_security.py:331: in test_launchers_are_fixed_text_independent_of_the_entry
+    one = build(proj, runtime_path=rt, out=tmp_path / "one").out
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_launchers_are_fixed_text_0\rt\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+______________ test_bootstrap_refuses_a_tampered_manifest_entry _______________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_devtools_security.py:351: in test_bootstrap_refuses_a_tampered_manifest_entry
+    out = build(proj, runtime_path=rt, out=tmp_path / "out").out
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_bootstrap_refuses_a_tampe0\rt\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+___________ test_build_fails_on_an_import_the_build_cannot_provide ____________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_devtools_security.py:372: in test_build_fails_on_an_import_the_build_cannot_provide
+    build(proj, runtime_path=rt, out=out)
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_build_fails_on_an_import_0\rt\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+_______ test_import_scan_follows_own_modules_and_skips_guarded_imports ________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_devtools_security.py:399: in test_import_scan_follows_own_modules_and_skips_guarded_imports
+    build(proj, entry="backend/main.py", runtime_path=rt, out=tmp_path / "out")
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_import_scan_follows_own_m0\rt\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+___________________ test_vendor_a_pure_python_distribution ____________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_devtools_security.py:421: in test_vendor_a_pure_python_distribution
+    result = build(proj, runtime_path=rt, out=tmp_path / "out", vendor=["iniconfig"])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_vendor_a_pure_python_dist0\rt\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+_________________ test_vendor_refuses_compiled_distributions __________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_devtools_security.py:475: in test_vendor_refuses_compiled_distributions
+    build(proj, runtime_path=rt, out=tmp_path / "out", vendor=["fastthing"])
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_vendor_refuses_compiled_d0\rt\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+_________________ test_vendor_checks_the_distribution_itself __________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\test_devtools_security.py:491: in test_vendor_checks_the_distribution_itself
+    build(proj, runtime_path=rt, out=out, vendor=["needsmore"])
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\test_vendor_checks_the_distrib0\rt\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+________________ test_release_command_writes_local_files_only _________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\updates\test_cli_updates.py:138: in test_release_command_writes_local_files_only
+    assert code == 0, err
+E   AssertionError: error: C:\f00\repo\.upstream\core-bin\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+E     
+E   assert 4 == 0
+__________________________ test_build_release_assets __________________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\updates\test_release.py:47: in test_build_release_assets
+    r = build_release(project, tmp_path / "out", "linux-x86_64", "1.2.0", runtime_path=runtime)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\updates\release.py:214: in build_release
+    raise ValidationError(
+E   neutralino.errors.ValidationError: cannot build linux-x86_64 on windows-x86_64: release archives ship the build machine's pinned runtime; build each platform on that platform
+________________ test_release_archive_honours_package_exclude _________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\updates\test_release.py:85: in test_release_archive_honours_package_exclude
+    r = build_release(project, tmp_path / "out", runtime_path=runtime)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\updates\release.py:244: in build_release
+    devtools.build(
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\rt0\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+___________________________ test_absolute_base_url ____________________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\updates\test_release.py:95: in test_absolute_base_url
+    r = build_release(
+src\neutralino\updates\release.py:244: in build_release
+    devtools.build(
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\rt0\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+________________________________ test_refusals ________________________________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\updates\test_release.py:106: in test_refusals
+    build_release(project, tmp_path / "o", "windows-x86_64", runtime_path=runtime)
+src\neutralino\updates\release.py:244: in build_release
+    devtools.build(
+src\neutralino\devtools.py:1412: in build
+    raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
+E   neutralino.errors.RuntimeIntegrityError: C:\Users\Administrator\AppData\Local\Temp\pytest-of-administrator\pytest-98\popen-gw3\rt0\neutralino-linux_x64 is not the pinned neutralino-win_x64.exe
+______________ test_public_installer_installs_a_managed_release _______________
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\updates\test_release.py:174: in test_public_installer_installs_a_managed_release
+    r = build_release(project, tmp_path / "out", runtime_path=runtime, mode="managed")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\updates\release.py:232: in build_release
+    build_managed(
+src\neutralino\_managed.py:514: in build_managed
+    target = make_target(python_version, platforms)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\_managed.py:232: in make_target
+    plats = list(dict.fromkeys(platforms)) if platforms else default_platforms()
+                                                             ^^^^^^^^^^^^^^^^^^^
+src\neutralino\_managed.py:202: in default_platforms
+    raise UnsupportedError(
+E   neutralino.errors.UnsupportedError: managed packaging targets Linux; on other systems pass --platform explicitly only to prepare a Linux bundle (installing is supported on Linux only)
+_ test_managed_release_installs_with_any_valid_version_line[single-quotes-no-spaces] _
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\updates\test_release.py:232: in test_managed_release_installs_with_any_valid_version_line
+    r = build_release(project, tmp_path / "out", runtime_path=runtime, mode="managed")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\updates\release.py:232: in build_release
+    build_managed(
+src\neutralino\_managed.py:514: in build_managed
+    target = make_target(python_version, platforms)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\_managed.py:232: in make_target
+    plats = list(dict.fromkeys(platforms)) if platforms else default_platforms()
+                                                             ^^^^^^^^^^^^^^^^^^^
+src\neutralino\_managed.py:202: in default_platforms
+    raise UnsupportedError(
+E   neutralino.errors.UnsupportedError: managed packaging targets Linux; on other systems pass --platform explicitly only to prepare a Linux bundle (installing is supported on Linux only)
+_ test_managed_release_installs_with_any_valid_version_line[trailing-comment] _
+[gw3] win32 -- Python 3.13.18 C:\f00\repo\.venv\Scripts\python.exe
+tests\unit\updates\test_release.py:232: in test_managed_release_installs_with_any_valid_version_line
+    r = build_release(project, tmp_path / "out", runtime_path=runtime, mode="managed")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\updates\release.py:232: in build_release
+    build_managed(
+src\neutralino\_managed.py:514: in build_managed
+    target = make_target(python_version, platforms)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neutralino\_managed.py:232: in make_target
+    plats = list(dict.fromkeys(platforms)) if platforms else default_platforms()
+                                                             ^^^^^^^^^^^^^^^^^^^
+src\neutralino\_managed.py:202: in default_platforms
+    raise UnsupportedError(
+E   neutralino.errors.UnsupportedError: managed packaging targets Linux; on other systems pass --platform explicitly only to prepare a Linux bundle (installing is supported on Linux only)
+============================== warnings summary ===============================
+tests\support\native.py:46
+tests\support\native.py:46
+tests\support\native.py:46
+tests\support\native.py:46
+tests\support\native.py:46
+  C:\f00\repo\tests\support\native.py:46: EncodingWarning: 'encoding' argument not specified
+    LOCK = json.loads((REPO / "contracts" / "upstream-lock.json").read_text())
+
+tests\e2e\test_example_explorer.py:32
+tests\e2e\test_example_explorer.py:32
+tests\e2e\test_example_explorer.py:32
+tests\e2e\test_example_explorer.py:32
+  C:\f00\repo\tests\e2e\test_example_explorer.py:32: EncodingWarning: 'encoding' argument not specified
+    INVENTORY = json.loads((REPO / "contracts" / "api-inventory.json").read_text())
+
+tests\unit\maintenance\test_register_evidence.py:20
+tests\unit\maintenance\test_register_evidence.py:20
+tests\unit\maintenance\test_register_evidence.py:20
+tests\unit\maintenance\test_register_evidence.py:20
+  C:\f00\repo\tests\unit\maintenance\test_register_evidence.py:20: EncodingWarning: 'encoding' argument not specified
+    ISSUES = json.loads((REPO / "maintenance" / "issues.json").read_text())["issues"]
+
+tests\unit\test_api_mapping.py:41
+tests\unit\test_api_mapping.py:41
+tests\unit\test_api_mapping.py:41
+tests\unit\test_api_mapping.py:41
+  C:\f00\repo\tests\unit\test_api_mapping.py:41: EncodingWarning: 'encoding' argument not specified
+    INV = json.loads((REPO / "contracts" / "api-inventory.json").read_text())
+
+tests\unit\test_inventory_tools.py:280
+tests\unit\test_inventory_tools.py:280
+tests\unit\test_inventory_tools.py:280
+tests\unit\test_inventory_tools.py:280
+  C:\f00\repo\tests\unit\test_inventory_tools.py:280: EncodingWarning: 'encoding' argument not specified
+    REAL_INV = json.loads((REPO / "contracts" / "api-inventory.json").read_text())
+
+tests\unit\test_inventory_tools.py:281
+tests\unit\test_inventory_tools.py:281
+tests\unit\test_inventory_tools.py:281
+tests\unit\test_inventory_tools.py:281
+  C:\f00\repo\tests\unit\test_inventory_tools.py:281: EncodingWarning: 'encoding' argument not specified
+    REAL_SCAN = json.loads((REPO / "contracts" / "upstream-scan.json").read_text())
+
+tests\unit\test_rpc.py:23
+tests\unit\test_rpc.py:23
+tests\unit\test_rpc.py:23
+tests\unit\test_rpc.py:23
+  C:\f00\repo\tests\unit\test_rpc.py:23: EncodingWarning: 'encoding' argument not specified
+    (Path(__file__).resolve().parents[2] / "contracts" / "rpc" / "fixtures.json").read_text()
+
+tests\unit\ui\test_ui_contracts_generic.py:19
+tests\unit\ui\test_ui_contracts_generic.py:19
+tests\unit\ui\test_ui_contracts_generic.py:19
+tests\unit\ui\test_ui_contracts_generic.py:19
+  C:\f00\repo\tests\unit\ui\test_ui_contracts_generic.py:19: EncodingWarning: 'encoding' argument not specified
+    SEED_ONLY = set(json.loads(_COV.read_text())["frozen"]["seed_only"])
+
+tests/unit/test_build_dist.py::test_pinned_node_satisfies_engines_and_ci_uses_the_pin
+  C:\f00\repo\tests\unit\test_build_dist.py:125: EncodingWarning: 'encoding' argument not specified
+    spec = json.loads((REPO / "package.json").read_text())["engines"]["node"]
+
+tests/unit/test_build_dist.py::test_pinned_node_satisfies_engines_and_ci_uses_the_pin
+  C:\f00\repo\tests\unit\test_build_dist.py:126: EncodingWarning: 'encoding' argument not specified
+    assert bd.node_satisfies((REPO / ".nvmrc").read_text().strip(), spec)
+
+tests/unit/test_build_dist.py::test_pinned_node_satisfies_engines_and_ci_uses_the_pin
+  C:\f00\repo\tests\unit\test_build_dist.py:127: EncodingWarning: 'encoding' argument not specified
+    ci = (REPO / ".github" / "workflows" / "ci.yml").read_text()
+
+tests/unit/maintenance/test_register_evidence.py: 29 warnings
+  C:\f00\repo\tests\unit\maintenance\test_register_evidence.py:61: EncodingWarning: 'encoding' argument not specified
+    return re.search(rf"^\s*(async )?def {re.escape(name)}\(", file.read_text(), re.M) is not None
+
+tests/unit/test_build_dist.py::test_bare_backend_build_without_renderer_fails
+  C:\f00\repo\tests\unit\test_build_dist.py:157: EncodingWarning: 'encoding' argument not specified
+    (proj / "src" / "neutralino" / "__init__.py").write_text("")
+
+tests/unit/test_build_dist.py::test_bare_backend_build_without_renderer_fails
+  C:\f00\repo\tests\unit\test_build_dist.py:160: EncodingWarning: 'encoding' argument not specified.
+    r = subprocess.run(
+
+tests/e2e/test_example_explorer.py::test_generated_assets_are_current
+  C:\f00\repo\tests\e2e\test_example_explorer.py:48: EncodingWarning: 'encoding' argument not specified.
+    proc = subprocess.run(
+
+tests/unit/test_build_dist.py::test_example_tree_honours_gitignore_without_git
+  C:\f00\repo\tests\unit\test_build_dist.py:174: EncodingWarning: 'encoding' argument not specified
+    (ex / "frontend" / ".gitignore").write_text(
+
+tests/unit/test_build_dist.py::test_example_tree_honours_gitignore_without_git
+  C:\f00\repo\tests\unit\test_build_dist.py:177: EncodingWarning: 'encoding' argument not specified
+    (ex / "frontend" / "src" / "main.tsx").write_text("x")
+
+tests/unit/test_build_dist.py::test_example_tree_honours_gitignore_without_git
+  C:\f00\repo\tests\unit\test_build_dist.py:178: EncodingWarning: 'encoding' argument not specified
+    (ex / "frontend" / "src" / "bridge" / "python-bridge.mjs").write_text("x")
+
+tests/unit/test_build_dist.py::test_example_tree_honours_gitignore_without_git
+  C:\f00\repo\tests\unit\test_build_dist.py:179: EncodingWarning: 'encoding' argument not specified
+    (ex / "frontend" / "public" / "neutralino.js").write_text("x")
+
+tests/unit/test_build_dist.py::test_example_tree_honours_gitignore_without_git
+  C:\f00\repo\tests\unit\test_build_dist.py:180: EncodingWarning: 'encoding' argument not specified
+    (ex / "frontend" / "public" / "icon.png").write_text("x")
+
+tests/unit/test_build_dist.py::test_example_tree_honours_gitignore_without_git
+  C:\f00\repo\tests\unit\test_build_dist.py:181: EncodingWarning: 'encoding' argument not specified
+    (ex / "app.py").write_text("x")
+
+tests/unit/test_build_dist.py::test_out_folder_with_other_files_is_refused_not_deleted
+  C:\f00\repo\tests\unit\test_build_dist.py:195: EncodingWarning: 'encoding' argument not specified
+    (out / "notes.txt").write_text("keep")
+
+tests/unit/test_build_dist.py::test_out_folder_with_other_files_is_refused_not_deleted
+  C:\f00\repo\tests\unit\test_build_dist.py:196: EncodingWarning: 'encoding' argument not specified
+    (out / "old.whl").write_text("x")
+
+tests/unit/test_build_dist.py::test_out_folder_with_other_files_is_refused_not_deleted
+  C:\f00\repo\tests\unit\test_build_dist.py:199: EncodingWarning: 'encoding' argument not specified
+    assert (out / "notes.txt").read_text() == "keep" and (out / "old.whl").exists()
+
+tests/unit/test_build_dist.py::test_out_folder_with_other_files_is_refused_not_deleted
+  C:\f00\repo\tests\unit\test_build_dist.py:203: EncodingWarning: 'encoding' argument not specified
+    (dist / name).write_text("x")
+
+tests/unit/test_build_dist.py::test_release_workflow_uses_the_canonical_build_and_trusted_publishing
+  C:\f00\repo\tests\unit\test_build_dist.py:211: EncodingWarning: 'encoding' argument not specified
+    wf = (REPO / ".github" / "workflows" / "release.yml").read_text()
+
+tests/unit/test_build_dist.py::test_release_workflow_uses_the_canonical_build_and_trusted_publishing
+  C:\f00\repo\tests\unit\test_build_dist.py:222: EncodingWarning: 'encoding' argument not specified
+    project = tomllib.loads((REPO / "pyproject.toml").read_text())["project"]
+
+tests/e2e/test_updates_e2e.py: 5 warnings
+tests/unit/updates/test_cli_updates.py: 1 warning
+tests/unit/updates/test_release.py: 9 warnings
+  C:\f00\repo\tests\support\update_apps.py:111: EncodingWarning: 'encoding' argument not specified
+    (dest / "app.toml").write_text(app_toml(version, manifest_url))
+
+tests/e2e/test_updates_e2e.py: 5 warnings
+tests/unit/updates/test_cli_updates.py: 1 warning
+tests/unit/updates/test_release.py: 9 warnings
+  C:\f00\repo\tests\support\update_apps.py:112: EncodingWarning: 'encoding' argument not specified
+    (dest / "app.py").write_text(APP_PY.replace("@BEHAVIOUR@", behaviour))
+
+tests/e2e/test_updates_e2e.py: 5 warnings
+tests/unit/updates/test_cli_updates.py: 1 warning
+tests/unit/updates/test_release.py: 9 warnings
+  C:\f00\repo\tests\support\update_apps.py:113: EncodingWarning: 'encoding' argument not specified
+    (fe / "index.html").write_text(INDEX)
+
+tests/e2e/test_updates_e2e.py: 5 warnings
+tests/unit/updates/test_cli_updates.py: 1 warning
+tests/unit/updates/test_release.py: 9 warnings
+  C:\f00\repo\tests\support\update_apps.py:114: EncodingWarning: 'encoding' argument not specified
+    (fe / "main.js").write_text(MAIN_JS)
+
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[python-ui]
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[hybrid]
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[react]
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[vanilla]
+  C:\f00\repo\tests\unit\test_build_packaging.py:105: EncodingWarning: 'encoding' argument not specified
+    (proj / ".git" / "config").write_text("[core]")
+
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[python-ui]
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[hybrid]
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[react]
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[vanilla]
+  C:\f00\repo\tests\unit\test_build_packaging.py:106: EncodingWarning: 'encoding' argument not specified
+    (proj / ".env").write_text("TOKEN=secret")
+
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[python-ui]
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[hybrid]
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[react]
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[vanilla]
+  C:\f00\repo\tests\unit\test_build_packaging.py:107: EncodingWarning: 'encoding' argument not specified
+    (proj / "deploy.pem").write_text("KEY")
+
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[python-ui]
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[hybrid]
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[react]
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[vanilla]
+  C:\f00\repo\tests\unit\test_build_packaging.py:109: EncodingWarning: 'encoding' argument not specified
+    (proj / ".venv" / "pyvenv.cfg").write_text("home = /usr")
+
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[python-ui]
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[hybrid]
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[react]
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[vanilla]
+  C:\f00\repo\tests\unit\test_build_packaging.py:111: EncodingWarning: 'encoding' argument not specified
+    (proj / "env2" / "pyvenv.cfg").write_text("home = /usr")
+
+tests/e2e/test_updates_e2e.py::test_private_install_through_gh[None-github.com-owner/private-app]
+tests/e2e/test_updates_e2e.py::test_private_install_through_gh[https://ghe.example.test-ghe.example.test-ghe.example.test/owner/private-app]
+tests/e2e/test_updates_e2e.py::test_private_install_without_gh_fails_clearly
+  C:\f00\repo\tests\e2e\test_updates_e2e.py:145: EncodingWarning: 'encoding' argument not specified
+    toml = (project / "app.toml").read_text()
+
+tests/e2e/test_updates_e2e.py::test_private_install_through_gh[None-github.com-owner/private-app]
+tests/e2e/test_updates_e2e.py::test_private_install_through_gh[https://ghe.example.test-ghe.example.test-ghe.example.test/owner/private-app]
+tests/e2e/test_updates_e2e.py::test_private_install_without_gh_fails_clearly
+  C:\f00\repo\tests\e2e\test_updates_e2e.py:151: EncodingWarning: 'encoding' argument not specified
+    (project / "app.toml").write_text(toml)
+
+tests/unit/test_api_mapping.py::test_updater_check_uses_known_app_id_without_get_config
+tests/unit/test_api_mapping.py::test_updater_check_falls_back_to_get_config_when_id_unknown
+tests/unit/test_api_mapping.py::test_updater_install_default_path_replaces_the_loaded_bundle
+tests/unit/test_api_mapping.py::test_updater_install_refuses_directory_mode
+tests/unit/test_api_mapping.py::test_updater_install_failure_keeps_native_cause_and_removes_partial
+tests/unit/test_api_mapping.py::test_updater_install_download_failure_keeps_cause
+  C:\f00\repo\tests\unit\test_api_mapping.py:537: EncodingWarning: 'encoding' argument not specified
+    (root / "neutralino.config.json").write_text(
+
+tests/unit/test_build_packaging.py::test_portable_build_of_each_template[react]
+  C:\f00\repo\tests\unit\test_build_packaging.py:117: EncodingWarning: 'encoding' argument not specified
+    (proj / "widget" / "node_modules" / "react" / "index.js").write_text("x")
+
+tests/unit/test_effective_config.py::test_load_config_bounded_and_strict
+  C:\f00\repo\tests\unit\test_effective_config.py:194: EncodingWarning: 'encoding' argument not specified
+    p.write_text('{"port": NaN}')
+
+tests/unit/test_effective_config.py::test_load_config_bounded_and_strict
+  C:\f00\repo\tests\unit\test_effective_config.py:197: EncodingWarning: 'encoding' argument not specified
+    p.write_text('{"port": 1, "port": 2}')
+
+tests/unit/test_effective_config.py::test_load_config_bounded_and_strict
+  C:\f00\repo\tests\unit\test_effective_config.py:203: EncodingWarning: 'encoding' argument not specified
+    p.write_text(json.dumps({"futureKey": {"keep": True}, "title": "Ünïcode"}))
+
+tests/unit/test_build_packaging.py::test_build_refuses_unsafe_sources
+  C:\f00\repo\tests\unit\test_build_packaging.py:152: EncodingWarning: 'encoding' argument not specified
+    secret.write_text("TOKEN")
+
+tests/unit/test_app_icon_identity.py::test_default_icon_cache_is_reused_and_optional
+  C:\f00\repo\tests\unit\test_app_icon_identity.py:115: EncodingWarning: 'encoding' argument not specified
+    blocked.write_text("not a directory")
+
+tests/unit/test_build_packaging.py::test_build_rejects_an_invalid_app_toml
+  C:\f00\repo\tests\unit\test_build_packaging.py:188: EncodingWarning: 'encoding' argument not specified
+    (proj / "app.toml").write_text('[app]\nid = "x"\nname = "X"\nversion = "1"\n')
+
+tests/unit/test_app_icon_identity.py::test_a_config_icon_is_read_from_the_project
+  C:\f00\repo\tests\unit\test_app_icon_identity.py:259: EncodingWarning: 'encoding' argument not specified
+    (fe / "index.html").write_text("<p>x</p>")
+
+tests/unit/test_app_icon_identity.py::test_a_config_icon_is_read_from_the_project
+  C:\f00\repo\tests\unit\test_app_icon_identity.py:267: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "neutralino.config.json").write_text(json.dumps(cfg))
+
+tests/unit/test_build_packaging.py::test_portable_build_honours_package_exclude
+tests/unit/test_build_packaging.py::test_managed_build_honours_package_exclude
+  C:\f00\repo\tests\unit\test_build_packaging.py:199: EncodingWarning: 'encoding' argument not specified
+    toml = (proj / "app.toml").read_text()
+
+tests/unit/test_build_packaging.py::test_portable_build_honours_package_exclude
+tests/unit/test_build_packaging.py::test_managed_build_honours_package_exclude
+  C:\f00\repo\tests\unit\test_build_packaging.py:200: EncodingWarning: 'encoding' argument not specified
+    (proj / "app.toml").write_text(
+
+tests/unit/test_build_packaging.py::test_portable_build_honours_package_exclude
+tests/unit/test_build_packaging.py::test_managed_build_honours_package_exclude
+  C:\f00\repo\tests\unit\test_build_packaging.py:204: EncodingWarning: 'encoding' argument not specified
+    (proj / "tests" / "test_app.py").write_text("def test_x(): pass\n")
+
+tests/unit/test_build_packaging.py::test_portable_build_honours_package_exclude
+tests/unit/test_build_packaging.py::test_managed_build_honours_package_exclude
+  C:\f00\repo\tests\unit\test_build_packaging.py:206: EncodingWarning: 'encoding' argument not specified
+    (proj / "notes" / "draft.txt").write_text("draft")
+
+tests/unit/test_build_packaging.py::test_portable_build_honours_package_exclude
+tests/unit/test_build_packaging.py::test_managed_build_honours_package_exclude
+  C:\f00\repo\tests\unit\test_build_packaging.py:207: EncodingWarning: 'encoding' argument not specified
+    (proj / "notes" / "keep.md").write_text("keep")
+
+tests/unit/test_events.py::test_stuck_plain_handler_does_not_block_interpreter_exit
+  C:\f00\repo\tests\unit\test_events.py:357: EncodingWarning: 'encoding' argument not specified.
+    proc = subprocess.run(
+
+tests/unit/test_examples_companion_sync.py::test_example_companion_copies_match_the_sdk
+  C:\f00\repo\tests\unit\test_examples_companion_sync.py:15: EncodingWarning: 'encoding' argument not specified.
+    out = subprocess.run(
+
+tests/unit/test_build_assets_check.py::test_modified_missing_and_unexpected_files_fail
+  C:\f00\repo\tests\unit\test_build_assets_check.py:33: EncodingWarning: 'encoding' argument not specified
+    files = sorted(json.loads((staged / "manifest.json").read_text())["files"])
+
+tests/unit/test_build_assets_check.py::test_modified_missing_and_unexpected_files_fail
+  C:\f00\repo\tests\unit\test_build_assets_check.py:37: EncodingWarning: 'encoding' argument not specified
+    (staged / "assets" / "extra.js").write_text("x")
+
+tests/unit/test_build_packaging.py::test_package_exclude_never_drops_the_entry_point
+  C:\f00\repo\tests\unit\test_build_packaging.py:277: EncodingWarning: 'encoding' argument not specified
+    (proj / "tools" / "other.py").write_text("print('x')\n")
+
+tests/unit/test_build_packaging.py::test_package_exclude_never_drops_the_entry_point
+  C:\f00\repo\tests\unit\test_build_packaging.py:278: EncodingWarning: 'encoding' argument not specified
+    toml = (proj / "app.toml").read_text()
+
+tests/unit/test_build_packaging.py::test_package_exclude_never_drops_the_entry_point
+  C:\f00\repo\tests\unit\test_build_packaging.py:279: EncodingWarning: 'encoding' argument not specified
+    (proj / "app.toml").write_text(
+
+tests/unit/test_build_packaging.py::test_modified_vendored_renderer_fails_the_build
+  C:\f00\repo\tests\unit\test_build_packaging.py:297: EncodingWarning: 'encoding' argument not specified
+    victim.write_text("tampered")
+
+tests/unit/test_explorer_app.py::test_run_exported_script_keeps_the_users_directory
+  C:\f00\repo\tests\unit\test_explorer_app.py:336: EncodingWarning: 'encoding' argument not specified
+    script.write_text("print('ok')\n")
+
+tests/unit/test_generate_docs.py::test_skill_frontmatter_and_links_stay_inside_the_skill
+  C:\f00\repo\tests\unit\test_generate_docs.py:52: EncodingWarning: 'encoding' argument not specified
+    (d / "SKILL.md").write_text(f"---\n{front}\n---\n\n{body}\n")
+
+tests/unit/test_generate_docs.py::test_skill_frontmatter_and_links_stay_inside_the_skill
+  C:\f00\repo\tests\unit\test_generate_docs.py:58: EncodingWarning: 'encoding' argument not specified
+    (ok / "ref.md").write_text("Use `ui.Stack`.\n")
+
+tests/unit/test_build_packaging.py::test_managed_wheelhouse_is_checked
+  C:\f00\repo\tests\unit\test_build_packaging.py:398: EncodingWarning: 'encoding' argument not specified
+    (proj / "app.py").write_text("import fakepkg\nprint(fakepkg.VALUE)\n")
+
+tests/unit/test_build_packaging.py::test_managed_wheelhouse_is_checked
+  C:\f00\repo\tests\unit\test_build_packaging.py:391: EncodingWarning: 'encoding' argument not specified
+    (proj / "requirements.txt").write_text(f"{name}=={version} --hash=sha256:{sha(wheel)}\n")
+
+tests/unit/test_build_packaging.py::test_managed_wheelhouse_is_checked
+  C:\f00\repo\tests\unit\test_build_packaging.py:420: EncodingWarning: 'encoding' argument not specified
+    (proj / "requirements.txt").write_text(f"fakepkg==1.0 --hash=sha256:{'0' * 64}\n")
+
+tests/unit/test_build_packaging.py::test_managed_import_check_still_catches_missing_modules
+  C:\f00\repo\tests\unit\test_build_packaging.py:462: EncodingWarning: 'encoding' argument not specified
+    (proj / "app.py").write_text("import numpy\n")
+
+tests/unit/test_build_packaging.py::test_install_upgrade_uninstall_keep_and_purge
+tests/unit/test_build_packaging.py::test_managed_install_gives_the_menu_entry_the_app_icon
+tests/unit/test_build_packaging.py::test_managed_launcher_applies_trial_rollback_and_uninstall_is_complete
+tests/unit/test_build_packaging.py::test_install_refuses_corrupt_bundle_foreign_launcher_and_wrong_python
+tests/unit/test_build_packaging.py::test_install_never_replaces_a_running_version_or_races_another_install
+  C:\f00\repo\tests\unit\test_build_packaging.py:487: EncodingWarning: 'encoding' argument not specified
+    toml = (proj / "app.toml").read_text()
+
+tests/unit/test_build_packaging.py::test_install_upgrade_uninstall_keep_and_purge
+tests/unit/test_build_packaging.py::test_managed_install_gives_the_menu_entry_the_app_icon
+tests/unit/test_build_packaging.py::test_managed_launcher_applies_trial_rollback_and_uninstall_is_complete
+tests/unit/test_build_packaging.py::test_install_refuses_corrupt_bundle_foreign_launcher_and_wrong_python
+tests/unit/test_build_packaging.py::test_install_never_replaces_a_running_version_or_races_another_install
+  C:\f00\repo\tests\unit\test_build_packaging.py:490: EncodingWarning: 'encoding' argument not specified
+    (proj / "app.toml").write_text(re.sub(r'version = "[^"]+"', f'version = "{version}"', toml))
+
+tests/unit/test_build_packaging.py::test_managed_install_gives_the_menu_entry_the_app_icon
+  C:\f00\repo\tests\unit\test_build_packaging.py:596: EncodingWarning: 'encoding' argument not specified
+    toml = re.sub(r"(?m)^icon = .*\n", "", (proj / "app.toml").read_text())
+
+tests/unit/test_build_packaging.py::test_managed_install_gives_the_menu_entry_the_app_icon
+  C:\f00\repo\tests\unit\test_build_packaging.py:599: EncodingWarning: 'encoding' argument not specified
+    (proj / "app.toml").write_text(toml)
+
+tests/unit/test_inventory_tools.py::test_committed_contracts_match_pinned_sources
+  C:\f00\repo\tests\unit\test_inventory_tools.py:268: EncodingWarning: 'encoding' argument not specified.
+    r = subprocess.run(
+
+tests/unit/test_generate_docs.py::test_packaged_examples_take_a_path_and_an_optional_name
+  C:\f00\repo\tests\unit\test_generate_docs.py:93: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / d / "README.md").write_text("# x\n")
+
+tests/unit/test_generate_docs.py::test_packaged_examples_take_a_path_and_an_optional_name
+  C:\f00\repo\tests\unit\test_generate_docs.py:95: EncodingWarning: 'encoding' argument not specified
+    listing.write_text("# comment\nmonitor\nworkspace/settings settings  # nested, renamed\n")
+
+tests/unit/test_generate_docs.py::test_packaged_examples_take_a_path_and_an_optional_name
+  C:\f00\repo\tests\unit\test_generate_docs.py:101: EncodingWarning: 'encoding' argument not specified
+    listing.write_text(bad + "\n")
+
+tests/unit/test_generate_docs.py::test_tree_leaves_out_git_ignored_files
+  C:\f00\repo\tests\unit\test_generate_docs.py:113: EncodingWarning: 'encoding' argument not specified
+    (ex / ".gitignore").write_text("gen/\n")
+
+tests/unit/test_generate_docs.py::test_tree_leaves_out_git_ignored_files
+  C:\f00\repo\tests\unit\test_generate_docs.py:114: EncodingWarning: 'encoding' argument not specified
+    (ex / "app.py").write_text("print(1)\n")
+
+tests/unit/test_generate_docs.py::test_tree_leaves_out_git_ignored_files
+  C:\f00\repo\tests\unit\test_generate_docs.py:115: EncodingWarning: 'encoding' argument not specified
+    (ex / "gen" / "bridge.mjs").write_text("// generated\n")
+
+tests/unit/test_inventory_tools.py::test_author_inventory_check_detects_drift
+  C:\f00\repo\tests\unit\test_inventory_tools.py:404: EncodingWarning: 'encoding' argument not specified.
+    r = subprocess.run(
+
+tests/unit/test_inventory_tools.py::test_author_inventory_check_detects_drift
+  C:\f00\repo\tests\unit\test_inventory_tools.py:411: EncodingWarning: 'encoding' argument not specified
+    edited.write_text(json.dumps(inv, indent=2, ensure_ascii=False) + "\n")
+
+tests/unit/test_inventory_tools.py::test_author_inventory_check_detects_drift
+  C:\f00\repo\tests\unit\test_inventory_tools.py:412: EncodingWarning: 'encoding' argument not specified
+    before = edited.read_text()
+
+tests/unit/test_inventory_tools.py::test_author_inventory_check_detects_drift
+  C:\f00\repo\tests\unit\test_inventory_tools.py:413: EncodingWarning: 'encoding' argument not specified.
+    r = subprocess.run(
+
+tests/unit/test_inventory_tools.py::test_author_inventory_check_detects_drift
+  C:\f00\repo\tests\unit\test_inventory_tools.py:421: EncodingWarning: 'encoding' argument not specified
+    assert edited.read_text() == before  # --check never writes
+
+tests/unit/test_licences.py::test_packaged_licence_manifest_is_complete_and_allowed
+  C:\f00\repo\tests\unit\test_licences.py:82: EncodingWarning: 'encoding' argument not specified
+    data = json.loads((base / "LICENSES" / "packages.json").read_text())
+
+tests/unit/test_licences.py::test_packaged_licence_manifest_is_complete_and_allowed
+  C:\f00\repo\tests\unit\test_licences.py:88: EncodingWarning: 'encoding' argument not specified
+    manifest = json.loads((base / "manifest.json").read_text())
+
+tests/unit/test_licences.py::test_check_fails_on_a_disallowed_licence
+  C:\f00\repo\tests\unit\test_licences.py:114: EncodingWarning: 'encoding' argument not specified
+    data = json.loads(mf.read_text())
+
+tests/unit/test_licences.py::test_check_fails_on_a_disallowed_licence
+  C:\f00\repo\tests\unit\test_licences.py:116: EncodingWarning: 'encoding' argument not specified
+    mf.write_text(json.dumps(data))
+
+tests/unit/test_licences.py::test_check_fails_on_a_missing_or_empty_text
+  C:\f00\repo\tests\unit\test_licences.py:123: EncodingWarning: 'encoding' argument not specified
+    data = json.loads((dest / "LICENSES" / "packages.json").read_text())
+
+tests/unit/test_licences.py::test_check_fails_on_a_missing_or_empty_text
+  C:\f00\repo\tests\unit\test_licences.py:126: EncodingWarning: 'encoding' argument not specified
+    (dest / second["files"][0]).write_text("")
+
+tests/unit/test_licences.py::test_install_licences_rejects_bad_packages
+tests/unit/test_licences.py::test_install_licences_writes_the_manifest
+  C:\f00\repo\tests\unit\test_licences.py:138: EncodingWarning: 'encoding' argument not specified
+    (d / "package.json").write_text(
+
+tests/unit/test_licences.py::test_install_licences_rejects_bad_packages
+tests/unit/test_licences.py::test_install_licences_writes_the_manifest
+  C:\f00\repo\tests\unit\test_licences.py:142: EncodingWarning: 'encoding' argument not specified
+    (d / "LICENSE").write_text(f"{licence} text")
+
+tests/unit/test_licences.py::test_install_licences_rejects_bad_packages
+  C:\f00\repo\tests\unit\test_licences.py:162: EncodingWarning: 'encoding' argument not specified
+    (build / "bundle-packages.json").write_text(json.dumps(graph))
+
+tests/unit/test_licences.py::test_install_licences_writes_the_manifest
+  C:\f00\repo\tests\unit\test_licences.py:177: EncodingWarning: 'encoding' argument not specified
+    (lic_dir / "supplements.json").write_text(json.dumps({"packages": {}}))
+
+tests/unit/test_licences.py::test_install_licences_writes_the_manifest
+  C:\f00\repo\tests\unit\test_licences.py:194: EncodingWarning: 'encoding' argument not specified
+    (build / "bundle-packages.json").write_text(json.dumps(graph))
+
+tests/unit/test_licences.py::test_install_licences_writes_the_manifest
+  C:\f00\repo\tests\unit\test_licences.py:201: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "dest" / "LICENSES" / "@scope__good@1.0.0" / "LICENSE")
+
+tests/unit/test_maintenance_register.py::test_issue_ids_are_unique_and_entries_complete
+  C:\f00\repo\tests\unit\test_maintenance_register.py:13: EncodingWarning: 'encoding' argument not specified
+    issues = json.loads(REGISTER.read_text())["issues"]
+
+tests/unit/test_protocol.py::TestDecode::test_captured_success_value
+tests/unit/test_protocol.py::TestDecode::test_captured_void_returns_none
+tests/unit/test_protocol.py::TestDecode::test_captured_message_void
+tests/unit/test_protocol.py::TestDecode::test_captured_null_value
+tests/unit/test_protocol.py::TestDecode::test_captured_errors[error_storage_missing_key-NE_ST_NOSTKEX]
+tests/unit/test_protocol.py::TestDecode::test_captured_errors[error_unknown_method-NE_RT_NATNTIM]
+tests/unit/test_protocol.py::TestDecode::test_captured_errors[error_invalid_token-NE_RT_INVTOKN]
+tests/unit/test_protocol.py::TestDecode::test_captured_errors[error_missing_required_arg-NE_RT_NATRTER]
+tests/unit/test_protocol.py::TestDecode::test_captured_errors[error_dispatch_not_connected-NE_EX_EXTNOTC]
+  C:\f00\repo\tests\unit\test_protocol.py:20: EncodingWarning: 'encoding' argument not specified
+    return json.loads((FIXTURES / "captures.json").read_text())[name]["message"]
+
+tests/unit/test_protocol.py::TestDecode::test_events
+  C:\f00\repo\tests\unit\test_protocol.py:143: EncodingWarning: 'encoding' argument not specified
+    for ev in json.loads((FIXTURES / "events_broadcast.json").read_text()):
+
+tests/unit/test_protocol.py::TestCredentials::test_auth_file_fixture_shape
+  C:\f00\repo\tests\unit\test_protocol.py:158: EncodingWarning: 'encoding' argument not specified
+    fx = json.loads((FIXTURES / "auth_info.json").read_text())
+
+tests/unit/test_protocol.py::TestCredentials::test_stdin_fixture_shape_with_string_port
+  C:\f00\repo\tests\unit\test_protocol.py:165: EncodingWarning: 'encoding' argument not specified
+    fx = json.loads((FIXTURES / "stdin_bootstrap.json").read_text())
+
+tests/unit/test_runtime_cache_security.py::test_wrong_cached_bytes_are_not_installed
+tests/unit/test_runtime_cache_security.py::test_damaged_sidecars_mean_not_installed[corrupt-json]
+tests/unit/test_runtime_cache_security.py::test_damaged_sidecars_mean_not_installed[json-wrong-hash]
+tests/unit/test_runtime_cache_security.py::test_damaged_sidecars_mean_not_installed[json-missing]
+tests/unit/test_runtime_cache_security.py::test_damaged_sidecars_mean_not_installed[license-missing]
+tests/unit/test_runtime_cache_security.py::test_damaged_sidecars_mean_not_installed[license-altered]
+tests/unit/test_runtime_cache_security.py::test_interrupted_publish_is_not_installed
+tests/unit/test_runtime_cache_security.py::test_oversized_local_archive_is_rejected_before_copy
+tests/unit/test_runtime_cache_security.py::test_download_streams_hashes_and_installs
+  C:\f00\repo\tests\unit\test_runtime_cache_security.py:77: EncodingWarning: 'encoding' argument not specified
+    meta = json.loads((info.path.parent / "runtime.json").read_text())
+
+tests/unit/test_runtime_cache_security.py::test_wrong_cached_bytes_are_not_installed
+tests/unit/test_runtime_cache_security.py::test_damaged_sidecars_mean_not_installed[corrupt-json]
+tests/unit/test_runtime_cache_security.py::test_damaged_sidecars_mean_not_installed[json-wrong-hash]
+tests/unit/test_runtime_cache_security.py::test_damaged_sidecars_mean_not_installed[json-missing]
+tests/unit/test_runtime_cache_security.py::test_damaged_sidecars_mean_not_installed[license-missing]
+tests/unit/test_runtime_cache_security.py::test_damaged_sidecars_mean_not_installed[license-altered]
+tests/unit/test_runtime_cache_security.py::test_interrupted_publish_is_not_installed
+tests/unit/test_runtime_cache_security.py::test_oversized_local_archive_is_rejected_before_copy
+tests/unit/test_runtime_cache_security.py::test_download_streams_hashes_and_installs
+  C:\f00\repo\tests\unit\test_runtime_cache_security.py:79: EncodingWarning: 'encoding' argument not specified
+    assert (info.path.parent / "LICENSE.neutralinojs").read_text().startswith("Neutralinojs core")
+
+tests/unit/test_runtime_cache_security.py::test_damaged_sidecars_mean_not_installed[corrupt-json]
+  C:\f00\repo\tests\unit\test_runtime_cache_security.py:197: EncodingWarning: 'encoding' argument not specified
+    (d / "runtime.json").write_text("{not json")
+
+tests/unit/test_runtime_cache_security.py::test_damaged_sidecars_mean_not_installed[json-wrong-hash]
+  C:\f00\repo\tests\unit\test_runtime_cache_security.py:201: EncodingWarning: 'encoding' argument not specified
+    meta = json.loads((d / "runtime.json").read_text())
+
+tests/unit/test_runtime_cache_security.py::test_damaged_sidecars_mean_not_installed[json-wrong-hash]
+  C:\f00\repo\tests\unit\test_runtime_cache_security.py:203: EncodingWarning: 'encoding' argument not specified
+    (d / "runtime.json").write_text(json.dumps(meta))
+
+tests/unit/test_runtime_cache_security.py::test_damaged_sidecars_mean_not_installed[license-altered]
+  C:\f00\repo\tests\unit\test_runtime_cache_security.py:211: EncodingWarning: 'encoding' argument not specified
+    (d / "LICENSE.neutralinojs").write_text("anything goes\n")
+
+tests/frontend/test_node_companion.py::test_node_companion_suite
+  C:\f00\repo\tests\frontend\test_node_companion.py:19: EncodingWarning: 'encoding' argument not specified.
+    proc = subprocess.run(
+
+tests/unit/test_inventory_tools.py::test_scan_records_controller_fields_and_client_payload
+tests/unit/test_inventory_tools.py::test_scan_check_fails_on_renamed_controller_field
+tests/unit/test_inventory_tools.py::test_scan_check_fails_on_renamed_client_payload_key
+  C:\f00\repo\tests\unit\test_inventory_tools.py:102: EncodingWarning: 'encoding' argument not specified
+    p.write_text(text)
+
+tests/unit/test_inventory_tools.py::test_scan_records_controller_fields_and_client_payload
+tests/unit/test_inventory_tools.py::test_scan_check_fails_on_renamed_controller_field
+tests/unit/test_inventory_tools.py::test_scan_check_fails_on_renamed_client_payload_key
+  C:\f00\repo\tests\unit\test_inventory_tools.py:107: EncodingWarning: 'encoding' argument not specified.
+    return subprocess.run(
+
+tests/unit/test_inventory_tools.py::test_scan_records_controller_fields_and_client_payload
+  C:\f00\repo\tests\unit\test_inventory_tools.py:119: EncodingWarning: 'encoding' argument not specified
+    scan = json.loads(out.read_text())
+
+tests/frontend/test_react_calls.py::test_react_call_helpers
+  C:\f00\repo\tests\frontend\test_react_calls.py:19: EncodingWarning: 'encoding' argument not specified.
+    proc = subprocess.run(
+
+tests/unit/test_build_packaging.py::test_managed_build_of_a_uv_project_reads_uv_lock
+  C:\f00\repo\tests\unit\test_build_packaging.py:979: EncodingWarning: 'encoding' argument not specified
+    (proj / "uv.lock").write_text("version = 1\n")  # read by the stand-in uv only
+
+tests/unit/test_build_packaging.py::test_managed_build_of_a_uv_project_reads_uv_lock
+  C:\f00\repo\tests\unit\test_build_packaging.py:980: EncodingWarning: 'encoding' argument not specified
+    (proj / "my_app" / "extra.py").write_text("import fakepkg\n")
+
+tests/unit/test_build_packaging.py::test_managed_build_of_a_uv_project_reads_uv_lock
+  C:\f00\repo\tests\unit\test_build_packaging.py:985: EncodingWarning: 'encoding' argument not specified
+    (FIXTURES / "python-ui-export.txt").read_text()
+
+tests/unit/test_build_packaging.py::test_managed_build_of_a_uv_project_reads_uv_lock
+  C:\f00\repo\tests\unit\test_build_packaging.py:984: EncodingWarning: 'encoding' argument not specified
+    export.write_text(
+
+tests/unit/test_build_packaging.py::test_managed_build_of_a_uv_project_reads_uv_lock
+  C:\f00\repo\tests\unit\test_build_packaging.py:991: EncodingWarning: 'encoding' argument not specified
+    (bindir / "uv").write_text(FAKE_UV.format(python=sys.executable))
+
+tests/unit/test_build_packaging.py::test_requirements_markers_are_evaluated_for_the_target
+  C:\f00\repo\tests\unit\test_build_packaging.py:1030: EncodingWarning: 'encoding' argument not specified
+    text = (FIXTURES / name).read_text()
+
+tests/unit/test_bundle_config.py::test_reads_exactly_the_packed_config[sdk]
+tests/unit/test_bundle_config.py::test_reads_exactly_the_packed_config[foreign]
+tests/unit/test_bundle_config.py::test_reads_exactly_the_packed_config[unsafe-token]
+tests/unit/test_bundle_config.py::test_reads_exactly_the_packed_config[remote-url]
+  C:\f00\repo\tests\unit\test_bundle_config.py:29: EncodingWarning: 'encoding' argument not specified
+    return json.loads((FIX / f"{name}.config.json").read_text())
+
+tests/unit/test_bundle_config.py::test_application_refuses_unsafe_bundle_before_launch[foreign]
+tests/unit/test_bundle_config.py::test_application_refuses_unsafe_bundle_before_launch[unsafe-token]
+tests/unit/test_bundle_config.py::test_application_refuses_unsafe_bundle_before_launch[remote-url]
+tests/unit/test_bundle_config.py::test_bundle_args_carry_window_options_and_check_the_url
+tests/unit/test_bundle_config.py::test_bundle_must_allow_the_declared_routes
+  C:\f00\repo\tests\unit\test_bundle_config.py:112: EncodingWarning: 'encoding' argument not specified
+    exe.write_text("#!/bin/sh\nexit 3\n")
+
+tests/unit/test_inventory_tools.py::test_scan_check_fails_on_renamed_controller_field
+  C:\f00\repo\tests\unit\test_inventory_tools.py:140: EncodingWarning: 'encoding' argument not specified
+    fs.write_text(fs.read_text().replace('input["recursive"]', 'input["deep"]'))
+
+tests/unit/test_inventory_tools.py::test_scan_check_fails_on_renamed_controller_field
+  C:\f00\repo\tests\unit\test_inventory_tools.py:141: EncodingWarning: 'encoding' argument not specified
+    fs.write_text(fs.read_text().replace('"recursive"', '"deep"'))
+
+tests/unit/test_inventory_tools.py::test_scan_check_fails_on_renamed_client_payload_key
+  C:\f00\repo\tests\unit\test_inventory_tools.py:152: EncodingWarning: 'encoding' argument not specified
+    ts.write_text(ts.read_text().replace("{ path, data }", "{ path, contents: data }"))
+
+tests/unit/test_reports.py::test_committed_coverage_has_no_manual_unverified_native_verified
+  C:\f00\repo\tests\unit\test_reports.py:87: EncodingWarning: 'encoding' argument not specified
+    cov = json.loads((REPO / "reports" / "api-coverage.json").read_text())
+
+tests/unit/test_reports.py::test_committed_coverage_has_no_manual_unverified_native_verified
+  C:\f00\repo\tests\unit\test_reports.py:88: EncodingWarning: 'encoding' argument not specified
+    manual = json.loads((REPO / "reports" / "manual-checklist.json").read_text())
+
+tests/unit/test_reports.py::test_committed_traceability_keeps_manual_gated_requirements_partial
+  C:\f00\repo\tests\unit\test_reports.py:97: EncodingWarning: 'encoding' argument not specified
+    trace = json.loads((REPO / "reports" / "traceability.json").read_text())
+
+tests/unit/test_reports.py::test_committed_traceability_keeps_manual_gated_requirements_partial
+  C:\f00\repo\tests\unit\test_reports.py:98: EncodingWarning: 'encoding' argument not specified
+    manual = json.loads((REPO / "reports" / "manual-checklist.json").read_text())
+
+tests/frontend/test_types.py::test_declarations_compile_with_strict_tsc
+  C:\f00\repo\tests\frontend\test_types.py:39: EncodingWarning: 'encoding' argument not specified.
+    probe = subprocess.run(
+
+tests/unit/test_catalogue.py::test_drift_detected
+  C:\f00\repo\tests\unit\test_catalogue.py:119: EncodingWarning: 'encoding' argument not specified
+    cat.write_text(cat.read_text().replace('"implemented"', '"done"', 1))
+
+tests/unit/test_catalogue.py::test_drift_detected
+  C:\f00\repo\tests\unit\test_catalogue.py:123: EncodingWarning: 'encoding' argument not specified
+    stale.write_text("x = 1\n")
+
+tests/unit/test_reports.py::test_recorder_under_xdist_records_every_worker_once
+tests/unit/test_reports.py::test_recorder_merge_adds_a_second_run
+  C:\f00\repo\tests\unit\test_reports.py:155: EncodingWarning: 'encoding' argument not specified
+    probe.write_text(probe_src)
+
+tests/unit/test_reports.py::test_recorder_under_xdist_records_every_worker_once
+tests/unit/test_reports.py::test_recorder_merge_adds_a_second_run
+  C:\f00\repo\tests\unit\test_reports.py:164: EncodingWarning: 'encoding' argument not specified.
+    proc = subprocess.run(
+
+tests/unit/test_reports.py::test_recorder_under_xdist_records_every_worker_once
+tests/unit/test_reports.py::test_recorder_merge_adds_a_second_run
+  C:\f00\repo\tests\unit\test_reports.py:170: EncodingWarning: 'encoding' argument not specified
+    return json.loads(out.read_text())
+
+tests/unit/test_cli.py::test_init_scaffold_and_no_clobber
+  C:\f00\repo\tests\unit\test_cli.py:39: EncodingWarning: 'encoding' argument not specified
+    cfg = json.loads((dest / "neutralino.config.json").read_text())
+
+tests/unit/test_cli.py::test_init_scaffold_and_no_clobber
+  C:\f00\repo\tests\unit\test_cli.py:43: EncodingWarning: 'encoding' argument not specified
+    assert "__TITLE__" not in (dest / "frontend" / "index.html").read_text()
+
+tests/unit/test_cli.py::test_init_scaffold_and_no_clobber
+  C:\f00\repo\tests\unit\test_cli.py:44: EncodingWarning: 'encoding' argument not specified
+    compile((dest / "app.py").read_text(), "app.py", "exec")
+
+tests/unit/test_cli.py::test_init_scaffold_and_no_clobber
+  C:\f00\repo\tests\unit\test_cli.py:48: EncodingWarning: 'encoding' argument not specified
+    (dest / "app.py").write_text("# mine\n")
+
+tests/unit/test_cli.py::test_init_scaffold_and_no_clobber
+  C:\f00\repo\tests\unit\test_cli.py:51: EncodingWarning: 'encoding' argument not specified
+    assert (dest / "app.py").read_text() == "# mine\n"
+
+tests/unit/test_cli.py::test_init_scaffold_and_no_clobber
+  C:\f00\repo\tests\unit\test_cli.py:53: EncodingWarning: 'encoding' argument not specified
+    assert code == 0 and "replaced" in out and "Application" in (dest / "app.py").read_text()
+
+tests/unit/test_cli.py::test_doctor_config_validation
+  C:\f00\repo\tests\unit\test_cli.py:81: EncodingWarning: 'encoding' argument not specified
+    cfg.write_text(json.dumps({"nativeAllowList": ["computer.*"]}))
+
+tests/unit/test_cli.py::test_build_layout
+  C:\f00\repo\tests\unit\test_cli.py:121: EncodingWarning: 'encoding' argument not specified
+    (proj / "dist" / "junk.txt").write_text("ignored")
+
+tests/unit/test_cli.py::test_watch_classification
+  C:\f00\repo\tests\unit\test_cli.py:155: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "app.py").write_text("x")
+
+tests/unit/test_cli.py::test_watch_classification
+  C:\f00\repo\tests\unit\test_cli.py:156: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "frontend" / "a.js").write_text("1")
+
+tests/unit/test_cli.py::test_watch_classification
+  C:\f00\repo\tests\unit\test_cli.py:159: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "frontend" / "a.js").write_text("22")
+
+tests/unit/test_cli.py::test_watch_classification
+  C:\f00\repo\tests\unit\test_cli.py:160: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "__pycache__" / "x.pyc").write_text("ignored")
+
+tests/unit/test_cli.py::test_watch_classification
+  C:\f00\repo\tests\unit\test_cli.py:163: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "neutralino.config.json").write_text("{}")
+
+tests/unit/test_cli.py::test_watch_classification
+  C:\f00\repo\tests\unit\test_cli.py:164: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "app.py").write_text("yy")
+
+tests/unit/test_runtime_cache_security.py::test_concurrent_installers_and_readers_see_one_complete_install
+  C:\f00\repo\tests\unit\test_runtime_cache_security.py:422: EncodingWarning: 'encoding' argument not specified
+    and json.loads((d / "runtime.json").read_text())["binary"] == MEMBER
+
+tests/unit/test_runtime_install.py::test_shipped_lock_matches_contract
+  C:\f00\repo\tests\unit\test_runtime_install.py:35: EncodingWarning: 'encoding' argument not specified
+    shipped = json.loads((REPO / "src" / "neutralino" / "_data" / "upstream-lock.json").read_text())
+
+tests/unit/test_runtime_install.py::test_shipped_lock_matches_contract
+  C:\f00\repo\tests\unit\test_runtime_install.py:36: EncodingWarning: 'encoding' argument not specified
+    assert shipped == json.loads((REPO / "contracts" / "upstream-lock.json").read_text())
+
+tests/unit/test_cli.py::test_build_never_deletes_foreign_directories
+  C:\f00\repo\tests\unit\test_cli.py:184: EncodingWarning: 'encoding' argument not specified
+    (pwa / "manifest.json").write_text('{"name": "my pwa"}')
+
+tests/unit/test_cli.py::test_build_keeps_a_compiled_frontend_in_dist
+  C:\f00\repo\tests\unit\test_cli.py:207: EncodingWarning: 'encoding' argument not specified
+    (proj / "app.py").write_text("print('hi')\n")
+
+tests/unit/test_cli.py::test_build_keeps_a_compiled_frontend_in_dist
+  C:\f00\repo\tests\unit\test_cli.py:208: EncodingWarning: 'encoding' argument not specified
+    (proj / "neutralino.config.json").write_text("{}")
+
+tests/unit/test_cli.py::test_build_keeps_a_compiled_frontend_in_dist
+  C:\f00\repo\tests\unit\test_cli.py:209: EncodingWarning: 'encoding' argument not specified
+    (proj / "frontend" / "dist" / "index.html").write_text("<p>hi</p>")
+
+tests/unit/test_cli.py::test_build_keeps_a_compiled_frontend_in_dist
+  C:\f00\repo\tests\unit\test_cli.py:210: EncodingWarning: 'encoding' argument not specified
+    (proj / "frontend" / "dist" / "assets" / "a.js").write_text("1")
+
+tests/unit/test_cli.py::test_build_keeps_a_compiled_frontend_in_dist
+  C:\f00\repo\tests\unit\test_cli.py:211: EncodingWarning: 'encoding' argument not specified
+    (proj / "frontend" / "node_modules" / "dep" / "x.js").write_text("1")
+
+tests/unit/test_cli.py::test_build_keeps_a_compiled_frontend_in_dist
+  C:\f00\repo\tests\unit\test_cli.py:213: EncodingWarning: 'encoding' argument not specified
+    (proj / "dist" / "stale.py").write_text("x")
+
+tests/unit/test_cli.py::test_snapshot_excludes_relative_to_root_and_watches_frontend_dist
+  C:\f00\repo\tests\unit\test_cli.py:233: EncodingWarning: 'encoding' argument not specified
+    (proj / "app.py").write_text("x")
+
+tests/unit/test_cli.py::test_snapshot_excludes_relative_to_root_and_watches_frontend_dist
+  C:\f00\repo\tests\unit\test_cli.py:234: EncodingWarning: 'encoding' argument not specified
+    (proj / "frontend" / "dist" / "index.html").write_text("x")
+
+tests/unit/test_cli.py::test_snapshot_excludes_relative_to_root_and_watches_frontend_dist
+  C:\f00\repo\tests\unit\test_cli.py:235: EncodingWarning: 'encoding' argument not specified
+    (proj / "dist" / "out.js").write_text("x")
+
+tests/unit/test_cli.py::test_init_name_is_escaped_for_every_file
+  C:\f00\repo\tests\unit\test_cli.py:333: EncodingWarning: 'encoding' argument not specified
+    cfg = json.loads((dest / "neutralino.config.json").read_text())
+
+tests/unit/test_cli.py::test_init_name_is_escaped_for_every_file
+  C:\f00\repo\tests\unit\test_cli.py:335: EncodingWarning: 'encoding' argument not specified
+    tree = ast.parse((dest / "app.py").read_text())  # still valid Python
+
+tests/unit/test_cli.py::test_init_name_is_escaped_for_every_file
+  C:\f00\repo\tests\unit\test_cli.py:344: EncodingWarning: 'encoding' argument not specified
+    page = (dest / "frontend" / "index.html").read_text()
+
+tests/unit/test_cli.py::test_build_ships_data_and_licences_but_no_secrets
+  C:\f00\repo\tests\unit\test_cli.py:391: EncodingWarning: 'encoding' argument not specified
+    (proj / "frontend" / "index.html").write_text("x")
+
+tests/unit/test_cli.py::test_build_ships_data_and_licences_but_no_secrets
+  C:\f00\repo\tests\unit\test_cli.py:392: EncodingWarning: 'encoding' argument not specified
+    (proj / "backend" / "main.py").write_text(
+
+tests/unit/test_cli.py::test_build_ships_data_and_licences_but_no_secrets
+  C:\f00\repo\tests\unit\test_cli.py:395: EncodingWarning: 'encoding' argument not specified
+    (proj / "backend" / "helper.py").write_text("VALUE = 42\n")
+
+tests/unit/test_cli.py::test_build_ships_data_and_licences_but_no_secrets
+  C:\f00\repo\tests\unit\test_cli.py:396: EncodingWarning: 'encoding' argument not specified
+    (proj / "backend" / "schema.sql").write_text("select 1;")
+
+tests/unit/test_cli.py::test_build_ships_data_and_licences_but_no_secrets
+  C:\f00\repo\tests\unit\test_cli.py:397: EncodingWarning: 'encoding' argument not specified
+    (proj / ".env").write_text("SECRET=1")
+
+tests/unit/test_cli.py::test_build_ships_data_and_licences_but_no_secrets
+  C:\f00\repo\tests\unit\test_cli.py:399: EncodingWarning: 'encoding' argument not specified
+    (proj / ".git" / "config").write_text("x")
+
+tests/unit/test_cli.py::test_watch_stop_removes_its_temp_dir
+  C:\f00\repo\tests\unit\test_cli.py:579: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "app.py").write_text("import time\ntime.sleep(30)\n")
+
+tests/unit/test_cli.py::test_snapshot_prunes_excluded_trees_and_virtualenvs
+  C:\f00\repo\tests\unit\test_cli.py:609: EncodingWarning: 'encoding' argument not specified
+    (proj / rel).write_text(text)
+
+tests/unit/test_cli.py::test_snapshot_prunes_excluded_trees_and_virtualenvs
+  C:\f00\repo\tests\unit\test_cli.py:632: EncodingWarning: 'encoding' argument not specified
+    (proj / "venv/lib/site/mod.py").write_text("changed")
+
+tests/unit/test_cli.py::test_snapshot_prunes_excluded_trees_and_virtualenvs
+  C:\f00\repo\tests\unit\test_cli.py:633: EncodingWarning: 'encoding' argument not specified
+    (proj / "env/lib/site/m.py").write_text("changed")
+
+tests/unit/test_cli.py::test_snapshot_survives_directories_vanishing_mid_walk
+  C:\f00\repo\tests\unit\test_cli.py:653: EncodingWarning: 'encoding' argument not specified
+    (proj / rel).write_text("x")
+
+tests/unit/test_cli.py::test_snapshot_survives_directories_vanishing_mid_walk
+  C:\f00\repo\tests\unit\test_cli.py:677: EncodingWarning: 'encoding' argument not specified
+    p.write_text("now a file")
+
+tests/unit/test_cli.py::test_failed_build_keeps_the_previous_build
+tests/unit/test_cli.py::test_build_checks_tools_before_touching_the_output
+tests/unit/test_cli.py::test_build_refuses_a_runtime_that_is_not_the_pinned_one
+  C:\f00\repo\tests\unit\test_cli.py:437: EncodingWarning: 'encoding' argument not specified
+    (proj / "app.py").write_text("print('hi')\n")
+
+tests/unit/test_cli.py::test_failed_build_keeps_the_previous_build
+tests/unit/test_cli.py::test_build_checks_tools_before_touching_the_output
+tests/unit/test_cli.py::test_build_refuses_a_runtime_that_is_not_the_pinned_one
+  C:\f00\repo\tests\unit\test_cli.py:438: EncodingWarning: 'encoding' argument not specified
+    (proj / "neutralino.config.json").write_text("{}")
+
+tests/unit/test_cli.py::test_failed_build_keeps_the_previous_build
+tests/unit/test_cli.py::test_build_checks_tools_before_touching_the_output
+tests/unit/test_cli.py::test_build_refuses_a_runtime_that_is_not_the_pinned_one
+  C:\f00\repo\tests\unit\test_cli.py:439: EncodingWarning: 'encoding' argument not specified
+    (proj / "frontend" / "index.html").write_text("<p>hi</p>")
+
+tests/unit/test_cli.py::test_build_refuses_a_runtime_that_is_not_the_pinned_one
+  C:\f00\repo\tests\unit\test_cli.py:768: EncodingWarning: 'encoding' argument not specified
+    fake.write_text("#!/bin/sh\n")
+
+tests/unit/test_cli.py::test_frontend_export_writes_d_mts_for_the_mjs_import
+  C:\f00\repo\tests\unit\test_cli.py:853: EncodingWarning: 'encoding' argument not specified
+    (dest / "python-bridge.d.mts").write_text("// mine\n")
+
+tests/unit/test_cli.py::test_frontend_export_writes_d_mts_for_the_mjs_import
+  C:\f00\repo\tests\unit\test_cli.py:856: EncodingWarning: 'encoding' argument not specified
+    assert (dest / "python-bridge.d.mts").read_text() == "// mine\n"
+
+tests/unit/test_cli.py::test_portable_readme_points_at_the_real_build_dir
+  C:\f00\repo\tests\unit\test_cli.py:869: EncodingWarning: 'encoding' argument not specified
+    text = (REPO / "examples" / "portable" / "README.md").read_text()
+
+tests/protocol/test_lifecycle_bounds.py::test_from_auth_file_refuses_unsafe_files
+tests/protocol/test_lifecycle_bounds.py::test_from_auth_file_accepts_private_file_and_keeps_it
+  C:\f00\repo\tests\protocol\test_lifecycle_bounds.py:362: EncodingWarning: 'encoding' argument not specified
+    path.write_text(
+
+tests/protocol/test_native_frame_validation.py::test_every_captured_fixture_round_trips_unchanged
+  C:\f00\repo\tests\protocol\test_native_frame_validation.py:121: EncodingWarning: 'encoding' argument not specified
+    caps = json.loads((FIXTURES / "captures.json").read_text())
+
+tests/unit/test_cli.py::test_portable_example_removes_its_temp_build
+  C:\f00\repo\tests\unit\test_cli.py:884: EncodingWarning: 'encoding' argument not specified.
+    r = subprocess.run(
+
+tests/unit/test_cli.py::test_package_metadata_claims_only_what_is_tested
+  C:\f00\repo\tests\unit\test_cli.py:904: EncodingWarning: 'encoding' argument not specified
+    project = tomllib.loads((REPO / "pyproject.toml").read_text())["project"]
+
+tests/unit/test_cli.py::test_package_metadata_claims_only_what_is_tested
+  C:\f00\repo\tests\unit\test_cli.py:909: EncodingWarning: 'encoding' argument not specified
+    tree = ast.parse((REPO / "src" / "neutralino" / "transport.py").read_text())
+
+tests/unit/test_cli_templates.py::test_each_template_writes_a_valid_app_toml_and_compiles[python-ui]
+tests/unit/test_cli_templates.py::test_each_template_writes_a_valid_app_toml_and_compiles[hybrid]
+tests/unit/test_cli_templates.py::test_each_template_writes_a_valid_app_toml_and_compiles[vanilla]
+tests/unit/test_cli_templates.py::test_each_template_writes_a_valid_app_toml_and_compiles[react]
+  C:\f00\repo\tests\unit\test_cli_templates.py:59: EncodingWarning: 'encoding' argument not specified
+    ast.parse(py.read_text(), str(py))
+
+tests/unit/test_cli_templates.py::test_each_template_writes_a_valid_app_toml_and_compiles[hybrid]
+  C:\f00\repo\tests\unit\test_cli_templates.py:81: EncodingWarning: 'encoding' argument not specified
+    assert "add_js_module" in (dest / "app.py").read_text()
+
+tests/unit/test_cli_templates.py::test_each_template_writes_a_valid_app_toml_and_compiles[react]
+  C:\f00\repo\tests\unit\test_cli_templates.py:83: EncodingWarning: 'encoding' argument not specified
+    pkg = json.loads((dest / "widget" / "package.json").read_text())
+
+tests/unit/test_cli_templates.py::test_each_template_writes_a_valid_app_toml_and_compiles[react]
+  C:\f00\repo\tests\unit\test_cli_templates.py:84: EncodingWarning: 'encoding' argument not specified
+    root = json.loads((Path(__file__).parents[2] / "package.json").read_text())
+
+tests/unit/test_cli_templates.py::test_each_template_writes_a_valid_app_toml_and_compiles[react]
+  C:\f00\repo\tests\unit\test_cli_templates.py:94: EncodingWarning: 'encoding' argument not specified
+    in (dest / "widget" / "src" / "Widget.jsx").read_text()
+
+tests/unit/test_sweep_review.py::test_an_invalid_app_toml_does_not_stop_the_start[toml0-[project]\nname = "r"\nrequires-python = ">=3.14"\n]
+tests/unit/test_sweep_review.py::test_an_invalid_app_toml_does_not_stop_the_start[[app]\nid = "org.example.rev"\nname = "Rev"\nversion = "0.1.0"\nentry = "app.py"\nunknown = 1\n-None]
+tests/unit/test_sweep_review.py::test_an_invalid_app_toml_does_not_stop_the_start[[app\n-None]
+  C:\f00\repo\tests\unit\test_sweep_review.py:39: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "app.toml").write_text(toml)
+
+tests/unit/test_sweep_review.py::test_an_invalid_app_toml_does_not_stop_the_start[toml0-[project]\nname = "r"\nrequires-python = ">=3.14"\n]
+  C:\f00\repo\tests\unit\test_sweep_review.py:41: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "pyproject.toml").write_text(pyproject)
+
+tests/unit/test_sweep_review.py::test_a_declared_icon_is_used_even_if_other_keys_are_invalid
+  C:\f00\repo\tests\unit\test_sweep_review.py:49: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "app.toml").write_text(
+
+tests/unit/test_sweep_review.py::test_an_icon_the_build_leaves_out_is_refused[.icons/app.png]
+tests/unit/test_sweep_review.py::test_an_icon_the_build_leaves_out_is_refused[dist/icon.png]
+tests/unit/test_sweep_review.py::test_an_icon_the_build_leaves_out_is_refused[build/icon.png]
+tests/unit/test_sweep_review.py::test_an_icon_the_build_leaves_out_is_refused[venv/i.png]
+  C:\f00\repo\tests\unit\test_sweep_review.py:65: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "app.toml").write_text(APP + f'icon = "{icon}"\n')
+
+tests/unit/test_sweep_review.py::test_an_icon_the_build_leaves_out_is_refused[.icons/app.png]
+tests/unit/test_sweep_review.py::test_an_icon_the_build_leaves_out_is_refused[dist/icon.png]
+tests/unit/test_sweep_review.py::test_an_icon_the_build_leaves_out_is_refused[build/icon.png]
+tests/unit/test_sweep_review.py::test_an_icon_the_build_leaves_out_is_refused[venv/i.png]
+  C:\f00\repo\tests\unit\test_sweep_review.py:68: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "app.toml").write_text(APP + 'icon = "assets/icon.png"\n')
+
+tests/unit/test_sweep_review.py::test_release_sets_the_version_in_both_files
+  C:\f00\repo\tests\unit\test_sweep_review.py:105: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "app.toml").write_text(APP)
+
+tests/unit/test_sweep_review.py::test_release_sets_the_version_in_both_files
+  C:\f00\repo\tests\unit\test_sweep_review.py:106: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "r"\nversion = "0.1.0"\n')
+
+tests/unit/test_sweep_review.py::test_release_sets_the_version_in_both_files
+  C:\f00\repo\tests\unit\test_sweep_review.py:109: EncodingWarning: 'encoding' argument not specified
+    assert 'version = "0.2.0"' in (tmp_path / "pyproject.toml").read_text()
+
+tests/unit/test_sweep_review.py::test_doctor_icon_order_and_unrelated_app_toml_errors
+  C:\f00\repo\tests\unit\test_sweep_review.py:131: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "app.toml").write_text(APP + 'icon = "a.png"\n')
+
+tests/unit/test_sweep_review.py::test_doctor_icon_order_and_unrelated_app_toml_errors
+  C:\f00\repo\tests\unit\test_sweep_review.py:134: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "neutralino.config.json").write_text(
+
+tests/unit/test_sweep_review.py::test_doctor_icon_order_and_unrelated_app_toml_errors
+  C:\f00\repo\tests\unit\test_sweep_review.py:140: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "r"\nversion = "9.9.9"\n')
+
+tests/unit/test_sweep_review.py::test_uv_lock_without_pyproject_is_not_a_requirements_source
+  C:\f00\repo\tests\unit\test_sweep_review.py:191: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "app.toml").write_text(APP)
+
+tests/unit/test_sweep_review.py::test_uv_lock_without_pyproject_is_not_a_requirements_source
+  C:\f00\repo\tests\unit\test_sweep_review.py:192: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "uv.lock").write_text("version = 1\n")
+
+tests/unit/test_cli_templates.py::test_names_are_escaped_for_every_file_type
+  C:\f00\repo\tests\unit\test_cli_templates.py:186: EncodingWarning: 'encoding' argument not specified
+    ast.parse(py.read_text())
+
+tests/unit/test_cli_templates.py::test_names_are_escaped_for_every_file_type
+  C:\f00\repo\tests\unit\test_cli_templates.py:188: EncodingWarning: 'encoding' argument not specified
+    html = (dest / "frontend" / "index.html").read_text()
+
+tests/unit/test_cli_templates.py::test_names_are_escaped_for_every_file_type
+  C:\f00\repo\tests\unit\test_cli_templates.py:190: EncodingWarning: 'encoding' argument not specified
+    cfg = json.loads((dest / "neutralino.config.json").read_text())
+
+tests/unit/test_cli_templates.py::test_names_are_escaped_for_every_file_type
+  C:\f00\repo\tests\unit\test_cli_templates.py:193: EncodingWarning: 'encoding' argument not specified
+    json.loads((dest / "widget" / "package.json").read_text())
+
+tests/unit/test_updater_security.py: 56 warnings
+  C:\f00\repo\tests\unit\test_updater_security.py:159: EncodingWarning: 'encoding' argument not specified
+    (root / "neutralino.config.json").write_text(json.dumps(cfg))
+
+tests/unit/test_cli_templates.py::test_template_never_clobbers_or_follows_links
+  C:\f00\repo\tests\unit\test_cli_templates.py:202: EncodingWarning: 'encoding' argument not specified
+    (dest / "styles.css").write_text("/* mine */\n")
+
+tests/unit/test_cli_templates.py::test_template_never_clobbers_or_follows_links
+  C:\f00\repo\tests\unit\test_cli_templates.py:205: EncodingWarning: 'encoding' argument not specified
+    assert (dest / "styles.css").read_text() == "/* mine */\n"
+
+tests/unit/test_cli_templates.py::test_template_never_clobbers_or_follows_links
+  C:\f00\repo\tests\unit\test_cli_templates.py:210: EncodingWarning: 'encoding' argument not specified
+    outside.write_text("keep")
+
+tests/unit/test_cli_templates.py::test_template_never_clobbers_or_follows_links
+  C:\f00\repo\tests\unit\test_cli_templates.py:215: EncodingWarning: 'encoding' argument not specified
+    assert outside.read_text() == "keep"
+
+tests/unit/test_cli_templates.py::test_examples_list_and_export
+tests/unit/test_cli_templates.py::test_export_refuses_links_in_installed_data
+tests/unit/test_cli_templates.py::test_skills_list_and_export
+tests/unit/test_cli_templates.py::test_docs_export_copies_the_offline_docs
+tests/unit/test_cli_templates.py::test_explorer_missing_is_environment_error
+tests/unit/test_cli_templates.py::test_explorer_hook_runs_the_installed_entry
+  C:\f00\repo\tests\unit\test_cli_templates.py:286: EncodingWarning: 'encoding' argument not specified
+    (ex / "README.md").write_text("# Todo list example\nmore\n")
+
+tests/unit/test_cli_templates.py::test_examples_list_and_export
+tests/unit/test_cli_templates.py::test_export_refuses_links_in_installed_data
+tests/unit/test_cli_templates.py::test_skills_list_and_export
+tests/unit/test_cli_templates.py::test_docs_export_copies_the_offline_docs
+tests/unit/test_cli_templates.py::test_explorer_missing_is_environment_error
+tests/unit/test_cli_templates.py::test_explorer_hook_runs_the_installed_entry
+  C:\f00\repo\tests\unit\test_cli_templates.py:287: EncodingWarning: 'encoding' argument not specified
+    (ex / "app.py").write_text("print('todo')\n")
+
+tests/unit/test_cli_templates.py::test_examples_list_and_export
+tests/unit/test_cli_templates.py::test_export_refuses_links_in_installed_data
+tests/unit/test_cli_templates.py::test_skills_list_and_export
+tests/unit/test_cli_templates.py::test_docs_export_copies_the_offline_docs
+tests/unit/test_cli_templates.py::test_explorer_missing_is_environment_error
+tests/unit/test_cli_templates.py::test_explorer_hook_runs_the_installed_entry
+  C:\f00\repo\tests\unit\test_cli_templates.py:288: EncodingWarning: 'encoding' argument not specified
+    (ex / "sub" / "data.json").write_text("{}")
+
+tests/unit/test_cli_templates.py::test_examples_list_and_export
+tests/unit/test_cli_templates.py::test_export_refuses_links_in_installed_data
+tests/unit/test_cli_templates.py::test_skills_list_and_export
+tests/unit/test_cli_templates.py::test_docs_export_copies_the_offline_docs
+tests/unit/test_cli_templates.py::test_explorer_missing_is_environment_error
+tests/unit/test_cli_templates.py::test_explorer_hook_runs_the_installed_entry
+  C:\f00\repo\tests\unit\test_cli_templates.py:291: EncodingWarning: 'encoding' argument not specified
+    (root / "examples" / "README.md").write_text("placeholder")
+
+tests/unit/test_cli_templates.py::test_examples_list_and_export
+tests/unit/test_cli_templates.py::test_export_refuses_links_in_installed_data
+tests/unit/test_cli_templates.py::test_skills_list_and_export
+tests/unit/test_cli_templates.py::test_docs_export_copies_the_offline_docs
+tests/unit/test_cli_templates.py::test_explorer_missing_is_environment_error
+tests/unit/test_cli_templates.py::test_explorer_hook_runs_the_installed_entry
+  C:\f00\repo\tests\unit\test_cli_templates.py:294: EncodingWarning: 'encoding' argument not specified
+    (sk / "SKILL.md").write_text("---\nname: ui-basics\ndescription: Build a UI.\n---\nBody\n")
+
+tests/unit/test_cli_templates.py::test_examples_list_and_export
+tests/unit/test_cli_templates.py::test_export_refuses_links_in_installed_data
+tests/unit/test_cli_templates.py::test_skills_list_and_export
+tests/unit/test_cli_templates.py::test_docs_export_copies_the_offline_docs
+tests/unit/test_cli_templates.py::test_explorer_missing_is_environment_error
+tests/unit/test_cli_templates.py::test_explorer_hook_runs_the_installed_entry
+  C:\f00\repo\tests\unit\test_cli_templates.py:295: EncodingWarning: 'encoding' argument not specified
+    (sk / "references" / "api.md").write_text("ref")
+
+tests/unit/test_cli_templates.py::test_examples_list_and_export
+  C:\f00\repo\tests\unit\test_cli_templates.py:310: EncodingWarning: 'encoding' argument not specified
+    (dest / "app.py").write_text("mine")
+
+tests/unit/test_cli_templates.py::test_examples_list_and_export
+  C:\f00\repo\tests\unit\test_cli_templates.py:312: EncodingWarning: 'encoding' argument not specified
+    assert code == cli.EXIT_VALIDATION and (dest / "app.py").read_text() == "mine"
+
+tests/unit/test_cli_templates.py::test_examples_list_and_export
+  C:\f00\repo\tests\unit\test_cli_templates.py:314: EncodingWarning: 'encoding' argument not specified
+    assert code == 0 and (dest / "app.py").read_text() == "print('todo')\n"
+
+tests/unit/test_cli_templates.py::test_export_refuses_links_in_installed_data
+  C:\f00\repo\tests\unit\test_cli_templates.py:325: EncodingWarning: 'encoding' argument not specified
+    secret.write_text("TOKEN")
+
+tests/unit/test_cli_templates.py::test_docs_export_copies_the_offline_docs
+  C:\f00\repo\tests\unit\test_cli_templates.py:348: EncodingWarning: 'encoding' argument not specified
+    (data / "docs" / "llms.txt").write_text("# index\n")
+
+tests/unit/test_cli_templates.py::test_docs_export_copies_the_offline_docs
+  C:\f00\repo\tests\unit\test_cli_templates.py:349: EncodingWarning: 'encoding' argument not specified
+    (data / "docs" / "reference" / "native.md").write_text("ref")
+
+tests/unit/test_cli_templates.py::test_docs_export_copies_the_offline_docs
+  C:\f00\repo\tests\unit\test_cli_templates.py:353: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "d" / "llms.txt").write_text("edited")
+
+tests/unit/test_cli_templates.py::test_docs_export_copies_the_offline_docs
+  C:\f00\repo\tests\unit\test_cli_templates.py:356: EncodingWarning: 'encoding' argument not specified
+    assert (tmp_path / "d" / "llms.txt").read_text() == "edited"
+
+tests/unit/test_cli_templates.py::test_explorer_hook_runs_the_installed_entry
+  C:\f00\repo\tests\unit\test_cli_templates.py:387: EncodingWarning: 'encoding' argument not specified
+    (data / "explorer" / "app.py").write_text(
+
+tests/unit/test_cli_templates.py::test_explorer_hook_runs_the_installed_entry
+  C:\f00\repo\tests\unit\test_cli_templates.py:391: EncodingWarning: 'encoding' argument not specified
+    assert code == 0 and marker.read_text() == "yes"
+
+tests/unit/test_cli_templates.py::test_explorer_hook_runs_the_installed_entry
+  C:\f00\repo\tests\unit\test_cli_templates.py:392: EncodingWarning: 'encoding' argument not specified
+    (data / "explorer" / "app.py").write_text("raise SystemExit(3)\n")
+
+tests/unit/test_close_coverage.py::test_example_directory_target_needs_app_py_and_a_test_naming_its_path
+  C:\f00\repo\tests\unit\test_close_coverage.py:129: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / t / "app.py").write_text("")
+
+tests/unit/test_config.py::test_load_config_strict
+  C:\f00\repo\tests\unit\test_config.py:86: EncodingWarning: 'encoding' argument not specified
+    p.write_text('{"a": 1}')
+
+tests/unit/test_config.py::test_load_config_strict
+  C:\f00\repo\tests\unit\test_config.py:88: EncodingWarning: 'encoding' argument not specified
+    p.write_text("[1]")
+
+tests/unit/test_config.py::test_load_config_strict
+  C:\f00\repo\tests\unit\test_config.py:91: EncodingWarning: 'encoding' argument not specified
+    p.write_text("{bad")
+
+tests/unit/test_devtools_security.py::test_scaffold_writes_are_atomic_replacements
+  C:\f00\repo\tests\unit\test_devtools_security.py:96: EncodingWarning: 'encoding' argument not specified
+    (proj / "app.py").write_text("mine\n")
+
+tests/unit/test_devtools_security.py::test_scaffold_writes_are_atomic_replacements
+  C:\f00\repo\tests\unit\test_devtools_security.py:103: EncodingWarning: 'encoding' argument not specified
+    assert elsewhere.read_text() == "mine\n"
+
+tests/unit/test_devtools_security.py::test_scaffold_writes_are_atomic_replacements
+  C:\f00\repo\tests\unit\test_devtools_security.py:104: EncodingWarning: 'encoding' argument not specified
+    assert (proj / "app.py").read_text() != "mine\n"
+
+tests/unit/test_devtools_security.py::test_scaffold_writes_are_atomic_replacements
+  C:\f00\repo\tests\unit\test_devtools_security.py:107: EncodingWarning: 'encoding' argument not specified
+    (proj / "app.py").write_text("again\n")
+
+tests/unit/test_devtools_security.py::test_scaffold_writes_are_atomic_replacements
+  C:\f00\repo\tests\unit\test_devtools_security.py:109: EncodingWarning: 'encoding' argument not specified
+    assert (proj / "app.py").read_text() == "again\n"
+
+tests/unit/test_devtools_security.py: 21 warnings
+  C:\f00\repo\tests\unit\test_devtools_security.py:42: EncodingWarning: 'encoding' argument not specified
+    (proj / "app.py").write_text(app)
+
+tests/unit/test_devtools_security.py: 21 warnings
+  C:\f00\repo\tests\unit\test_devtools_security.py:43: EncodingWarning: 'encoding' argument not specified
+    (proj / "neutralino.config.json").write_text("{}")
+
+tests/unit/test_devtools_security.py: 21 warnings
+  C:\f00\repo\tests\unit\test_devtools_security.py:44: EncodingWarning: 'encoding' argument not specified
+    (proj / "frontend" / "index.html").write_text("<p>hi</p>")
+
+tests/unit/test_devtools_security.py::test_build_confines_the_entry_to_the_project[../outside.py]
+tests/unit/test_devtools_security.py::test_build_confines_the_entry_to_the_project[/abs/outside.py]
+tests/unit/test_devtools_security.py::test_build_confines_the_entry_to_the_project[sub/../../outside.py]
+  C:\f00\repo\tests\unit\test_devtools_security.py:180: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "outside.py").write_text("print('outside')\n")
+
+tests/unit/test_devtools_security.py::test_build_confines_the_frontend_dir_to_the_project[../shared]
+tests/unit/test_devtools_security.py::test_build_confines_the_frontend_dir_to_the_project[/abs]
+tests/unit/test_devtools_security.py::test_build_confines_the_frontend_dir_to_the_project[frontend/../../shared]
+  C:\f00\repo\tests\unit\test_devtools_security.py:194: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "shared" / "index.html").write_text("outside")
+
+tests/unit/test_devtools_security.py::test_build_refuses_an_entry_the_build_would_not_ship
+  C:\f00\repo\tests\unit\test_devtools_security.py:204: EncodingWarning: 'encoding' argument not specified
+    (proj / "node_modules" / "x.py").write_text("print(1)\n")
+
+tests/unit/test_devtools_security.py::test_build_excludes_secrets_and_records_what_it_left_out
+  C:\f00\repo\tests\unit\test_devtools_security.py:211: EncodingWarning: 'encoding' argument not specified
+    (proj / "frontend" / ".env").write_text("SECRET=1")
+
+tests/unit/test_devtools_security.py::test_build_excludes_secrets_and_records_what_it_left_out
+  C:\f00\repo\tests\unit\test_devtools_security.py:212: EncodingWarning: 'encoding' argument not specified
+    (proj / "frontend" / "server.pem").write_text("KEY")
+
+tests/unit/test_devtools_security.py::test_build_excludes_secrets_and_records_what_it_left_out
+  C:\f00\repo\tests\unit\test_devtools_security.py:214: EncodingWarning: 'encoding' argument not specified
+    (proj / "frontend" / "node_modules" / "lib" / "x.js").write_text("x")
+
+tests/unit/test_devtools_security.py::test_build_excludes_secrets_and_records_what_it_left_out
+  C:\f00\repo\tests\unit\test_devtools_security.py:216: EncodingWarning: 'encoding' argument not specified
+    (proj / "frontend" / "dist" / "bundle.js").write_text("ok")
+
+tests/unit/test_devtools_security.py::test_build_excludes_secrets_and_records_what_it_left_out
+  C:\f00\repo\tests\unit\test_devtools_security.py:218: EncodingWarning: 'encoding' argument not specified
+    (proj / "env" / "pyvenv.cfg").write_text("home = /usr\n")
+
+tests/unit/test_devtools_security.py::test_build_excludes_secrets_and_records_what_it_left_out
+  C:\f00\repo\tests\unit\test_devtools_security.py:219: EncodingWarning: 'encoding' argument not specified
+    (proj / "env" / "lib.py").write_text("x = 1\n")
+
+tests/unit/test_devtools_security.py::test_import_scan_follows_own_modules_and_skips_guarded_imports
+  C:\f00\repo\tests\unit\test_devtools_security.py:386: EncodingWarning: 'encoding' argument not specified
+    (back / "main.py").write_text(
+
+tests/unit/test_devtools_security.py::test_import_scan_follows_own_modules_and_skips_guarded_imports
+  C:\f00\repo\tests\unit\test_devtools_security.py:392: EncodingWarning: 'encoding' argument not specified
+    (back / "helper.py").write_text("def f():\n    import yaml\n")
+
+tests/unit/test_devtools_security.py::test_import_scan_follows_own_modules_and_skips_guarded_imports
+  C:\f00\repo\tests\unit\test_devtools_security.py:393: EncodingWarning: 'encoding' argument not specified
+    (back / "pkg" / "__init__.py").write_text("")
+
+tests/unit/test_devtools_security.py::test_import_scan_follows_own_modules_and_skips_guarded_imports
+  C:\f00\repo\tests\unit\test_devtools_security.py:394: EncodingWarning: 'encoding' argument not specified
+    (back / "pkg" / "mod.py").write_text("from . import other\n")
+
+tests/unit/test_devtools_security.py::test_import_scan_follows_own_modules_and_skips_guarded_imports
+  C:\f00\repo\tests\unit\test_devtools_security.py:395: EncodingWarning: 'encoding' argument not specified
+    (back / "pkg" / "other.py").write_text("")
+
+tests/unit/test_devtools_security.py::test_import_scan_follows_own_modules_and_skips_guarded_imports
+  C:\f00\repo\tests\unit\test_devtools_security.py:397: EncodingWarning: 'encoding' argument not specified
+    (proj / "tools" / "lint.py").write_text("import pytest_not_installed_xyz\n")
+
+tests/unit/test_devtools_security.py::test_vendor_refuses_compiled_distributions
+tests/unit/test_devtools_security.py::test_vendor_checks_the_distribution_itself
+  C:\f00\repo\tests\unit\test_devtools_security.py:446: EncodingWarning: 'encoding' argument not specified
+    (info / "METADATA").write_text(
+
+tests/unit/test_devtools_security.py::test_vendor_refuses_compiled_distributions
+tests/unit/test_devtools_security.py::test_vendor_checks_the_distribution_itself
+  C:\f00\repo\tests\unit\test_devtools_security.py:456: EncodingWarning: 'encoding' argument not specified
+    p.write_text(text)
+
+tests/unit/test_devtools_security.py::test_vendor_refuses_compiled_distributions
+tests/unit/test_devtools_security.py::test_vendor_checks_the_distribution_itself
+  C:\f00\repo\tests\unit\test_devtools_security.py:460: EncodingWarning: 'encoding' argument not specified
+    (info / "RECORD").write_text("\n".join(record) + "\n")
+
+tests/unit/test_devtools_security.py::test_vendor_checks_the_distribution_itself
+  C:\f00\repo\tests\unit\test_devtools_security.py:486: EncodingWarning: 'encoding' argument not specified
+    (site / "tampered" / "__init__.py").write_text("X = 2\n")
+
+tests/unit/test_rpc.py::test_stuck_sync_handler_does_not_keep_the_process_alive
+  C:\f00\repo\tests\unit\test_rpc.py:800: EncodingWarning: 'encoding' argument not specified
+    script.write_text(
+
+tests/unit/test_rpc.py::test_stuck_sync_handler_does_not_keep_the_process_alive
+  C:\f00\repo\tests\unit\test_rpc.py:814: EncodingWarning: 'encoding' argument not specified.
+    out = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=30)
+
+tests/unit/ui/test_ui_contracts_generic.py: 245 warnings
+  C:\f00\repo\tests\unit\ui\test_ui_contracts_generic.py:31: EncodingWarning: 'encoding' argument not specified
+    ids = {e["id"] for e in json.loads(_COV.read_text())["entries"]}
+
+tests/unit/test_uv_init.py::test_uv_merges_an_existing_gitignore_only
+  C:\f00\repo\tests\unit\test_uv_init.py:76: EncodingWarning: 'encoding' argument not specified
+    (dest / ".gitignore").write_text("secrets.env\ndist/\n")
+
+tests/unit/test_uv_init.py::test_uv_merges_an_existing_gitignore_only
+  C:\f00\repo\tests\unit\test_uv_init.py:77: EncodingWarning: 'encoding' argument not specified
+    (dest / "README.md").write_text("mine\n")
+
+tests/unit/test_uv_init.py::test_uv_merges_an_existing_gitignore_only
+  C:\f00\repo\tests\unit\test_uv_init.py:79: EncodingWarning: 'encoding' argument not specified
+    lines = (dest / ".gitignore").read_text().splitlines()
+
+tests/unit/test_uv_init.py::test_uv_merges_an_existing_gitignore_only
+  C:\f00\repo\tests\unit\test_uv_init.py:82: EncodingWarning: 'encoding' argument not specified
+    assert (dest / "README.md").read_text() == "mine\n" and "README.md" in report.conflicts
+
+tests/unit/test_uv_init.py::test_uv_refuses_an_existing_pyproject
+  C:\f00\repo\tests\unit\test_uv_init.py:90: EncodingWarning: 'encoding' argument not specified
+    (dest / "pyproject.toml").write_text('[project]\nname = "x"\nversion = "1.0.0"\n')
+
+tests/unit/test_uv_init.py::test_version_and_python_come_from_pyproject
+tests/unit/test_uv_init.py::test_equal_values_in_both_files_are_fine
+tests/unit/test_uv_init.py::test_metadata_mismatch_and_bad_pyproject_name_both_files[version = "1.0.0"\n-[project]\nname = "m"\nversion = "1.0.1"\n-\\[app\\]\\.version 1\\.0\\.0 differs from \\[project\\]\\.version 1\\.0\\.1]
+tests/unit/test_uv_init.py::test_metadata_mismatch_and_bad_pyproject_name_both_files[\n[package]\npython = ">=3.11"\n-[project]\nname = "m"\nversion = "1.0.0"\nrequires-python = ">=3.12"\n-\\[package\\]\\.python >=3\\.11 differs from \\[project\\]\\.requires-python >=3\\.12]
+tests/unit/test_uv_init.py::test_metadata_mismatch_and_bad_pyproject_name_both_files[-[project]\nname = "m"\ndynamic = ["version"]\n-\\[app\\]\\.version is required]
+tests/unit/test_uv_init.py::test_metadata_mismatch_and_bad_pyproject_name_both_files[-[project]\nname = "m"\nversion = 3\n-\\[project\\]\\.version must be a string]
+tests/unit/test_uv_init.py::test_metadata_mismatch_and_bad_pyproject_name_both_files[-[project]\nname = "m"\nversion = "1.0"\n-not SemVer]
+tests/unit/test_uv_init.py::test_metadata_mismatch_and_bad_pyproject_name_both_files[-[project\n-pyproject.toml]
+tests/unit/test_uv_init.py::test_without_pyproject_or_project_table_nothing_changes
+  C:\f00\repo\tests\unit\test_uv_init.py:105: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "app.toml").write_text(APP.format(extra=app_extra))
+
+tests/unit/test_uv_init.py::test_version_and_python_come_from_pyproject
+tests/unit/test_uv_init.py::test_equal_values_in_both_files_are_fine
+tests/unit/test_uv_init.py::test_metadata_mismatch_and_bad_pyproject_name_both_files[version = "1.0.0"\n-[project]\nname = "m"\nversion = "1.0.1"\n-\\[app\\]\\.version 1\\.0\\.0 differs from \\[project\\]\\.version 1\\.0\\.1]
+tests/unit/test_uv_init.py::test_metadata_mismatch_and_bad_pyproject_name_both_files[\n[package]\npython = ">=3.11"\n-[project]\nname = "m"\nversion = "1.0.0"\nrequires-python = ">=3.12"\n-\\[package\\]\\.python >=3\\.11 differs from \\[project\\]\\.requires-python >=3\\.12]
+tests/unit/test_uv_init.py::test_metadata_mismatch_and_bad_pyproject_name_both_files[-[project]\nname = "m"\ndynamic = ["version"]\n-\\[app\\]\\.version is required]
+tests/unit/test_uv_init.py::test_metadata_mismatch_and_bad_pyproject_name_both_files[-[project]\nname = "m"\nversion = 3\n-\\[project\\]\\.version must be a string]
+tests/unit/test_uv_init.py::test_metadata_mismatch_and_bad_pyproject_name_both_files[-[project]\nname = "m"\nversion = "1.0"\n-not SemVer]
+tests/unit/test_uv_init.py::test_metadata_mismatch_and_bad_pyproject_name_both_files[-[project\n-pyproject.toml]
+  C:\f00\repo\tests\unit\test_uv_init.py:107: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "pyproject.toml").write_text(py)
+
+tests/unit/test_uv_init.py::test_without_pyproject_or_project_table_nothing_changes
+  C:\f00\repo\tests\unit\test_uv_init.py:160: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "pyproject.toml").write_text("[tool.ruff]\nline-length = 99\n")
+
+tests/unit/test_uv_init.py::test_without_pyproject_or_project_table_nothing_changes
+  C:\f00\repo\tests\unit\test_uv_init.py:163: EncodingWarning: 'encoding' argument not specified
+    path.write_text(APP.format(extra='version = "0.5.0"\n'))
+
+tests/unit/test_uv_init.py::test_app_metadata_finds_app_toml_next_to_the_code_or_above_its_package
+  C:\f00\repo\tests\unit\test_uv_init.py:187: EncodingWarning: 'encoding' argument not specified
+    (plain / "app.toml").write_text(APP.format(extra='version = "1.0.0"\n'))
+
+tests/unit/test_workspace_a.py::test_customers_validation_filters_bulk_and_export
+  C:\f00\repo\tests\unit\test_workspace_a.py:275: EncodingWarning: 'encoding' argument not specified
+    and len(target.read_text().splitlines()) == n + 1
+
+tests/unit/ui/test_ui_desktop.py::test_settings_round_trip_and_atomic_file
+  C:\f00\repo\tests\unit\ui\test_ui_desktop.py:183: EncodingWarning: 'encoding' argument not specified
+    assert json.loads(path.read_text()) == {
+
+tests/unit/ui/test_ui_desktop.py::test_settings_size_cap
+  C:\f00\repo\tests\unit\ui\test_ui_desktop.py:243: EncodingWarning: 'encoding' argument not specified
+    assert json.loads((tmp_path / "s.json").read_text()) == {"a": "x"}
+
+tests/unit/ui/test_ui_desktop.py::test_settings_failed_write_keeps_old_file
+  C:\f00\repo\tests\unit\ui\test_ui_desktop.py:260: EncodingWarning: 'encoding' argument not specified
+    assert json.loads((tmp_path / "s.json").read_text()) == {"a": 1}
+
+tests/unit/ui/test_ui_desktop.py::test_settings_corrupt_file_moved_aside_without_content_in_log[{"secret": "hunter2"-invalid JSON]
+tests/unit/ui/test_ui_desktop.py::test_settings_corrupt_file_moved_aside_without_content_in_log[["secret-in-list"]-not a JSON object]
+tests/unit/ui/test_ui_desktop.py::test_settings_corrupt_file_moved_aside_without_content_in_log[{"secret": NaN}-non-finite]
+tests/unit/ui/test_ui_desktop.py::test_settings_corrupt_file_moved_aside_without_content_in_log[\xff\xfe secret-not UTF-8]
+tests/unit/ui/test_ui_desktop.py::test_settings_corrupt_file_moved_aside_without_content_in_log[content4-larger than]
+  C:\f00\repo\tests\unit\ui\test_ui_desktop.py:289: EncodingWarning: 'encoding' argument not specified
+    assert json.loads(path.read_text()) == {"fresh": True}
+
+tests/unit/ui/test_ui_desktop.py::test_settings_second_corruption_gets_distinct_name
+  C:\f00\repo\tests\unit\ui\test_ui_desktop.py:295: EncodingWarning: 'encoding' argument not specified
+    path.write_text("{")
+
+tests/unit/test_workspace_b.py::test_settings_persist_atomically_and_ignore_a_corrupt_file
+  C:\f00\repo\tests\unit\test_workspace_b.py:196: EncodingWarning: 'encoding' argument not specified
+    path.write_text("{ not json")
+
+tests/unit/test_workspace_b.py::test_settings_persist_atomically_and_ignore_a_corrupt_file
+  C:\f00\repo\tests\unit\test_workspace_b.py:198: EncodingWarning: 'encoding' argument not specified
+    path.write_text('{"appearance": {"primary": "beige"}}')  # invalid values are not trusted
+
+tests/unit/test_workspace_b.py::test_settings_password_change_checks_current_strength_and_confirmation
+  C:\f00\repo\tests\unit\test_workspace_b.py:212: EncodingWarning: 'encoding' argument not specified
+    assert "Better#2027" not in (tmp_path / "s.json").read_text()  # only a salted hash is kept
+
+tests/unit/ui/test_ui_asset_paths.py: 11 warnings
+  C:\f00\repo\tests\unit\ui\test_ui_asset_paths.py:24: EncodingWarning: 'encoding' argument not specified
+    (root / "web" / "a.css").write_text(".a{}")
+
+tests/unit/ui/test_ui_asset_paths.py: 11 warnings
+  C:\f00\repo\tests\unit\ui\test_ui_asset_paths.py:25: EncodingWarning: 'encoding' argument not specified
+    (root / "web" / "m.mjs").write_text("export {}")
+
+tests/unit/ui/test_ui_asset_paths.py: 11 warnings
+  C:\f00\repo\tests\unit\ui\test_ui_asset_paths.py:26: EncodingWarning: 'encoding' argument not specified
+    (root / "web" / "sub" / "p.html").write_text("<b>p</b>")
+
+tests/unit/ui/test_ui_asset_paths.py: 11 warnings
+  C:\f00\repo\tests\unit\ui\test_ui_asset_paths.py:34: EncodingWarning: 'encoding' argument not specified
+    (d / "x.css").write_text(".x{}")
+
+tests/unit/ui/test_ui_asset_paths.py: 11 warnings
+  C:\f00\repo\tests\unit\ui\test_ui_asset_paths.py:35: EncodingWarning: 'encoding' argument not specified
+    (d / "x.mjs").write_text("export {}")
+
+tests/unit/ui/test_ui_asset_paths.py::test_relative_paths_start_at_the_app_dir_not_the_cwd
+  C:\f00\repo\tests\unit\ui\test_ui_asset_paths.py:43: EncodingWarning: 'encoding' argument not specified
+    (outside / "web" / "a.css").write_text("decoy")
+
+tests/unit/ui/test_ui_asset_paths.py::test_html_file_follows_the_same_rules
+  C:\f00\repo\tests\unit\ui\test_ui_asset_paths.py:149: EncodingWarning: 'encoding' argument not specified
+    (outside / "x.html").write_text("<i>x</i>")
+
+tests/unit/ui/test_ui_asset_paths.py::test_html_file_without_a_window_uses_the_callers_directory
+  C:\f00\repo\tests\unit\ui\test_ui_asset_paths.py:163: EncodingWarning: 'encoding' argument not specified
+    (outside / "x.html").write_text("<i>x</i>")
+
+tests/unit/ui/test_ui_asset_paths.py::test_html_file_without_a_window_uses_the_callers_directory
+  C:\f00\repo\tests\unit\ui\test_ui_asset_paths.py:167: EncodingWarning: 'encoding' argument not specified
+    snippet.write_text("<u>here</u>")
+
+tests/unit/ui/test_ui_assets.py::test_add_css_and_js_return_served_paths
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:56: EncodingWarning: 'encoding' argument not specified
+    css.write_text("x")
+
+tests/unit/ui/test_ui_assets.py::test_add_css_and_js_return_served_paths
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:57: EncodingWarning: 'encoding' argument not specified
+    js.write_text("y")
+
+tests/unit/ui/test_ui_assets.py::test_add_css_wrong_suffix
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:66: EncodingWarning: 'encoding' argument not specified
+    p.write_text("x")
+
+tests/unit/ui/test_ui_assets.py::test_add_js_wrong_suffix
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:73: EncodingWarning: 'encoding' argument not specified
+    p.write_text("x")
+
+tests/unit/ui/test_ui_assets.py::test_duplicate_basenames_get_unique_names
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:94: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / d / "s.css").write_text(d)
+
+tests/unit/ui/test_ui_assets.py::test_odd_filename_is_sanitised
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:102: EncodingWarning: 'encoding' argument not specified
+    p.write_text("x")
+
+tests/unit/ui/test_ui_assets.py::test_add_file_resolves_symlink_to_regular_file
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:127: EncodingWarning: 'encoding' argument not specified
+    real.write_text("x")
+
+tests/unit/ui/test_ui_desktop.py::test_facade_config_application_id_used
+  C:\f00\repo\tests\unit\ui\test_ui_desktop.py:729: EncodingWarning: 'encoding' argument not specified
+    cfg_file.write_text(json.dumps({"applicationId": "org.example.fromfile"}))
+
+tests/unit/ui/test_ui_extensions.py::test_upload_panel_add_paths
+  C:\f00\repo\tests\unit\ui\test_ui_extensions.py:580: EncodingWarning: 'encoding' argument not specified
+    txt.write_text("x")
+
+tests/unit/ui/test_ui_desktop.py::test_settings_concurrent_updates
+  C:\f00\repo\tests\unit\ui\test_ui_desktop.py:318: EncodingWarning: 'encoding' argument not specified
+    on_disk = json.loads((tmp_path / "s.json").read_text())
+
+tests/unit/ui/test_ui_desktop.py::test_settings_reload_sees_external_write
+  C:\f00\repo\tests\unit\ui\test_ui_desktop.py:349: EncodingWarning: 'encoding' argument not specified
+    path.write_text('{"a": 7}')
+
+tests/unit/updates/test_cli_updates.py::test_check_a_project_config
+tests/unit/updates/test_cli_updates.py::test_manual_check_failures_are_actionable
+  C:\f00\repo\tests\unit\updates\test_cli_updates.py:37: EncodingWarning: 'encoding' argument not specified
+    path.write_text(toml_text(doc))
+
+tests/unit/updates/test_cli_updates.py::test_check_a_project_config
+  C:\f00\repo\tests\unit\updates\test_cli_updates.py:75: EncodingWarning: 'encoding' argument not specified
+    toml.write_text(toml.read_text().replace("enabled = true", "enabled = false"))
+
+tests/unit/test_run_bat_windows.py::test_run_bat_uses_PYTHON_when_set
+tests/unit/test_run_bat_windows.py::test_run_bat_prefers_the_py_launcher
+tests/unit/test_run_bat_windows.py::test_run_bat_falls_back_to_python_without_the_py_launcher
+tests/unit/test_run_bat_windows.py::test_run_bat_returns_the_app_exit_status
+tests/unit/test_run_bat_windows.py::test_run_bat_accepts_a_quoted_PYTHON
+  C:\f00\repo\tests\unit\test_run_bat_windows.py:59: EncodingWarning: 'encoding' argument not specified.
+    r = subprocess.run(
+
+tests/unit/updates/test_http_sources.py::test_http_cache_roundtrip_and_corruption
+  C:\f00\repo\tests\unit\updates\test_http_sources.py:138: EncodingWarning: 'encoding' argument not specified
+    assert len(json.loads(c.path.read_text())["etags"]) == HttpCache.MAX_ENTRIES  # type: ignore[union-attr]
+
+tests/unit/updates/test_http_sources.py::test_http_cache_roundtrip_and_corruption
+  C:\f00\repo\tests\unit\updates\test_http_sources.py:139: EncodingWarning: 'encoding' argument not specified
+    c.path.write_text("{corrupt")  # type: ignore[union-attr]
+
+tests/unit/updates/test_layout_launcher.py: 15 warnings
+tests/unit/updates/test_managed_updates.py: 3 warnings
+tests/unit/updates/test_manager.py: 20 warnings
+  C:\f00\repo\tests\unit\updates\conftest.py:125: EncodingWarning: 'encoding' argument not specified
+    (d / "boot.py").write_text(boot or f"print('version {version}')\n")
+
+tests/unit/updates/test_layout_launcher.py: 15 warnings
+tests/unit/updates/test_managed_updates.py: 3 warnings
+tests/unit/updates/test_manager.py: 20 warnings
+  C:\f00\repo\tests\unit\updates\conftest.py:126: EncodingWarning: 'encoding' argument not specified
+    (d / "release.json").write_text(json.dumps({"applicationId": APP_ID, "version": version}))
+
+tests/unit/updates/test_layout_launcher.py::test_managed_installer_pointer_and_lock_are_shared
+  C:\f00\repo\tests\unit\updates\test_layout_launcher.py:62: EncodingWarning: 'encoding' argument not specified
+    lay.pointer_path.write_text('{"current": "1.1.0", "previous": "1.0.0", "pending": null}\n')
+
+tests/unit/updates/test_layout_launcher.py::test_managed_installer_pointer_and_lock_are_shared
+  C:\f00\repo\tests\unit\updates\test_layout_launcher.py:72: EncodingWarning: 'encoding' argument not specified
+    doc = json.loads(lay.pointer_path.read_text())
+
+tests/unit/updates/test_layout_launcher.py::test_corrupt_pointer_recovers_from_backup
+  C:\f00\repo\tests\unit\updates\test_layout_launcher.py:83: EncodingWarning: 'encoding' argument not specified
+    assert "restored the pointer" in lay.log_path.read_text()
+
+tests/unit/updates/test_layout_launcher.py::test_file_lock_is_exclusive_across_processes
+  C:\f00\repo\tests\unit\updates\test_layout_launcher.py:176: EncodingWarning: 'encoding' argument not specified.
+    holder = subprocess.Popen(
+
+tests/unit/updates/test_layout_launcher.py::test_launcher_runs_selected_version
+tests/unit/updates/test_layout_launcher.py::test_launcher_honours_managed_venv
+tests/unit/updates/test_layout_launcher.py::test_launcher_broken_version_rolls_back_next_launch
+tests/unit/updates/test_layout_launcher.py::test_launcher_second_copy_refused_while_running
+tests/unit/updates/test_layout_launcher.py::test_launcher_usage_errors
+  C:\f00\repo\tests\unit\updates\test_layout_launcher.py:206: EncodingWarning: 'encoding' argument not specified.
+    return subprocess.run(
+
+tests/unit/updates/test_layout_launcher.py::test_launcher_runs_selected_version
+  C:\f00\repo\tests\unit\updates\test_layout_launcher.py:232: EncodingWarning: 'encoding' argument not specified
+    run = json.loads(out.read_text())
+
+tests/unit/updates/test_layout_launcher.py::test_launcher_broken_version_rolls_back_next_launch
+  C:\f00\repo\tests\unit\updates\test_layout_launcher.py:260: EncodingWarning: 'encoding' argument not specified
+    versions = [json.loads(line)["version"] for line in out.read_text().splitlines()]
+
+tests/unit/updates/test_layout_launcher.py::test_launcher_broken_version_rolls_back_next_launch
+  C:\f00\repo\tests\unit\updates\test_layout_launcher.py:264: EncodingWarning: 'encoding' argument not specified
+    assert "rolling back to 1.0.0" in lay.log_path.read_text()
+
+tests/unit/updates/test_cli_updates.py::test_manual_check_failures_are_actionable
+  C:\f00\repo\tests\unit\updates\test_cli_updates.py:94: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "bad.toml").write_text("[app]\nid = 'x'\nbogus = 1\n")
+
+tests/unit/updates/test_layout_launcher.py::test_launcher_module_entry_point
+  C:\f00\repo\tests\unit\updates\test_layout_launcher.py:305: EncodingWarning: 'encoding' argument not specified.
+    r = subprocess.run(
+
+tests/unit/updates/test_http_sources.py::test_auth_public_does_not_look_for_credentials
+  C:\f00\repo\tests\unit\updates\test_http_sources.py:228: EncodingWarning: 'encoding' argument not specified
+    gh.write_text(
+
+tests/unit/updates/test_http_sources.py::test_rate_limit_backs_off_without_network
+  C:\f00\repo\tests\unit\updates\test_http_sources.py:380: EncodingWarning: 'encoding' argument not specified
+    assert json.loads((tmp_path / "cache.json").read_text())["backoff_until"] == reset
+
+tests/unit/updates/test_release.py::test_build_release_assets
+  C:\f00\repo\tests\unit\updates\test_release.py:46: EncodingWarning: 'encoding' argument not specified
+    before = (project / "app.toml").read_text()
+
+tests/unit/updates/test_release.py::test_release_archive_honours_package_exclude
+  C:\f00\repo\tests\unit\updates\test_release.py:80: EncodingWarning: 'encoding' argument not specified
+    with (project / "app.toml").open("a") as f:
+
+tests/unit/updates/test_release.py::test_release_archive_honours_package_exclude
+  C:\f00\repo\tests\unit\updates\test_release.py:83: EncodingWarning: 'encoding' argument not specified
+    (project / "tests" / "test_app.py").write_text("def test_x(): pass\n")
+
+tests/unit/updates/test_release.py::test_installer_template_has_no_hardcoded_identity
+  C:\f00\repo\tests\unit\updates\test_release.py:118: EncodingWarning: 'encoding' argument not specified
+    template = (SRC / "install.sh.in").read_text()
+
+tests/unit/updates/test_release.py::test_installer_template_has_no_hardcoded_identity
+  C:\f00\repo\tests\unit\updates\test_release.py:128: EncodingWarning: 'encoding' argument not specified
+    (project / "app.toml").read_text()
+
+tests/unit/updates/test_release.py::test_installer_template_has_no_hardcoded_identity
+  C:\f00\repo\tests\unit\updates\test_release.py:127: EncodingWarning: 'encoding' argument not specified
+    (project / "app.toml").write_text(
+
+tests/unit/updates/test_release.py::test_managed_release_installs_with_any_valid_version_line[single-quotes-no-spaces]
+tests/unit/updates/test_release.py::test_managed_release_installs_with_any_valid_version_line[trailing-comment]
+  C:\f00\repo\tests\unit\updates\test_release.py:229: EncodingWarning: 'encoding' argument not specified
+    toml = (project / "app.toml").read_text()
+
+tests/unit/updates/test_release.py::test_managed_release_installs_with_any_valid_version_line[single-quotes-no-spaces]
+tests/unit/updates/test_release.py::test_managed_release_installs_with_any_valid_version_line[trailing-comment]
+  C:\f00\repo\tests\unit\updates\test_release.py:231: EncodingWarning: 'encoding' argument not specified
+    (project / "app.toml").write_text(toml.replace(old, new))
+
+tests/unit/updates/test_manager.py::test_from_environment_reads_app_toml
+  C:\f00\repo\tests\unit\updates\test_manager.py:387: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "app.toml").write_text(
+
+tests/protocol/test_transport.py::test_tokens_absent_from_traceback_locals
+  C:\f00\repo\tests\protocol\test_transport.py:608: EncodingWarning: 'encoding' argument not specified
+    auth.write_text(
+
+tests/unit/ui/test_ui_assets.py::test_add_dir_skips_symlinks_and_hidden
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:146: EncodingWarning: 'encoding' argument not specified
+    (root / "a.txt").write_text("a")
+
+tests/unit/ui/test_ui_assets.py::test_add_dir_skips_symlinks_and_hidden
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:147: EncodingWarning: 'encoding' argument not specified
+    (root / "sub" / "b.txt").write_text("b")
+
+tests/unit/ui/test_ui_assets.py::test_add_dir_skips_symlinks_and_hidden
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:148: EncodingWarning: 'encoding' argument not specified
+    (root / ".secret").write_text("s")
+
+tests/unit/ui/test_ui_assets.py::test_add_dir_skips_symlinks_and_hidden
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:149: EncodingWarning: 'encoding' argument not specified
+    (root / ".hidden" / "c.txt").write_text("c")
+
+tests/unit/ui/test_ui_assets.py::test_add_dir_skips_symlinks_and_hidden
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:151: EncodingWarning: 'encoding' argument not specified
+    outside.write_text("o")
+
+tests/unit/ui/test_ui_assets.py::test_add_dir_with_prefix
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:161: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / "f.txt").write_text("x")
+
+tests/unit/ui/test_ui_assets.py::test_add_dir_rejects_file_and_missing
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:168: EncodingWarning: 'encoding' argument not specified
+    f.write_text("x")
+
+tests/unit/ui/test_ui_assets.py::test_digest_items_order_is_css_js_sorted_files
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:177: EncodingWarning: 'encoding' argument not specified
+    (tmp_path / n).write_text(n)
+
+tests/unit/ui/test_ui_assets.py: 23 warnings
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:33: EncodingWarning: 'encoding' argument not specified
+    (root / "manifest.json").write_text(json.dumps(manifest))
+
+tests/unit/ui/test_ui_assets.py::test_renderer_manifest_invalid[["x"]]
+tests/unit/ui/test_ui_assets.py::test_renderer_manifest_invalid[{"nofiles": 1}]
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:206: EncodingWarning: 'encoding' argument not specified
+    (renderer / "manifest.json").write_text(content)
+
+tests/unit/ui/test_ui_assets.py::test_stage_copies_renderer_and_marks_complete
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:218: EncodingWarning: 'encoding' argument not specified
+    assert dest.name == (dest / ".complete").read_text()
+
+tests/unit/ui/test_ui_assets.py::test_stage_changed_custom_file_gives_new_dir
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:258: EncodingWarning: 'encoding' argument not specified
+    css.write_text("a{}")
+
+tests/unit/ui/test_ui_assets.py::test_stage_changed_custom_file_gives_new_dir
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:262: EncodingWarning: 'encoding' argument not specified
+    css.write_text("b{}")
+
+tests/unit/ui/test_ui_assets.py::test_stage_changed_custom_file_gives_new_dir
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:265: EncodingWarning: 'encoding' argument not specified
+    assert (d1 / "custom/css/s.css").read_text() == "a{}"
+
+tests/unit/ui/test_ui_assets.py::test_stage_changed_custom_file_gives_new_dir
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:266: EncodingWarning: 'encoding' argument not specified
+    assert (d2 / "custom/css/s.css").read_text() == "b{}"
+
+tests/unit/ui/test_ui_assets.py::test_stage_unsafe_manifest_path_raises[../escape.txt]
+tests/unit/ui/test_ui_assets.py::test_stage_unsafe_manifest_path_raises[/etc/passwd]
+tests/unit/ui/test_ui_assets.py::test_stage_unsafe_manifest_path_raises[a/../../b]
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:322: EncodingWarning: 'encoding' argument not specified
+    mf = json.loads((renderer / "manifest.json").read_text())
+
+tests/unit/ui/test_ui_assets.py::test_stage_unsafe_manifest_path_raises[../escape.txt]
+tests/unit/ui/test_ui_assets.py::test_stage_unsafe_manifest_path_raises[/etc/passwd]
+tests/unit/ui/test_ui_assets.py::test_stage_unsafe_manifest_path_raises[a/../../b]
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:324: EncodingWarning: 'encoding' argument not specified
+    (renderer / "manifest.json").write_text(json.dumps(mf))
+
+tests/unit/ui/test_ui_assets.py::test_cached_stage_with_a_missing_file_is_rebuilt
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:378: EncodingWarning: 'encoding' argument not specified
+    custom.write_text("a{}")
+
+tests/unit/ui/test_ui_assets.py::test_cached_stage_with_a_missing_file_is_rebuilt
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:387: EncodingWarning: 'encoding' argument not specified
+    assert (d2 / "custom" / "css" / "x.css").read_text() == "a{}"
+
+tests/unit/ui/test_ui_assets.py::test_prune_keeps_a_stage_a_running_app_uses
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:409: EncodingWarning: 'encoding' argument not specified.
+    proc = subprocess.Popen(
+
+tests/unit/ui/test_ui_assets.py::test_prune_keeps_a_stage_a_running_app_uses
+  C:\f00\repo\tests\unit\ui\test_ui_assets.py:419: EncodingWarning: 'encoding' argument not specified.
+    out = subprocess.run(
+
+tests/unit/ui/test_ui_behaviours.py::test_state_persist_loads_saves_and_follows_settings
+  C:\f00\repo\tests\unit\ui\test_ui_behaviours.py:508: EncodingWarning: 'encoding' argument not specified
+    assert json.loads((tmp_path / "s.json").read_text())["theme"] == "blue"
+
+tests/unit/ui/test_ui_behaviours.py::test_read_icon_validates_local_files
+  C:\f00\repo\tests\unit\ui\test_ui_behaviours.py:816: EncodingWarning: 'encoding' argument not specified
+    svg.write_text("<svg/>")
+
+tests/unit/ui/test_ui_behaviours.py::test_hooks_evidence_maps_every_hooks_row_to_existing_tests
+  C:\f00\repo\tests\unit\ui\test_ui_behaviours.py:898: EncodingWarning: 'encoding' argument not specified
+    cov = json.loads((repo / "contracts/ui/showcase-coverage.json").read_text())
+
+tests/unit/ui/test_ui_behaviours.py::test_hooks_evidence_maps_every_hooks_row_to_existing_tests
+  C:\f00\repo\tests\unit\ui\test_ui_behaviours.py:900: EncodingWarning: 'encoding' argument not specified
+    ev_rows = json.loads((repo / "reports/consolidation/p03/hooks-evidence.json").read_text())[
+
+tests/unit/ui/test_ui_behaviours.py::test_hooks_evidence_maps_every_hooks_row_to_existing_tests
+  C:\f00\repo\tests\unit\ui\test_ui_behaviours.py:910: EncodingWarning: 'encoding' argument not specified
+    src = (repo / path).read_text()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\ui\test_perf_native.py:23: POSIX resource usage (Linux native perf)
+SKIPPED [1] tests\e2e\test_custom_frontend_bridge.py: native: Xvfb not installed
+SKIPPED [5] tests\ui\test_dates_native.py: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_desktop_native.py:50: native: Xvfb not installed
+SKIPPED [3] tests\ui\test_desktop_native.py: native: Xvfb not installed
+SKIPPED [2] tests\ui\test_display_behaviour_native.py: native: Xvfb not installed
+SKIPPED [4] tests\ui\test_display_native.py: native: Xvfb not installed
+SKIPPED [4] tests\ui\test_editors_native.py: native: Xvfb not installed
+SKIPPED [8] tests\ui\test_engine_native.py: native: Xvfb not installed
+SKIPPED [7] tests\ui\test_explorer_native.py: native: Xvfb not installed
+SKIPPED [5] tests\ui\test_extensions_native.py: native: Xvfb not installed
+SKIPPED [2] tests\ui\test_forms_native.py: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_hybrid_native.py: native: Xvfb not installed
+SKIPPED [4] tests\ui\test_inputs_native.py: native: Xvfb not installed
+SKIPPED [3] tests\ui\test_misc_native.py: native: Xvfb not installed
+SKIPPED [16] tests\ui\test_native_examples_native.py: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_native_examples_native.py:687: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_native_examples_native.py:1139: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_native_examples_native.py:1172: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_native_examples_native.py:1237: native: Xvfb not installed
+SKIPPED [2] tests\ui\test_navigation_native.py: native: Xvfb not installed
+SKIPPED [6] tests\ui\test_p00_native.py: native: Xvfb not installed
+SKIPPED [3] tests\ui\test_p03_behaviour_gaps_native.py: native: Xvfb not installed
+SKIPPED [11] tests\ui\test_patterns_native.py: native: Xvfb not installed
+SKIPPED [16] tests\ui\test_patterns_p06_native.py: native: Xvfb not installed
+SKIPPED [6] tests\ui\test_schedule_native.py: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_schema_native.py: native: Xvfb not installed
+SKIPPED [12] tests\ui\test_security_native.py: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_slice_native.py: native: Xvfb not installed
+SKIPPED [5] tests\ui\test_tables_native.py: native: Xvfb not installed
+SKIPPED [2] tests\ui\test_template_icon_native.py: xwininfo/xprop not installed
+SKIPPED [1] tests\ui\test_ui001_native.py: native: Xvfb not installed
+SKIPPED [5] tests\ui\test_workspace_a_native.py: native: Xvfb not installed
+SKIPPED [5] tests\ui\test_workspace_b_native.py: native: Xvfb not installed
+SKIPPED [1] tests\unit\maintenance\test_command_allow_list_native.py: native: Xvfb not installed
+SKIPPED [2] tests\e2e\test_example_explorer.py:133: the example's command fixtures are POSIX coreutils run through /bin/sh (ADR-006)
+SKIPPED [1] tests\e2e\test_example_explorer.py:176: the example's command fixtures are POSIX coreutils run through /bin/sh (ADR-006)
+SKIPPED [1] tests\e2e\test_example_explorer.py:216: native: Xvfb not installed
+SKIPPED [1] tests\e2e\test_example_explorer.py:320: native: Xvfb not installed
+SKIPPED [1] tests\e2e\test_example_react.py: native: Xvfb not installed
+SKIPPED [4] tests\e2e\test_examples.py:203: native: Xvfb not installed
+SKIPPED [10] tests\e2e\test_examples.py: native: Xvfb not installed
+SKIPPED [1] tests\e2e\test_managed_updates_e2e.py: native: Xvfb not installed
+SKIPPED [4] tests\e2e\test_rpc_page.py: native: Xvfb not installed
+SKIPPED [2] tests\e2e\test_updates_e2e.py:262: native: Xvfb not installed
+SKIPPED [1] tests\e2e\test_uv_project_e2e.py: native: Xvfb not installed
+SKIPPED [1] tests\e2e\test_wayland_smoke.py:46: native: Xvfb not installed
+SKIPPED [1] tests\e2e\test_wayland_smoke.py: native: Xvfb not installed
+SKIPPED [1] tests\frontend\test_bridge_consumer_types.py:24: pinned TypeScript not installed (npm ci)
+SKIPPED [1] tests\unit\test_app_icon_identity.py:168: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_app_icon_identity.py:194: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_app_icon_identity.py:220: POSIX stand-in runtime
+SKIPPED [6] tests\unit\test_app_icon_identity.py:234: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_application_lifecycle.py:72: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_application_lifecycle.py:89: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_application_lifecycle.py:100: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_application_lifecycle.py:111: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_application_lifecycle.py:124: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_application_lifecycle.py:163: POSIX stand-in runtime
+SKIPPED [5] tests\unit\test_application_lifecycle.py:199: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:175: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:205: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:231: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:265: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:294: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:309: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:328: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:348: POSIX stand-in runtime
+SKIPPED [3] tests\unit\test_lifecycle_regressions.py:370: POSIX stand-in runtime
+SKIPPED [9] tests\unit\test_lifecycle_regressions.py:383: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:406: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:413: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:429: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:439: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:458: POSIX stand-in runtime
+SKIPPED [2] tests\unit\test_lifecycle_regressions.py:475: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:504: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_build_packaging.py:823: unshare(1) not available
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:519: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_build_packaging.py:873: unshare(1) not available
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:535: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:616: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:632: PR_SET_PDEATHSIG and the stale-root sweep are Linux-only (supervisor docstrings)
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:650: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:666: POSIX stand-in runtime
+SKIPPED [1] tests\unit\test_lifecycle_regressions.py:682: sweep_stale_roots is Linux-only: it proves owners gone through /proc
+SKIPPED [2] tests\unit\test_process_ownership.py:72: POSIX signals
+SKIPPED [1] tests\unit\test_process_ownership.py:102: POSIX signals
+SKIPPED [8] tests\unit\test_runtime_cache_security.py:95: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:112: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:124: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:135: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:149: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:164: POSIX modes and ownership
+SKIPPED [2] tests\unit\test_runtime_cache_security.py:224: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:277: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:290: POSIX modes and ownership
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:318: POSIX modes and ownership
+SKIPPED [1] tests\frontend\test_react_template_widget.py:22: node/npx or the pinned node_modules (npm ci) not available
+SKIPPED [1] tests\frontend\test_renderer_reproducible.py:23: npm or the pinned node_modules (npm ci) not available
+SKIPPED [1] tests\frontend\test_types.py:48: typescript@5.9.3 not in the npm cache (offline): error code ENOTCACHED
+npm error request to https://registry.npmjs.org/typescript failed: cache mode is 'only-if-cached' but no cached response is available.
+npm error A complete log of this run can be found in: C:\Users\Administrator\AppData\Local\npm-cache\_logs\2026-12-05T18_58_46_079Z-debug-0.log
+SKIPPED [1] tests\frontend\test_vite_bundled_packages.py:21: node_modules missing: run npm ci (tools/build_dist.py --prepare-only)
+SKIPPED [1] tests\integration\test_api_native_core.py:35: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:53: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:71: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:79: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:105: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:194: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:230: native: Xvfb not installed
+SKIPPED [3] tests\integration\test_api_native_core.py: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:251: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:377: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:405: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:416: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:443: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_core.py:467: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:33: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:96: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:127: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:182: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:213: native: Xvfb not installed
+SKIPPED [3] tests\integration\test_api_native_io.py: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:296: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:354: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:402: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:471: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:491: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:510: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:554: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:584: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:606: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_api_native_io.py:659: native: Xvfb not installed
+SKIPPED [9] tests\integration\test_application_native.py: native: Xvfb not installed
+SKIPPED [2] tests\integration\test_assets_install.py:191: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_events_native.py:17: native: Xvfb not installed
+SKIPPED [5] tests\integration\test_events_native.py: native: Xvfb not installed
+SKIPPED [2] tests\integration\test_example_updater.py: native: Xvfb not installed
+SKIPPED [2] tests\integration\test_example_updater.py:277: native: Xvfb not installed
+SKIPPED [6] tests\integration\test_examples_installed.py:440: native: Xvfb not installed
+SKIPPED [2] tests\integration\test_examples_installed.py:463: native: Xvfb not installed
+SKIPPED [2] tests\integration\test_examples_installed.py: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_explorer_install.py: native: Xvfb not installed
+SKIPPED [3] tests\integration\test_extension_window_gate.py:35: native: Xvfb not installed
+SKIPPED [4] tests\integration\test_lifecycle_native.py: PR_SET_PDEATHSIG is Linux
+SKIPPED [2] tests\integration\test_lifecycle_native.py:147: PR_SET_PDEATHSIG is Linux
+SKIPPED [3] tests\integration\test_packaging_native.py:177: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_packaging_native.py:276: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_resources_bundle_native.py:52: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_resources_bundle_native.py:103: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_resources_bundle_native.py:154: native: Xvfb not installed
+SKIPPED [2] tests\integration\test_resources_bundle_native.py: native: Xvfb not installed
+SKIPPED [4] tests\integration\test_tooling_native.py: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_tooling_native.py:161: unshare(1) not available
+SKIPPED [6] tests\integration\test_transport_native.py: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_windows_native.py:49: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_windows_native.py:114: no window manager on the private Xvfb: GTK takes X input focus for the first focused window only (observed 2026-12-03), so per-window focus is not observable here; it stays in the manual checklist (MC-ICON)
+SKIPPED [1] tests\integration\test_windows_native.py:177: native: Xvfb not installed
+SKIPPED [1] tests\integration\test_windows_native.py:215: native: Xvfb not installed
+SKIPPED [1] tests\unit\test_runtime_install.py:53: POSIX execute bit; Windows files have none
+SKIPPED [2] tests\unit\test_cli.py:241: POSIX signals
+SKIPPED [1] tests\unit\test_cli.py:288: SIGUSR1 reloads are POSIX only
+SKIPPED [3] tests\unit\test_cli.py:455: POSIX signals
+SKIPPED [1] tests\unit\test_cli.py:518: POSIX signals
+SKIPPED [1] tests\protocol\test_lifecycle_bounds.py:387: FIFOs, mode bits and uids are POSIX
+SKIPPED [1] tests\unit\test_reports.py:200: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\unit\test_reports.py:492: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\unit\test_reports.py:511: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\unit\test_reports.py:553: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\unit\test_reports.py:632: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [1] tests\unit\test_reports.py:675: the gate recorder records Linux runs (/proc, POSIX uid and signals, .venv/bin)
+SKIPPED [4] tests\unit\test_supervisor_lifecycle.py:109: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:143: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:186: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:231: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:246: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:263: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:282: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:316: PR_SET_PDEATHSIG is Linux
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:347: the PR_SET_PDEATHSIG trampoline is used on Linux only (supervisor._trampoline_prefix)
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:366: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:420: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_supervisor_lifecycle.py:442: POSIX signals and pipes
+SKIPPED [1] tests\unit\test_cli_wheel.py:24: BLOCKED: uv and unshare(1) are needed for the offline wheel check
+SKIPPED [1] tests\unit\test_devtools_security.py:54: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:67: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:78: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:120: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:131: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:148: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:165: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:232: POSIX symlinks/FIFOs/sh
+SKIPPED [10] tests\unit\test_devtools_security.py:295: POSIX symlinks/FIFOs/sh
+SKIPPED [1] tests\unit\test_devtools_security.py:589: fake npm/npx are POSIX scripts
+SKIPPED [1] tests\unit\test_devtools_security.py:604: fake npm/npx are POSIX scripts
+SKIPPED [1] tests\unit\test_devtools_security.py:629: fake npm/npx are POSIX scripts
+SKIPPED [1] tests\unit\test_devtools_security.py:639: fake npm/npx are POSIX scripts
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:66: computes Linux paths, which the Windows host builds with its own separators
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:88: computes Linux paths, which the Windows host builds with its own separators
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:106: computes macOS paths, which the Windows host builds with its own separators
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:145: POSIX modes
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:165: computes Linux paths from a POSIX HOME
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:742: the Wayland size-only rule applies on Linux only
+SKIPPED [1] tests\unit\ui\test_ui_desktop.py:687: asserts the Linux XDG layout; Windows: %APPDATA%, macOS: ~/Library
+SKIPPED [1] tests\unit\updates\test_archive.py:25: POSIX permission bits; Windows files have none
+SKIPPED [1] tests\unit\test_runtime_cache_security.py:84: POSIX modes and ownership
+SKIPPED [1] tests\unit\updates\test_http_sources.py:423: the fake gh is a POSIX shell script
+SKIPPED [7] tests\unit\updates\test_install_sh.py: install.sh is the Linux installer and downloads with curl
+SKIPPED [1] tests\unit\updates\test_install_sh.py:237: install.sh is the Linux installer and downloads with curl
+SKIPPED [1] tests\unit\updates\test_layout_launcher.py:36: POSIX permission bits; Windows files have none
+SKIPPED [1] tests\unit\updates\test_http_sources.py:146: openssl binary not available to make a test certificate
+SKIPPED [1] tests\unit\updates\test_http_sources.py:263: the fake gh is a POSIX shell script
+SKIPPED [1] tests\unit\updates\test_cli_updates.py:99: asserts the Linux XDG layout; Windows: %APPDATA%, macOS: ~/Library
+SKIPPED [1] tests\unit\updates\test_http_sources.py:311: the fake gh is a POSIX shell script
+SKIPPED [1] tests\unit\updates\test_layout_launcher.py:313: Windows cannot unlink an open lock file
+SKIPPED [1] tests\unit\updates\test_managed_updates.py:115: managed install and update apply are Linux-only by design (docs/platforms.md)
+SKIPPED [1] tests\unit\updates\test_managed_updates.py:139: managed install and update apply are Linux-only by design (docs/platforms.md)
+SKIPPED [1] tests\unit\updates\test_manager.py:283: asserts the Linux XDG layout; Windows: %APPDATA%, macOS: ~/Library
+SKIPPED [1] tests\unit\updates\test_http_sources.py:410: the fake gh is a POSIX shell script
+SKIPPED [2] tests\ui\test_app_icon_native.py: xwininfo/xprop not installed
+SKIPPED [1] tests\ui\test_behaviours_native.py:30: native: Xvfb not installed
+SKIPPED [3] tests\ui\test_behaviours_native.py: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_behaviours_native.py:225: xwininfo/xprop not installed
+SKIPPED [3] tests\ui\test_blocks_data_native.py: native: Xvfb not installed
+SKIPPED [3] tests\ui\test_blocks_interactive_native.py: native: Xvfb not installed
+SKIPPED [3] tests\ui\test_blocks_layout_native.py: native: Xvfb not installed
+SKIPPED [3] tests\ui\test_charts_native.py: native: Xvfb not installed
+SKIPPED [22] tests\ui\test_contracts_native.py:34: native: Xvfb not installed
+SKIPPED [1] tests\ui\test_custom_adapters_native.py: native: Xvfb not installed
+SKIPPED [1] tests\unit\ui\test_ui_assets.py:221: POSIX modes under the Linux XDG cache layout; macOS uses ~/Library/Caches
+47 failed, 3791 passed, 484 skipped, 1140 warnings in 30.50s
+EXIT=1 seconds=31

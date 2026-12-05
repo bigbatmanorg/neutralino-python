@@ -1,0 +1,25 @@
+body { margin: 0; font-family: sans-serif; background: #f1f3f5; }
+#bench { padding: 4px 8px; height: 150px; overflow: auto; background: #fff; border-bottom: 1px solid #ccc; }
+#canvases { display: flex; gap: 16px; padding: 8px; align-items: flex-start; }
+.f00-wrap { position: relative; overflow: hidden; flex: none; border: 1px dashed #868e96; }
+/* transform + contain: the frame is the containing block of position:fixed
+   overlays (Modal, Drawer, notifications) rendered into its portal layer. */
+.f00-frame { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; contain: layout paint; }
+/* Mantine's global body typography/background do not reach a scoped canvas:
+   the frame carries them (from the canvas's own CSS variables). */
+.f00-frame {
+  font-family: var(--mantine-font-family); font-size: var(--mantine-font-size-md);
+  line-height: var(--mantine-line-height); color: var(--mantine-color-text);
+  background-color: var(--mantine-color-body); -webkit-font-smoothing: var(--mantine-webkit-font-smoothing);
+}
+.f00-content { position: absolute; inset: 0; overflow: auto; }
+.f00-portals { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.f00-portals > * { pointer-events: auto; }
+.f00-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 100000; }
+.f00-hover, .f00-sel { position: absolute; display: none; box-sizing: border-box; }
+.f00-hover { outline: 1px dashed #339af0; }
+.f00-sel { outline: 2px solid #f03e3e; }
+.f00-handle { position: absolute; display: none; width: 12px; height: 12px; background: #f03e3e; pointer-events: auto; cursor: ew-resize; }
+.f00-outline { margin: 4px 0; padding-left: 20px; font-size: 12px; }
+.f00-outline li { padding: 3px 6px; margin: 2px 0; background: #e7f5ff; border: 1px solid #a5d8ff; cursor: grab; width: 260px; }
+.f00-outline li:focus { outline: 2px solid #1c7ed6; }

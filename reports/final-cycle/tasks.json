@@ -1,0 +1,959 @@
+{
+  "schema_version": 1,
+  "title": "Neutralino Python final development cycle",
+  "baseline": "0.3.0",
+  "policy": {
+    "initial_status": "pending",
+    "statuses": [
+      "pending",
+      "in_progress",
+      "passed",
+      "failed",
+      "blocked",
+      "accepted_exception"
+    ],
+    "phase_gate": "All required criteria verified before dependent phase; F00 requires explicit owner approval before F01",
+    "publish": "owner authorization only"
+  },
+  "phases": [
+    {
+      "id": "F00",
+      "title": "Baseline and feasibility",
+      "depends_on": [],
+      "status": "passed",
+      "owner_approval_required": true,
+      "tasks": [
+        {
+          "id": "F00-01",
+          "title": "Baseline provenance and regressions",
+          "status": "passed",
+          "spec": "specs/01-baseline-audit.md",
+          "requirement": "Capture checkout/runtime/dependencies, baseline full Linux gate and available Windows baseline; inventory all existing components, skills, commands, features and artifacts.",
+          "acceptance_ids": [
+            "A-F00-01"
+          ],
+          "evidence": [
+            "reports/final-cycle/F00/DECISION.md#f00-01-baseline",
+            "reports/final-cycle/F00/logs/linux-full-gate.log",
+            "reports/final-cycle/F00/logs/windows-baseline-unit.log",
+            "reports/final-cycle/F00/logs/windows-doctor-smoke.log",
+            "reports/final-cycle/F00/logs/pkg-sdk-build.log",
+            "reports/final-cycle/F00/inventory.json"
+          ]
+        },
+        {
+          "id": "F00-02",
+          "title": "Renderer proof",
+          "status": "passed",
+          "spec": "specs/05-designer-renderer.md",
+          "requirement": "Native canvas prototype with nested AppShell, tabs, compound slots, form, table, chart, modal, scoped portals and independent canvases; design cannot run app actions. Existing renderer parity.",
+          "acceptance_ids": [
+            "A-F00-02"
+          ],
+          "evidence": [
+            "reports/final-cycle/F00/DECISION.md#f00-02-renderer",
+            "reports/final-cycle/F00/evidence/renderer-linux/",
+            "reports/final-cycle/F00/evidence/renderer-windows/",
+            "reports/final-cycle/F00/prototypes/designer/"
+          ]
+        },
+        {
+          "id": "F00-03",
+          "title": "Generated package and wheel proof",
+          "status": "passed",
+          "spec": "specs/03-generator-packaging.md",
+          "requirement": "Direct uv generation, compile native source, installed wheel outside checkout, portable both OS and Linux managed; confirm package resource metadata and choose layout/payload strategy.",
+          "acceptance_ids": [
+            "A-F00-03"
+          ],
+          "evidence": [
+            "reports/final-cycle/F00/DECISION.md#f00-03-generator-and-packaging",
+            "reports/final-cycle/F00/evidence/generator-linux/",
+            "reports/final-cycle/F00/evidence/generator-windows/",
+            "reports/final-cycle/F00/logs/pkg-init-uv-installed-wheel.log",
+            "reports/final-cycle/F00/prototypes/generator/"
+          ]
+        },
+        {
+          "id": "F00-04",
+          "title": "Terminal proof",
+          "status": "passed",
+          "spec": "specs/07-terminal.md",
+          "requirement": "Real POSIX PTY and Windows ConPTY, xterm, resize, Ctrl+C, split bytes, slow consumer ACK, teardown; Windows compiled dependencies in portable app.",
+          "acceptance_ids": [
+            "A-F00-04"
+          ],
+          "evidence": [
+            "reports/final-cycle/F00/DECISION.md#f00-04-terminal",
+            "reports/final-cycle/F00/evidence/terminal-linux/",
+            "reports/final-cycle/F00/evidence/terminal-windows/",
+            "reports/final-cycle/F00/prototypes/terminal/"
+          ]
+        },
+        {
+          "id": "F00-05",
+          "title": "HTTP and streaming proof",
+          "status": "passed",
+          "spec": "specs/08-streaming.md",
+          "requirement": "Local SSE/NDJSON fixtures, bounded fragmented decoder, cancellation and no implicit POST retry; existing RPC integration, text/Markdown final parity.",
+          "acceptance_ids": [
+            "A-F00-05"
+          ],
+          "evidence": [
+            "reports/final-cycle/F00/DECISION.md#f00-05-http-and-streaming",
+            "reports/final-cycle/F00/streaming.md",
+            "reports/final-cycle/F00/logs/windows-streaming-run_client_tests.log",
+            "reports/final-cycle/F00/logs/streaming-client-tests-linux-fin-fixture.log"
+          ]
+        },
+        {
+          "id": "F00-06",
+          "title": "Transactions and MCP proof",
+          "status": "passed",
+          "spec": "specs/04-project-engine.md",
+          "requirement": "Cross-process lock and recoverable multi-file write, revision conflict; one service callable from GUI/CLI/MCP, actual STDIO tool/resources/fallback skill discovery.",
+          "acceptance_ids": [
+            "A-F00-06"
+          ],
+          "evidence": [
+            "reports/final-cycle/F00/DECISION.md#f00-06-transactions-and-mcp",
+            "reports/final-cycle/F00/mcp-transactions.md",
+            "reports/final-cycle/F00/logs/tx-linux.log",
+            "reports/final-cycle/F00/logs/windows-tx.log",
+            "reports/final-cycle/F00/logs/mcp-client-linux.log",
+            "reports/final-cycle/F00/logs/windows-mcp-client.log"
+          ],
+          "note": "Fallback passed on Linux and Windows; beta Skills extension in a released mcp SDK is blocked (no release contains it), allowed by the roadmap."
+        },
+        {
+          "id": "F00-07",
+          "title": "Gate decision",
+          "status": "passed",
+          "spec": "specs/13-decisions-sources.md",
+          "requirement": "Resolve F00 options, pin validated dependencies, document blockers; owner explicitly approves before production implementation.",
+          "acceptance_ids": [
+            "A-F00-07"
+          ],
+          "evidence": [
+            "reports/final-cycle/F00/DECISION.md"
+          ],
+          "note": "Owner approved F00 and all proposed decisions (Q1-Q5, httpx2 as the single HTTP stack) on 2026-12-05."
+        }
+      ]
+    },
+    {
+      "id": "F01",
+      "title": "Internal consolidation",
+      "depends_on": [
+        "F00"
+      ],
+      "status": "pending",
+      "owner_approval_required": false,
+      "tasks": [
+        {
+          "id": "F01-01",
+          "title": "Shared paths and file writer",
+          "status": "pending",
+          "spec": "specs/04-project-engine.md",
+          "requirement": "Migrate scaffold, export, generator to validated path/file service; preflight conflicts and atomic individual writes; test existing behavior and new strict mode.",
+          "acceptance_ids": [
+            "A-F01-01"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F01-02",
+          "title": "Canonical catalogue and validation",
+          "status": "pending",
+          "spec": "specs/01-baseline-audit.md",
+          "requirement": "Unify _catalog, Explorer, schema construction and property validation; retain canonical contract source, example and JS export.",
+          "acceptance_ids": [
+            "A-F01-02"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F01-03",
+          "title": "Development services split",
+          "status": "pending",
+          "spec": "specs/02-architecture.md",
+          "requirement": "Extract coherent config, lifecycle, generation and packaging modules; remove obsolete duplicate logic after migration; preserve native/RPC/UI behavior.",
+          "acceptance_ids": [
+            "A-F01-03"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F01-04",
+          "title": "Knowledge sources and generated copies",
+          "status": "pending",
+          "spec": "specs/09-mcp-skills.md",
+          "requirement": "Canonical skills/docs/templates/examples and build generators; no manual packaged copy edits.",
+          "acceptance_ids": [
+            "A-F01-04"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "title": "Unified native generator",
+      "depends_on": [
+        "F01"
+      ],
+      "status": "pending",
+      "owner_approval_required": false,
+      "tasks": [
+        {
+          "id": "F02-01",
+          "title": "ApplicationSpec and composable features",
+          "status": "pending",
+          "spec": "specs/03-generator-packaging.md",
+          "requirement": "One validated spec and generation plan for CLI/GUI/Explorer/MCP; uv default, existing templates retained by capability, no string app.run rewriting.",
+          "acceptance_ids": [
+            "A-F02-01"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F02-02",
+          "title": "Project command and revision foundation",
+          "status": "pending",
+          "spec": "specs/04-project-engine.md",
+          "requirement": "Stable IDs, strict authoring model, typed transactions, optimistic revision, journal, recovery and migration.",
+          "acceptance_ids": [
+            "A-F02-02"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F02-03",
+          "title": "Native Python emitter",
+          "status": "pending",
+          "spec": "specs/03-generator-packaging.md",
+          "requirement": "Deterministic source, slots, named variables, page/window factories, imports/events, AST compile, no runtime design loader.",
+          "acceptance_ids": [
+            "A-F02-03"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F02-04",
+          "title": "Ownership, diff and regeneration",
+          "status": "pending",
+          "spec": "specs/04-project-engine.md",
+          "requirement": "Generated hashes, plan/apply, all conflicts before write, protect user source, explicit detach/recover.",
+          "acceptance_ids": [
+            "A-F02-04"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F02-05",
+          "title": "CLI and Explorer migration",
+          "status": "pending",
+          "spec": "specs/03-generator-packaging.md",
+          "requirement": "Unified init/generate/validate, preserve existing command capabilities and source export.",
+          "acceptance_ids": [
+            "A-F02-05"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F02-06",
+          "title": "Standard uv package",
+          "status": "pending",
+          "spec": "specs/03-generator-packaging.md",
+          "requirement": "One tested entry point, valid lock via uv, installed resources and actual independently installed wheel.",
+          "acceptance_ids": [
+            "A-F02-06"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "F02A",
+      "title": "Terminal and process",
+      "depends_on": [
+        "F02"
+      ],
+      "status": "pending",
+      "owner_approval_required": false,
+      "tasks": [
+        {
+          "id": "F02A-01",
+          "title": "Process ownership and pipe output",
+          "status": "pending",
+          "spec": "specs/07-terminal.md",
+          "requirement": "Common lifecycle for explicit process sessions, stdout/stderr, cancellation and exit metadata.",
+          "acceptance_ids": [
+            "A-F02A-01"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F02A-02",
+          "title": "POSIX PTY",
+          "status": "pending",
+          "spec": "specs/07-terminal.md",
+          "requirement": "Controlling tty, safe spawn, resize, interrupt, cleanup.",
+          "acceptance_ids": [
+            "A-F02A-02"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F02A-03",
+          "title": "Windows ConPTY",
+          "status": "pending",
+          "spec": "specs/07-terminal.md",
+          "requirement": "Pinned Windows dependency, real interactive shell, resize, interrupt, tree ownership and compiled wheels.",
+          "acceptance_ids": [
+            "A-F02A-03"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F02A-04",
+          "title": "Ordered terminal transport",
+          "status": "pending",
+          "spec": "specs/07-terminal.md",
+          "requirement": "Sequenced bytes, bounded queue, ACK on emulator consumption, no silent drops, resync/replay/gap.",
+          "acceptance_ids": [
+            "A-F02A-04"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F02A-05",
+          "title": "Terminal component and blocks",
+          "status": "pending",
+          "spec": "specs/07-terminal.md",
+          "requirement": "xterm, search, copy/paste, readonly, fit/theme, attach/custom/replay, TerminalPanel, ProcessOutput, safe output.",
+          "acceptance_ids": [
+            "A-F02A-05"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F02A-06",
+          "title": "Terminal integration",
+          "status": "pending",
+          "spec": "specs/07-terminal.md",
+          "requirement": "Contract generation, Explorer, design/mock metadata, emitter and skills, optional dependency and packaging.",
+          "acceptance_ids": [
+            "A-F02A-06"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "F02B",
+      "title": "HTTP/SSE streaming",
+      "depends_on": [
+        "F02A"
+      ],
+      "status": "pending",
+      "owner_approval_required": false,
+      "tasks": [
+        {
+          "id": "F02B-01",
+          "title": "Bounded protocol decoders",
+          "status": "pending",
+          "spec": "specs/08-streaming.md",
+          "requirement": "SSE standard framing/ID/retry/UTF8, NDJSON/raw, no unbounded buffering.",
+          "acceptance_ids": [
+            "A-F02B-01"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F02B-02",
+          "title": "HTTPX sync/async client",
+          "status": "pending",
+          "spec": "specs/08-streaming.md",
+          "requirement": "GET/POST, auth/body, TLS/proxy/timeouts, status/content type, explicit close and concurrency.",
+          "acceptance_ids": [
+            "A-F02B-02"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F02B-03",
+          "title": "Reconnect and RPC integration",
+          "status": "pending",
+          "spec": "specs/08-streaming.md",
+          "requirement": "Explicit safe reconnect, no repeated POST by default, Last-Event-ID and bounded retries; reuse existing RPC credits/cancel.",
+          "acceptance_ids": [
+            "A-F02B-03"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "F02C",
+      "title": "Streaming presentation",
+      "depends_on": [
+        "F02B"
+      ],
+      "status": "pending",
+      "owner_approval_required": false,
+      "tasks": [
+        {
+          "id": "F02C-01",
+          "title": "StreamingText and Markdown",
+          "status": "pending",
+          "spec": "specs/08-streaming.md",
+          "requirement": "Ordered deltas, bounded cadence, final content parity, reset/finish, user scroll intent, sanitizer.",
+          "acceptance_ids": [
+            "A-F02C-01"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F02C-02",
+          "title": "LogViewer and process output",
+          "status": "pending",
+          "spec": "specs/08-streaming.md",
+          "requirement": "Virtualized/paged logs, filter/search, explicit retention and dropped count, bounded records.",
+          "acceptance_ids": [
+            "A-F02C-02"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F02C-03",
+          "title": "Expanded component inventory",
+          "status": "pending",
+          "spec": "specs/05-designer-renderer.md",
+          "requirement": "Register all terminal/stream components/blocks in contracts/generators, examples, docs and designer metadata.",
+          "acceptance_ids": [
+            "A-F02C-03"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "title": "Designer foundation",
+      "depends_on": [
+        "F02C"
+      ],
+      "status": "pending",
+      "owner_approval_required": false,
+      "tasks": [
+        {
+          "id": "F03-01",
+          "title": "RenderHost separation",
+          "status": "pending",
+          "spec": "specs/05-designer-renderer.md",
+          "requirement": "One shared adapter implementation, runtime parity and scoped DesignerSession, no real app bridge.",
+          "acceptance_ids": [
+            "A-F03-01"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F03-02",
+          "title": "Designer build and host",
+          "status": "pending",
+          "spec": "specs/05-designer-renderer.md",
+          "requirement": "Two compiled asset entries, custom frontend host, lazy loading, no Node runtime.",
+          "acceptance_ids": [
+            "A-F03-02"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F03-03",
+          "title": "Workbench and editing foundation",
+          "status": "pending",
+          "spec": "specs/05-designer-renderer.md",
+          "requirement": "Palette, inspector, outline/canvas, selection, local dnd, commit/reconcile, new/open/save.",
+          "acceptance_ids": [
+            "A-F03-03"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F03-04",
+          "title": "Simulation and actual preview",
+          "status": "pending",
+          "spec": "specs/05-designer-renderer.md",
+          "requirement": "Deterministic mock interaction, separate approved real uv child process, true screenshot.",
+          "acceptance_ids": [
+            "A-F03-04"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "title": "Complete visual design",
+      "depends_on": [
+        "F03"
+      ],
+      "status": "pending",
+      "owner_approval_required": false,
+      "tasks": [
+        {
+          "id": "F04-01",
+          "title": "Nested layouts and compound slots",
+          "status": "pending",
+          "spec": "specs/05-designer-renderer.md",
+          "requirement": "All supported nesting/reparent/resize/slots, pages, windows, modal/overlay scope.",
+          "acceptance_ids": [
+            "A-F04-01"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F04-02",
+          "title": "Property editors and coverage",
+          "status": "pending",
+          "spec": "specs/05-designer-renderer.md",
+          "requirement": "All baseline and added types classified, all kinds supported generically, specialized table/chart/records/date/schedule editors.",
+          "acceptance_ids": [
+            "A-F04-02"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F04-03",
+          "title": "History, clipboard and recovery",
+          "status": "pending",
+          "spec": "specs/04-project-engine.md",
+          "requirement": "Multi-select, copy/paste/duplicate, undo/redo, file watch/conflicts, recovery across processes.",
+          "acceptance_ids": [
+            "A-F04-03"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F04-04",
+          "title": "Themes, assets and reusable fragments",
+          "status": "pending",
+          "spec": "specs/05-designer-renderer.md",
+          "requirement": "Theme and responsive preview, local resource validation, fragments with remapped IDs, context documentation.",
+          "acceptance_ids": [
+            "A-F04-04"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F04-05",
+          "title": "Conservative existing source adoption",
+          "status": "pending",
+          "spec": "specs/04-project-engine.md",
+          "requirement": "Static supported subset import, unsupported constructs diagnosed, code-managed freedom and detach.",
+          "acceptance_ids": [
+            "A-F04-05"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "title": "Functional app generation",
+      "depends_on": [
+        "F04"
+      ],
+      "status": "pending",
+      "owner_approval_required": false,
+      "tasks": [
+        {
+          "id": "F05-01",
+          "title": "Static discovery and descriptors",
+          "status": "pending",
+          "spec": "specs/06-functions-bindings.md",
+          "requirement": "AST, types/defaults/docstrings/async/generator, manual overrides, explicit dynamic worker.",
+          "acceptance_ids": [
+            "A-F05-01"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F05-02",
+          "title": "Typed visual bindings and forms",
+          "status": "pending",
+          "spec": "specs/06-functions-bindings.md",
+          "requirement": "Input/event/state/selection/output/provider/lifecycle, required/default/null, valid native forms.",
+          "acceptance_ids": [
+            "A-F05-02"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F05-03",
+          "title": "Execution mappings",
+          "status": "pending",
+          "spec": "specs/06-functions-bindings.md",
+          "requirement": "Sync/async/progress/stream/error/cancel, single-flight policy and no stale results.",
+          "acceptance_ids": [
+            "A-F05-03"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F05-04",
+          "title": "Quick GUI and output inference",
+          "status": "pending",
+          "spec": "specs/06-functions-bindings.md",
+          "requirement": "Import script/function, generate same editable design/package, data inspector mapping.",
+          "acceptance_ids": [
+            "A-F05-04"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "title": "Productivity and diagnostics",
+      "depends_on": [
+        "F05"
+      ],
+      "status": "pending",
+      "owner_approval_required": false,
+      "tasks": [
+        {
+          "id": "F06-01",
+          "title": "Functional template collection",
+          "status": "pending",
+          "spec": "specs/10-productivity.md",
+          "requirement": "All specified working templates including AI chat and terminal console via same generator.",
+          "acceptance_ids": [
+            "A-F06-01"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F06-02",
+          "title": "Common app features",
+          "status": "pending",
+          "spec": "specs/10-productivity.md",
+          "requirement": "Settings, theme, tray, logging, self-update, tests, skills, optional release workflow.",
+          "acceptance_ids": [
+            "A-F06-02"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F06-03",
+          "title": "Development process and diagnostics",
+          "status": "pending",
+          "spec": "specs/10-productivity.md",
+          "requirement": "Project uv environment, owned run/watch/test/build, logs/cancel/screenshot, external editor.",
+          "acceptance_ids": [
+            "A-F06-03"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F06-04",
+          "title": "Workbench productivity",
+          "status": "pending",
+          "spec": "specs/10-productivity.md",
+          "requirement": "Recent projects, settings, generation diff, distribution wizard, data inspector, reusable fragments and docs.",
+          "acceptance_ids": [
+            "A-F06-04"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F06-05",
+          "title": "Explorer final consolidation",
+          "status": "pending",
+          "spec": "specs/10-productivity.md",
+          "requirement": "Retain existing Explorer UX/capability and export; common service and no duplicate generator.",
+          "acceptance_ids": [
+            "A-F06-05"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "title": "Distribution consolidation",
+      "depends_on": [
+        "F06"
+      ],
+      "status": "pending",
+      "owner_approval_required": false,
+      "tasks": [
+        {
+          "id": "F07-01",
+          "title": "Installed wheel metadata and resources",
+          "status": "pending",
+          "spec": "specs/03-generator-packaging.md",
+          "requirement": "Run installed wheel outside checkout, one version and entry, no design runtime.",
+          "acceptance_ids": [
+            "A-F07-01"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F07-02",
+          "title": "Portable target-wheel payload",
+          "status": "pending",
+          "spec": "specs/03-generator-packaging.md",
+          "requirement": "Verified binary deps, runtime-only manifest, exclusions/licenses and checksums, Windows terminal build.",
+          "acceptance_ids": [
+            "A-F07-02"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F07-03",
+          "title": "Linux managed and release/update",
+          "status": "pending",
+          "spec": "specs/03-generator-packaging.md",
+          "requirement": "uv lock/ABI markers, offline wheelhouse, updater config, trial/confirm/rollback, Windows portable updater.",
+          "acceptance_ids": [
+            "A-F07-03"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F07-04",
+          "title": "SDK assets and release pipeline",
+          "status": "pending",
+          "spec": "specs/03-generator-packaging.md",
+          "requirement": "Build both assets, wheel/sdist verified, no Node on target, lazy dev imports and no development payload by default.",
+          "acceptance_ids": [
+            "A-F07-04"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "title": "MCP, skills and automation",
+      "depends_on": [
+        "F07"
+      ],
+      "status": "pending",
+      "owner_approval_required": false,
+      "tasks": [
+        {
+          "id": "F08-01",
+          "title": "Canonical skill/docs parity",
+          "status": "pending",
+          "spec": "specs/09-mcp-skills.md",
+          "requirement": "Update nine skills and new generator/designer/testing/terminal/stream guidance, exact version-matched resources.",
+          "acceptance_ids": [
+            "A-F08-01"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F08-02",
+          "title": "MCP tool and resource service",
+          "status": "pending",
+          "spec": "specs/09-mcp-skills.md",
+          "requirement": "STDIO, discovery fallback, shared typed operations, scoped write/exec/network; no generic shell.",
+          "acceptance_ids": [
+            "A-F08-02"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F08-03",
+          "title": "Skill extension and onboarding",
+          "status": "pending",
+          "spec": "specs/09-mcp-skills.md",
+          "requirement": "Negotiate beta where supported; mandatory explicit fallback and documented actual client compatibility.",
+          "acceptance_ids": [
+            "A-F08-03"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F08-04",
+          "title": "Headless and live project editing",
+          "status": "pending",
+          "spec": "specs/09-mcp-skills.md",
+          "requirement": "Create/modify/generate/validate/run/test/build, job lifecycle, GUI notices revisions, stale conflicts.",
+          "acceptance_ids": [
+            "A-F08-04"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "title": "Security and platform qualification",
+      "depends_on": [
+        "F08"
+      ],
+      "status": "pending",
+      "owner_approval_required": false,
+      "tasks": [
+        {
+          "id": "F09-01",
+          "title": "Risk register and dependencies",
+          "status": "pending",
+          "spec": "specs/11-security-testing.md",
+          "requirement": "Revalidate existing risks/upstream and new execution/MCP/stream/UI issues; owner approval of residual high risk.",
+          "acceptance_ids": [
+            "A-F09-01"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F09-02",
+          "title": "Native platform gates",
+          "status": "pending",
+          "spec": "specs/11-security-testing.md",
+          "requirement": "Actual Linux Xvfb/KDE Wayland and Windows WebView2 desktop Designer/terminal/stream tests.",
+          "acceptance_ids": [
+            "A-F09-02"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F09-03",
+          "title": "Resource and performance gates",
+          "status": "pending",
+          "spec": "specs/11-security-testing.md",
+          "requirement": "Baseline regression, canvas, PTY flow, SSE, incremental Markdown/log, import and payload budgets.",
+          "acceptance_ids": [
+            "A-F09-03"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F09-04",
+          "title": "Adversarial and cleanup tests",
+          "status": "pending",
+          "spec": "specs/11-security-testing.md",
+          "requirement": "Path/locks, untrusted markup/ANSI, scope, cancellation and process/stream closure.",
+          "acceptance_ids": [
+            "A-F09-04"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "title": "Independent installed consumers",
+      "depends_on": [
+        "F09"
+      ],
+      "status": "pending",
+      "owner_approval_required": false,
+      "tasks": [
+        {
+          "id": "F10-01",
+          "title": "GUI and CLI consumers",
+          "status": "pending",
+          "spec": "specs/11-security-testing.md",
+          "requirement": "Create/modify/validate/run/build real acceptance apps from installed SDK, no checkout.",
+          "acceptance_ids": [
+            "A-F10-01"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F10-02",
+          "title": "Skills-only consumer agent",
+          "status": "pending",
+          "spec": "specs/09-mcp-skills.md",
+          "requirement": "Agent with exported skills and no MCP develops normal app, tests and builds.",
+          "acceptance_ids": [
+            "A-F10-02"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F10-03",
+          "title": "MCP-only consumer agent",
+          "status": "pending",
+          "spec": "specs/09-mcp-skills.md",
+          "requirement": "Agent receives server only; discovers skills/resources/tools, builds/modifies app and verifies.",
+          "acceptance_ids": [
+            "A-F10-03"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F10-04",
+          "title": "Acceptance application matrix",
+          "status": "pending",
+          "spec": "specs/11-security-testing.md",
+          "requirement": "Cover all 11 demos, user logic preservation, terminal/SSE/updates, remove design metadata and run.",
+          "acceptance_ids": [
+            "A-F10-04"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "title": "Final cleanup and release candidate",
+      "depends_on": [
+        "F10"
+      ],
+      "status": "pending",
+      "owner_approval_required": false,
+      "tasks": [
+        {
+          "id": "F11-01",
+          "title": "Obsolete code removal and architecture audit",
+          "status": "pending",
+          "spec": "specs/12-migration-roadmap.md",
+          "requirement": "No unused duplicate generators/validators/catalogues; intentional derived copies documented; final docs and skills.",
+          "acceptance_ids": [
+            "A-F11-01"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F11-02",
+          "title": "Independent final review and remediation",
+          "status": "pending",
+          "spec": "specs/11-security-testing.md",
+          "requirement": "Separate reviewer audits code, security, feature completeness and tests; fix and rerun.",
+          "acceptance_ids": [
+            "A-F11-02"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F11-03",
+          "title": "Release gates and artifacts",
+          "status": "pending",
+          "spec": "specs/12-migration-roadmap.md",
+          "requirement": "Full regression/generator/lint/type gates, Linux/Windows CI green, build wheel/sdist/checksums and fresh install.",
+          "acceptance_ids": [
+            "A-F11-03"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "F11-04",
+          "title": "Final acceptance and owner handoff",
+          "status": "pending",
+          "spec": "specs/00-scope.md",
+          "requirement": "All mandatory acceptance IDs satisfied or owner-approved exception, platform claims honest; no publishing/tagging.",
+          "acceptance_ids": [
+            "A-F11-04"
+          ],
+          "evidence": []
+        }
+      ]
+    }
+  ]
+}

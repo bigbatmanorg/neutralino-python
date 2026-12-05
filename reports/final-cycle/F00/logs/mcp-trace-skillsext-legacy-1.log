@@ -1,0 +1,7 @@
+# trace of mcp_client_test.py session 'skillsext-legacy-1' (stdio_tee.py; each line cut at 400 chars; full raw stdout was 915 bytes, 2 lines)
+   0.001 C>S {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"extensions":{"io.modelcontextprotocol/skills":{}}},"clientInfo":{"name":"mcp","version":"0.1.0"}}}
+   0.735 S>C {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"tools":{"listChanged":false}},"instructions":"neutralino-python: Python desktop apps on the stock Neutralinojs runtime.\nStart by reading skill://neutralino-python/SKILL.md (resources/read) or call the\nlist_skills / get_skill tools if your host cannot
+   0.736 C>S {"jsonrpc":"2.0","method":"notifications/initialized"}
+   0.736 C>S {"jsonrpc":"2.0","id":2,"method":"skills/list"}
+   0.737 S>C {"jsonrpc":"2.0","id":2,"error":{"code":-32601,"message":"Method not found","data":"skills/list"}}
+# server stderr:

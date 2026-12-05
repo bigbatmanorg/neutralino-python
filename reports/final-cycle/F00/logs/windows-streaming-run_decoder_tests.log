@@ -1,0 +1,11 @@
+python 3.13.18 on win32
+PASS sse conformance (1 ms) 34 cases x (as given, byte-by-byte, oracle)
+PASS sse 10k fragmentation (581 ms) 10000 events, 576453 bytes, sha256 434c8bb2bf737fbb; whole 42 ms, random 1..97-byte fragments 53 ms, byte-by-byte 383 ms
+PASS sse line limit (0 ms) 1024-byte line accepted, 1100-byte line refused before accumulation, decoder stays failed
+PASS sse event/total limit (0 ms) event data limit 250 bytes exact; total quota enforced
+PASS sse 64 MiB line memory (5 ms) refused after 0.94 MiB fed; tracemalloc peak 1.06 MiB
+PASS sse differential fuzz (855 ms) 3000 random streams: oracle == whole == fragmented == byte-by-byte; 1157 hit the small limits
+PASS ndjson rules (0 ms) LF/CRLF/blank lines, split CRLF, final-line parse/error, malformed raise/skip (counted), line limit
+PASS ndjson 10k fragmentation (341 ms) 10000 records 562170 bytes identical whole/fragmented/byte-by-byte, sha256 a0cd6600f53e916e
+PASS text decoder (0 ms) incremental UTF-8 byte-by-byte, replace/strict, truncated end, quota
+SUMMARY 9 passed, 0 failed

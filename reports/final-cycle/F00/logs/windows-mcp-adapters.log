@@ -1,0 +1,95 @@
+{
+ "platform": "Windows-2022Server-10.0.20348-SP0",
+ "python": "3.13.18",
+ "table": [
+  {
+   "step": "success",
+   "code": "ok",
+   "identical": true,
+   "cli_exit": 0,
+   "mcp_isError": false
+  },
+  {
+   "step": "idempotent_replay",
+   "code": "ok",
+   "identical": true,
+   "cli_exit": 0,
+   "mcp_isError": false
+  },
+  {
+   "step": "token_reuse_conflict",
+   "code": "CONFLICT",
+   "identical": true,
+   "cli_exit": 3,
+   "mcp_isError": true
+  },
+  {
+   "step": "stale_revision",
+   "code": "STALE_REVISION",
+   "identical": true,
+   "cli_exit": 3,
+   "mcp_isError": true
+  },
+  {
+   "step": "invalid_argument",
+   "code": "INVALID_ARGUMENT",
+   "identical": true,
+   "cli_exit": 3,
+   "mcp_isError": true
+  },
+  {
+   "step": "not_found",
+   "code": "NOT_FOUND",
+   "identical": true,
+   "cli_exit": 3,
+   "mcp_isError": true
+  },
+  {
+   "step": "path_escape",
+   "code": "PERMISSION_DENIED",
+   "identical": true,
+   "cli_exit": 3,
+   "mcp_isError": true
+  },
+  {
+   "step": "read_only_launch",
+   "code": "PERMISSION_DENIED",
+   "identical": true,
+   "cli_exit": 3,
+   "mcp_isError": true
+  },
+  {
+   "step": "external_edit_conflict",
+   "code": "CONFLICT",
+   "identical": true,
+   "cli_exit": 3,
+   "mcp_isError": true
+  }
+ ],
+ "sample": {
+  "success": {
+   "ok": true,
+   "project_id": "32380f39-b671-4ab1-b76b-93cce07a276f",
+   "transaction_id": "b15af95d-536a-42af-87a2-7f6da5f772de",
+   "changed": [
+    "design/project.json",
+    "generated/manifest.json",
+    "src/app/generated_ui.py"
+   ],
+   "diagnostics": [],
+   "revision": 2
+  },
+  "stale_revision": {
+   "ok": false,
+   "error": {
+    "code": "STALE_REVISION",
+    "message": "project is at revision 2, request expected 1",
+    "details": {
+     "expected_revision": 1,
+     "current_revision": 2
+    }
+   }
+  }
+ },
+ "failures": []
+}

@@ -1,0 +1,11 @@
+# F00 probe scripts: the repository rules, minus three async rules that do not fit
+# test orchestrators. The orchestrators run blocking xdotool/import calls and /proc
+# checks on purpose between steps, while the app under test runs in its own process.
+extend = "../../../../pyproject.toml"
+
+[lint.isort]
+known-first-party = ["neutralino", "tests"]
+
+[lint.per-file-ignores]
+"*_app.py" = ["ASYNC221", "ASYNC240", "PTH208"]
+"check_installed.py" = ["ASYNC221"]

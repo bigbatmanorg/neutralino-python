@@ -1,0 +1,72 @@
+# Final-cycle progress
+
+- Baseline commit / source hash: `c6ae4bd` (0.3.0 plus release evidence). The supplied archive
+  is byte-identical to this tree (1402 files).
+- Current branch / commit: `main` at `c6ae4bd`. Recovery point: local branch
+  `recovery/0.3.0-baseline` (not pushed). F00 work is uncommitted, under `reports/final-cycle/`.
+- Owner F00 approval reference: 2026-12-05, in the chat session: "I agree with everything". Approves F00, all proposed decisions and Q1-Q5 (httpx2 as the single HTTP stack, `state.json` split, overlay lint fix, Windows desktop scripts on a dedicated VM before release, start F01).
+- Current phase / task IDs: F00 passed (F00-01 to F00-07). Next: F01.
+- Scope changes (owner approval required): none. Approved dependency choice: httpx2 2.18.0 instead of httpx (Q1).
+
+## Phase record
+
+| Task | Status | Implementation paths | Evidence path | Acceptance IDs |
+|---|---|---|---|---|
+| F00-01 | passed | none (no product change) | `F00/DECISION.md#f00-01-baseline`, `F00/logs/linux-full-gate.log`, `F00/logs/windows-baseline-unit.log`, `F00/inventory.json` | A-F00-01 |
+| F00-02 | passed | `F00/prototypes/designer/` | `F00/evidence/renderer-{linux,windows}/` | A-F00-02 |
+| F00-03 | passed | `F00/prototypes/generator/` | `F00/evidence/generator-{linux,windows}/` | A-F00-03 |
+| F00-04 | passed | `F00/prototypes/terminal/` | `F00/evidence/terminal-{linux,windows}/` | A-F00-04 |
+| F00-05 | passed | `F00/prototypes/streaming/` | `F00/streaming.md`, `F00/logs/*streaming*` | A-F00-05 |
+| F00-06 | passed (beta extension blocked, allowed) | `F00/prototypes/mcp_project/` | `F00/mcp-transactions.md`, `F00/logs/*tx*`, `F00/logs/*mcp*` | A-F00-06 |
+| F00-07 | passed (owner approved 2026-12-05) | none | `F00/DECISION.md` | A-F00-07 |
+
+Acceptance IDs are copied from `final-cycle/tasks.json`. The working copy with statuses is
+`reports/final-cycle/tasks.json`.
+
+### Commands and actual results
+
+All of these ran on 2026-12-05, at commit `c6ae4bd`, with runtime Neutralinojs 6.11.0. These
+are independent reproductions; no earlier recorded result is reused as evidence.
+
+| Check | OS / Python / WebView | Command | Result |
+|---|---|---|---|
+| Full gate | Debian 13 x86_64, 3.13.5, WebKitGTK (Xvfb) | `nice -n 10 sh tools/check_all.sh` (clean worktree) | EXIT 0; 4322 passed, 9 skipped; serial 6 passed, 1 xpassed; about 6 min |
+| Unit baseline | Windows Server 2022 x64, 3.13.18 | `pytest -p no:cacheprovider -q -n 4 -rs tests` | 3774 passed, 548 skipped, 0 failed; 33 s |
+| Desktop smoke | Windows, WebView2, interactive session | `neutralino doctor --json --smoke` | smoke ok, 2.66 s |
+| SDK artifacts | Linux | `tools/build_dist.py` | wheel and sdist byte-identical to 0.3.0 |
+| Renderer, generator, terminal probes | Linux and Windows | scripts in `F00/prototypes/` | see `F00/DECISION.md` section 2 |
+| Streaming | Linux and Windows | `prototypes/streaming/run_*.py` | decoder 9/9, mutations 6/6, client 16/16 on both |
+| Transactions | Linux / Windows | `prototypes/mcp_project/` tx probe | 1150/0 / 1130 passed and 20 failed on a probe assertion (launcher PID, not a lock defect) |
+| MCP client | Linux and Windows | `prototypes/mcp_project/` client | 184 passed, 0 failed on both |
+
+Skips:
+- Linux: cmd.exe-only, NTFS junctions, Xvfb focus, opt-in Wayland.
+- Windows: Xvfb-only and POSIX-only tests. CI runs the same configuration. These skips
+  satisfy no F00 gate; the Windows GUI behaviour was checked separately through the probes.
+
+Not run:
+- Windows desktop scripts (clipboard, dialogs, tray).
+- Windows 11 (the lab VM is Server 2022), macOS and ARM.
+- Compressed SSE, proxy and TLS.
+- A real MCP extension host.
+- Native-window RPC relay.
+
+### Migration / deletions
+
+None in F00.
+
+### Blockers and decisions
+
+- **F00-B1: beta Skills extension.** No released `mcp` contains it (merged upstream after
+  2.3.0). Mitigation: the fallback, resources plus `list_skills` and `get_skill`, passes on
+  both OS. Recommended: ship the fallback, and make the extension opt-in on 2026-07-28 only.
+- **F00-Q1 to Q5: owner questions**, listed in `F00/DECISION.md` section 5: HTTP stack,
+  `state.json` split, handoff overlay lint, Windows desktop scripts, F01 approval.
+- **Residual risks:** `F00/DECISION.md` section 6. They are entered into
+  `maintenance/issues.json` in F01, after approval.
+
+### Gate
+
+F00: all technical gates GO (`F00/DECISION.md` section 1). **Owner approved on 2026-12-05.**
+The handoff overlay lint was fixed (Q3): `final-cycle/tools/check_handoff.py` and
+`final-cycle/fixtures/example-user-function.py` reformatted, no behaviour change.

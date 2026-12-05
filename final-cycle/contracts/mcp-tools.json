@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "transport": "stdio",
+  "note": "Tool names and groups proposed; use common service DTOs and generate exact JSON input/output schemas during F08. No generic shell tool. Write, execution and network are separately enforced.",
+  "tools": [
+    {
+      "name": "get_capabilities",
+      "permission": "read",
+      "purpose": "SDK/version/feature and environment capabilities"
+    },
+    {
+      "name": "list_skills",
+      "permission": "read",
+      "purpose": "Paginated skill discovery fallback"
+    },
+    {
+      "name": "get_skill",
+      "permission": "read",
+      "purpose": "Exact skill manifest/content/reference"
+    },
+    {
+      "name": "search_documentation",
+      "permission": "read",
+      "purpose": "Bounded matched guidance"
+    },
+    {
+      "name": "list_components",
+      "permission": "read",
+      "purpose": "Search component catalogue"
+    },
+    {
+      "name": "describe_component",
+      "permission": "read",
+      "purpose": "Authoritative component contract"
+    },
+    {
+      "name": "list_templates",
+      "permission": "read",
+      "purpose": "Available template/features"
+    },
+    {
+      "name": "plan_project",
+      "permission": "read",
+      "purpose": "Plan standard uv project and diff"
+    },
+    {
+      "name": "create_project",
+      "permission": "write",
+      "purpose": "Apply approved generation plan"
+    },
+    {
+      "name": "get_project",
+      "permission": "read",
+      "purpose": "Inspect existing normal/design project"
+    },
+    {
+      "name": "get_design",
+      "permission": "read",
+      "purpose": "Authoring snapshot and revision"
+    },
+    {
+      "name": "apply_commands",
+      "permission": "write",
+      "purpose": "Atomic validated design operations"
+    },
+    {
+      "name": "discover_functions",
+      "permission": "read",
+      "purpose": "Static AST by default"
+    },
+    {
+      "name": "inspect_function_runtime",
+      "permission": "exec",
+      "purpose": "Approved isolated runtime inspection"
+    },
+    {
+      "name": "read_project_source",
+      "permission": "read",
+      "purpose": "Bounded scoped source"
+    },
+    {
+      "name": "write_project_source",
+      "permission": "write",
+      "purpose": "Explicit user-owned source edit with prior hash"
+    },
+    {
+      "name": "validate_project",
+      "permission": "read",
+      "purpose": "Structured diagnostics; no imports"
+    },
+    {
+      "name": "preview_generation",
+      "permission": "read",
+      "purpose": "Plan native Python output"
+    },
+    {
+      "name": "generate_source",
+      "permission": "write",
+      "purpose": "Apply approved plan, protect user files"
+    },
+    {
+      "name": "render_preview",
+      "permission": "exec",
+      "purpose": "Owned preview screenshot or static safe snapshot with explicit mode"
+    },
+    {
+      "name": "run_application",
+      "permission": "exec",
+      "purpose": "Approved project execution"
+    },
+    {
+      "name": "get_execution_status",
+      "permission": "read",
+      "purpose": "Owned job state"
+    },
+    {
+      "name": "get_logs",
+      "permission": "read",
+      "purpose": "Bounded redacted owned logs"
+    },
+    {
+      "name": "stop_application",
+      "permission": "exec",
+      "purpose": "Cancel owned job"
+    },
+    {
+      "name": "test_application",
+      "permission": "exec",
+      "purpose": "Approved tests in project env"
+    },
+    {
+      "name": "build_application",
+      "permission": "exec",
+      "purpose": "Approved build artifacts"
+    },
+    {
+      "name": "sync_dependencies",
+      "permission": "network+exec",
+      "purpose": "Explicit installation/sync approval"
+    },
+    {
+      "name": "list_artifacts",
+      "permission": "read",
+      "purpose": "Owned build artifacts and checksums"
+    }
+  ]
+}

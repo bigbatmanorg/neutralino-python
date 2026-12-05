@@ -1,0 +1,72 @@
+{
+  "sdk": {
+    "version": "0.3.0",
+    "core": "6.11.0",
+    "client": "6.11.0"
+  },
+  "platform": "windows-amd64",
+  "ok": true,
+  "checks": [
+    {
+      "check": "python",
+      "status": "ok",
+      "detail": "CPython 3.13.18 (C:\\f00\\repo\\.venv\\Scripts\\python.exe)",
+      "fix": "Python 3.11+ is required"
+    },
+    {
+      "check": "platform",
+      "status": "ok",
+      "detail": "windows-amd64 -> neutralino-win_x64.exe",
+      "fix": ""
+    },
+    {
+      "check": "runtime",
+      "status": "ok",
+      "detail": "C:\\f00\\neutralino-win_x64.exe (env, sha256 matches the lock)",
+      "fix": ""
+    },
+    {
+      "check": "webview",
+      "status": "warn",
+      "detail": "WebView2 runtime is required (Windows 11 ships it)",
+      "fix": ""
+    },
+    {
+      "check": "ui-renderer",
+      "status": "ok",
+      "detail": "193 files match manifest.json (build 61b728a0b5f299df, protocol 1) in C:\\f00\\repo\\src\\neutralino\\_data\\renderer",
+      "fix": ""
+    },
+    {
+      "check": "venv",
+      "status": "ok",
+      "detail": "venv + ensurepip available (managed installs)",
+      "fix": "Debian/Ubuntu: sudo apt install python3-venv, or put a user-level CPython of the target version that has ensurepip (uv, pyenv) on PATH as pythonX.Y (see packaging.md, managed builds)"
+    },
+    {
+      "check": "node",
+      "status": "ok",
+      "detail": "C:\\Program Files\\nodejs\\node.EXE",
+      "fix": ""
+    },
+    {
+      "check": "npm",
+      "status": "ok",
+      "detail": "C:\\Program Files\\nodejs\\npm.CMD",
+      "fix": ""
+    },
+    {
+      "check": "cache",
+      "status": "ok",
+      "detail": "C:\\f00\\prof\\cache",
+      "fix": ""
+    },
+    {
+      "check": "smoke",
+      "status": "ok",
+      "detail": "runtime answered (x64) in 2.66s (hidden window, 127.0.0.1)",
+      "fix": ""
+    }
+  ]
+}
+EXIT=0 

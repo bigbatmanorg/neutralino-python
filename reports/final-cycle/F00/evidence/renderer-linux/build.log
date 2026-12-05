@@ -1,0 +1,60 @@
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 9145 modules transformed.
+rendering chunks...
+computing gzip size...
+build/f00-designer/index.html                                       0.83 kB │ gzip:   0.47 kB
+build/f00-designer/assets/dropzone-aPCBPjDN.css                     1.98 kB │ gzip:   0.52 kB
+build/f00-designer/assets/highlight-Dlb5DJwL.css                    2.75 kB │ gzip:   0.66 kB
+build/f00-designer/assets/spotlight-Ccstaz1-.css                    3.24 kB │ gzip:   0.83 kB
+build/f00-designer/assets/carousel-D1j1SkWR.css                     3.27 kB │ gzip:   0.84 kB
+build/f00-designer/assets/lightbox-IsfurM_s.css                     3.99 kB │ gzip:   1.10 kB
+build/f00-designer/assets/emoji-DV8OzU1E.css                        4.00 kB │ gzip:   0.97 kB
+build/f00-designer/assets/richtext-DIAsHMuK.css                    15.10 kB │ gzip:   3.00 kB
+build/f00-designer/assets/codehighlight-Dp1VVEtN.css               23.75 kB │ gzip:   3.38 kB
+build/f00-designer/assets/chunk-BeyZKIOu.css                      124.87 kB │ gzip:  13.66 kB
+build/f00-designer/assets/index-CZvkdBno.css                      270.22 kB │ gzip:  39.33 kB
+build/f00-designer/assets/css-CWVM89l_.js                           0.07 kB │ gzip:   0.08 kB
+build/f00-designer/assets/html-DdPc0mhU.js                          0.07 kB │ gzip:   0.08 kB
+build/f00-designer/assets/javascript-HHkomiGv.js                    0.07 kB │ gzip:   0.08 kB
+build/f00-designer/assets/use-disclosure-CnzfjJDu.js                0.42 kB │ gzip:   0.26 kB
+build/f00-designer/assets/IconGripVertical-Bih1H5AO.js              1.27 kB │ gzip:   0.57 kB
+build/f00-designer/assets/with-selector-C2LU10Nm.js                 1.62 kB │ gzip:   0.71 kB
+build/f00-designer/assets/json-BGQOHNlA.js                          2.04 kB │ gzip:   1.29 kB
+build/f00-designer/assets/dnd-B5fv6Zsm.js                           2.91 kB │ gzip:   1.39 kB
+build/f00-designer/assets/carousel-DEf0PeXO.js                      8.53 kB │ gzip:   3.20 kB
+build/f00-designer/assets/spotlight-C4jccLfW.js                    11.32 kB │ gzip:   4.23 kB
+build/f00-designer/assets/yaml-CwUcpmIX.js                         11.59 kB │ gzip:   5.20 kB
+build/f00-designer/assets/sql-BBnSBpxY.js                          13.77 kB │ gzip:   5.95 kB
+build/f00-designer/assets/embla-carousel-react.esm-Dfa8o-j2.js     19.17 kB │ gzip:   7.64 kB
+build/f00-designer/assets/dropzone-CJugZX9l.js                     24.03 kB │ gzip:   8.71 kB
+build/f00-designer/assets/dist-Dbsybbc0.js                         26.73 kB │ gzip:  12.70 kB
+build/f00-designer/assets/dist-DucLDaYo.js                         26.93 kB │ gzip:   8.82 kB
+build/f00-designer/assets/lightbox-CjdSmH7g.js                     28.09 kB │ gzip:   9.39 kB
+build/f00-designer/assets/dist-nUPBLJlt.js                         28.38 kB │ gzip:  11.53 kB
+build/f00-designer/assets/dist-bidWy0Ya.js                         35.02 kB │ gzip:  12.35 kB
+build/f00-designer/assets/highlight-CWMVC8eB.js                    37.38 kB │ gzip:  12.85 kB
+build/f00-designer/assets/codehighlight-BZ1Rr4uW.js                41.85 kB │ gzip:  13.50 kB
+build/f00-designer/assets/python-BtbopKcL.js                       44.02 kB │ gzip:  19.31 kB
+build/f00-designer/assets/markdown-7gwrgrDk.js                     45.08 kB │ gzip:  15.48 kB
+build/f00-designer/assets/icon-chunk-CxIU3lWn.js                   46.95 kB │ gzip:  10.36 kB
+build/f00-designer/assets/codemirror-YaEfYmc2.js                   49.50 kB │ gzip:  16.35 kB
+build/f00-designer/assets/markdown-CBlduWXK.js                     56.46 kB │ gzip:  17.23 kB
+build/f00-designer/assets/dist-Bvu_xe0t.js                         84.46 kB │ gzip:  33.67 kB
+build/f00-designer/assets/dist-UuPYlN1q.js                        270.10 kB │ gzip:  87.61 kB
+build/f00-designer/assets/chunk-dXEbBhBG.js                       418.96 kB │ gzip: 113.46 kB
+build/f00-designer/assets/richtext-CuQovVC8.js                    444.15 kB │ gzip: 137.34 kB
+build/f00-designer/assets/emoji-B7wfoEkh.js                       487.69 kB │ gzip: 101.15 kB
+build/f00-designer/assets/esm-E4AsAOiO.js                         728.78 kB │ gzip: 196.23 kB
+build/f00-designer/assets/index-BDjt5hDN.js                     1,277.76 kB │ gzip: 367.99 kB
+
+✓ built in 756ms
+<script src="neutralino.js"> in "/index.html" can't be bundled without type="module" attribute
+[IMPORT_IS_UNDEFINED] Import `default` will always be undefined because there is no matching export in 'node_modules/rrule/dist/esm/index.js'
+   ╭─[ node_modules/@mantine/schedule/esm/utils/expand-recurring-events/expand-recurring-events.mjs:6:39 ]
+   │
+ 6 │ const RRule = "default" in rruleAll ? rruleAll.default.RRule : rruleAll.RRule;
+   │                                       ───────────┬──────────  
+   │                                                  ╰──────────── 
+───╯
+

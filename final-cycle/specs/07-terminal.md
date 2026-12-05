@@ -1,0 +1,35 @@
+# 07 — Terminal, subprocess and output infrastructure (F02A)
+
+## Product contract
+
+Real VT/ANSI emulator via pinned `@xterm/xterm` and compatible addons (fit, search, optional Unicode/serialize); no bespoke emulator, no node-pty or Node runtime. Reuse SDK renderer and RPC, lazy-load assets. Add `ui.Terminal`, `ui.blocks.TerminalPanel`, `ui.blocks.ProcessOutput` (names proposed). Separate display from execution. `Terminal` never spawns automatically, especially in Designer. Support output-only, explicit local shell/process, remote/custom transport, replay; remote transport attaches to user-owned SSH/execution service, not a new SSH stack. ADA and other consumers can use display without SDK process launch. TerminalPanel provides toolbar/tabs/search/copy/clear/close/reconnect (where supported); ProcessOutput preserves stdout/stderr channels, status and exit code. Normal shell execution is explicitly trusted, not sandboxed. No embedded AI runtime.
+
+## API intent (freeze exact signatures in F00/F02A)
+
+```python
+from neutralino import ui
+from neutralino.process import TerminalSession
+
+term = ui.Terminal(height=400, font_size=13, scrollback=10_000,
+                   read_only=False, cursor_blink=True)
+# output-only writes: UTF-8 bytes or str, preserve order
+term.write("ready\r\n")
+# optional explicit attachment; no side effects on construction
+# session = TerminalSession(argv=["bash"], cwd=workspace)
+# await session.start(); await term.attach(session)
+# await session.close()
+```
+
+Support sync facade and async primitives in existing SDK conventions. Async write/awaitable drain must permit backpressure; sync write must be bounded and nonblocking on UI thread, return failure/explicit overflow rather than silently discard or deadlock. Input and resize typed callbacks; backend interfaces accept bytes/UTF-8 terminal input, rows/cols, close/cancel; no implicit shell. `write`, `writeln` with defined newline semantics, `clear`, `reset`, focus, search, copy/export, attach/detach, pause/resume, status, exit event. Read-only disables input and dangerous paste, not output selection. Theme, font, scrollback, cursor, selection, DPI, Unicode wide chars, IME, accessibility, bracketed paste, Ctrl+C, fit on resize/tab/show, keyboard shortcuts. Distinguish clear scrollback vs terminal reset, neither restarts process. Document supported VT features and terminal limitations.
+
+## Process layer
+
+Reusable explicit `ProcessSession` (pipe stdout/stderr) and `TerminalSession` (PTY), common lifecycle and result metadata, no duplication of supervisor/process cleanup where applicable. Use argv, explicit cwd, env allowlist/override, encoding, startup timeout and cancellation, owner/session identity, bounded concurrency. No `shell=True` unless explicit trusted shell invocation; don't interpolate input into command strings. Linux POSIX PTY: correct session/controlling terminal/process group and winsize, handle EIO/EOF, nonblocking I/O, no unsafe fork in multithreaded parent (evaluate pty spawn helper or subprocess-based safe implementation, no shell string), close fds, process group escalation. Windows ConPTY: evaluate pywinpty (compiled wheel) with correct command line quoting, Unicode, resize, signal/interrupt, process/job ownership; don't emulate interactive TUI with pipes. Handle blocking reads with bounded dedicated workers and explicit unblocking on close. Test real shell/child/grandchild, no unrelated process kill, no leaked handle/fd. Existing native process methods remain. No guarantee that arbitrary daemonized/escaping descendants can be killed; state limits and implement verified owner policy. Never use global process name kill. Lifecycle CREATED -> STARTING -> RUNNING -> EXITED/FAILED, CLOSING/CLOSED, idempotent close; distinguish exit from cancel/timeout; collect last bytes before final exit status; terminate then kill after configurable bounded grace; dispose on window/app shutdown by default. Detached session lifetime only if explicitly owned by app, reattach support in same app, not persistence across reboot or arbitrary external PID adoption. ProcessInput supports explicit Ctrl+C via terminal bytes or verified signal; on Windows verify actual semantics for pwsh/CMD and chosen host.
+
+## Transport and data integrity
+
+Do not put whole growing output into props or existing lossy append array. Reuse existing RPC stream credits / bounded delivery and introduce a dedicated ordered data channel or typed commands over existing RPC, with session ID + generation + monotonic sequence/byte offsets; version if protocol changes. Backend queues bounded in bytes and messages; renderer acknowledges consumption after xterm write callback (not just receiving message); batch sensible size, no per-character RPC. Sender pauses producer/reads where safe; never silently drop bytes or control sequences. Stalled reader timeout yields explicit error and controlled recovery/close; if using recording spool, quota and expiry, private file permissions, no unbounded disk. On reconnect/resync use full replay from retained initial state or verified terminal snapshot (serialize addon + cursor/modes, test fidelity); otherwise show explicit gap/reset/new session, never replay arbitrary tail as correct state. Window generations prevent stale events/data. xterm scrollback truncation allowed only as intentional terminal history policy after data parsed. Chunk UTF-8 safely (byte arrays/base64 bounded payload or incremental decode). Split control sequences across messages correctly. Resize coalesced, ordered enough to avoid race; input order preserved. Terminal recording/replay with explicit opt-in, timestamp/resize/output events, redaction limits and private storage; export only approved destination. Logs not a transcript of secret terminal input. Avoid logging passwords/keystrokes; no clipboard exfiltration via OSC 52, disallow automatic link opening or arbitrary escape sequence commands; confirm safe URL schemes, clipboard and file access explicit. Treat output as data, not HTML or agent instructions.
+
+## Integration / acceptance
+
+Canonical contracts, generated wrappers, docs, Explorer demo, Designer mock/defaults, native Python emitter, skill and MCP metadata. Optional `[terminal]` extra (Windows pywinpty marker; POSIX stdlib where feasible), lazily imported; dependency availability in doctor. Platform wheel packaging must include ConPTY extension/DLL dependencies; test clean Windows portable install, no node. Test native WebView2/WebKitGTK xterm with ANSI, split UTF-8/escape sequences, wide unicode, IME, resize, interactive TUI, Ctrl+C, process trees, concurrent sessions, copy/search/reset, replay, shutdown and cancellation; test 10+ MiB high-volume output under slow renderer and measure queue bound, no gaps and UI responsiveness. F00 tune explicit limits; no silent drop. Test readonly and untrusted output. Acceptance terminal workspace, coding agent console with simulated and real benign CLI, custom transport loopback, installed consumer. No claim Windows/macOS support without platform proof.

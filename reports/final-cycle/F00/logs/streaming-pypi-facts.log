@@ -1,0 +1,10 @@
+queried 2026-12-05T19:01Z
+httpx 0.29.0 uploaded 2026-11-26 licence BSD-3-Clause requires_python >=3.10 home https://github.com/encode/httpx deps ['anyio', 'certifi', 'httpcore==1.*', 'idna']
+httpx-sse 0.4.3 uploaded 2025-10-10 licence MIT requires_python >=3.9 home None deps []
+httpx2 2.18.0 uploaded 2026-12-04 licence BSD-3-Clause requires_python >=3.11 home https://github.com/pydantic/httpx2 deps ['anyio>=4.10; sys_platform != "emscripten"', 'httpcore2==2.18.0; sys_platform != "emscripten"', 'httpx2-jsfetch; sys_platform == "emscripten" and python_version >= "3.12"', 'idna>=3.18', 'truststore>=0.10; sys_platform != "emscripten"', 'typing-extensions>=4.5.0; python_version < "3.13"']
+mcp 2.3.0 uploaded 2026-10-02 licence MIT requires_python >=3.10 home None deps ['anyio>=4.10; python_version >= "3.14"', 'anyio>=4.9; python_version < "3.14"', 'httpx2>=2.10.0', 'jsonschema>=4.20.0', 'mcp-types==2.3.0', 'opentelemetry-api>=1.28.0', 'pydantic>=2.12.0', 'pyjwt[crypto]>=2.10.1', 'python-multipart>=0.0.9', 'pywin32>=311; sys_platform == "win32"', 'sse-starlette>=3.0.0', 'starlette>=0.27; python_version < "3.14"', 'starlette>=0.48.0; python_version >= "3.14"', 'typing-extensions>=4.13.0', 'typing-inspection>=0.4.1', 'uvicorn>=0.31.1; sys_platform != "emscripten"']
+httpcore 1.0.9 uploaded 2025-04-24 licence BSD-3-Clause requires_python >=3.8 home https://github.com/encode/httpcore deps ['certifi', 'h11>=0.16']
+anyio 4.16.0 uploaded 2026-11-01 licence MIT requires_python >=3.10 home None deps ['exceptiongroup>=1.0.2; python_version < "3.11"', 'idna>=2.8', 'typing_extensions>=4.16.0; python_version < "3.15"']
+h11 0.16.0 uploaded 2025-04-24 licence MIT requires_python >=3.8 home https://github.com/python-hyper/h11 deps []
+certifi 2026.11.20 uploaded 2026-11-20 licence MPL-2.0 requires_python >=3.7 home https://github.com/certifi/python-certifi deps []
+idna 3.21 uploaded 2026-12-04 licence BSD-3-Clause requires_python >=3.10 home https://github.com/kjd/idna deps []

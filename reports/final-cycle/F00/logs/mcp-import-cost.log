@@ -1,0 +1,12 @@
+--- import cost (python -X importtime, cumulative us of top-level module; 3 runs each)
+import time:        12 |     496305 | mcp.server.mcpserver
+import time:        11 |     496536 | mcp.server.mcpserver
+import time:        11 |     530579 | mcp.server.mcpserver
+import time:       183 |     491809 | mcp
+import time:       185 |     500597 | mcp
+import time:       188 |     525101 | mcp
+import time:       185 |      87581 | neutralino
+import time:       198 |      87577 | neutralino
+import time:       173 |      81984 | neutralino
+--- does 'import neutralino' / neutralino.cli load mcp?
+mcp loaded: False

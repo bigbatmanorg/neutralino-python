@@ -1,0 +1,5 @@
+lexer round 0 heapUsed MiB 32 lexer round 1 heapUsed MiB 32 lexer round 2 heapUsed MiB 32 lexer round 3 heapUsed MiB 32 lexer round 4 heapUsed MiB 32 lexer round 5 heapUsed MiB 32 
+purify round 0 heapUsed MiB 264 purify round 1 heapUsed MiB 496 purify round 2 heapUsed MiB 726 purify round 3 heapUsed MiB 958 purify round 4 heapUsed MiB 1190 purify round 5 heapUsed MiB 1420 
+rotate round 0 heapUsed MiB 237 rotate round 1 heapUsed MiB 440 rotate round 2 heapUsed MiB 643 rotate round 3 heapUsed MiB 846 rotate round 4 heapUsed MiB 1050 rotate round 5 heapUsed MiB 1251 
+domparser round 0 heapUsed MiB 176 domparser round 1 heapUsed MiB 321 domparser round 2 heapUsed MiB 465 domparser round 3 heapUsed MiB 610 domparser round 4 heapUsed MiB 756 domparser round 5 heapUsed MiB 899 
+template round 0 heapUsed MiB 32 template round 1 heapUsed MiB 32 template round 2 heapUsed MiB 32 template round 3 heapUsed MiB 32 template round 4 heapUsed MiB 32 template round 5 heapUsed MiB 32 

@@ -1,0 +1,4 @@
+note: requirements: uv.lock (uv export --frozen --no-dev --no-emit-project)
+note: left out neutralino-python==0.3.0, websockets==17.4: the build vendors the SDK it runs with
+built <scratch>/managed (604 files, 0 wheels)
+install with: <scratch>/managed/install.sh
