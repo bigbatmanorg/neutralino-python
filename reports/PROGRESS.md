@@ -342,3 +342,34 @@ Next: P01 transport.
   - tag `v0.2.0`: `release.yml` run 47494378533 succeeded; the PyPI files are byte-identical to the local build. GitHub release `v0.2.0` carries the same files and `SHA256SUMS`.
   - fresh install from PyPI with a test HOME: `doctor --smoke` ok; the python-ui template renders on a private Xvfb with WM_CLASS = app id.
   - **CI failed** on `5ab4301` (run 47494376818) and on the tag (run 47494378513). In each, one native-linux UI test failed in a run with otherwise identical code: `test_computer_displays_mouse_system_info` (page showed `NE_RT_NATRTER`) and `test_users_table_and_table_block_variants` (field error timeout). Both passed in the two local gates. These are open races, not yet diagnosed. Every other job (unit on 3 OSes, native-other, static, build) succeeded.
+
+## CI root causes, Windows check, release 0.2.1 (2026-12-05)
+- **Owner request:** verify Linux and Windows, fix what is found, commit, push, release.
+- **VERIFY-CI-001 (8fae5fc), not a race:** runtime 6.11.0 `computer.getDisks` throws on any
+  Linux host with a whole block device without a `device` link (hwinfo calls
+  `std::filesystem::canonical(<disk>/device)`). A probe on six ubuntu-24.04 runners: Xeon
+  6975P-C hosts have `dm-0` and `zram0` (fails every call), other hosts have none. The
+  example degrades per route; the native tests predict the failure from `/sys/class/block`.
+- **VERIFY-CI-002 (8aa846c), a test race:** the add form was typed into while the closing
+  edit modal's fields were still in the DOM; the edit carried the old value revision and was
+  dropped as stale. Reproduced at CI load (1 in 384 runs); side by side under overload the
+  add-step failure: old 4, fixed 0 of 192 runs. Under that overload only, on EPYC 7763
+  runners, both versions miss the 5 s page-side deadline of the delete confirmation; never at
+  CI load.
+- **Windows (2beb9aa):** generators wrote CRLF on Windows; all text writes in `tools/` now use
+  LF, pinned by a test.
+- **Windows 11 Pro evidence (this revision's code, LF checkout, CPython 3.13.18):** ruff,
+  pyright (`--pythonplatform Linux`, as on CI; for the Windows platform pyright reports 50
+  POSIX-only calls that are guarded at runtime), all generator checks, renderer typecheck;
+  pytest parallel pass 3748 passed, 13 failed, 550 skipped; serial pass 8 skipped. The 13
+  failures are tests that create symlinks (`WinError 1314`: the account has no symlink
+  privilege); the same tests pass on CI's windows-2022. `tools/build_dist.py` builds on
+  Windows; the wheel installs in a fresh CPython 3.11.18 venv, `runtime install` verifies the
+  pinned binary, `doctor --smoke` passes.
+- **Finding, not fixed:** on Windows a runtime with a hidden window ignores `app.exit`; the SDK
+  ends it after the shutdown grace (10.0 s, exit code 1). A visible window stops in 0.09 s.
+  Affects `doctor --smoke` and apps that never show a window. Pre-existing (also on CI's
+  windows-2022 in 0.2.0). Owner decision pending.
+- **Not verified:** the lab VMs refused this machine's SSH key, so no lab runs; Linux is
+  verified on GitHub CI only. Windows tray, dialogs, notifications, clipboard and the native
+  UI suite remain unverified.

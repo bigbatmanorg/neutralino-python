@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1 (2026-12-05)
+
+Fixes. Verified on Linux x86_64 (GitHub CI) and Windows 11 against Neutralinojs 6.11.0.
+
+- **`computer.get_disks` on LVM or zram hosts.** The pinned runtime fails `computer.getDisks`
+  with `NE_RT_NATRTER` on every call on a Linux host that has a whole block device without a
+  `device` link in `/sys/class/block` (LVM `dm-*`, zram swap). The docstring and API docs say
+  so; the `system_info` example still shows the other facts and names the failed route.
+- **Generators on Windows.** The tools in `tools/` wrote CRLF files on Windows; every text
+  write now uses LF.
+- **Tests.** Both CI failures of 0.2.0 are explained and fixed: the system-info test now
+  predicts the runtime's `getDisks` failure from `/sys/class/block`; the users-table test waits
+  for the add form before typing.
+
 ## 0.2.0 (2026-12-05)
 
 Packaging sweep (specs 23 and 24). Verified on Linux x86_64 against Neutralinojs 6.11.0.
