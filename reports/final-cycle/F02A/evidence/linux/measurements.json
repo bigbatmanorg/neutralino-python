@@ -1,0 +1,20 @@
+{
+  "test": "test_ten_mib_flow_control_hash_and_responsiveness",
+  "bytes": 10485760,
+  "sha256": "66755e1e49b0bae2733060c349055c902cc769b536f797ad74c8a39d37e51bfa",
+  "page_sha256_matches": true,
+  "duration_s": 2.668,
+  "throughput_mib_s": 3.75,
+  "replay_bytes": 1048576,
+  "max_unacked_bytes": 1048576,
+  "gap_items": 0,
+  "streams_opened": 1,
+  "click_latency_s": [
+    0.167,
+    0.164,
+    0.161,
+    0.118,
+    0.114
+  ],
+  "python": "3.13.5"
+}

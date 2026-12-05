@@ -215,6 +215,39 @@ def test_pause_blocks_reading_and_dispose_closes_the_session(tmp_path: Path) -> 
     assert term.session is None
 
 
+def test_a_session_attached_after_the_page_sized_the_terminal_gets_that_size(
+    tmp_path: Path,
+) -> None:
+    from neutralino.process import TerminalSession
+
+    with ui.detached():
+        term = ui.Terminal()
+    term._handle_resize(105, 19)  # the page reported its size before any session
+    session = TerminalSession([sys.executable, "-c", "import time; time.sleep(30)"], cwd=tmp_path)
+    session.start()
+    try:
+        term.attach_session(session)
+        assert (session.cols, session.rows) == (105, 19)
+    finally:
+        term._close_log()
+
+
+def test_pipe_output_line_feeds_become_terminal_newlines(tmp_path: Path) -> None:
+    from neutralino.process import ProcessSession
+
+    # raw bytes: Windows text-mode stdout would itself turn \n into \r\n
+    code = "import sys; sys.stdout.buffer.write(b'a\\nb\\r\\nc\\rd\\n'); sys.stdout.flush()"
+    with ui.detached():
+        term = ui.Terminal(replay_bytes=REPLAY)
+    session = ProcessSession([sys.executable, "-c", code], cwd=tmp_path, stdin=False)
+    session.start()
+    term.attach_session(session)
+    _until(lambda: term.status == "exited", "exit")
+    # lone LF -> CRLF; an existing CRLF and a lone CR (progress lines) stay as they are
+    assert term.export() == b"a\r\nb\r\nc\rd\r\n"
+    term._close_log()
+
+
 def test_detach_leaves_the_session_and_close_on_dispose_false_keeps_it(tmp_path: Path) -> None:
     from neutralino.process import ProcessSession
 

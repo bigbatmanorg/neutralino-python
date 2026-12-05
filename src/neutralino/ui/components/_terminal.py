@@ -52,6 +52,7 @@ class TerminalRuntime(Component):
     _stop_pump: threading.Event | None = None
     _resume: threading.Event | None = None
     _owns_session: bool = False
+    _size: tuple[int, int] | None = None  # the page's last cols x rows
 
     # ------------------------------------------------------------ the log
     @property
@@ -156,6 +157,9 @@ class TerminalRuntime(Component):
             raise ValidationError(
                 "Terminal.attach_session: a session is attached; call detach_session() first"
             )
+        size = self._size
+        if size is not None and isinstance(session, TerminalSession):
+            session.resize(*size)  # the page sends its size only when it changes
         log = self._log
         stop, resume = threading.Event(), threading.Event()
         resume.set()
@@ -207,6 +211,9 @@ class TerminalRuntime(Component):
                 break
             if isinstance(got, tuple):
                 stream, data = got
+                # pipes carry bare LF; a terminal needs CR LF (a CR LF split across
+                # two reads gives CR CR LF, which shows the same)
+                data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
                 if stream == "stderr" and data:
                     data = _STDERR_ON + data + _STDERR_OFF
             else:
@@ -237,6 +244,7 @@ class TerminalRuntime(Component):
         for name, v in (("cols", cols), ("rows", rows)):
             if isinstance(v, bool) or not isinstance(cast(object, v), int) or not 1 <= v <= 1000:
                 raise ValidationError(f"Terminal resize: {name} must be 1..1000")
+        self._size = (cols, rows)
         session = self._attached
         if session is not None:
             from ...process import TerminalSession
