@@ -13,9 +13,10 @@ import sys
 import tempfile
 import threading
 import time
+import weakref
 from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from .. import config as config_mod
 from .._platform import DEV_RELOAD_READY_ENV, is_windows
@@ -23,29 +24,68 @@ from .._platform import DEV_RELOAD_READY_ENV, is_windows
 log = logging.getLogger("neutralino.devtools")
 
 
+if TYPE_CHECKING:
+    from ..process._windows import Job
+
+# Windows: the Job object that owns each app started by ``spawn`` (WIN-PROC-001).
+# A venv's python.exe and console-script .exe files are launchers: the app is
+# their child, which Popen.terminate() does not reach. The Job does.
+_JOBS: weakref.WeakKeyDictionary[subprocess.Popen[bytes], Job] = weakref.WeakKeyDictionary()
+
+
 def _spawn_app(
     argv: Sequence[str], cwd: Path, env: Mapping[str, str] | None
 ) -> subprocess.Popen[bytes]:
     """Start the app in its own process group, so a terminal Ctrl-C reaches only
-    this tool, which then interrupts the app exactly once."""
-    windows = is_windows()
-    return subprocess.Popen(
-        list(argv),
-        cwd=cwd,
-        env=env,
-        start_new_session=not windows,
-        creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x200) if windows else 0,
-    )
+    this tool, which then interrupts the app exactly once. On Windows the app
+    also runs in its own kill-on-close Job object (created suspended, resumed
+    once inside), so stopping it reaches every process it started."""
+    if is_windows():
+        from ..process._windows import CREATE_NEW_PROCESS_GROUP, popen_in_job
+
+        proc, job = popen_in_job(
+            list(argv),
+            cwd=cwd,
+            env=dict(env) if env is not None else None,
+            creationflags=CREATE_NEW_PROCESS_GROUP,
+        )
+        _JOBS[proc] = job
+        return proc
+    return subprocess.Popen(list(argv), cwd=cwd, env=env, start_new_session=True)
 
 
 spawn = _spawn_app
 _SIGKILL: signal.Signals = getattr(signal, "SIGKILL", signal.SIGTERM)  # Windows has no SIGKILL
 
 
+def _kill_job(proc: subprocess.Popen[bytes]) -> bool:
+    """Windows: terminate the app's whole Job; False when it has none."""
+    job = _JOBS.get(proc)
+    if job is None:
+        return False
+    with contextlib.suppress(OSError):
+        job.terminate(1)
+    return True
+
+
+def _close_job(proc: subprocess.Popen[bytes], *, kill: bool) -> None:
+    """Windows: drop the app's Job. ``kill``: what is left in it dies (as the
+    final SIGKILL to the group on POSIX); otherwise it keeps running (the app
+    ended by itself and may have started something on purpose, e.g. an update)."""
+    job = _JOBS.pop(proc, None)
+    if job is not None:
+        if kill:
+            job.close()
+        else:
+            job.release()
+
+
 def _signal_group(proc: subprocess.Popen[bytes], sig: signal.Signals) -> None:
     with contextlib.suppress(OSError):
         if hasattr(os, "killpg"):
             os.killpg(proc.pid, sig)
+        elif _kill_job(proc):
+            pass
         elif sig == signal.SIGTERM:
             proc.terminate()
         else:
@@ -56,7 +96,7 @@ def stop_group(proc: subprocess.Popen[bytes], grace: float = 5.0) -> int:
     """Stop a process started by ``spawn`` and its process group: SIGTERM,
     then SIGKILL after ``grace`` seconds, then SIGKILL to what is left of the
     group (e.g. the runtime it started). Returns the exit status. On Windows
-    only the process itself is reached (no process groups there)."""
+    the app's Job object is terminated: the app and every process it started."""
     if proc.poll() is None:
         _signal_group(proc, signal.SIGTERM)
         try:
@@ -67,6 +107,7 @@ def stop_group(proc: subprocess.Popen[bytes], grace: float = 5.0) -> int:
     if hasattr(os, "killpg"):
         with contextlib.suppress(OSError):
             os.killpg(proc.pid, _SIGKILL)
+    _close_job(proc, kill=True)
     return proc.returncode
 
 
@@ -80,11 +121,15 @@ def _interrupt(proc: subprocess.Popen[bytes]) -> None:
 
 
 def _terminate(proc: subprocess.Popen[bytes]) -> None:
+    if _kill_job(proc):  # Windows: TerminateProcess on a launcher would miss the app
+        return
     with contextlib.suppress(OSError):
         proc.terminate()
 
 
 def _kill(proc: subprocess.Popen[bytes]) -> None:
+    if _kill_job(proc):
+        return
     with contextlib.suppress(OSError):
         proc.kill()
 
@@ -127,11 +172,10 @@ def run_app(argv: Sequence[str], cwd: Path, env: dict[str, str] | None = None) -
                 if interrupts == 1:
                     _interrupt(proc)
                 elif interrupts == 2:
-                    with contextlib.suppress(OSError):
-                        proc.terminate()
+                    _terminate(proc)
                 else:
-                    with contextlib.suppress(OSError):
-                        proc.kill()
+                    _kill(proc)
+    _close_job(proc, kill=False)
     return code if code >= 0 else 128 - code
 
 
@@ -281,6 +325,8 @@ class Watcher:
         try:
             return self._stop_proc(grace)
         finally:
+            if self.proc is not None:
+                _close_job(self.proc, kill=False)
             if self._ready_dir is not None:
                 shutil.rmtree(self._ready_dir, ignore_errors=True)
                 self._ready_dir = None
