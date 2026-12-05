@@ -624,7 +624,7 @@
       "id": "PKG-INIT-UV-001",
       "title": "An app made with init --uv fails when installed from its wheel",
       "severity": "high",
-      "status": "blocked",
+      "status": "fixed",
       "source": "F00-03 probe, 2026-12-05",
       "mitigation_or_action": "0.3.0: the wheel of an `init --uv` project has no app.toml and no icon; installed, app_metadata() raises 'no app.toml in .../site-packages/<pkg>'. Fix (approved F00 decision): package-local _app_metadata.json and assets/ read with importlib.resources, version from the installed distribution. Owned by F02-06; regression test first.",
       "review_trigger": "F02-06 lands the fix and its regression test",
@@ -633,7 +633,10 @@
       "acceptance_reason": null,
       "evidence": [
         "reports/final-cycle/F00/logs/pkg-init-uv-installed-wheel.log",
-        "reports/final-cycle/F00/DECISION.md"
+        "reports/final-cycle/F00/DECISION.md",
+        "commit f1bf2bd",
+        "tests/unit/test_installed_package.py::test_installed_app_reads_its_metadata_without_app_toml",
+        "reports/final-cycle/F02/logs/uv-project-e2e.log"
       ]
     },
     {

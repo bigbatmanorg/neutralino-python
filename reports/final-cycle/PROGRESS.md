@@ -84,6 +84,26 @@ the deletion ledger in `F01/README.md`.
 |---|---|---|---|
 | Full gate | Debian 13 x86_64, 3.13.5, WebKitGTK (Xvfb) | `nice -n 10 sh tools/check_all.sh` at `3404953` | EXIT 0; 4342 passed, 9 skipped; serial 6 passed, 1 xfailed (UPS-THREAD-001); 6 min 31 s (`F01/logs/full-gate.log`) |
 | First gate attempt | same | same at `ad2967c` | failed at `ruff format --check` (one test file); fixed in `3404953` |
+| GitHub CI | Linux, Windows, macOS, ARM runners | run 47563450959 on `9770f5b` | **Verified** green: 12 of 12 jobs success (unit 3.11/3.13 on ubuntu, windows, macos; native-linux; native-other; static; build) |
 
-Not verified in F01: Windows (CI after push; lab later). Risks from `F00/DECISION.md` section 6
+Not verified in F01: Windows lab (later phases). Risks from `F00/DECISION.md` section 6
 are entered into `maintenance/issues.json` with the F02 work that owns them.
+
+## Owner decisions during the run
+
+- 2026-12-05, course correction: commit at every green sub-task (no more than about 300
+  untested or uncommitted lines), subagents for reading and surveys, up to 2 workers on
+  disjoint files, Edit tool only for source, push at every phase gate, a CI watcher that
+  retries GitHub 5xx errors and treats a missing result as unknown (never green).
+- 2026-12-05, Windows GUI checks (F00 question Q4): a dedicated Windows 11 clone of the lab
+  template with a local non-admin test user on autologon (that clone only; password from the
+  lab secrets store, never written down). GUI checks run in that session; the owner's
+  session is never used. The clone is removed at close-out.
+
+## F02 — in progress
+
+| Sub-task | Commit | Evidence |
+|---|---|---|
+| F02-01, F02-05 (part), F02-06 | `f1bf2bd` (not pushed) | `tests/unit/test_generator.py`, `tests/unit/test_installed_package.py`, `F02/logs/uv-project-e2e.log` |
+| F02-02 design document and bindings | `e4436f9` (not pushed) | `tests/unit/test_design.py` (60 passed) |
+| F02-02 transactions | `791ebbb` (not pushed) | `tests/unit/test_project_txn.py` (31 passed: crash at each of 6 steps, killed process, threads, links) |
