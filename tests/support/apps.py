@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import os
 import re
@@ -15,6 +16,7 @@ from typing import Any
 
 import pytest
 
+from neutralino._icon import pad_png
 from neutralino.client import AsyncClient
 from tests.support import native
 
@@ -64,7 +66,9 @@ async def connected(
     extension_id: str = native.EXT_ID,
 ) -> AsyncIterator[tuple[native.RuntimeInstance, AsyncClient]]:
     files = {
-        "resources/icon.png": tiny_png(),
+        # Padded to 4096 bytes: the pinned runtime ignores smaller icon files
+        # on Linux (spec 24 I4), and the raw client API passes paths as given.
+        "resources/icon.png": pad_png(tiny_png()),
         "resources/data/a.txt": "resource ✓\n",
         "resources/data/sub/b.bin": b"\x00\x01\x02\xff",
     }
@@ -120,6 +124,44 @@ def x11_property(display: str, wid: str, name: str) -> str:
         timeout=10,
         check=False,
     ).stdout
+
+
+def x11_icon_sizes(text: str) -> list[tuple[int, int]]:
+    """The (width, height) pairs in ``xprop _NET_WM_ICON`` output (xprop shows
+    each image as "Icon (W x H):" art, or as a flat list of numbers)."""
+    sizes = [(int(w), int(h)) for w, h in re.findall(r"\((\d+) x (\d+)\)", text)]
+    if not sizes and (m := re.search(r"=\s*(\d+), (\d+),", text)):
+        sizes = [(int(m.group(1)), int(m.group(2)))]
+    return sizes
+
+
+async def wait_x11_icon(display: str, title: str, timeout: float = 5.0) -> list[tuple[int, int]]:
+    """Icon sizes of the toplevel named ``title`` once _NET_WM_ICON is set,
+    or [] when it is not set within ``timeout`` seconds."""
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + timeout
+    while True:
+        for wid in await asyncio.to_thread(x11_window_ids, display, title):
+            prop = await asyncio.to_thread(x11_property, display, wid, "_NET_WM_ICON")
+            if sizes := x11_icon_sizes(prop):
+                return sizes
+        if loop.time() > deadline:
+            return []
+        await asyncio.sleep(0.05)
+
+
+async def wait_x11_class(display: str, title: str, timeout: float = 5.0) -> str:
+    """WM_CLASS of the toplevel named ``title`` ("" when there is none in time)."""
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + timeout
+    while True:
+        for wid in await asyncio.to_thread(x11_window_ids, display, title):
+            prop = await asyncio.to_thread(x11_property, display, wid, "WM_CLASS")
+            if "=" in prop:
+                return prop.split("=", 1)[1].strip()
+        if loop.time() > deadline:
+            return ""
+        await asyncio.sleep(0.05)
 
 
 NEU_PACKAGE = "@neutralinojs/neu@" + native.LOCK["build_tools"]["neu"]["version"]

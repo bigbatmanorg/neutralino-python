@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Generic, Literal, NamedTuple, ParamSpec, TypeVar, cast
 
+from .._icon import RUNTIME_MIN_BYTES, pad_png, png_size
 from ..errors import NativeError, ValidationError
 from ..types import UNSET, Unset
 from ._component import TREE_LOCK, Component
@@ -298,7 +299,10 @@ _ICON_MAGIC: dict[str, tuple[bytes, ...]] = {
 
 def read_icon(path: Any) -> tuple[bytes, str]:
     """Validate a local icon file: a regular file of at most 4 MiB whose
-    content matches its extension (PNG, JPEG, ICO, BMP or GIF)."""
+    content matches its extension (PNG, JPEG, ICO, BMP or GIF). A PNG must
+    have a valid header (it is padded when staged); any other format must
+    have at least 4096 bytes, because the pinned runtime ignores smaller
+    icon files on Linux (spec 24 I4)."""
     if not isinstance(path, (str, os.PathLike)):
         raise ValidationError("icon must be a local file path")
     raw = os.fspath(cast("str | os.PathLike[str]", path))
@@ -319,12 +323,23 @@ def read_icon(path: Any) -> tuple[bytes, str]:
     data = p.read_bytes()
     if not data.startswith(_ICON_MAGIC[ext]):
         raise ValidationError(f"icon {p} is not a valid {ext[1:].upper()} file")
+    if ext == ".png":
+        png_size(data, f"icon {p}")
+    elif len(data) < RUNTIME_MIN_BYTES:
+        raise ValidationError(
+            f"icon {p} has {len(data)} bytes: the Neutralino runtime ignores icon files under "
+            f"{RUNTIME_MIN_BYTES} bytes on Linux. Use a PNG (small PNGs are padded "
+            "automatically) or a larger file"
+        )
     return data, ext
 
 
 def stage_icon(root: Path, data: bytes, ext: str) -> str:
     """Copy icon bytes into the runtime's private instance root; returns the
-    app-path-relative name the native ``window.setIcon`` reads."""
+    app-path-relative name the native ``window.setIcon`` reads. A PNG under
+    4096 bytes is padded so the runtime does not ignore it (spec 24 I4)."""
+    if ext == ".png":
+        data = pad_png(data)
     name = hashlib.sha256(data).hexdigest()[:20] + ext
     d = root / "icons"
     d.mkdir(mode=0o700, exist_ok=True)

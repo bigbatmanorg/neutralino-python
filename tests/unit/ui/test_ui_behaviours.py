@@ -16,6 +16,7 @@ from typing import Any
 import pytest
 
 from neutralino import ui
+from neutralino._icon import RUNTIME_MIN_BYTES, png_size
 from neutralino.errors import ValidationError
 from neutralino.ui._behaviours import (
     Limited,
@@ -25,6 +26,7 @@ from neutralino.ui._behaviours import (
 )
 from neutralino.ui._protocol import COMMANDS
 from neutralino.ui._session import WindowSession, _current_window  # pyright: ignore[reportPrivateUsage]
+from tests.support.images import make_png
 
 ENDPOINT = object()
 
@@ -794,35 +796,53 @@ def test_fullscreen_and_icon_need_a_running_window(tmp_path: Path) -> None:
     with pytest.raises(ValidationError):
         app.main_window.set_fullscreen("yes")  # type: ignore[arg-type]
     png = tmp_path / "i.png"
-    png.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\0" * 16)
+    png.write_bytes(make_png(1))
     with pytest.raises(ValidationError):
         app.main_window.set_icon(png)
 
 
 def test_read_icon_validates_local_files(tmp_path: Path) -> None:
     png = tmp_path / "i.png"
-    png.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\0" * 16)
+    png.write_bytes(make_png(1))
     data, ext = read_icon(png)
-    assert ext == ".png" and data.startswith(b"\x89PNG")
+    assert ext == ".png" and data == png.read_bytes()
     fake = tmp_path / "f.png"
     fake.write_bytes(b"GIF89a....")
+    no_ihdr = tmp_path / "n.png"
+    no_ihdr.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\0" * 16)
     big = tmp_path / "big.png"
     big.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\0" * (4 * 1024 * 1024))
     svg = tmp_path / "i.svg"
     svg.write_text("<svg/>")
-    for bad in (fake, big, svg, tmp_path / "missing.png", tmp_path, "https://x/y.png", 5):
+    for bad in (fake, no_ihdr, big, svg, tmp_path / "missing.png", tmp_path, "https://x/y.png", 5):
         with pytest.raises(ValidationError):
             read_icon(bad)
 
 
-def test_stage_icon_writes_private_copy(tmp_path: Path) -> None:
-    name = stage_icon(tmp_path, b"\x89PNG\r\n\x1a\nabc", ".png")
+def test_read_icon_refuses_small_non_png_files_the_runtime_would_ignore(tmp_path: Path) -> None:
+    # The pinned runtime ignores icon files under 4096 bytes on Linux (spec 24
+    # I4); only a PNG can be padded without changing the image.
+    gif = tmp_path / "i.gif"
+    gif.write_bytes(b"GIF89a" + b"\0" * 100)
+    with pytest.raises(ValidationError, match=r"4096 bytes.*PNG"):
+        read_icon(gif)
+    big_gif = tmp_path / "big.gif"
+    big_gif.write_bytes(b"GIF89a" + b"\0" * RUNTIME_MIN_BYTES)
+    assert read_icon(big_gif)[1] == ".gif"
+
+
+def test_stage_icon_writes_private_padded_copy(tmp_path: Path) -> None:
+    small = make_png(1)
+    name = stage_icon(tmp_path, small, ".png")
     assert name.startswith("/icons/") and name.endswith(".png")
     f = tmp_path / name.lstrip("/")
-    assert f.read_bytes().endswith(b"abc")
+    staged = f.read_bytes()
+    assert len(staged) == RUNTIME_MIN_BYTES and png_size(staged) == (1, 1)
     if os.name == "posix":
         assert f.stat().st_mode & 0o777 == 0o600
-    assert stage_icon(tmp_path, b"\x89PNG\r\n\x1a\nabc", ".png") == name
+    assert stage_icon(tmp_path, small, ".png") == name
+    gif = b"GIF89a" + b"\0" * RUNTIME_MIN_BYTES
+    assert (tmp_path / stage_icon(tmp_path, gif, ".gif").lstrip("/")).read_bytes() == gif
 
 
 def test_desktop_routes_for_window_behaviours() -> None:

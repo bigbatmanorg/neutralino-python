@@ -776,7 +776,7 @@
    "api": "Window.set_icon(path) -> ui.Pending[None]",
    "tests": [
     "tests/unit/ui/test_ui_behaviours.py::test_read_icon_validates_local_files",
-    "tests/unit/ui/test_ui_behaviours.py::test_stage_icon_writes_private_copy",
+    "tests/unit/ui/test_ui_behaviours.py::test_stage_icon_writes_private_padded_copy",
     "tests/ui/test_behaviours_native.py::test_native_title_fullscreen_icon_main_and_secondary"
    ],
    "notes": "Local PNG/JPEG/ICO/BMP/GIF <= 4 MiB, content checked, copied into the runtime's private instance root and passed to native window.setIcon (desktop_routes('set_icon')). The icon pixels are not observable under Xvfb; the test checks the call succeeds and the staged copy.",

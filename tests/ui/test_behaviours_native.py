@@ -13,7 +13,9 @@ from typing import Any
 import pytest
 
 from neutralino import ui
+from neutralino._icon import pad_png
 from tests.support import native
+from tests.support.apps import wait_x11_icon, x11_tools_available
 from tests.ui.support import DRIVER, drive, until, wait_driver
 
 pytestmark = [pytest.mark.native, pytest.mark.e2e]
@@ -201,7 +203,7 @@ async def test_native_title_fullscreen_icon_main_and_secondary(
         root = app.native.process.root  # pyright: ignore[reportOptionalMemberAccess]
         assert root is not None
         staged = list((Path(root) / "icons").glob("*.png"))
-        assert len(staged) == 1 and staged[0].read_bytes() == PNG_1X1
+        assert len(staged) == 1 and staged[0].read_bytes() == pad_png(PNG_1X1)
 
         # A secondary window: its own native title, document title kept on reload.
         second = await app.window("/", title="Second")
@@ -215,6 +217,36 @@ async def test_native_title_fullscreen_icon_main_and_secondary(
         await second.set_icon(icon)
         st = await drive(s, "state")
         assert st["errors"] == [], st["errors"]
+    finally:
+        await app.shutdown()
+
+
+@pytest.mark.skipif(not x11_tools_available(), reason="xwininfo/xprop not installed")
+async def test_set_icon_with_a_small_png_sets_the_window_icon(
+    sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
+) -> None:
+    # The pinned runtime ignores icon files under 4096 bytes on Linux (spec 24
+    # I4: gdk-pixbuf keeps that much to sniff the format and the runtime never
+    # closes the loader). set_icon must still set the icon of a 1x1 PNG.
+    app = ui.AsyncApplication(
+        title="IconSmall",
+        runtime=runtime_bin,
+        env=sandbox.env(),
+        native_allow_list=ui.desktop_routes("set_icon"),
+    )
+
+    @app.page("/")
+    def home() -> None:
+        ui.Text("icon")
+
+    icon = tmp_path / "small.png"
+    icon.write_bytes(PNG_1X1)
+    assert len(PNG_1X1) < 4096
+    await app.start()
+    try:
+        w = await app.wait_for_window()
+        await w.set_icon(icon)
+        assert await wait_x11_icon(sandbox.display, "IconSmall") == [(1, 1)]
     finally:
         await app.shutdown()
 

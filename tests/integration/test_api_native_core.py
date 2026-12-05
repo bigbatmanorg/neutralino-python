@@ -167,17 +167,10 @@ async def test_window_properties(sandbox: native.Sandbox, request: pytest.Fixtur
                 )
             )
         else:
+            # The 2026-12-03 "no _NET_WM_ICON" observation was the runtime's
+            # 4096-byte minimum (spec 24 I4); the padded fixture is set.
             icon = await _wm_icon(sandbox.display, probe_title)
-            if not re.search(ICON_2X2, icon):
-                # Observed 2026-12-03: the pinned runtime sets no _NET_WM_ICON on
-                # the private Xvfb (no window manager), for 2x2 to 32x32 PNGs.
-                # The behaviour is then unverified here (MC-ICON), not "passed".
-                request.node.add_marker(
-                    pytest.mark.route_only(
-                        "window.setIcon",
-                        reason="no _NET_WM_ICON observed on the private Xvfb (MC-ICON)",
-                    )
-                )
+            assert re.search(ICON_2X2, icon), icon
         await c.window.set_badge(3)
         await c.window.set_always_on_top(True)
         await c.window.set_always_on_top(False)

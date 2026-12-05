@@ -489,6 +489,25 @@
         "commit b7f5d61",
         "tests/ui/test_engine_native.py"
       ]
+    },
+    {
+      "id": "UPS-ICON-001",
+      "title": "The pinned runtime ignores window icon files under 4096 bytes on Linux, and in bundle mode reads icons only from resources.neu",
+      "severity": "medium",
+      "status": "mitigated",
+      "source": "specs/24-app-icon.md (I4, I7); reports/sweep/m0/icon.md",
+      "mitigation_or_action": "Upstream behaviour of v6.11.0 (api/window/window.cpp setIcon): the icon bytes go to a gdk-pixbuf loader that is never closed, and gdk-pixbuf keeps the first 4096 bytes to sniff the format, so a smaller file sets no icon (probed 2026-12-05 on Debian 13 X11 locally and on the lab: 4090 bytes not set, 4096 set; Windows sets any size). The icon is read with resources::getFile, which in bundle mode reads only from resources.neu. Mitigations: set_icon and the startup icon pad a PNG under 4096 bytes with one tEXt chunk (image unchanged) and refuse other formats under 4096 bytes with a message; ui.Application never runs in bundle mode; `neutralino build --bundle` packs the startup icon into the bundle (spec 24 M3). Remaining impact: raw client calls (client.window.set_icon, os.set_tray icon) pass paths as given, so a small file there is still ignored on Linux; documented in docs/desktop-helpers.md.",
+      "review_trigger": "runtime release; re-run reports/sweep/m0/probes/icon_probe.py and tests/ui/test_behaviours_native.py",
+      "target_phase": "sweep",
+      "last_verified": "2026-12-05",
+      "acceptance_reason": null,
+      "evidence": [
+        "reports/sweep/m0/icon.md",
+        "tests/ui/test_behaviours_native.py::test_set_icon_with_a_small_png_sets_the_window_icon",
+        "tests/integration/test_api_native_core.py::test_window_properties",
+        "tests/unit/test_icon.py::test_pad_png_reaches_the_runtime_minimum_and_keeps_the_image",
+        "tests/unit/ui/test_ui_behaviours.py::test_read_icon_refuses_small_non_png_files_the_runtime_would_ignore"
+      ]
     }
   ]
 }
