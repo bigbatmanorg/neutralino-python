@@ -25,7 +25,7 @@ Python side holds the working document: the one source of truth for the open pro
 
 | Method | Params | Result |
 |---|---|---|
-| `designer_catalogue` | — | `{components: [{type, category, props: {name: {kind, default, required, enum?}}, slots: [..], value_prop?}]}` from `catalogue.describe_component` |
+| `designer_catalogue` | — | `{components: [entry]}`: each entry exactly as `catalogue.describe_component` returns it (`name`, `family`, `description`, `children`, `slots`?, `props: [{name, kind, nullable, values?, wire, ...}]`, `events`, `examples`, `keywords`); the palette inserts `examples[0].props` (or `{}`) |
 | `designer_state` | — | `{project: {root, name, project_id} | null, revision, saved_revision, dirty, doc, wires: {page_id: wire}}` |
 | `designer_new` | `{path, title}` | as `designer_state`; creates a uv designer project (refuses a non-empty folder) |
 | `designer_open` | `{path}` | as `designer_state`; refuses a folder without `design/project.json` |
