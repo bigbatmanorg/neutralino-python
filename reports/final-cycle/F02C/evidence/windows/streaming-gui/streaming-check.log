@@ -1,0 +1,9 @@
+START 2026-12-06T00:31:49.3703481+01:00 session=1 user=<test user>
+CHECK markdown answer complete: PASS 0.952 s
+CHECK streaming text complete: PASS 
+CHECK fail() shown as failed: PASS 
+CHECK log retention counted: PASS 5000 kept, 15000 dropped
+CHECK screenshot taken: PASS 
+CHECK app exits on close: PASS exit 0
+RESULT 6/6
+EXIT 0

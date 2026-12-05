@@ -1,0 +1,20 @@
+# Windows Server 2022 (lab VM), CPython 3.13 (uv), tree = git archive of 970ceb4, run over SSH (no desktop session needed)
+# uv run pytest -q tests/unit/streaming tests/unit/test_textlog.py tests/unit/test_logstore.py tests/unit/ui/test_ui_streaming.py tests/unit/ui/test_ui_logviewer.py tests/unit/test_streaming_chat_example.py tests/unit/process/test_lifecycle.py
+........................................................................ [ 34%]
+........................................................................ [ 69%]
+..........................................sssssssssssssssssss.           [100%]
+=========================== short test summary info ===========================
+SKIPPED [2] tests\unit\process\test_lifecycle.py:121: uses /proc to observe processes (Linux)
+SKIPPED [2] tests\unit\process\test_lifecycle.py:132: uses /proc to observe processes (Linux)
+SKIPPED [1] tests\unit\process\test_lifecycle.py:143: uses /proc to observe processes (Linux)
+SKIPPED [1] tests\unit\process\test_lifecycle.py:160: uses /proc to observe processes (Linux)
+SKIPPED [2] tests\unit\process\test_lifecycle.py:177: uses /proc to observe processes (Linux)
+SKIPPED [2] tests\unit\process\test_lifecycle.py:203: uses /proc to observe processes (Linux)
+SKIPPED [2] tests\unit\process\test_lifecycle.py:235: POSIX backend
+SKIPPED [1] tests\unit\process\test_lifecycle.py:267: uses /proc to observe processes (Linux)
+SKIPPED [1] tests\unit\process\test_lifecycle.py:288: uses /proc to observe processes (Linux)
+SKIPPED [2] tests\unit\process\test_lifecycle.py:308: uses /proc to observe processes (Linux)
+SKIPPED [1] tests\unit\process\test_lifecycle.py:320: uses /proc to observe processes (Linux)
+SKIPPED [1] tests\unit\process\test_lifecycle.py:335: uses /proc to observe processes (Linux)
+SKIPPED [1] tests\unit\process\test_lifecycle.py:351: uses /proc to observe processes (Linux)
+187 passed, 19 skipped in 24.69s
