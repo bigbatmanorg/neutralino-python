@@ -669,7 +669,8 @@ if errorlevel 1 goto plain
 py -3 -I "%~dp0boot.py" %*
 exit /b %errorlevel%
 :custom
-"%PYTHON%" -I "%~dp0boot.py" %*
+rem Quotes the user put into PYTHON are removed; the path is quoted once here.
+"%PYTHON:"=%" -I "%~dp0boot.py" %*
 exit /b %errorlevel%
 :plain
 python -I "%~dp0boot.py" %*
