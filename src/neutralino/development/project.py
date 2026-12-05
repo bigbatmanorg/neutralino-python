@@ -59,6 +59,7 @@ __all__ = [
     "Project",
     "ProjectError",
     "ProjectLock",
+    "Starter",
     "Writes",
 ]
 
@@ -69,8 +70,15 @@ TXN = f"{META_DIR}/txn"
 MAX_TOKENS = 64
 LOCK_TIMEOUT = 10.0
 
+
+class Starter(bytes):
+    """Bytes of a user-owned starter file: written in the transaction only if
+    the path is absent, never recorded in the manifest, never overwritten."""
+
+
 Writes = dict[str, "bytes | None"]
-"""Relative path -> new bytes, or None to delete the file."""
+"""Relative path -> new bytes (a :class:`Starter` for a user-owned file), or
+None to delete the file."""
 Builder = Callable[[Mapping[str, Any]], tuple[Writes, dict[str, Any]]]
 
 # Test hook: called with the name of each step of a commit (kill injection).
@@ -516,8 +524,20 @@ class Project:
                     {"path": rel, "expected": owned[rel], "actual": cur},
                 )
         writes, result = build(manifest)
-        for rel in writes:
+        starters: set[str] = set()
+        for rel, data in list(writes.items()):
             check_rel(rel)
+            if isinstance(data, Starter):
+                if rel in owned:
+                    raise ProjectError(
+                        "CONFLICT", f"{rel} is a generated file, not a starter", {"path": rel}
+                    )
+                if file_digest(self.root, rel) is not None:
+                    del writes[rel]  # the user's file: never overwritten
+                    continue
+                starters.add(rel)
+                found[rel] = None
+                continue
             if rel in release:
                 raise ProjectError(
                     "CONFLICT", f"{rel} is detached and cannot be written", {"path": rel}
@@ -537,7 +557,7 @@ class Project:
         for rel, data in writes.items():
             if data is None:
                 files.pop(rel, None)
-            else:
+            elif rel not in starters:
                 files[rel] = sha256(data)
         new_manifest = {
             **manifest,

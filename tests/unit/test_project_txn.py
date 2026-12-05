@@ -127,6 +127,25 @@ def test_detach_keeps_the_file_and_stops_owning_it(proj: Project) -> None:
     assert e.value.code == "NOT_FOUND"
 
 
+def test_starters_are_written_once_and_never_owned(proj: Project) -> None:
+    def build(m: dict[str, Any]) -> tuple[txn.Writes, dict[str, Any]]:
+        return {"pkg/functions.py": txn.Starter(b"def f(): ...\n")}, {}
+
+    proj.commit(build, expected_revision=1)
+    starter = proj.root / "pkg" / "functions.py"
+    assert starter.read_bytes() == b"def f(): ...\n"
+    assert "pkg/functions.py" not in proj.manifest()["files"]
+    starter.write_bytes(b"# user code\n")
+    proj.commit(build, expected_revision=2)
+    assert starter.read_bytes() == b"# user code\n"
+
+    def clash(m: dict[str, Any]) -> tuple[txn.Writes, dict[str, Any]]:
+        return {FILES[0]: txn.Starter(b"x")}, {}
+
+    with pytest.raises(ProjectError, match="not a starter"):
+        proj.commit(clash, expected_revision=3)
+
+
 def test_writing_a_released_path_is_refused(proj: Project) -> None:
     with pytest.raises(ProjectError, match="detached"):
         proj.commit(writer("two"), expected_revision=1, release=[FILES[1]])
