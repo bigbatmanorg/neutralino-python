@@ -112,6 +112,17 @@ class StreamServer:
             self.cond.wait_for(lambda: label in self.closed_at, timeout)
             return self.closed_at.get(label)
 
+    def wait_all_closed(self, timeout: float = 10.0) -> int:
+        """Wait until every connection the server accepted has ended; returns how
+        many are still open (0 on success)."""
+
+        def still_open() -> int:
+            return sum(f"c{i}" not in self.closed_at for i in range(1, self._conn + 1))
+
+        with self.cond:
+            self.cond.wait_for(lambda: still_open() == 0, timeout)
+            return still_open()
+
     def _closed(self, label: str) -> None:
         with self.cond:
             self.closed_at.setdefault(label, time.monotonic())

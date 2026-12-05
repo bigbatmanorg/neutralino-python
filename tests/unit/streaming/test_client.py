@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import ssl
+import threading
 import tracemalloc
 from collections.abc import Iterator
 from pathlib import Path
@@ -130,6 +131,34 @@ async def test_concurrent_streams_are_isolated(server: StreamServer) -> None:
         )
     for t, got in zip("abc", results, strict=True):
         assert got == [f"{t}:GET:{k}" for k in range(50)]
+
+
+async def test_every_way_a_stream_ends_leaves_no_connection_or_thread(
+    server: StreamServer,
+) -> None:
+    threads = {t.ident for t in threading.enumerate()}
+    async with SSEClient(timeout=httpx2.Timeout(10, read=0.3)) as c:
+        for _ in range(3):
+            await collect(c, method="GET", url=server.url("/sse?n=5"))  # to the end
+            async with c.connect(method="GET", url=server.url("/sse?n=50")) as events:
+                async for _e in events:
+                    break  # break
+            with pytest.raises(StreamStatusError):
+                await collect(c, method="GET", url=server.url("/status?code=500&size=10"))
+            with pytest.raises(StreamContentTypeError):
+                await collect(c, method="GET", url=server.url("/wrongtype"))
+            with pytest.raises(StreamTimeoutError):
+                await collect(c, method="GET", url=server.url("/stall?delay_ms=3000"))
+            with pytest.raises(StreamTransportError):
+                await collect(c, method="GET", url=server.url("/abrupt?n=2"))
+            task = asyncio.create_task(collect(c, method="GET", url=server.url("/idle")))
+            await asyncio.sleep(0.05)
+            task.cancel()  # task cancel
+            with pytest.raises(asyncio.CancelledError):
+                await task
+    extra = [t.name for t in threading.enumerate() if t.ident not in threads]
+    assert extra == [], extra  # checked before to_thread starts the loop's executor
+    assert await asyncio.to_thread(server.wait_all_closed) == 0
 
 
 async def test_oversized_line_stops_before_buffering(server: StreamServer) -> None:
