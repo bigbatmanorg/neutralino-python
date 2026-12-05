@@ -117,3 +117,10 @@ Rule slips in F02, recorded: three shell edits after the owner's Edit-only instr
 (one `sed` in `design.py` before the instruction arrived, one heredoc append to
 `tests/unit/test_design_project.py`, and `sed` edits by the emitter worker in its own
 files). All were reviewed and are covered by tests; later edits use the Edit tool only.
+
+## F02A — terminal and process (in progress)
+
+Rule slip, recorded: one heredoc append (`class Terminal` at the end of
+`src/neutralino/ui/components/_terminal.py`, 2026-12-05). Covered by
+`tests/unit/ui/test_ui_terminal.py`. A second slip: one `sed` substitution in the
+docstring of `tests/ui/test_explorer_native.py` (route count text), reviewed in the diff.

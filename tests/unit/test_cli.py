@@ -78,6 +78,27 @@ def test_doctor_json_never_leaks_secrets(
     assert "SHOULD-NOT-APPEAR" not in out
 
 
+def test_doctor_reports_terminal_support_as_a_warning_only(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import importlib.util
+    import sys
+
+    from neutralino.development.doctor import _terminal_check
+
+    real = importlib.util.find_spec
+    monkeypatch.setattr(
+        importlib.util, "find_spec", lambda n, *a: None if n == "winpty" else real(n, *a)
+    )
+    missing = _terminal_check("win32")
+    assert missing["status"] == "warn" and "neutralino-python[terminal]" in missing["fix"]
+    monkeypatch.setattr(importlib.util, "find_spec", real)
+    if sys.platform != "win32":
+        assert _terminal_check()["status"] == "ok"
+    _code, out = run(capsys, "doctor", "--json")
+    assert any(c["check"] == "terminal" for c in json.loads(out)["checks"])
+
+
 def test_doctor_config_validation(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     cfg = tmp_path / "neutralino.config.json"
     cfg.write_text(json.dumps({"nativeAllowList": ["computer.*"]}))

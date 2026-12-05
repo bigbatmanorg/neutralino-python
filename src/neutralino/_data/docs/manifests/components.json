@@ -17145,6 +17145,61 @@
  },
  {
   "children": false,
+  "description": "Terminal emulator (xterm.js, bundled, offline) showing an ordered byte log kept in Python. Output is replayed after a reload from a bounded ring (replay_bytes; older bytes show a visible gap marker) and flows with backpressure: Python's write() reports when the log has no room. Keystrokes reach Python as input events (never when read_only, never logged); attach_session() connects a neutralino.process TerminalSession. Clipboard escape sequences (OSC 52) are ignored, links are not activated, the title and bell have no effect. Constructing a Terminal never starts a process.",
+  "events": [
+   "input",
+   "resize",
+   "exit"
+  ],
+  "family": "terminal",
+  "name": "Terminal",
+  "props": [
+   {
+    "kind": "size",
+    "name": "height",
+    "nullable": false
+   },
+   {
+    "kind": "integer",
+    "name": "font_size",
+    "nullable": false
+   },
+   {
+    "kind": "integer",
+    "name": "scrollback",
+    "nullable": false
+   },
+   {
+    "kind": "boolean",
+    "name": "read_only",
+    "nullable": false
+   },
+   {
+    "kind": "boolean",
+    "name": "cursor_blink",
+    "nullable": false
+   },
+   {
+    "kind": "enum",
+    "name": "theme",
+    "nullable": false,
+    "values": [
+     "auto",
+     "dark",
+     "light"
+    ]
+   },
+   {
+    "kind": "integer",
+    "name": "replay_bytes",
+    "nullable": false
+   }
+  ],
+  "since": "0.2.0",
+  "slots": []
+ },
+ {
+  "children": false,
   "description": "A run of text.",
   "events": [],
   "family": "typography",

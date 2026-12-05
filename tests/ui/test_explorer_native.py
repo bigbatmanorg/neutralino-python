@@ -2,7 +2,7 @@
 
 The packaged Explorer (``src/neutralino/_data/explorer/app.py``) is loaded from
 its file, as ``neutralino explorer`` runs it, and driven in a real window:
-every route of the catalogue (home, 7 groups, 449 entries) opens with its
+every route of the catalogue (home, 8 groups, 449 rows + 9 additions) opens with its
 title shown and no error boundary, console error or CSP violation; search
 finds an entry and the chosen result navigates; a component entry renders the
 real component and a block entry the real block; a source view shows the
@@ -89,7 +89,7 @@ def routes() -> list[tuple[str, str]]:
 
 async def test_every_route_opens_without_errors(sandbox: native.Sandbox, runtime_bin: Path) -> None:
     all_routes = routes()
-    assert len(all_routes) == 1 + 7 + 449
+    assert len(all_routes) == 1 + 8 + 449 + 9  # home, groups, frozen rows, additions
     async with explorer(sandbox, runtime_bin, "explorer routes") as (ex, w):
         s = w.session
         for route, title in all_routes:

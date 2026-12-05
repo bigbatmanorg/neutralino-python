@@ -32,14 +32,42 @@ def test_every_row_present_exactly_once(built: tuple[dict[str, Any], dict[str, b
     cat, _ = built
     ids = [e["id"] for e in cat["entries"]]
     assert len(ROWS) == 449
-    assert ids == [r["id"] for r in ROWS]
-    assert len(set(ids)) == 449 == cat["count"]
-    assert sum(g["count"] for g in cat["groups"]) == 449
+    # the frozen rows first, unchanged; then what no row names (group "additions")
+    assert ids[:449] == [r["id"] for r in ROWS]
+    added = cat["entries"][449:]
+    assert all(e["group"] == "additions" for e in added)
+    assert len(set(ids)) == len(ids) == cat["count"] == 449 + len(added)
+    assert sum(g["count"] for g in cat["groups"]) == cat["count"]
+
+
+def test_additions_cover_every_contract_and_rowless_block(
+    built: tuple[dict[str, Any], dict[str, bytes]],
+) -> None:
+    cat, _ = built
+    added = {e["id"]: e for e in cat["entries"] if e["group"] == "additions"}
+    assert set(added) == {
+        "additions.components.code-editor",
+        "additions.components.custom-component",
+        "additions.components.markdown-editor",
+        "additions.components.search-input",
+        "additions.components.terminal",
+        "additions.blocks.empty-state",
+        "additions.blocks.filter-panel",
+        "additions.blocks.process-output",
+        "additions.blocks.terminal-panel",
+    }
+    contracts = json.loads(gen.CONTRACTS.read_text("utf-8"))["components"]
+    assert {c["name"] for c in contracts} == set(cat["components"])  # every contract shown
+    term = added["additions.components.terminal"]
+    assert term["components"] == ["Terminal"] and term["implementation_phase"] == "F02A"
+    panel = added["additions.blocks.terminal-panel"]
+    assert panel["block"] == {"name": "TerminalPanel", "variant": None}
+    assert panel["public_api"] == ["ui.blocks.TerminalPanel"]
 
 
 def test_statuses_copied_faithfully(built: tuple[dict[str, Any], dict[str, bytes]]) -> None:
     cat, _ = built
-    for row, e in zip(ROWS, cat["entries"], strict=True):
+    for row, e in zip(ROWS, cat["entries"][: len(ROWS)], strict=True):
         for k in gen.ROW_KEYS:
             assert e[k] == row[k], (row["id"], k)
         for text in (row["exclusion_reason"], row["freeze_notes"]):

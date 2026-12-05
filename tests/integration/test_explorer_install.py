@@ -7,7 +7,7 @@ a PATH without Node/npm. Then, from the installed package only:
 * the Explorer, its catalogue and its example sources are inside the venv and
   the catalogue names no development path;
 * a consumer script loads the installed Explorer (``_catalog.explorer_entry()``,
-  as the CLI does), opens every route (home, groups, all 449 entries) and
+  as the CLI does), opens every route (home, groups, 449 rows, 9 additions) and
   finds no error boundary, console error or CSP violation;
 * ``neutralino explorer`` starts offline and shows its window, and stops on
   Ctrl-C.
@@ -207,7 +207,7 @@ def test_installed_explorer_all_routes_and_cli_offline(
         ).stdout
     )
     assert info["entry"].startswith(str(venv)) and str(REPO) not in info["entry"]
-    assert info["count"] == 449 and len(set(info["ids"])) == 449
+    assert info["count"] == 449 + 9 and len(set(info["ids"])) == 449 + 9  # rows + additions
     assert info["referenced"] == info["sources"] and info["sources"]
     assert str(REPO) not in info["text"] and "/home/" not in info["text"]
 
@@ -235,7 +235,7 @@ def test_installed_explorer_all_routes_and_cli_offline(
     assert code == 0, log[-3000:]
     assert data["module"].startswith(str(venv))
     assert data["failures"] == [] and data["errors"] == [], data
-    assert data["visited"] == 1 + 7 + 449
+    assert data["visited"] == 1 + 8 + 449 + 9
 
     # 3. `neutralino explorer` starts offline and shows its window; Ctrl-C stops it
     assert _x11_windows(sandbox, TITLE) == []

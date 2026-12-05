@@ -42,7 +42,7 @@ def test_all_routes_build_and_retention_is_bounded() -> None:
     w = app.main_window
     routes = ["/", *(f"/group/{g['id']}" for g in CAT["groups"])]
     routes += [mod.entry_route(e["id"]) for e in CAT["entries"]]
-    assert len(routes) == 457
+    assert len(routes) == 1 + 8 + 449 + 9  # home, groups, frozen rows, additions
     for route in [*routes, *routes[:10]]:  # revisits refill emptied pages
         ex.show(w, route)
         assert w.route == route and ex.pages[route]["title"] is not None
@@ -63,6 +63,24 @@ def test_preview_code_builds_the_preview_tree(name: str) -> None:
             exec(compile(code, f"<{name}>", "exec"), ns)  # code generated from our own contract
         assert len(holder.children) == 1, code
         assert _shape(holder.children[0].to_node()) == _shape(built.to_node()), code
+
+
+def test_terminal_previews_write_output_and_start_no_process(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import neutralino.ui.components._terminal as term_mod
+
+    previews = mod._load_previews()
+    attached: list[Any] = []
+    monkeypatch.setattr(
+        term_mod.TerminalRuntime, "attach_session", lambda self, *a, **k: attached.append(a)
+    )
+    for name in ("TerminalPanel", "ProcessOutput"):
+        with ui.detached(), ui.Stack() as holder:
+            block = previews.block_preview(name, None)
+        assert holder.children and block.terminal.export(), name
+        assert block.terminal.session is None
+    assert attached == []
 
 
 def test_every_block_row_has_a_sample() -> None:

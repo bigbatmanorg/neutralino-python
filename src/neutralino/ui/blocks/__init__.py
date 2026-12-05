@@ -15,5 +15,7 @@ from ._interactive import *  # noqa: F403
 from ._interactive import __all__ as _interactive_all
 from ._layout import *  # noqa: F403
 from ._layout import __all__ as _layout_all
+from ._terminal import ProcessOutput as ProcessOutput
+from ._terminal import TerminalPanel as TerminalPanel
 
-__all__ = [*_layout_all, *_data_all, *_interactive_all]  # pyright: ignore[reportUnsupportedDunderAll]
+__all__ = [*_layout_all, *_data_all, *_interactive_all, "ProcessOutput", "TerminalPanel"]  # pyright: ignore[reportUnsupportedDunderAll]

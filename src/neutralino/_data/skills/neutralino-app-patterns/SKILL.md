@@ -34,6 +34,8 @@ snippet shown here.
 | Several windows | Python owns the state, pushes to every window | `patterns/multi_window_sync.py` |
 | Optimistic UI | change first, ask Python, roll back on failure | `patterns/optimistic_updates.py` |
 | Files and folders | native dialogs or file-drop with checked paths | the packaged `file-manager` example, `patterns/file_drop.py` |
+| Interactive shell or console | `ui.blocks.TerminalPanel` + `neutralino.process.TerminalSession`, started by the app on a user action | docs `terminal.md` |
+| Run a program, show its output | `ui.blocks.ProcessOutput` + `neutralino.process.ProcessSession` (argv list, explicit `cwd`) | docs `terminal.md` |
 
 ## Minimal paged table with a provider
 
@@ -93,6 +95,9 @@ the provider runs in Python and caps `limit`. After a write call `table.refresh(
 - Row keys must be unique and stable (`row_key`), or selection and row actions hit the wrong row.
 - Scheduling with `sleep(interval)` drifts; compute the next due time from the previous due time.
 - Several windows: component trees are per window; keep shared data in Python (a `ui.State`) and push it to each window.
+- Terminals: `ui.Terminal` never starts a program; the app starts a session and calls `attach_session`. A shell
+  is trusted execution with the user's rights; never feed it untrusted input. `write()` returns `False` when the
+  page is behind (use `await write_async()`); on Windows `TerminalSession` needs `neutralino-python[terminal]`.
 
 ## References
 

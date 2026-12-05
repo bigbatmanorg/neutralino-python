@@ -1,0 +1,18 @@
+{
+ "schema_version": 1,
+ "description": "Blocks added after the P01 freeze (contracts/ui/blocks.json is generated from it). Hand-edited. tools/generate_catalogue.py shows these, and the frozen blocks without a catalogue row, in the Explorer group 'additions'.",
+ "blocks": {
+  "ProcessOutput": {
+   "name": "ui.blocks.ProcessOutput",
+   "phase": "F02A",
+   "purpose": "Read-only output of a neutralino.process.ProcessSession: stdout and stderr in order (stderr in red), status and exit code. Starts no process.",
+   "composes": ["Terminal", "Title", "Badge", "Text", "Group", "Stack"]
+  },
+  "TerminalPanel": {
+   "name": "ui.blocks.TerminalPanel",
+   "phase": "F02A",
+   "purpose": "Terminal with a toolbar: title, status, search, copy, clear scrollback; reconnect and close buttons when the app handles them. Starts no process.",
+   "composes": ["Terminal", "Title", "Badge", "TextInput", "Button", "Group", "Stack"]
+  }
+ }
+}

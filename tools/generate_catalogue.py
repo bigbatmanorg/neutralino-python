@@ -31,6 +31,7 @@ from typing import Any
 REPO = Path(__file__).resolve().parents[1]
 COVERAGE = REPO / "contracts" / "ui" / "showcase-coverage.json"
 BLOCKS = REPO / "contracts" / "ui" / "blocks.json"
+ADDED_BLOCKS = REPO / "contracts" / "ui" / "blocks-added.json"  # after the P01 freeze
 CONTRACTS = REPO / "src" / "neutralino" / "_data" / "ui" / "contracts.json"
 UPSTREAM = REPO / "contracts" / "ui" / "upstream-exports.json"
 INVENTORY = REPO / "contracts" / "api-inventory.json"
@@ -47,7 +48,9 @@ GROUP_TITLES = {
     "native": "Native API",
     "patterns": "Patterns",
     "workspace": "Workspace applications",
+    "additions": "Additions",
 }
+ADDITIONS = "additions"  # components and blocks that no catalogue row names
 ROW_KEYS = (
     "id",
     "title",
@@ -211,6 +214,55 @@ def _related(rows: list[dict[str, Any]]) -> dict[str, list[str]]:
     return out
 
 
+def _kebab(name: str) -> str:
+    return "".join(f"-{c.lower()}" if c.isupper() else c for c in name).lstrip("-")
+
+
+def _addition(kind: str, name: str, api: str, phase: str, purpose: str) -> dict[str, Any]:
+    return {
+        "id": f"{ADDITIONS}.{kind}.{_kebab(name)}",
+        "title": name,
+        "group": ADDITIONS,
+        "subcategory": kind,
+        "classification": "python-component" if kind == "components" else "block",
+        "disposition": "implemented",
+        "implementation_phase": phase,
+        "public_api": [api],
+        "tests": [],
+        "evidence": [],
+        "components": [name] if kind == "components" else [],
+        "block": {"name": name, "variant": None} if kind == "blocks" else None,
+        "example": None,
+        "limitations": [purpose] if purpose else [],
+        "related": [],
+    }
+
+
+def _additions(contracts: list[dict[str, Any]], used: set[str]) -> list[dict[str, Any]]:
+    """Entries for what no catalogue row names: contracts (seed-only components,
+    later additions such as Terminal) and blocks without a row (frozen ones and
+    those in blocks-added.json). The rows stay exactly the frozen catalogue."""
+    seed_only: dict[str, str] = json.loads(COVERAGE.read_text("utf-8"))["frozen"]["seed_only"]
+    out = [
+        _addition("components", c["name"], f"ui.{c['name']}", seed_only.get(c["name"], ""), "")
+        for c in sorted(contracts, key=lambda c: c["name"])
+        if c["name"] not in used
+    ]
+    blocks: dict[str, dict[str, Any]] = {
+        n: b for n, b in json.loads(BLOCKS.read_text("utf-8"))["blocks"].items() if not b["rows"]
+    }
+    for n, b in json.loads(ADDED_BLOCKS.read_text("utf-8"))["blocks"].items():
+        if n in blocks:
+            raise SystemExit(f"blocks-added.json: {n} is already in blocks.json")
+        blocks[n] = b
+    for n in sorted(blocks):
+        b = blocks[n]
+        out.append(
+            _addition("blocks", n, b["name"], b.get("phase", seed_only.get(n, "")), b["purpose"])
+        )
+    return out
+
+
 def build() -> tuple[dict[str, Any], dict[str, bytes]]:
     """The catalogue and the source files (relative path -> bytes)."""
     rows: list[dict[str, Any]] = json.loads(COVERAGE.read_text("utf-8"))["entries"]
@@ -279,13 +331,16 @@ def build() -> tuple[dict[str, Any], dict[str, bytes]]:
             e["native"] = _native_calls(r["public_api"], inventory)
         entries.append(e)
 
+    added = _additions(contracts, used)
+    used.update(n for e in added for n in e["components"])
+    entries += added
     groups: list[dict[str, Any]] = []
-    for g in dict.fromkeys(r["group"] for r in rows):
+    for g in dict.fromkeys(e["group"] for e in entries):
         groups.append(
             {
                 "id": g,
                 "title": GROUP_TITLES.get(g, g.capitalize()),
-                "count": sum(1 for r in rows if r["group"] == g),
+                "count": sum(1 for e in entries if e["group"] == g),
             }
         )
     catalogue = {

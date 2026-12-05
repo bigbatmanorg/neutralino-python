@@ -1597,6 +1597,15 @@ Twelve-month overview marking days with events; clicking a day reports it.
 - props: `timezone`, `date`, `events`, `locale` (en/en-gb/cs/sk/de/fr/es/it/pt/pt-br/pl/nl/sv/da/nb/fi/hu/ro/ru/uk/tr/el/ja/ko/zh-cn), `radius`, `mode` (default/static), `with_header`, `recurrence_expansion_limit`, `first_day_of_week`, `weekend_days`, `with_week_numbers`, `with_outside_days`, `with_weekend_days`, `highlight_today`, `month_label_format`
 - events: `on_range_change`, `on_day_click`
 
+## terminal
+
+### ui.Terminal
+
+Terminal emulator (xterm.js, bundled, offline) showing an ordered byte log kept in Python. Output is replayed after a reload from a bounded ring (replay_bytes; older bytes show a visible gap marker) and flows with backpressure: Python's write() reports when the log has no room. Keystrokes reach Python as input events (never when read_only, never logged); attach_session() connects a neutralino.process TerminalSession. Clipboard escape sequences (OSC 52) are ignored, links are not activated, the title and bell have no effect. Constructing a Terminal never starts a process.
+
+- props: `height`, `font_size`, `scrollback`, `read_only`, `cursor_blink`, `theme` (auto/dark/light), `replay_bytes`
+- events: `on_input`, `on_resize`, `on_exit`
+
 ## typography
 
 ### ui.Anchor

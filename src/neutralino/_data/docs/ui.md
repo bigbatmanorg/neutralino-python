@@ -199,7 +199,8 @@ stylesheets come only from your own local files (`add_css_file`).
 
 `ui.blocks` holds typed compositions that own their children and expose typed props and events:
 `StatsGrid`/`StatItem`, `SettingsPanel`/`SettingSpec`, `Sidebar`/`NavItem`, `UsersTable`, `TableBlock`,
-`UploadPanel`, `EmptyState`, `DashboardGrid`, `Header`, `Footer`, `FilterPanel` and more
+`UploadPanel`, `EmptyState`, `DashboardGrid`, `Header`, `Footer`, `FilterPanel`,
+`TerminalPanel`, `ProcessOutput` and more
 (`dir(ui.blocks)`). Example: `ui.blocks.StatsGrid([ui.blocks.StatItem("orders", "Orders", 42)], cols=3)`.
 
 ## Profile: native permissions
@@ -248,3 +249,5 @@ component adapters: [custom-components.md](custom-components.md).
 - Examples: `neutralino examples list`, `neutralino examples export NAME DEST`; repository
   `examples/patterns/` and `examples/workspace/`.
 - Packaging and updates: [packaging.md](packaging.md), [updates.md](updates.md).
+- Terminals and running programs (`ui.Terminal`, `ui.blocks.TerminalPanel`,
+  `ui.blocks.ProcessOutput`, `neutralino.process`): [terminal.md](terminal.md).

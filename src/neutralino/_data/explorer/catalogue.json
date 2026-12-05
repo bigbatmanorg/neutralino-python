@@ -3954,6 +3954,134 @@
    ],
    "slots": []
   },
+  "CodeEditor": {
+   "children": false,
+   "description": "Code editor (CodeMirror 6, bundled, offline): syntax highlighting for a curated language set loaded on demand, undo/redo history, search (Mod-F), bracket matching and a Mod-S save event. The document commits to Python after a pause or on blur; assigning value from Python replaces it while keeping the caret where possible.",
+   "events": [
+    {
+     "name": "change"
+    },
+    {
+     "doc": "Mod-S (Ctrl-S / Cmd-S) pressed in the editor; value is the document (already committed).",
+     "name": "save"
+    },
+    {
+     "doc": "Main selection changed (debounced): {anchor, head} as Python string indices.",
+     "name": "selection_change"
+    },
+    {
+     "name": "focus"
+    },
+    {
+     "name": "blur"
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "height": 160,
+      "label": "Script",
+      "language": "python",
+      "value": "def greet(name):\n    return f'Hello {name}'\n"
+     }
+    }
+   ],
+   "family": "editors",
+   "name": "CodeEditor",
+   "props": [
+    {
+     "doc": "The document text.",
+     "kind": "string",
+     "name": "value"
+    },
+    {
+     "doc": "Syntax mode; language packs load lazily from the packaged renderer (default plain).",
+     "kind": "enum",
+     "name": "language",
+     "values": [
+      "plain",
+      "python",
+      "javascript",
+      "typescript",
+      "jsx",
+      "tsx",
+      "json",
+      "markdown",
+      "html",
+      "css",
+      "sql",
+      "yaml"
+     ]
+    },
+    {
+     "doc": "The document cannot be edited; selection and copy still work.",
+     "kind": "boolean",
+     "name": "read_only",
+     "wire": "readOnly"
+    },
+    {
+     "doc": "Show the line-number gutter (default True).",
+     "kind": "boolean",
+     "name": "line_numbers",
+     "wire": "lineNumbers"
+    },
+    {
+     "doc": "Indent width in spaces (default 4).",
+     "kind": "integer",
+     "name": "tab_size",
+     "wire": "tabSize"
+    },
+    {
+     "doc": "Soft-wrap long lines (default False).",
+     "kind": "boolean",
+     "name": "wrap"
+    },
+    {
+     "doc": "Editor height (CSS length or px); default grows with content.",
+     "kind": "size",
+     "name": "height"
+    },
+    {
+     "doc": "Maximum height before the editor scrolls.",
+     "kind": "size",
+     "name": "max_height",
+     "wire": "maxHeight"
+    },
+    {
+     "doc": "Shown while the document is empty.",
+     "kind": "string",
+     "name": "placeholder"
+    },
+    {
+     "kind": "string",
+     "name": "label"
+    },
+    {
+     "kind": "string",
+     "name": "description"
+    },
+    {
+     "doc": "Validation message shown under the editor.",
+     "kind": "string",
+     "name": "error"
+    },
+    {
+     "doc": "Field name inside a Form.",
+     "kind": "string",
+     "name": "name"
+    },
+    {
+     "kind": "boolean",
+     "name": "required"
+    },
+    {
+     "doc": "Commit delay in ms after the last edit (default 300).",
+     "kind": "integer",
+     "name": "debounce"
+    }
+   ],
+   "slots": []
+  },
   "CodeHighlight": {
    "children": false,
    "description": "Read-only highlighted code with copy/expand controls. Highlighting uses the bundled CodeMirror grammars (no CDN, no network); it is a display, not an editor (see CodeEditor). inline=True renders an inline code span.",
@@ -5187,6 +5315,44 @@
    "slots": [
     "left_section"
    ]
+  },
+  "CustomComponent": {
+   "children": false,
+   "description": "Mount an application-registered custom component (plain JS adapter or compiled React component loaded with add_js_module). props are passed as JSON; the component's emit(name, data) arrives as an 'event' with payload {name, data} (JSON, at most 256 KiB); send(name, data) calls its command(). Failures in the page are contained and arrive as 'error'.",
+   "events": [
+    {
+     "name": "event"
+    },
+    {
+     "doc": "The component failed in the page (mount, update, command, dispose, render or not registered): payload {phase, message}. Without a handler the error goes to the application's on_error.",
+     "name": "error"
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "component": "example.counter",
+      "props": {
+       "start": 1
+      }
+     }
+    }
+   ],
+   "family": "extension",
+   "name": "CustomComponent",
+   "props": [
+    {
+     "doc": "Registered name (lowercase, digits, '-').",
+     "kind": "string",
+     "name": "component"
+    },
+    {
+     "doc": "JSON props given to mount()/update() or the React component.",
+     "kind": "json",
+     "name": "props"
+    }
+   ],
+   "slots": []
   },
   "DataList": {
    "children": true,
@@ -11166,6 +11332,106 @@
      "doc": "Apply Typography styles to the rendered HTML (default True).",
      "kind": "boolean",
      "name": "typography"
+    }
+   ],
+   "slots": []
+  },
+  "MarkdownEditor": {
+   "children": false,
+   "description": "Markdown source editor (CodeMirror, markdown mode) with a live preview that is rendered from GitHub-flavoured Markdown and sanitised (no scripts, frames, inline event handlers or unsafe links). Commits like CodeEditor; Mod-S emits save.",
+   "events": [
+    {
+     "name": "change"
+    },
+    {
+     "doc": "Mod-S pressed; value is the Markdown source.",
+     "name": "save"
+    },
+    {
+     "name": "focus"
+    },
+    {
+     "name": "blur"
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "height": 200,
+      "mode": "split",
+      "value": "# Notes\n\nSome **bold** text and a [link](https://example.org)."
+     }
+    }
+   ],
+   "family": "editors",
+   "name": "MarkdownEditor",
+   "props": [
+    {
+     "doc": "Markdown source.",
+     "kind": "string",
+     "name": "value"
+    },
+    {
+     "doc": "Editor only, preview only or side by side (default split).",
+     "kind": "enum",
+     "name": "mode",
+     "values": [
+      "edit",
+      "preview",
+      "split"
+     ]
+    },
+    {
+     "kind": "boolean",
+     "name": "read_only",
+     "wire": "readOnly"
+    },
+    {
+     "doc": "Show the line-number gutter (default False).",
+     "kind": "boolean",
+     "name": "line_numbers",
+     "wire": "lineNumbers"
+    },
+    {
+     "doc": "Soft-wrap long lines (default True).",
+     "kind": "boolean",
+     "name": "wrap"
+    },
+    {
+     "doc": "Height of the editor and preview panes (default 320).",
+     "kind": "size",
+     "name": "height"
+    },
+    {
+     "kind": "string",
+     "name": "placeholder"
+    },
+    {
+     "kind": "string",
+     "name": "label"
+    },
+    {
+     "kind": "string",
+     "name": "description"
+    },
+    {
+     "doc": "Validation message shown under the editor.",
+     "kind": "string",
+     "name": "error"
+    },
+    {
+     "doc": "Field name inside a Form.",
+     "kind": "string",
+     "name": "name"
+    },
+    {
+     "kind": "boolean",
+     "name": "required"
+    },
+    {
+     "doc": "Commit delay in ms after the last edit (default 300).",
+     "kind": "integer",
+     "name": "debounce"
     }
    ],
    "slots": []
@@ -18230,6 +18496,95 @@
    ],
    "slots": []
   },
+  "SearchInput": {
+   "children": false,
+   "description": "Search field: a text input with a search icon and a clear button. Escape clears it. Commits after a pause like TextInput.",
+   "events": [
+    {
+     "name": "change"
+    },
+    {
+     "name": "blur"
+    },
+    {
+     "name": "focus"
+    },
+    {
+     "name": "enter"
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "placeholder": "Search...",
+      "value": "needle"
+     }
+    }
+   ],
+   "family": "inputs",
+   "name": "SearchInput",
+   "props": [
+    {
+     "kind": "string",
+     "name": "value"
+    },
+    {
+     "kind": "string",
+     "name": "placeholder"
+    },
+    {
+     "kind": "string",
+     "name": "label"
+    },
+    {
+     "kind": "string",
+     "name": "description"
+    },
+    {
+     "kind": "string",
+     "name": "error"
+    },
+    {
+     "doc": "Field name inside a Form.",
+     "kind": "string",
+     "name": "name"
+    },
+    {
+     "kind": "boolean",
+     "name": "disabled"
+    },
+    {
+     "kind": "size",
+     "name": "size"
+    },
+    {
+     "kind": "size",
+     "name": "radius"
+    },
+    {
+     "kind": "enum",
+     "name": "variant",
+     "values": [
+      "default",
+      "filled",
+      "unstyled"
+     ]
+    },
+    {
+     "doc": "Show the clear button while there is text (default true).",
+     "kind": "boolean",
+     "name": "clearable"
+    },
+    {
+     "doc": "Commit delay in ms (default 300).",
+     "kind": "integer",
+     "name": "debounce"
+    }
+   ],
+   "slots": [
+    "left_section"
+   ]
+  },
   "SegmentedControl": {
    "children": false,
    "description": "Segmented single choice. The indicator is built in.",
@@ -20372,6 +20727,82 @@
     "left_section",
     "right_section"
    ]
+  },
+  "Terminal": {
+   "children": false,
+   "description": "Terminal emulator (xterm.js, bundled, offline) showing an ordered byte log kept in Python. Output is replayed after a reload from a bounded ring (replay_bytes; older bytes show a visible gap marker) and flows with backpressure: Python's write() reports when the log has no room. Keystrokes reach Python as input events (never when read_only, never logged); attach_session() connects a neutralino.process TerminalSession. Clipboard escape sequences (OSC 52) are ignored, links are not activated, the title and bell have no effect. Constructing a Terminal never starts a process.",
+   "events": [
+    {
+     "doc": "Keyboard or paste input: payload {data: str}. Not sent when read_only; never logged.",
+     "name": "input"
+    },
+    {
+     "doc": "The visible size changed (coalesced): payload {cols, rows}.",
+     "name": "resize"
+    },
+    {
+     "doc": "The attached process ended: payload {reason: 'exited' | 'cancelled' | 'timeout' | 'failed', returncode}.",
+     "name": "exit"
+    }
+   ],
+   "examples": [
+    {
+     "props": {
+      "font_size": 13,
+      "height": 240,
+      "theme": "dark"
+     }
+    }
+   ],
+   "family": "terminal",
+   "name": "Terminal",
+   "props": [
+    {
+     "doc": "Terminal height (CSS length or px; default 400). Columns and rows follow the element size.",
+     "kind": "size",
+     "name": "height"
+    },
+    {
+     "doc": "Font size in px (default 13).",
+     "kind": "integer",
+     "name": "font_size",
+     "wire": "fontSize"
+    },
+    {
+     "doc": "Lines kept above the screen in the page (default 10000).",
+     "kind": "integer",
+     "name": "scrollback"
+    },
+    {
+     "doc": "Output only: keyboard input is not sent and Python refuses it (default False).",
+     "kind": "boolean",
+     "name": "read_only",
+     "wire": "readOnly"
+    },
+    {
+     "doc": "Blink the cursor (default True).",
+     "kind": "boolean",
+     "name": "cursor_blink",
+     "wire": "cursorBlink"
+    },
+    {
+     "doc": "Colours: auto follows the page colour scheme (default auto).",
+     "kind": "enum",
+     "name": "theme",
+     "values": [
+      "auto",
+      "dark",
+      "light"
+     ]
+    },
+    {
+     "doc": "Size of the replay ring in bytes (default 1 MiB); also the most output Python buffers ahead of the page.",
+     "kind": "integer",
+     "name": "replay_bytes",
+     "wire": "replayBytes"
+    }
+   ],
+   "slots": []
   },
   "Text": {
    "children": false,
@@ -23954,7 +24385,7 @@
    "slots": []
   }
  },
- "count": 449,
+ "count": 458,
  "entries": [
   {
    "block": null,
@@ -47179,6 +47610,207 @@
     "tests/ui/test_workspace_a_native.py::test_tasks_filters_reorder_validation_move_duplicate_delete_and_tour"
    ],
    "title": "Projects and tasks"
+  },
+  {
+   "block": null,
+   "classification": "python-component",
+   "components": [
+    "CodeEditor"
+   ],
+   "disposition": "implemented",
+   "evidence": [],
+   "example": null,
+   "group": "additions",
+   "id": "additions.components.code-editor",
+   "implementation_phase": "P04",
+   "limitations": [],
+   "public_api": [
+    "ui.CodeEditor"
+   ],
+   "related": [],
+   "subcategory": "components",
+   "tests": [],
+   "title": "CodeEditor"
+  },
+  {
+   "block": null,
+   "classification": "python-component",
+   "components": [
+    "CustomComponent"
+   ],
+   "disposition": "implemented",
+   "evidence": [],
+   "example": null,
+   "group": "additions",
+   "id": "additions.components.custom-component",
+   "implementation_phase": "P05",
+   "limitations": [],
+   "public_api": [
+    "ui.CustomComponent"
+   ],
+   "related": [],
+   "subcategory": "components",
+   "tests": [],
+   "title": "CustomComponent"
+  },
+  {
+   "block": null,
+   "classification": "python-component",
+   "components": [
+    "MarkdownEditor"
+   ],
+   "disposition": "implemented",
+   "evidence": [],
+   "example": null,
+   "group": "additions",
+   "id": "additions.components.markdown-editor",
+   "implementation_phase": "P04",
+   "limitations": [],
+   "public_api": [
+    "ui.MarkdownEditor"
+   ],
+   "related": [],
+   "subcategory": "components",
+   "tests": [],
+   "title": "MarkdownEditor"
+  },
+  {
+   "block": null,
+   "classification": "python-component",
+   "components": [
+    "SearchInput"
+   ],
+   "disposition": "implemented",
+   "evidence": [],
+   "example": null,
+   "group": "additions",
+   "id": "additions.components.search-input",
+   "implementation_phase": "P03",
+   "limitations": [],
+   "public_api": [
+    "ui.SearchInput"
+   ],
+   "related": [],
+   "subcategory": "components",
+   "tests": [],
+   "title": "SearchInput"
+  },
+  {
+   "block": null,
+   "classification": "python-component",
+   "components": [
+    "Terminal"
+   ],
+   "disposition": "implemented",
+   "evidence": [],
+   "example": null,
+   "group": "additions",
+   "id": "additions.components.terminal",
+   "implementation_phase": "F02A",
+   "limitations": [],
+   "public_api": [
+    "ui.Terminal"
+   ],
+   "related": [],
+   "subcategory": "components",
+   "tests": [],
+   "title": "Terminal"
+  },
+  {
+   "block": {
+    "name": "EmptyState",
+    "variant": null
+   },
+   "classification": "block",
+   "components": [],
+   "disposition": "implemented",
+   "evidence": [],
+   "example": null,
+   "group": "additions",
+   "id": "additions.blocks.empty-state",
+   "implementation_phase": "P04",
+   "limitations": [
+    "Empty/error/loading placeholder with illustration, title, description and action (seed block; wraps Mantine EmptyState; no direct PMO row)."
+   ],
+   "public_api": [
+    "ui.blocks.EmptyState"
+   ],
+   "related": [],
+   "subcategory": "blocks",
+   "tests": [],
+   "title": "EmptyState"
+  },
+  {
+   "block": {
+    "name": "FilterPanel",
+    "variant": null
+   },
+   "classification": "block",
+   "components": [],
+   "disposition": "implemented",
+   "evidence": [],
+   "example": null,
+   "group": "additions",
+   "id": "additions.blocks.filter-panel",
+   "implementation_phase": "P04",
+   "limitations": [
+    "Reusable panel of search, select, chip and date-range filters that emits one typed filter snapshot (seed block; no direct PMO row)."
+   ],
+   "public_api": [
+    "ui.blocks.FilterPanel"
+   ],
+   "related": [],
+   "subcategory": "blocks",
+   "tests": [],
+   "title": "FilterPanel"
+  },
+  {
+   "block": {
+    "name": "ProcessOutput",
+    "variant": null
+   },
+   "classification": "block",
+   "components": [],
+   "disposition": "implemented",
+   "evidence": [],
+   "example": null,
+   "group": "additions",
+   "id": "additions.blocks.process-output",
+   "implementation_phase": "F02A",
+   "limitations": [
+    "Read-only output of a neutralino.process.ProcessSession: stdout and stderr in order (stderr in red), status and exit code. Starts no process."
+   ],
+   "public_api": [
+    "ui.blocks.ProcessOutput"
+   ],
+   "related": [],
+   "subcategory": "blocks",
+   "tests": [],
+   "title": "ProcessOutput"
+  },
+  {
+   "block": {
+    "name": "TerminalPanel",
+    "variant": null
+   },
+   "classification": "block",
+   "components": [],
+   "disposition": "implemented",
+   "evidence": [],
+   "example": null,
+   "group": "additions",
+   "id": "additions.blocks.terminal-panel",
+   "implementation_phase": "F02A",
+   "limitations": [
+    "Terminal with a toolbar: title, status, search, copy, clear scrollback; reconnect and close buttons when the app handles them. Starts no process."
+   ],
+   "public_api": [
+    "ui.blocks.TerminalPanel"
+   ],
+   "related": [],
+   "subcategory": "blocks",
+   "tests": [],
+   "title": "TerminalPanel"
   }
  ],
  "generated_by": "tools/generate_catalogue.py",
@@ -47217,6 +47849,11 @@
    "count": 10,
    "id": "workspace",
    "title": "Workspace applications"
+  },
+  {
+   "count": 9,
+   "id": "additions",
+   "title": "Additions"
   }
  ],
  "renderers": {
@@ -48024,6 +48661,7 @@
    "component": "TagsInput",
    "package": "@mantine/core"
   },
+  "Terminal": null,
   "Text": {
    "component": "Text",
    "package": "@mantine/core",

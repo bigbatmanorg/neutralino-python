@@ -236,10 +236,31 @@ SAMPLES: dict[str, Callable[[Any], ui.Component]] = {
         height=160,
     ),
     "FilterPanel": lambda v: blocks.FilterPanel(
-        [{"key": "q", "label": "Search", "kind": "text"}],
+        [{"key": "q", "label": "Search", "kind": "search"}],
     ),
     "EmptyState": lambda v: blocks.EmptyState("Nothing here yet", description="Add an item"),
+    "TerminalPanel": lambda v: _terminal_panel(),
+    "ProcessOutput": lambda v: _process_output(),
 }
+
+# Terminal samples write fixed ANSI text: a preview never starts a process.
+TERMINAL_SAMPLE = (
+    "\x1b[1m$ pytest -q\x1b[0m\r\n"
+    "\x1b[32m........................................\x1b[0m [100%]\r\n"
+    "\x1b[32m40 passed\x1b[0m in 0.42s\r\n"
+)
+
+
+def _terminal_panel() -> ui.Component:
+    panel = blocks.TerminalPanel("Shell", height=160)
+    panel.terminal.write(TERMINAL_SAMPLE)
+    return panel
+
+
+def _process_output() -> ui.Component:
+    out = blocks.ProcessOutput("Build", height=120)
+    out.terminal.write("compiling app.py\r\n\x1b[31mwarning: unused import os\x1b[0m\r\ndone\r\n")
+    return out
 
 
 def block_preview(name: str, variant: str | None) -> ui.Component:

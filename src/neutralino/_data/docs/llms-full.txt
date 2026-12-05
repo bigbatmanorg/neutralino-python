@@ -1519,7 +1519,61 @@ dist/<slug>/run.sh                # or run.bat on Windows; PYTHON=python3.12 to 
 
 Imports are checked statically: anything that is not the standard library,
 the app's own modules, `neutralino`/`websockets` or a `--vendor`ed package
-fails the build. Compiled extensions cannot be vendored; use managed mode.
+fails the build. Compiled extensions cannot be vendored; use managed mode, or
+ship them as compiled payloads per Python ABI (next section).
+
+### Compiled payloads per Python ABI (vendor-abi)
+
+A portable build runs on the target's own Python, so a compiled extension
+must match that interpreter's version and platform. `--abi-payload` ships a
+compiled distribution once per interpreter you name. For example, the
+`[terminal]` extra needs pywinpty on Windows, which has no `abi3` wheel:
+
+```sh
+neutralino build --abi-payload pywinpty==3.1.2 --abi-tag cp311-win_amd64 --abi-tag cp313-win_amd64
+neutralino build --abi-payload pywinpty==3.1.2 --abi-tag cp313-win_amd64 --wheelhouse ./wheels
+```
+
+* `--abi-payload NAME==VERSION` (repeatable) must be an exact pin. Ranges,
+  extras, markers, URLs and paths are refused. Dependencies are not resolved:
+  name each compiled distribution the app needs.
+* `--abi-tag cp3Y-<platform>` (repeatable) names a target interpreter. The
+  default is the interpreter that runs the build, for example
+  `cp313-win_amd64` or `cp313-linux_x86_64`. A tag is `cp` plus the version
+  without the dot, then `sysconfig.get_platform()` with `-` and `.` replaced
+  by `_`.
+* Wheels come from `pip download --no-deps --only-binary=:all:` for each tag,
+  or from `--wheelhouse DIR` without network. A build never compiles an sdist.
+* For each tag and each pin, the build takes one wheel: the `cp3Y` ABI first,
+  then `abi3`, then `none`, for the tag's platform or `any`. For a
+  `linux_<arch>` tag, `manylinux` wheels of the same architecture also fit.
+  A tag without a fitting wheel fails the build and names the tag and the pin.
+* Before it unpacks anything, the build checks each wheel. Every file must
+  match its sha256 in `RECORD`, and no path may be unsafe or a link.
+  `METADATA` must name the pinned version, and the `.dist-info` must hold a
+  licence file. Only `purelib`/`platlib` content is accepted. The wheel is
+  then unpacked (nothing in it runs) into `vendor-abi/<tag>/`, and each written
+  file is checked against `RECORD` again.
+* `manifest.json` records `abi_payloads`: for each tag, the `name`, `version`,
+  `wheel` file name and the wheel's `sha256`. `checksums.txt` covers the
+  unpacked files.
+* The import check counts the payload's top-level modules as provided.
+  They come from `top_level.txt`, or else from the wheel's file list.
+
+At start, `boot.py` computes the running interpreter's tag. It then puts
+`vendor-abi/<tag>/` on `sys.path` right after `vendor/`. If the build has no
+folder for that tag, the app does not start and exits with status 1:
+
+```
+neutralino build: this build has no compiled payload for cp312-win_amd64; it carries: cp311-win_amd64, cp313-win_amd64; rebuild with --abi-tag cp312-win_amd64
+```
+
+A build without `--abi-payload` has no `vendor-abi/`, and `boot.py` behaves
+as before. `--abi-payload` is for portable builds only. A managed build lists
+compiled dependencies in its hashed requirements instead. Each tag adds a full
+copy of the payload: pywinpty 3.1.2 is about 6.8 MiB per tag. A downloaded
+payload is checked against `RECORD` and recorded by hash, but it has no pinned
+`--hash`. Use `--wheelhouse` with wheels you checked yourself if you need that.
 
 ## Managed mode
 
@@ -1760,6 +1814,143 @@ The UI page also has, independently of the profile:
 - **Resources.** The page is served from a per-app staging directory with only the renderer and the files you added (`add_css_file`, `add_js_module`, `add_asset`, `add_asset_dir`); asset names with `..`, absolute or encoded segments are refused and `add_asset_dir` skips symlinks. This limits what the app *serves*; it does not stop the runtime's traversal (ADR-016).
 - **Logs.** The runtime token, the connect token and UI payload values are not logged; rejected events are logged by reason only. The runtime's own output lines go to the `neutralino.runtime` logger (stdout at INFO), so an app that configures the root logger (`logging.basicConfig(filename=...)`) also records them, including the private instance path (`/tmp/neutralino-py-*/...`), never a token. To keep them out: `logging.getLogger("neutralino.runtime").setLevel(logging.WARNING)`.
 
+# Terminal and processes
+
+`ui.Terminal` shows terminal output (colours, cursor movement, full-screen programs)
+with xterm.js inside the app's page. `neutralino.process` runs programs on a
+pseudo-terminal (`TerminalSession`) or on pipes (`ProcessSession`). The two are
+separate: a terminal never starts a program by itself, and a session can run without
+any terminal.
+
+## Output only
+
+```python
+from neutralino import ui
+
+app = ui.Application(title="Log")
+
+
+@app.page("/")
+def home() -> None:
+    term = ui.Terminal(height=300)
+    term.writeln("\x1b[1mbuild started\x1b[0m")
+    term.write("step 1 ... ")
+    term.writeln("\x1b[32mok\x1b[0m")
+
+
+if __name__ == "__main__":
+    app.run()
+```
+
+Output written before the page connects is kept (up to `replay_bytes`) and shown when
+it does.
+
+`write(data)` takes `str` (sent as UTF-8) or `bytes` and returns `False` when the page
+is too far behind; nothing is written in that case. `await term.write_async(data)` waits
+for room instead. `writeln(text)` appends `"\r\n"`.
+
+## An interactive shell
+
+```python
+from pathlib import Path
+
+from neutralino import ui
+from neutralino.process import TerminalSession
+
+app = ui.Application(title="Shell")
+
+
+@app.page("/")
+def home() -> None:
+    panel = ui.blocks.TerminalPanel("bash")
+
+    def start() -> None:
+        session = TerminalSession(["bash", "--login"], cwd=Path.home())
+        session.start()
+        panel.attach_session(session)  # page input goes to bash, its output to the page
+
+    ui.Button("Start a shell", on_click=start)
+
+
+if __name__ == "__main__":
+    app.run()
+```
+
+Clicking again after the shell ended attaches a new one (the old output is cleared).
+While a shell is attached, a second `attach_session` is refused.
+
+On Windows use `["cmd.exe"]` or `["pwsh.exe"]` and install the extra:
+`pip install "neutralino-python[terminal]"` (pywinpty 3.1.2, ConPTY). Linux needs nothing
+extra.
+
+The session is closed (the program and everything it started) when the window closes.
+`attach_session(session, close_on_dispose=False)` leaves that to the app;
+`detach_session()` stops showing it without stopping it.
+
+## Program output with stdout and stderr
+
+```python
+from neutralino.process import ProcessSession
+
+out = ui.blocks.ProcessOutput("Tests")
+session = ProcessSession(["python", "-m", "pytest", "-q"], cwd=project, stdin=False)
+session.start()
+out.attach_session(session)          # stderr in red, status and exit code shown
+```
+
+## Your own transport
+
+Remote shells, SSH libraries or simulated consoles need no process: write their
+output with `write()` and handle the page side with `on_input` and `on_resize`.
+
+```python
+term = ui.Terminal(on_input=lambda e: channel.send(e.payload["data"]),
+                   on_resize=lambda e: channel.resize(e.payload["cols"], e.payload["rows"]))
+```
+
+## Methods and events
+
+| Python | Effect |
+|---|---|
+| `write`, `write_async`, `writeln` | append output, in order |
+| `clear_scrollback()` | clear the scrollback in the page; the screen stays |
+| `reset()` | forget the output and the terminal state (a new epoch); a running program keeps running |
+| `search(text)`, `copy_selection()`, `focus()` | page-side actions |
+| `attach_session`, `detach_session`, `session` | connect a `TerminalSession` or `ProcessSession` |
+| `pause()`, `resume()`, `status` | stop and restart reading the program's output; `detached`, `running`, `paused` or `exited` |
+| `export()` | the raw output kept since the last reset (escape sequences included) |
+
+Events: `input` (`{"data"}`; never sent when `read_only=True`), `resize`
+(`{"cols", "rows"}`), `exit` (`{"reason", "returncode"}`). Keystrokes are passed on,
+never logged.
+
+## Flow control: nothing is dropped silently
+
+Output is an ordered byte log. The page acknowledges bytes only after xterm has
+processed them, and Python keeps at most `replay_bytes` (default 1 MiB) unacknowledged.
+When the page is behind, `write()` returns `False`, `write_async()` waits, and an
+attached program blocks on its full output buffer. When the page reloads or reconnects
+it continues from the last acknowledged byte; output older than the kept
+`replay_bytes` shows as a visible "bytes not available" marker, never as a silent gap.
+
+## Security
+
+- A shell in a terminal is trusted execution with the user's rights: nothing is
+  sandboxed. Do not attach programs that run input from untrusted sources.
+- Arguments are an argv list; no shell string is built or interpreted.
+- Output is untrusted: clipboard writes by escape sequence (OSC 52) are blocked, links
+  in the output are not opened, and title or bell sequences have no effect outside
+  the terminal.
+- `read_only=True` disables input and paste; selecting and copying output still work.
+
+## Limits
+
+- The VT features are those of xterm.js 6.0.0 (with the Unicode 11 width tables).
+- `close()` stops the program and every process of its session (POSIX) or its Job
+  object (Windows). A process that leaves on purpose (a daemon calling `setsid`, or a
+  program that breaks away from the job) is out of reach.
+- IME input on Windows and macOS terminals is not verified (`docs/platforms.md`).
+
 # Python UI (`neutralino.ui`)
 
 Build a desktop window in Python only: a typed component tree that the bundled React/Mantine
@@ -1961,7 +2152,8 @@ stylesheets come only from your own local files (`add_css_file`).
 
 `ui.blocks` holds typed compositions that own their children and expose typed props and events:
 `StatsGrid`/`StatItem`, `SettingsPanel`/`SettingSpec`, `Sidebar`/`NavItem`, `UsersTable`, `TableBlock`,
-`UploadPanel`, `EmptyState`, `DashboardGrid`, `Header`, `Footer`, `FilterPanel` and more
+`UploadPanel`, `EmptyState`, `DashboardGrid`, `Header`, `Footer`, `FilterPanel`,
+`TerminalPanel`, `ProcessOutput` and more
 (`dir(ui.blocks)`). Example: `ui.blocks.StatsGrid([ui.blocks.StatItem("orders", "Orders", 42)], cols=3)`.
 
 ## Profile: native permissions
@@ -2010,6 +2202,8 @@ component adapters: [custom-components.md](custom-components.md).
 - Examples: `neutralino examples list`, `neutralino examples export NAME DEST`; repository
   `examples/patterns/` and `examples/workspace/`.
 - Packaging and updates: [packaging.md](packaging.md), [updates.md](updates.md).
+- Terminals and running programs (`ui.Terminal`, `ui.blocks.TerminalPanel`,
+  `ui.blocks.ProcessOutput`, `neutralino.process`): [terminal.md](terminal.md).
 
 # Application updates (`neutralino.updates`)
 
@@ -3986,6 +4180,15 @@ Twelve-month overview marking days with events; clicking a day reports it.
 
 - props: `timezone`, `date`, `events`, `locale` (en/en-gb/cs/sk/de/fr/es/it/pt/pt-br/pl/nl/sv/da/nb/fi/hu/ro/ru/uk/tr/el/ja/ko/zh-cn), `radius`, `mode` (default/static), `with_header`, `recurrence_expansion_limit`, `first_day_of_week`, `weekend_days`, `with_week_numbers`, `with_outside_days`, `with_weekend_days`, `highlight_today`, `month_label_format`
 - events: `on_range_change`, `on_day_click`
+
+## terminal
+
+### ui.Terminal
+
+Terminal emulator (xterm.js, bundled, offline) showing an ordered byte log kept in Python. Output is replayed after a reload from a bounded ring (replay_bytes; older bytes show a visible gap marker) and flows with backpressure: Python's write() reports when the log has no room. Keystrokes reach Python as input events (never when read_only, never logged); attach_session() connects a neutralino.process TerminalSession. Clipboard escape sequences (OSC 52) are ignored, links are not activated, the title and bell have no effect. Constructing a Terminal never starts a process.
+
+- props: `height`, `font_size`, `scrollback`, `read_only`, `cursor_blink`, `theme` (auto/dark/light), `replay_bytes`
+- events: `on_input`, `on_resize`, `on_exit`
 
 ## typography
 

@@ -29,6 +29,26 @@ def _check(ok: bool | None, name: str, detail: str, fix: str = "") -> dict[str, 
     return {"check": name, "status": status, "detail": detail, "fix": fix}
 
 
+def _terminal_check(system: str | None = None) -> dict[str, Any]:
+    """ui.Terminal sessions: the optional [terminal] extra (pywinpty) on Windows,
+    the standard library's pty elsewhere. A warning, never a failure."""
+    import importlib.util
+
+    if (sys.platform if system is None else system) == "win32":
+        if importlib.util.find_spec("winpty") is not None:
+            return _check(True, "terminal", "pywinpty found: TerminalSession can use ConPTY")
+        return _check(
+            None,
+            "terminal",
+            "pywinpty missing: neutralino.process.TerminalSession is unavailable "
+            "(ui.Terminal output and ProcessSession still work)",
+            'pip install "neutralino-python[terminal]"',
+        )
+    if importlib.util.find_spec("pty") is not None and importlib.util.find_spec("termios"):
+        return _check(True, "terminal", "pty + termios available")
+    return _check(None, "terminal", "pty/termios missing: TerminalSession is unavailable", "")
+
+
 def _linux_webview() -> dict[str, Any]:
     for lib in ("webkit2gtk-4.1", "webkit2gtk-4.0"):
         if ctypes.util.find_library(lib):
@@ -174,6 +194,7 @@ def doctor(
             "(see packaging.md, managed builds)",
         )
     )
+    checks.append(_terminal_check())
     for tool in ("node", "npm"):
         found = shutil.which(tool)
         checks.append(
