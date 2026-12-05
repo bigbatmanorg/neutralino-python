@@ -119,12 +119,16 @@ def test_coerce_maps_control_values_to_contract_kinds() -> None:
     with pytest.raises(ValueError, match="'middle' is not one of: left, right"):
         catalogue.coerce(enum, "middle")
     assert (
-        catalogue.coerce({"kind": "integer"}, 3.0) == 3 and catalogue.coerce({"kind": "integer"}, "") is UNSET
+        catalogue.coerce({"kind": "integer"}, 3.0) == 3
+        and catalogue.coerce({"kind": "integer"}, "") is UNSET
     )
     with pytest.raises(ValueError, match="whole number"):
         catalogue.coerce({"kind": "integer"}, 2.5)
     assert catalogue.coerce({"kind": "number"}, "2.5") == 2.5
-    assert catalogue.coerce({"kind": "size"}, "lg") == "lg" and catalogue.coerce({"kind": "string"}, None) == ""
+    assert (
+        catalogue.coerce({"kind": "size"}, "lg") == "lg"
+        and catalogue.coerce({"kind": "string"}, None) == ""
+    )
     assert catalogue.coerce({"kind": "json"}, '{"a": [1]}') == {"a": [1]}
     assert catalogue.coerce({"kind": "records"}, "  ") is UNSET
     with pytest.raises(ValueError, match=r"invalid JSON: .*line 1, column"):
