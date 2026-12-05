@@ -512,36 +512,55 @@
     },
     {
       "id": "VERIFY-CI-001",
-      "title": "CI native-linux: test_computer_displays_mouse_system_info failed once; the system page showed failed: NE_RT_NATRTER",
+      "title": "Runtime 6.11.0 computer.getDisks fails (NE_RT_NATRTER) on Linux hosts with LVM or zram devices; it failed CI on some GitHub runners",
       "severity": "low",
-      "status": "accepted-risk",
-      "source": "GitHub CI run 47494376818 (main, 5ab4301, 2026-12-05), job native-linux, serial pass of tools/check_all.sh",
-      "mitigation_or_action": "Seen once. The same code passed on the tag's CI run 47494378513 and in two local full gates. Not reproduced or diagnosed. What is known: in runtime 6.11.0, NE_RT_NATRTER without a parameter name is the router's catch-all for a C++ exception thrown inside a native method (.upstream/core/server/router.cpp, the catch block after the native call). examples/native/system_info.py refresh() calls computer.getOSInfo, getCPUInfo, getKernelInfo, getArch, getMemoryInfo and getDisks in a row; any of them can have thrown. Unverified hypotheses: hwinfo (getDisks, getMemoryInfo, getCPUInfo) failing to parse /proc or /sys on the runner, for example a loop or snap device appearing or disappearing; on Linux computer.* runs on the server thread, not the GTK main thread (UPS-THREAD-001). Next step: run the test in a loop under load (pytest -m serial plus a parallel CPU load) and call each computer.* route alone to see which one throws. If it is the runtime, make the example and the test name the failing route and handle it, instead of letting the whole page fail. Remaining impact: a desktop app's computer.* call can fail at random with NE_RT_NATRTER; the example shows the error code.",
-      "review_trigger": "Before the next release: reproduce and fix this first (owner instruction 2026-12-05). Also when either test fails again in CI or a local gate, or on a runtime upgrade.",
+      "status": "mitigated",
+      "source": "GitHub CI runs 47494376818 and 47495407733 (main, 2026-12-05), job native-linux, serial pass of tools/check_all.sh",
+      "mitigation_or_action": "Root cause (2026-12-05): not a race. Upstream hwinfo getAllDisks (lib/hwinfo/src/linux/disk.cpp) lists /sys/class/block minus partitions, loop* and ram*, and calls std::filesystem::canonical(<disk>/device), which throws for a whole block device without a device link (device-mapper dm-*, zram*); the router's catch-all answers NE_RT_NATRTER. A probe on six ubuntu-24.04 runners showed two host types: Xeon 6975P-C hosts have dm-0 and zram0 (getDisks fails on every call), AMD EPYC and Xeon 8573C hosts have none (it works). The test failed in 2 of 4 runs of the day; in the tag run the parallel pass failed first and the serial pass never ran. Fix (8fae5fc): examples/native/system_info.py asks for the disks alone, names the failed route and still shows the other facts; the native tests predict the failure from /sys/class/block (tests/support/native.py disks_without_device_link) and assert the matching outcome on both host types; the get_disks docstring and API docs say so. Remaining impact: on Linux desktops with LVM or zram swap (zram is Fedora's default), an app's computer.getDisks call fails on every call with NE_RT_NATRTER; apps must handle that error. Not reported upstream yet.",
+      "review_trigger": "Runtime upgrade (re-run tests/integration/test_api_native_core.py::test_computer_info_shapes on a host with dm-* or zram devices).",
       "target_phase": "next-release",
       "last_verified": "2026-12-05",
-      "acceptance_reason": "Owner decision 2026-12-05: 0.2.0 was already on PyPI when CI finished. Document now; troubleshoot before the next release. Impact: CI is red for this run, and an app's computer.* call may fail intermittently on some Linux hosts.",
       "evidence": [
+        "commit 8fae5fc",
+        "tests/unit/test_system_info_example.py::test_failing_get_disks_keeps_the_other_facts_and_names_the_route",
         "tests/ui/test_native_examples_native.py::test_computer_displays_mouse_system_info",
+        "tests/integration/test_api_native_core.py::test_computer_info_shapes",
         "examples/native/system_info.py",
+        "manual: GitHub Actions run 47536745578 (branch diag/getdisks, deleted): /sys/class/block per runner type",
         "upstream .upstream/core/server/router.cpp catch block returns NE_RT_NATRTER for any exception",
         "manual: CI run 47494376818 job native-linux, AssertionError: ' disks' not shown; page has 'failed: NE_RT_NATRTER'"
       ]
     },
     {
       "id": "VERIFY-CI-002",
-      "title": "CI native-linux: test_users_table_and_table_block_variants timed out waiting for the email field error",
+      "title": "CI native-linux: test_users_table_and_table_block_variants timed out waiting for the add event (test race)",
       "severity": "low",
-      "status": "accepted-risk",
+      "status": "fixed",
       "source": "GitHub CI run 47494378513 (tag v0.2.0, 5ab4301, 2026-12-05), job native-linux, parallel pass of tools/check_all.sh",
-      "mitigation_or_action": "Seen once. The same code passed on the main CI run 47494376818 and in two local full gates. Not reproduced or diagnosed. The test waits with until() (default deadline) for drive(s, 'fieldError', id=table.fields['email'].id) after submitting an invalid row; TimeoutError: condition not met. It failed in the parallel pass (xdist), so likely a deadline too short under a loaded 4-core runner, or a lost click or patch. Next step: run the test with -n auto plus a CPU load (or tests/ui with --count) and log the page state at timeout; then fix the race or wait on the real event instead of a time-bound poll. Never raise the timeout alone or retry to get green. Remaining impact: CI can fail at random on this test; no user-visible defect has been shown.",
-      "review_trigger": "Before the next release: reproduce and fix this first (owner instruction 2026-12-05). Also when either test fails again in CI or a local gate, or on a runtime upgrade.",
+      "mitigation_or_action": "Root cause (2026-12-05), a race in the test, not in the product: the timeout was at until(saved[-1].action == 'add'), not at the email field error. After the edit save the edit modal is still closing and its fields stay in the DOM, so waitExists(name) passed at once; the test typed before the page had Python's reset of the add form (open_edit(None) bumps each field's value revision), the edit carried the old revision and was dropped as stale (the documented conflict rule), the add failed validation and no add event came. Reproduced on GitHub runners: 4 parallel copies at CI load, 1 failure in 384 runs, at the add step. Fix (8aa846c): the test waits until the page's store holds the add modal's title and empty fields before typing. Old and fixed test side by side under CPU overload (4 copies plus 4 busy loops on 4 cores), 6 runners, 192 runs each: the add-step failure 4 times for the old test, 0 for the fixed one. Seen only under that overload, on EPYC 7763 runners: both versions also miss the page-side 5 s deadline of waitSelector for the delete confirmation (old 45, fixed 38 of 64 runs); never at CI load (0 in 384 runs). Remaining impact: none for users; the overload timeout is a limit of the page driver's deadline, not observed in the gate.",
+      "review_trigger": "When the test fails again in CI or a local gate.",
       "target_phase": "next-release",
       "last_verified": "2026-12-05",
-      "acceptance_reason": "Owner decision 2026-12-05: 0.2.0 was already on PyPI when CI finished. Document now; troubleshoot before the next release. Impact: CI is red for this run, and the test cannot be trusted under load until it is fixed.",
       "evidence": [
+        "commit 8aa846c",
         "tests/ui/test_blocks_data_native.py::test_users_table_and_table_block_variants",
+        "manual: GitHub Actions runs 47538700770 (CI load) and 47539354230 (old and fixed side by side), branch diag/getdisks, deleted",
         "manual: CI run 47494378513 job native-linux, TimeoutError: condition not met at tests/ui/support.py until()"
+      ]
+    },
+    {
+      "id": "WIN-TOOLS-001",
+      "title": "Generators wrote CRLF files on Windows",
+      "severity": "low",
+      "status": "fixed",
+      "source": "Windows 11 gate in an LF checkout, 2026-12-05",
+      "mitigation_or_action": "Text writes in tools/ had no newline argument, so on Windows every generator run (generate_api.py, author_inventory.py and others) rewrote its committed files with CRLF line ends; the --check modes read in universal-newline mode and passed. Fix (2beb9aa): every text write in tools/ passes newline=\"\\n\"; a test parses tools/ and fails on any write call without it. Remaining impact: none known; an editor or autocrlf checkout on Windows can still change line ends outside the tools.",
+      "review_trigger": "A generated file shows a line-ending-only diff.",
+      "target_phase": "next-release",
+      "last_verified": "2026-12-05",
+      "evidence": [
+        "commit 2beb9aa",
+        "tests/unit/maintenance/test_tools_write_lf.py::test_tools_write_text_with_lf"
       ]
     }
   ]
