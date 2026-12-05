@@ -87,6 +87,11 @@ class ValidationError(NeutralinoError, ValueError):
     """Input rejected locally before anything was sent."""
 
 
+class StreamLimitError(ValidationError):
+    """A streaming component reached its configured size: nothing was appended,
+    and the stream is shown as failed (no silent truncation)."""
+
+
 class CredentialsError(ValidationError):
     """Malformed or unusable runtime credentials (auth file or stdin bootstrap)."""
 

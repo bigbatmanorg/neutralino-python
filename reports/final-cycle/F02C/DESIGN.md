@@ -67,8 +67,8 @@ Two new internal methods, page → Python, addressed like the terminal ones
 
 **`ui_internal.text_stream {generation, id, epoch, from}`** (stream, credit as RPC):
 - items: `{"o": offset, "n": count, "t": text}` (offset and count in code points, at most
-  32 KiB of UTF-8 per item, several appends coalesced); `{"reset": true, "epoch": e, "t": text}`
-  (text up to 32 KiB, more follows as `o/n/t`); `{"finish": {"status": "finished"|"failed", "message": m}}`;
+  32 KiB of UTF-8 per item, several appends coalesced); `{"reset": true, "epoch": e}` (the
+  page clears and reads the new epoch from offset 0); `{"finish": {"status": "finished"|"failed", "message": m}}`;
   `{"hb": true}` every 10 s.
 - Cadence: Python waits for new text, then at most every 33 ms (≈30 Hz) sends what came;
   the page applies items in one `requestAnimationFrame` per frame.
