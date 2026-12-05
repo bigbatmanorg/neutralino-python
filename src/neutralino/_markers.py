@@ -8,8 +8,10 @@ side, either quote style). Version comparison for ``python_version`` and
 
 The target is a CPython ``3.Y`` on Linux. Its patch version is unknown, so a
 ``python_full_version`` comparison whose result depends on it is refused
-rather than guessed. ``extra``, unknown variables and other operators
-(``in``, ``~=``, ``===``) are refused with an error that names them.
+rather than guessed, unless the rest of the marker decides the result
+(``or`` with a true side, ``and`` with a false side). ``extra``, unknown
+variables and other operators (``in``, ``~=``, ``===``) are refused with an
+error that names them.
 """
 
 from __future__ import annotations
@@ -89,6 +91,7 @@ class _Parser:
             self.tokens.append((kind, m.group(kind)))
             pos = m.end()
         self.i = 0
+        self.undecided = ""  # why a comparison could not be decided
 
     def _peek(self) -> tuple[str, str] | None:
         return self.tokens[self.i] if self.i < len(self.tokens) else None
@@ -104,25 +107,28 @@ class _Parser:
         value = self._or()
         if self._peek() is not None:
             raise ValidationError(f"{self.where}: unexpected {self._peek()[1]!r} in the marker")  # type: ignore[index]
+        if value is None:
+            raise ValidationError(self.undecided)
         return value
 
-    def _or(self) -> bool:
+    # Three-valued: None is "depends on what the build cannot know".
+    def _or(self) -> bool | None:
         value = self._and()
         while self._peek() == ("word", "or"):
             self.i += 1
-            right = self._and()  # evaluate both sides: every clause is checked
-            value = value or right
+            right = self._and()  # parse both sides: every clause is checked
+            value = True if (value or right) else (None if None in (value, right) else False)
         return value
 
-    def _and(self) -> bool:
+    def _and(self) -> bool | None:
         value = self._atom()
         while self._peek() == ("word", "and"):
             self.i += 1
             right = self._atom()
-            value = value and right
+            value = False if False in (value, right) else (None if None in (value, right) else True)
         return value
 
-    def _atom(self) -> bool:
+    def _atom(self) -> bool | None:
         if self._peek() == ("paren", "("):
             self.i += 1
             value = self._or()
@@ -159,7 +165,7 @@ class _Parser:
             return "var", text
         raise ValidationError(f"{self.where}: expected a variable or a string, found {text!r}")
 
-    def _compare(self, left: tuple[str, str], op: str, right: tuple[str, str]) -> bool:
+    def _compare(self, left: tuple[str, str], op: str, right: tuple[str, str]) -> bool | None:
         if (left[0] == "var") == (right[0] == "var"):
             raise ValidationError(
                 f"{self.where}: a marker comparison needs one variable and one quoted string"
@@ -184,10 +190,11 @@ class _Parser:
         pad = (*other, *(0,) * (n - len(other)))
         a, b = self._ordered(left, op, low, pad), self._ordered(left, op, high, pad)
         if a != b:
-            raise ValidationError(
+            self.undecided = (
                 f"{self.where}: python_full_version {op} {'.'.join(map(str, other))} depends on "
                 f"the patch version of Python {self.env[var]}, which the build cannot know"
             )
+            return None
         return a
 
     @staticmethod

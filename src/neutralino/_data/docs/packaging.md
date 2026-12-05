@@ -66,11 +66,12 @@ Every window starts with the app's icon, with no native permission needed:
 `icon=False` turns all of this off (the 0.1.0 behaviour).
 `neutralino init` writes the generated icon as `icon.png` so it can be
 replaced. Declared icons are PNG only, square, 256 to 1024 pixels, at most
-4 MiB; `neutralino doctor --project DIR` shows which icon an app uses and why
+4 MiB, in a folder that builds ship (not hidden, `dist/`, `build/`, `venv/`
+...); `neutralino doctor --project DIR` shows which icon an app uses and why
 one is refused. The window gets at most 256 pixels (larger files are scaled
 down once and cached); menu entries and packages keep the full file.
 
-With an `app_id`, the window also reports the app id as its X11 `WM_CLASS`
+With an app id (`app_id=`, or `applicationId` in the config), the window also reports the app id as its X11 `WM_CLASS`
 and Wayland app id, so the desktop can match it to the app's menu entry.
 
 | Where | Icon shown |
@@ -99,7 +100,8 @@ uv run neutralino build --mode managed    # requirements from uv.lock
 uv run neutralino release ...             # version from pyproject.toml
 ```
 
-With `uv.lock` next to `app.toml` and no requirements file configured, the
+With `uv.lock` and `pyproject.toml` next to `app.toml` and no requirements
+file configured, the
 managed build runs `uv export --frozen --format requirements-txt --no-dev
 --no-emit-project` itself on every build (no resolution, no network for that
 step). `neutralino-python` and `websockets` are left out of the requirements,

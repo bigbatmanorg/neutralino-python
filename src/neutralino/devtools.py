@@ -365,23 +365,15 @@ def _linux_webview() -> dict[str, Any]:
 
 
 def _icon_check(project: Path) -> dict[str, Any] | None:
-    """The icon the app in ``project`` starts with (spec 24 D7): declared in
-    app.toml, named by neutralino.config.json, or the generated default."""
+    """The icon the app in ``project`` starts with (spec 24 D7), in the
+    order the application uses: named by neutralino.config.json, declared in
+    app.toml, or the generated default. Other app.toml problems are left to
+    the commands that read the whole file."""
     from ._icon import check_app_icon, png_size
-    from ._scaffold import load_app_toml
+    from ._scaffold import declared_icon
 
     toml = project / "app.toml"
     config = project / config_mod.CONFIG_FILE
-    if toml.is_file():
-        try:
-            cfg = load_app_toml(toml)
-            if cfg.icon:
-                path = project.joinpath(*cfg.icon.split("/"))
-                w, h = png_size(check_app_icon(path))
-                return _check(True, "icon", f"{path} ({w} x {h}, [app].icon of app.toml)")
-        except ValidationError as e:
-            fix = "a square PNG of 256 to 1024 pixels; 512 x 512 is a good size"
-            return _check(False, "icon", str(e), fix)
     if config.is_file():
         try:
             modes = config_mod.load_config(config).get("modes")
@@ -399,6 +391,15 @@ def _icon_check(project: Path) -> dict[str, Any] | None:
                 f"put the PNG at {path} or fix modes.window.icon",
             )
     if toml.is_file():
+        fix = "a square PNG of 256 to 1024 pixels; 512 x 512 is a good size"
+        try:
+            declared, _ = declared_icon(toml)
+            if declared:
+                path = project.joinpath(*declared.split("/"))
+                w, h = png_size(check_app_icon(path))
+                return _check(True, "icon", f"{path} ({w} x {h}, [app].icon of app.toml)")
+        except ValidationError as e:
+            return _check(False, "icon", str(e), fix)
         return _check(True, "icon", "the generated default (no [app].icon in app.toml)")
     return None
 

@@ -210,8 +210,8 @@ Read-only checks: `python` (3.11+), `platform`, `runtime` (pinned hash),
 in the packaged renderer `manifest.json` present and matching its SHA-256),
 `venv` (ensurepip available, needed by managed installs), `node`/`npm`
 (optional), `cache`, `icon` (the icon the app in `--project`, default `.`,
-starts with: `[app].icon` of `app.toml` with its size, the config's
-`modes.window.icon`, or the generated default; no line when the folder has
+starts with: the config's `modes.window.icon`, `[app].icon` of `app.toml`
+with its size, or the generated default; no line when the folder has
 neither file), and with `--config` the given `neutralino.config.json`;
 `--smoke` starts the runtime with a hidden window bound to 127.0.0.1 and makes
 one call. `--json` prints `{"sdk", "platform", "ok", "checks": [{check,
@@ -252,8 +252,8 @@ neutralino build [--project DIR] [--app ENTRY] [--out DIR] [--frontend DIR]
   `--mode managed` (exit 2).
 * Managed only (exit 2 with `--mode portable`): `--requirements FILE`
   (default `[package].requirements` of `app.toml`, else `requirements.txt` if
-  present, else the output of `uv export --frozen` when a `uv.lock` sits next
-  to `app.toml`; every line `name==version --hash=sha256:...`, environment
+  present, else the output of `uv export --frozen` when a `uv.lock` and a
+  `pyproject.toml` sit next to `app.toml`; every line `name==version --hash=sha256:...`, environment
   markers evaluated for the target), `--wheelhouse DIR`
   (use these wheels, no network; default: `pip download` for the target),
   `--python-version X.Y` (target CPython, >= 3.11; default: the running
@@ -1303,11 +1303,12 @@ Every window starts with the app's icon, with no native permission needed:
 `icon=False` turns all of this off (the 0.1.0 behaviour).
 `neutralino init` writes the generated icon as `icon.png` so it can be
 replaced. Declared icons are PNG only, square, 256 to 1024 pixels, at most
-4 MiB; `neutralino doctor --project DIR` shows which icon an app uses and why
+4 MiB, in a folder that builds ship (not hidden, `dist/`, `build/`, `venv/`
+...); `neutralino doctor --project DIR` shows which icon an app uses and why
 one is refused. The window gets at most 256 pixels (larger files are scaled
 down once and cached); menu entries and packages keep the full file.
 
-With an `app_id`, the window also reports the app id as its X11 `WM_CLASS`
+With an app id (`app_id=`, or `applicationId` in the config), the window also reports the app id as its X11 `WM_CLASS`
 and Wayland app id, so the desktop can match it to the app's menu entry.
 
 | Where | Icon shown |
@@ -1336,7 +1337,8 @@ uv run neutralino build --mode managed    # requirements from uv.lock
 uv run neutralino release ...             # version from pyproject.toml
 ```
 
-With `uv.lock` next to `app.toml` and no requirements file configured, the
+With `uv.lock` and `pyproject.toml` next to `app.toml` and no requirements
+file configured, the
 managed build runs `uv export --frozen --format requirements-txt --no-dev
 --no-emit-project` itself on every build (no resolution, no network for that
 step). `neutralino-python` and `websockets` are left out of the requirements,

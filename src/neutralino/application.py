@@ -27,8 +27,10 @@ from . import config as config_mod
 from ._icon import (
     ICON_MAX_BYTES,
     PNG_SIGNATURE,
+    RUNTIME_MIN_BYTES,
     check_icon_option,
     icon_cache_dir,
+    pad_png,
     resolve_app_icon,
     window_icon,
 )
@@ -457,6 +459,11 @@ class AsyncApplication(Exposer):
             cache=icon_cache_dir(),
         )
 
+    def program_name(self, cfg: Mapping[str, Any]) -> str | None:
+        """The runtime's ``argv[0]`` name (spec 24 D4): the app id when the
+        config sets one; None (the binary's own name) for a derived id."""
+        return str(cfg["applicationId"]) if "applicationId" in self.base_config else None
+
     def _config_icon(self, named: str) -> bytes | None:
         """The bytes of ``modes.window.icon``: the path as the runtime reads it
         from the app folder (the config's folder), else under the resources
@@ -480,9 +487,21 @@ class AsyncApplication(Exposer):
         for place in places:
             if place.is_file() and place.stat().st_size <= ICON_MAX_BYTES:
                 data = place.read_bytes()
-                return (
-                    window_icon(data, icon_cache_dir()) if data.startswith(PNG_SIGNATURE) else data
-                )
+                if not data.startswith(PNG_SIGNATURE):
+                    if len(data) >= RUNTIME_MIN_BYTES:
+                        return data  # another format: the runtime decodes it
+                    log.warning(
+                        "%s: the runtime ignores icon files under %d bytes on Linux and only "
+                        "PNGs can be padded; starting without this icon (use a PNG)",
+                        place,
+                        RUNTIME_MIN_BYTES,
+                    )
+                    return None
+                try:
+                    return pad_png(window_icon(data, icon_cache_dir()))  # checked now, not at stage
+                except ValidationError as e:
+                    log.warning("%s: %s; starting without this icon", place, e)
+                    return None
         return None
 
     def _default_application_id(self) -> str:
@@ -580,7 +599,7 @@ class AsyncApplication(Exposer):
                 limits=self.limits,
                 name="main",
                 icon=self.icon,
-                program_name=cfg["applicationId"],
+                program_name=self.program_name(cfg),
             )
             try:
                 creds = await self.process.start()

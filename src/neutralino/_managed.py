@@ -463,12 +463,14 @@ def _requirements_path(
     project: Path, cfg: AppConfig, given: str | None, scratch: Path, notes: list[str]
 ) -> Path | None:
     """The requirements of a managed build: ``given``, ``[package].requirements``,
-    ``requirements.txt``, else ``uv export`` of ``uv.lock``; None for none."""
+    ``requirements.txt``, else ``uv export`` of ``uv.lock`` (with a
+    ``pyproject.toml`` next to it); None for none."""
     if (
         given is None
         and "requirements" not in cfg.package
         and not (project / "requirements.txt").exists()
         and (project / "uv.lock").is_file()
+        and (project / "pyproject.toml").is_file()  # a uv project, not a stray lock
     ):
         notes.append("requirements: uv.lock (uv export --frozen --no-dev --no-emit-project)")
         return _uv_export(project, scratch)

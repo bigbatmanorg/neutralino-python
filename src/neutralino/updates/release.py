@@ -93,12 +93,12 @@ def _rewrite_version(path: Path, table: str, version: str) -> bool:
 
 def _set_version(app_toml: Path, version: str) -> None:
     """Set the version of the built copy and re-validate: ``[app] version``
-    of ``app.toml``, else ``[project] version`` of the ``pyproject.toml``
-    next to it (spec 23 D2)."""
+    of ``app.toml`` and ``[project] version`` of the ``pyproject.toml`` next
+    to it, each where it is set (spec 23 D2 allows both when they agree)."""
     pyproject = app_toml.parent / "pyproject.toml"
-    if not _rewrite_version(app_toml, "app", version) and not (
-        pyproject.is_file() and _rewrite_version(pyproject, "project", version)
-    ):
+    in_app = _rewrite_version(app_toml, "app", version)
+    in_project = pyproject.is_file() and _rewrite_version(pyproject, "project", version)
+    if not (in_app or in_project):
         raise ValidationError(
             "app.toml has no [app] version line to set (and no pyproject.toml "
             "[project] version next to it)"

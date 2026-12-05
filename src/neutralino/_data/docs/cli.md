@@ -210,8 +210,8 @@ Read-only checks: `python` (3.11+), `platform`, `runtime` (pinned hash),
 in the packaged renderer `manifest.json` present and matching its SHA-256),
 `venv` (ensurepip available, needed by managed installs), `node`/`npm`
 (optional), `cache`, `icon` (the icon the app in `--project`, default `.`,
-starts with: `[app].icon` of `app.toml` with its size, the config's
-`modes.window.icon`, or the generated default; no line when the folder has
+starts with: the config's `modes.window.icon`, `[app].icon` of `app.toml`
+with its size, or the generated default; no line when the folder has
 neither file), and with `--config` the given `neutralino.config.json`;
 `--smoke` starts the runtime with a hidden window bound to 127.0.0.1 and makes
 one call. `--json` prints `{"sdk", "platform", "ok", "checks": [{check,
@@ -252,8 +252,8 @@ neutralino build [--project DIR] [--app ENTRY] [--out DIR] [--frontend DIR]
   `--mode managed` (exit 2).
 * Managed only (exit 2 with `--mode portable`): `--requirements FILE`
   (default `[package].requirements` of `app.toml`, else `requirements.txt` if
-  present, else the output of `uv export --frozen` when a `uv.lock` sits next
-  to `app.toml`; every line `name==version --hash=sha256:...`, environment
+  present, else the output of `uv export --frozen` when a `uv.lock` and a
+  `pyproject.toml` sit next to `app.toml`; every line `name==version --hash=sha256:...`, environment
   markers evaluated for the target), `--wheelhouse DIR`
   (use these wheels, no network; default: `pip download` for the target),
   `--python-version X.Y` (target CPython, >= 3.11; default: the running

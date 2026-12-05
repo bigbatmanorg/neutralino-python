@@ -179,7 +179,7 @@ class WindowManager:
             limits=app.limits,
             name=f"window:{wid}",
             icon=app.icon,
-            program_name=cfg["applicationId"],
+            program_name=app.program_name(cfg),
         )
         self._creating += 1
         self._idle.clear()

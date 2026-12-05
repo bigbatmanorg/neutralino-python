@@ -467,12 +467,18 @@ def decode_png(data: bytes) -> tuple[int, int, bytes]:
         elif kind == b"IEND":
             break
         pos += 12 + n
-    try:
-        raw = zlib.decompress(bytes(idat))
-    except zlib.error as e:
-        raise ValidationError(f"icon is not a valid PNG file ({e})") from None
     bits = channels * depth
     row_bytes = (width * bits + 7) // 8
+    need = (row_bytes + 1) * height
+    try:
+        inflater = zlib.decompressobj()
+        raw = inflater.decompress(bytes(idat), need)  # never more than the image needs
+        if inflater.unconsumed_tail and inflater.decompress(inflater.unconsumed_tail, 1):
+            raise ValidationError(
+                f"icon is not a valid PNG file (more image data than {width} x {height} pixels)"
+            )
+    except zlib.error as e:
+        raise ValidationError(f"icon is not a valid PNG file ({e})") from None
     rows = _unfilter(raw, width, height, max(1, bits // 8), row_bytes)
     out = bytearray()
     # tRNS keys are 16-bit samples; 8-bit images use their low byte, 16-bit
@@ -680,15 +686,14 @@ def resolve_app_icon(
         if not p.is_absolute() and not p.exists() and origin is not None:
             p = origin / p
         return window_icon(check_app_icon(p), cache)
-    from ._scaffold import find_app_toml, load_app_toml
+    from ._scaffold import declared_icon, find_app_toml
 
     name = None
     toml = find_app_toml(origin)
     if toml is not None:
-        meta = load_app_toml(toml)
-        if meta.icon:
-            return window_icon(check_app_icon(toml.parent / meta.icon), cache)
-        name = meta.name
+        declared, name = declared_icon(toml)
+        if declared:
+            return window_icon(check_app_icon(toml.parent.joinpath(*declared.split("/"))), cache)
     return default_icon(app_id, name or title or app_id, cache)
 
 

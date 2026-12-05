@@ -307,8 +307,9 @@ uv run neutralino build --mode managed   # installer; the requirements come from
 
 `app.toml` holds the application id (`{app_id}`), the name and the icon
 (`icon.png`, a generated placeholder: replace it with your own square PNG of
-256 to 1024 pixels); `pyproject.toml` holds the version and the Python range. The code is in `{pkg}/`; `app.py` is
-the entry point that `neutralino run` and `neutralino build` start.
+256 to 1024 pixels); `pyproject.toml` holds the version and the Python range.
+The code is in `{pkg}/`; `app.py` is the entry point that `neutralino run` and
+`neutralino build` start.
 """
 
 
@@ -652,3 +653,47 @@ def _check_icon_path(value: object, excludes: list[str], source: str) -> None:
         raise ValidationError(f"{where}: {value!r} must be a PNG file (.png)")
     if exclude_match(value, excludes):
         raise ValidationError(f"{where}: {value!r} is excluded by [package].exclude")
+    from .devtools import _exclusion  # pyright: ignore[reportPrivateUsage]
+
+    rel = PurePosixPath(value)
+    # The build's default --frontend folder, where dist/ and build/ ship.
+    fe = PurePosixPath("frontend")
+    reason = _exclusion(rel, fe, is_dir=False) or next(
+        (
+            why
+            for i in range(1, len(rel.parts))
+            if (why := _exclusion(PurePosixPath(*rel.parts[:i]), fe, is_dir=True))
+        ),
+        None,
+    )
+    if reason is not None:
+        raise ValidationError(
+            f"{where}: {value!r} would be left out of builds ({reason}); "
+            "put the icon in a folder that is shipped, e.g. icon.png or assets/icon.png"
+        )
+
+
+def declared_icon(path: Path) -> tuple[str | None, str | None]:
+    """``[app].icon`` and ``[app].name`` of ``path``, read without validating
+    the rest of the file (the start icon must not depend on, say, a version
+    mismatch with pyproject.toml). (None, None) when the file is not readable
+    TOML; a declared icon path is checked (spec 24 D1)."""
+    try:
+        raw = tomllib.loads(path.read_text("utf-8"))
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
+        return None, None
+    app = raw.get("app")
+    if not isinstance(app, dict):
+        return None, None
+    app = cast("dict[str, Any]", app)
+    name = app.get("name") if isinstance(app.get("name"), str) else None
+    icon = app.get("icon")
+    if icon is None:
+        return None, name
+    package = raw.get("package")
+    excludes: object = (
+        cast("dict[str, Any]", package).get("exclude", []) if isinstance(package, dict) else []
+    )
+    items = cast("list[object]", excludes) if isinstance(excludes, list) else []
+    _check_icon_path(icon, [p for p in items if isinstance(p, str)], str(path))
+    return cast(str, icon), name
