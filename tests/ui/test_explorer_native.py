@@ -274,8 +274,10 @@ async def test_property_editor_rpc_log_and_export(
         await until(lambda: parts["export_dir"].value == str(target), timeout=10)
         await drive(s, "click", id=parts["export"].id)
         await until(lambda: (target / "app.py").is_file(), timeout=10)
-        exported = (target / "app.py").read_text("utf-8")
-        compile(exported, str(target / "app.py"), "exec")
+        module = target / "switch" / "app.py"  # a uv package made by the init planner
+        assert (target / "pyproject.toml").is_file() and (target / "app.toml").is_file()
+        exported = module.read_text("utf-8")
+        compile(exported, str(module), "exec")
         assert "label_position='left'" in exported
         await drive(s, "waitText", id=parts["export_status"].id, text=f"Wrote {target / 'app.py'}")
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import runpy
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -302,13 +303,31 @@ def test_export_writes_a_runnable_app_and_never_overwrites(tmp_path: Path) -> No
     ex.edit(route, "label", "Exported label")
     parts["export_dir"].value = str(tmp_path / "out" / "switch")
     path = ex.export(route)
-    assert path == tmp_path / "out" / "switch" / "app.py" and path.is_file()
-    code = path.read_text("utf-8")
+    root = tmp_path / "out" / "switch"
+    assert path == root / "app.py" and path.is_file()  # the shim "Run exported" starts
+    # F02-05: the same planner as neutralino init; the example is the app module
+    from neutralino.development import generator
+    from neutralino.development.appspec import ApplicationSpec
+
+    spec = ApplicationSpec.create("Switch")
+    planned = {e.path for e in generator.plan_package(spec)}
+    assert planned <= {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+    module = root / spec.package / "app.py"
+    code = module.read_text("utf-8")
     assert "from neutralino import ui" in code and "label='Exported label'" in code
     imports = [ln for ln in code.splitlines() if ln.startswith(("import ", "from "))]
     assert imports == ["from neutralino import ui"]  # public API only
-    compile(code, str(path), "exec")
-    ns = runpy.run_path(str(path), run_name="exported")  # builds the app, does not run it
+    assert "def main() -> None:" in code
+    compile(code, str(module), "exec")
+    tests = subprocess.run(  # the project's own generated tests hold for the export
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert tests.returncode == 0 and " passed" in tests.stdout, tests.stdout + tests.stderr
+    ns = runpy.run_path(str(module), run_name="exported")  # builds the app, does not run it
     app = ns["app"]
     app.main_window.navigate("/")
     labels = [
@@ -320,7 +339,7 @@ def test_export_writes_a_runnable_app_and_never_overwrites(tmp_path: Path) -> No
     # a second export refuses to overwrite; a file path or a relative path is refused
     assert ex.export(route) is None
     assert "already exists" in parts["export_status"].get_prop("text")
-    assert path.read_text("utf-8") == code
+    assert module.read_text("utf-8") == code
     with pytest.raises(ValueError, match="not a directory"):
         mod.export_example(path, code)
     with pytest.raises(ValueError, match="absolute"):
