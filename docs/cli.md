@@ -117,6 +117,7 @@ even with `--force` (exit 3). Writes are atomic (temp file + rename).
 
 ```
 neutralino generate [--project DIR] [--dry-run] [--json]
+                    [--force PATH]... [--detach PATH]... [--discard-interrupted]
 neutralino validate [--project DIR] [--json]
 ```
 
@@ -136,6 +137,31 @@ are out of date. Exit 0 when valid, 3 otherwise. `--json` prints
 `{"project", "ok", "diagnostics": [{"severity", "path", "message"}]}`;
 `generate --json` prints `{"project", "ok", "entries": [{"path", "owner",
 "sha256", "operation"}], "diagnostics", "written"}`.
+
+### Designer projects
+
+A project with `design/project.json` is designer-managed. `generate` then also
+regenerates the UI modules from the design, as one transaction: either every
+file of the new revision is written, or none (an interrupted run is finished
+or undone by the next `generate`). `design/manifest.json` records the revision
+and the SHA-256 of every generated file; `.neutralino/` holds local state
+(lock, journals) and is ignored by git.
+
+- Nothing changed: nothing is written (`"written": []`).
+- A generated file edited or deleted outside neutralino is a conflict.
+  Every conflict is listed and nothing is written. `--force PATH` replaces
+  that file; `--detach PATH` keeps it as your own file, and it is never
+  generated again.
+- A file in the way that neutralino did not generate is never overwritten.
+- Starter files (`<pkg>/functions/`) are written once and are yours.
+- `--discard-interrupted` drops an interrupted change that could not be
+  finished because its files changed meanwhile; the files on disk are kept.
+
+`validate` adds the design's own problems (with the JSON path into the
+document), edited generated files and a pending interrupted change. With
+`--json`, `generate` adds `"design": {"revision", "ok", "files": [{"path",
+"operation", "owner", "message"}], "written"}`, or `"design": {"ok": false,
+"error": {"code", "message", "details"}}`.
 
 ## `neutralino components`
 

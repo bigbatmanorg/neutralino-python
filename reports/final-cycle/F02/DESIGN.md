@@ -46,3 +46,11 @@ tracked and local state).
 | `init --template python-ui|hybrid|react` (flat, `requirements.txt`) | Always the uv package layout; `--uv` is accepted and has no further effect. The non-package flat layout is retired (migration note). |
 | `init --template ... --uv` (string-rewritten `app.run()`) | Same layout, templates now define `main()` themselves; no string rewriting. |
 | — | `neutralino generate --project P [--dry-run]`, `neutralino validate --project P` (JSON with `--json`). |
+| — | Designer projects (`design/project.json`): `generate` regenerates the UI in one transaction; `--force PATH`, `--detach PATH`, `--discard-interrupted`; `validate` adds design diagnostics and edited generated files. |
+| Explorer "Export example": one `app.py` | A uv package from the same planner as `init`; the edited example is `<pkg>/app.py` (with `main()`), the root `app.py` shim still runs it. Same rules: absolute or `~` path, no overwrite, no links. |
+| `examples export`, `skills export`, `docs export`, `frontend export` | Unchanged: they copy canonical files (spec 03: example export copies canonical files). |
+| `neutralino.devtools.scaffold()` (Python API) | Unchanged, kept for compatibility; no CLI command uses it. |
+
+Design change (recorded 2026-12-05): the transaction engine stays in `project.py`; the
+designer-project service (plan, generate, apply commands, detach, validate) is a separate
+module, `design_project.py`, so `project.py` holds only the generic engine.

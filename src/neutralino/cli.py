@@ -80,13 +80,101 @@ def _print_plan(plan: Any, as_json: bool, written: list[str] | None) -> None:
 
 def cmd_generate(a: argparse.Namespace) -> int:
     from .development import generator
+    from .development.design_project import is_design_project
 
-    plan = generator.plan_project(Path(a.project))
+    root = Path(a.project)
+    designer = is_design_project(root)
+    if not designer and (a.force or a.detach or a.discard_interrupted):
+        print(
+            f"error: {root} has no design/ (--force, --detach and --discard-interrupted "
+            "apply to designer projects)",
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
+    plan = generator.plan_project(root)
     written = None
     if plan.ok and not a.dry_run:
         written = generator.apply_project(plan)
-    _print_plan(plan, a.json, written)
-    return EXIT_OK if plan.ok else EXIT_VALIDATION
+    if not designer:
+        _print_plan(plan, a.json, written)
+        return EXIT_OK if plan.ok else EXIT_VALIDATION
+    design, code = _generate_design(root, a)
+    if a.json:
+        data = plan.as_dict()
+        if written is not None:
+            data["written"] = written
+        print(json.dumps({**data, "design": design}, indent=2, ensure_ascii=False))
+    else:
+        _print_plan(plan, False, written)
+        _print_design(root, design)
+    return code if plan.ok else EXIT_VALIDATION
+
+
+def _validate_design(root: Path) -> list[Any]:
+    """Diagnostics of a designer project's design/ (none for other projects)."""
+    from .development import generator
+    from .development.design_project import DesignProject, is_design_project
+    from .development.project import ProjectError
+
+    if not is_design_project(root):
+        return []
+    try:
+        problems = DesignProject(root).validate()
+    except ProjectError as e:
+        return [generator.Diagnostic("error", "design", e.message)]
+    return [
+        generator.Diagnostic(
+            p.get("severity", "error"),
+            p["path"] if p["path"] != "$" and not p["path"].startswith("$.") else p["file"],
+            f"{p['path']}: {p['message']}" if p["path"].startswith("$") else p["message"],
+        )
+        for p in problems
+    ]
+
+
+def _generate_design(root: Path, a: argparse.Namespace) -> tuple[dict[str, Any], int]:
+    """Run the designer part of ``generate``: (report, exit code)."""
+    from .development.design import DesignError
+    from .development.design_project import DesignProject
+    from .development.project import ProjectError
+
+    try:
+        dp = DesignProject(root)
+        if a.discard_interrupted:
+            return {"discarded": dp.project.discard_blocked()}, EXIT_OK
+        if a.detach:
+            return dp.detach(a.detach), EXIT_OK
+        return dp.generate(force=a.force, dry_run=a.dry_run), EXIT_OK
+    except DesignError as e:
+        return {
+            "ok": False,
+            "error": {
+                "code": e.code,
+                "message": str(e),
+                "diagnostics": [d.as_dict() for d in e.diagnostics],
+            },
+        }, EXIT_VALIDATION
+    except ProjectError as e:
+        return {"ok": False, "error": e.as_dict()}, EXIT_VALIDATION
+
+
+def _print_design(root: Path, report: dict[str, Any]) -> None:
+    for f in report.get("files", []):
+        if f["operation"] != "unchanged":
+            note = f" - {f['message']}" if f.get("message") else ""
+            print(f"{f['operation']:<10}{root / f['path']} ({f['owner']}){note}")
+    for key in ("detached", "discarded"):
+        for path in report.get(key, []):
+            print(f"{key:<10}{path}")
+    err = report.get("error")
+    if err:
+        print(f"error: {err['message']}", file=sys.stderr)
+        for c in err.get("details", {}).get("conflicts", []):
+            print(f"conflict: {c['path']}: {c.get('message', '')}", file=sys.stderr)
+        for d in err.get("diagnostics", []):
+            print(f"error: {d['path']}: {d['message']}", file=sys.stderr)
+    elif "revision" in report:
+        print(f"revision {report['revision']}: {root / 'design'}")
 
 
 def cmd_validate(a: argparse.Namespace) -> int:
@@ -104,6 +192,7 @@ def cmd_validate(a: argparse.Namespace) -> int:
         )
         for path in stale
     ]
+    diagnostics += _validate_design(plan.root)
     ok = not any(d.severity == "error" for d in diagnostics)
     if a.json:
         print(
@@ -559,6 +648,26 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--project", default=".", help="the project folder (default: .)")
     g.add_argument("--dry-run", action="store_true", help="show the plan, write nothing")
     g.add_argument("--json", action="store_true", help="machine-readable plan")
+    g.add_argument(
+        "--force",
+        action="append",
+        default=[],
+        metavar="PATH",
+        help="designer projects: replace this generated file although it was edited",
+    )
+    g.add_argument(
+        "--detach",
+        action="append",
+        default=[],
+        metavar="PATH",
+        help="designer projects: keep this generated file as your own; never regenerate it",
+    )
+    g.add_argument(
+        "--discard-interrupted",
+        action="store_true",
+        help="designer projects: drop an interrupted change that could not be recovered "
+        "because its files changed meanwhile (the files on disk are kept)",
+    )
     g.set_defaults(fn=cmd_generate)
     v = sub.add_parser(
         "validate", help="check a project: app.toml, pyproject.toml, generated files"
