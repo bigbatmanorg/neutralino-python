@@ -1,7 +1,10 @@
 # 23 — uv-compatible project initialisation (proposal)
 
-**Status:** Proposed 2026-12-05. Not approved, not implemented. Nothing here is
-claimed to work until its milestone below is done with evidence.
+**Status:** Approved 2026-12-05 by the owner ("Approve, start M0"), together with
+spec 24 as one packaging sweep (order: spec 24 section 8). D2 and D4: the
+recommended options. M0 done 2026-12-05 (`reports/sweep/m0/uv.md`); M1–M5 not
+implemented. Nothing here is claimed to work until its milestone is done with
+evidence.
 
 ## 1. The workflow we want
 
@@ -94,8 +97,7 @@ install). Fails with a message that names the paths tried.
 ### D4. Managed build requirements from uv (owner decision)
 
 Recommended: `parse_requirements` accepts environment markers and evaluates them for
-the build target (python_version, python_full_version, sys_platform,
-platform_system, platform_machine, os_name, implementation_name); a line whose
+the build target (the variable list from M0, below); a line whose
 marker is false is dropped; an unknown marker variable is refused with a clear
 error. Then the stock `uv export --format requirements-txt --no-dev
 --no-emit-project` output works for every target, and the uv lock stays the only
@@ -112,9 +114,28 @@ uv lock format); (b) document only the per-platform `uv pip compile` command
 (works today, verified for Linux x86_64 / 3.11, but re-resolves and can drift from
 `uv.lock`).
 
-To verify first (Phase Zero): whether listing `neutralino-python` and `websockets`
-in the requirements conflicts with the copies the build vendors; whether
-`--no-emit-package neutralino-python` is needed.
+M0 results (2026-12-05, `reports/sweep/m0/uv.md`, fixtures `tests/fixtures/uv_export/`):
+
+- Every template export has one marker line, `tzdata==… ; sys_platform == 'win32'`
+  (a dependency of neutralino-python), and `parse_requirements` refuses it today.
+  `uv export` has no target option. Stripping the markers is not enough either:
+  forked resolutions list one package twice with opposite markers.
+- The evaluator's variables are the ones seen in six real exports:
+  `sys_platform`, `python_full_version`, `platform_machine`,
+  `implementation_name`, `platform_python_implementation`. It also supports
+  `python_version`, `platform_system` and `os_name`. Operators: `==`, `!=`,
+  `<`, `<=`, `>`, `>=`, `and`, `or` and parentheses, with either quote style.
+  `extra` and any other variable are refused with an error naming it.
+- **Vendored copies conflict.** A managed build from an export installs a second
+  copy of `neutralino` and `websockets` in the venv (about 20 MB). The vendored copy
+  wins on `sys.path`, while `importlib.metadata` reports the venv copy, and nothing
+  checks that the two match. Decision: the managed build drops
+  `neutralino-python` and `websockets` from the requirements itself (they are
+  vendored) and says so in its output. Users need no `--no-emit-package` flag.
+- `requires-python` limits the hashes in the lock: uv's default `>=3.14` left only
+  3.14+ and pure-Python websockets wheels. `init --uv` therefore writes
+  `requires-python` from the template's `[package].python` (`>=3.11`), which D2 then
+  reads as the one source.
 
 ### D5. `.gitignore`
 
@@ -133,7 +154,7 @@ nothing in a user's `pyproject.toml` is rewritten silently. The recommended path
 
 | M | Work | Done when |
 | --- | --- | --- |
-| M0 | Phase Zero: marker list from real `uv export` output of the templates on Linux, Windows, macOS targets; vendored-copy conflict check (D4) | Fixtures saved; decision on D2 and D4 recorded by the owner |
+| M0 | Phase Zero: marker list from real `uv export` output of the templates on Linux, Windows, macOS targets; vendored-copy conflict check (D4) | **Done 2026-12-05.** Fixtures saved; decisions on D2 and D4 recorded (Status). Windows/macOS managed builds not run (out of scope, spec 18) |
 | M1 | `init --uv` layout (D1, D5, D6) | Fresh `init --uv` in a temp dir: `uv sync`, `uv run <name>`, `neutralino run`, `neutralino build` start the same app on a private display; conflict and refusal paths tested |
 | M2 | Metadata from `pyproject.toml` (D2, D3) | Version change in one file shows in `build` manifest, `release` assets and `app_metadata()`; mismatch error tested; projects without `pyproject.toml` unchanged (existing tests green) |
 | M3 | Managed build from the uv lock (D4) | `uv export` output of a template builds and installs managed on Linux; Windows target build from Linux passes; unknown-marker refusal tested |

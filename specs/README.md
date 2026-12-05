@@ -15,5 +15,5 @@ Read **all** numbered specifications. 01–12 specify the original SDK and remai
 | 20 | Maintenance, security and platforms |
 | 21 | Execution plan, quality gates and final acceptance |
 | 22 | Migration and repository layout |
-| 23 | uv-compatible project initialisation (**proposed 2026-12-05, not approved**) |
-| 24 | Application icon by default; with 23 one packaging sweep (**proposed 2026-12-05, not approved**) |
+| 23 | uv-compatible project initialisation (**approved 2026-12-05; M0 done**) |
+| 24 | Application icon by default; with 23 one packaging sweep (**approved 2026-12-05; M0 done**) |

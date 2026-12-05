@@ -300,3 +300,16 @@ Next: P01 transport.
   - GitHub release `v0.1.0` carries the same files and `SHA256SUMS`;
   - fresh `pip install neutralino-python` from PyPI gives 0.1.0, `doctor --smoke` ok, and the python-ui template renders on a private Xvfb; `uvx --from neutralino-python neutralino --version` gives 0.1.0.
 - **Not verified:** the owner's desktop checklist (PLAT-001); Windows and macOS beyond CI unit and native jobs. GitHub may keep the force-pushed commits reachable by SHA until its own garbage collection.
+
+## Packaging sweep, M0 (2026-12-05): specs 23 and 24
+- **Owner decisions:** specs 23 (uv project setup) and 24 (app icon by default) approved as one sweep ("Approve, start M0"). 24-D3a: apps that declare nothing get the generated icon. 23-D2 and 23-D4: the recommended options.
+- **Done:** M0 of both specs. Evidence in `reports/sweep/m0/` (`icon.md`, `uv.md`, probe scripts, JSONL logs); fixtures in `tests/fixtures/uv_export/`. The spec 23 probe was delegated to a worker; its fixtures were checked here (no local paths; the raw export is refused and the per-target compile is accepted by `parse_requirements`).
+- **Findings:**
+  - on Linux the runtime ignores icon files under 4096 bytes, so `set_icon` silently does nothing for them (Windows has no threshold);
+  - in bundle mode `set_icon` cannot work (I7);
+  - a per-app symlink as `argv[0]` gives each app its own WM_CLASS and Wayland app id;
+  - a managed build from a uv export would install a second copy of `neutralino` and `websockets`;
+  - the evaluator needs `platform_python_implementation` too.
+  The specs are updated with these.
+- **Not verified:** Windows taskbar in an interactive session (nobody was logged on; probed from SSH); Wayland dock icon in a real desktop session; macOS. The I4/I7 defects are not yet in `maintenance/issues.json` (spec 24 M1).
+- **Next:** sweep step 2, spec 24 M1 (icon checks, staging with padding, `set_icon` fixes test-first, generator).

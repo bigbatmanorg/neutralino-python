@@ -1,8 +1,10 @@
 # 24 — Application icon by default (proposal)
 
-**Status:** Proposed 2026-12-05. Not approved, not implemented. Nothing here is
-claimed to work until its milestone below is done with evidence. Part of the
-packaging sweep with spec 23 (order in section 8).
+**Status:** Approved 2026-12-05 by the owner ("Approve, start M0"), with D3a = yes
+(apps that declare nothing get the generated icon). Part of the packaging sweep
+with spec 23 (order in section 8). M0 done 2026-12-05 (`reports/sweep/m0/icon.md`);
+M1–M5 not implemented. Nothing here is claimed to work until its milestone is
+done with evidence.
 
 ## 1. The workflow we want
 
@@ -28,7 +30,11 @@ permission.
 | I4 | **The pinned runtime ignores icon files under 4096 bytes on Linux** | probe on Xvfb/X11, runtime 6.11.0, Debian 13: PNGs (16 to 256 px) of 125, 158, 666, 1108 and 4090 bytes -> no `_NET_WM_ICON`; 4096, 4097, 4110, 16516 and 225148 bytes -> set at once. Cause in `api/window/window.cpp` `setIcon`: `gdk_pixbuf_loader_write` without `gdk_pixbuf_loader_close`; gdk-pixbuf keeps the first 4096 bytes to sniff the format. The SDK's `set_icon` passes files through unchanged, so a small valid PNG silently does nothing |
 | I5 | Every app has the same WM_CLASS, so docks group all apps together and cannot match a menu entry | probe: `WM_CLASS = "neutralino-linux_x64"`. GLib takes the program name from `argv[0]`: the same binary started with `argv[0]=org.example.probe` reports `WM_CLASS = "org.example.probe", "Org.example.probe"`. The supervisor trampoline runs `os.execv(path, [path, ...])` |
 | I6 | The managed install's menu entry has no icon | `_managed.write_desktop` writes no `Icon=` and no `StartupWMClass=` |
-| I7 | Bundle mode (`--bundle`) cannot read a staged icon | `resources::getFile` reads from `resources.neu` in bundle mode, not from the instance root where `stage_icon` writes. Not probed; M0 checks it |
+| I7 | Bundle mode (`--bundle`) cannot read a staged icon, so `set_icon` silently does nothing there | `resources::getFile` reads from `resources.neu` in bundle mode, not from the instance root where `stage_icon` writes. M0 confirmed on Linux and Windows: icon inside the bundle set, `--window-icon` to a staged file outside it not set |
+
+M0 (`reports/sweep/m0/icon.md`) also showed: I4 is Linux-only (Windows sets icons of
+any size, and the padded file works there too). I5 also applies to the Wayland app
+id on KWin. D4 works as designed on X11 and KWin Wayland.
 
 Upstream facts (pinned source `v6.11.0`): the startup icon comes from
 `modes.window.icon` / `--window-icon`, read through `resources::getFile` (path
@@ -82,7 +88,9 @@ from "silently nothing", recorded as a fix.
 
 Bundle mode: `neutralino build --bundle` packs the icon into `resources.neu` as
 `/app-icon.png` and sets `modes.window.icon` in the packed config; the
-SDK passes no flag. The fix for `set_icon` in bundle mode depends on M0.
+SDK passes no flag. `set_icon` in bundle mode accepts only a path inside the
+bundle (passed through unchanged) and refuses a local file with a message that
+says the runtime reads icons only from `resources.neu` (I7).
 
 ### D3. The generated default icon
 
@@ -159,7 +167,7 @@ reports the effective icon (declared, generated or none) and its problems
 
 | M | Work | Done when |
 | --- | --- | --- |
-| M0 | Phase Zero probes, scripted and kept as tests or fixtures: (a) the 4096-byte threshold on the Debian 13 lab (X11 and `kwin_wayland --virtual`) and the Windows lab; (b) Wayland app id equals `argv[0]` basename; (c) symlinked `argv[0]` starts, `--path` honoured, `window.create` from the page works; (d) `set_icon` and `--window-icon` in bundle mode | Results recorded with dates; D4 confirmed or replaced; I7 confirmed or rejected; owner decision D3a recorded |
+| M0 | Phase Zero probes, scripted and kept as tests or fixtures: (a) the 4096-byte threshold on the Debian 13 lab (X11 and `kwin_wayland --virtual`) and the Windows lab; (b) Wayland app id equals `argv[0]` basename; (c) symlinked `argv[0]` starts, `--path` honoured, `window.create` from the page works; (d) `set_icon` and `--window-icon` in bundle mode | **Done 2026-12-05.** D4 confirmed (X11, KWin Wayland); I7 confirmed (Linux, Windows); threshold Linux-only; D3a = yes. Windows ran from the SSH session (no one logged on), so the taskbar was not seen. The `window.create` child was run locally only |
 | M1 | Icon checks and staging with padding (D1 file rules, D2 workaround), `set_icon` fix test-first, generator (D3) with golden-hash tests | A 158-byte PNG via `set_icon` sets `_NET_WM_ICON` on Xvfb (failing test first); generator deterministic; timing measured; issue register entry for I4 |
 | M2 | `icon=` on both Application classes, `[app].icon`, startup flag for main and managed windows, runtime fallback with cache, `argv[0]` symlink (D4) | Real-runtime tests on a private display: `_NET_WM_ICON` present and `WM_CLASS` = app id for main and secondary windows, for declared, generated and `icon=False`; `restricted` profile works |
 | M3 | Builds and managed install (D2 bundle, D5) | Portable, `--bundle` and managed builds show the icon; installed `.desktop` has `Icon=` and `StartupWMClass=`, file exists, uninstall removes it; refusal paths tested |
@@ -168,8 +176,9 @@ reports the effective icon (declared, generated or none) and its problems
 
 ## 7. Not verified yet
 
-Wayland app id behaviour, Windows (GDI+ path, threshold), macOS (dock icon),
-`set_icon` in bundle mode. What GNOME Shell and KDE Plasma show in the dock for an
+After M0: the Wayland dock icon in a real Plasma or GNOME session (KWin
+`--virtual` reported the app id only), the Windows taskbar in an interactive
+session, macOS (dock icon). What GNOME Shell and KDE Plasma show in the dock for an
 `Icon=` absolute path is checked on the lab in M4, not assumed.
 
 ## 8. Packaging sweep with spec 23
