@@ -87,7 +87,7 @@ def runtime_bin(sandbox: native.Sandbox) -> Path:
     """An executable copy of the pinned binary inside the sandbox."""
     src = native.binary_path()
     assert src is not None
-    target = sandbox.home / "bin" / "neutralino-linux_x64"
+    target = sandbox.home / "bin" / native.binary_member()
     if not target.exists():
         target.parent.mkdir(exist_ok=True)
         shutil.copy(src, target)

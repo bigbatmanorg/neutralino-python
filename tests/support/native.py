@@ -55,13 +55,22 @@ _spawned: list[subprocess.Popen[bytes]] = []
 _session_markers: list[str] = []
 
 
+def binary_member() -> str:
+    """The pinned runtime binary of this host (``neutralino-linux_x64``,
+    ``neutralino-win_x64.exe`` ...), as the SDK itself picks it."""
+    from neutralino import runtime
+
+    return runtime.binary_spec()[0]
+
+
 def binary_path() -> Path | None:
     env = os.environ.get("NEUTRALINO_TEST_BINARY")
-    p = Path(env) if env else REPO / ".upstream" / "core-bin" / "neutralino-linux_x64"
+    member = binary_member()
+    p = Path(env) if env else REPO / ".upstream" / "core-bin" / member
     if not p.is_file():
         return None
     digest = hashlib.sha256(p.read_bytes()).hexdigest()
-    if digest != LOCK["core"]["binaries"]["neutralino-linux_x64"]["sha256"]:
+    if digest != LOCK["core"]["binaries"][member]["sha256"]:
         raise RuntimeError(f"{p} does not match the pinned SHA-256")
     return p
 
@@ -454,7 +463,7 @@ def spawn(
     """
     source = binary_path()
     assert source is not None
-    binary = root / "neutralino-linux_x64"
+    binary = root / binary_member()
     if not binary.exists():
         shutil.copy(source, binary)
         binary.chmod(0o700)
