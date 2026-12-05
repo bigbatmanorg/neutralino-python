@@ -328,9 +328,12 @@ async def _exit_once_window_exists(client: AsyncClient, process: RuntimeProcess)
     The pinned runtime drops ``app.exit`` sent during WebView2 setup (its setup
     loop discards the thread message that closes the window), so a hidden window,
     which ``start()`` does not wait for, would be killed after the grace instead.
+    ``RuntimeProcess.stop`` gives this whole coroutine one grace, so the wait for
+    the window takes at most half of it: a window that never reports readiness
+    (a page without the client library) still gets ``app.exit``.
     """
     with contextlib.suppress(Exception):
-        await client.wait_window_ready(process.limits.shutdown_grace)
+        await client.wait_window_ready(process.limits.shutdown_grace / 2)
     await client.app.exit()
 
 

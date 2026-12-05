@@ -98,3 +98,10 @@ def test_run_bat_returns_the_app_exit_status(tmp_path: Path) -> None:
 def test_run_bat_is_still_fixed_text() -> None:
     assert "%~dp0boot.py" in _LAUNCHER_BAT and "setlocal DisableDelayedExpansion" in _LAUNCHER_BAT
     assert shutil.which("cmd.exe") is not None
+
+
+def test_run_bat_accepts_a_quoted_PYTHON(tmp_path: Path) -> None:
+    # set PYTHON="C:\Program Files\Python\python.exe" keeps the quotes in the value.
+    out = _build(tmp_path)
+    code, data = _run(out, tmp_path, [], PYTHON=f'"{sys.executable}"', VIA="PYTHON")
+    assert (code, data["via"]) == (0, "PYTHON")
