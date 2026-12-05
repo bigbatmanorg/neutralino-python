@@ -340,6 +340,27 @@ def cmd_docs_export(a: argparse.Namespace) -> int:
     return _print_report(_catalog.export_docs(dest, force=a.force), dest)
 
 
+def cmd_designer(a: argparse.Namespace) -> int:
+    from .designer import app as designer
+    from .development.design_project import is_design_project
+
+    if a.project is not None:
+        root = Path(a.project).expanduser().resolve()
+        if not root.is_dir() or not is_design_project(root):
+            print(
+                f"error: {root} is not a designer project (no design/project.json); "
+                "create one with: neutralino init NAME --template designer",
+                file=sys.stderr,
+            )
+            return EXIT_VALIDATION
+    try:
+        designer.designer_assets()
+    except FileNotFoundError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return EXIT_ENVIRONMENT
+    return designer.main(a.project, interpreter=a.interpreter)
+
+
 def cmd_explorer(a: argparse.Namespace) -> int:
     from .development import catalogue as _catalog
 
@@ -641,6 +662,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     xp = sub.add_parser("explorer", help="launch the installed component Explorer")
     xp.set_defaults(fn=cmd_explorer)
+
+    dz = sub.add_parser("designer", help="open the visual Designer (on a designer project)")
+    dz.add_argument("project", nargs="?", help="a designer project folder to open")
+    dz.add_argument(
+        "--interpreter",
+        choices=("uv", "current"),
+        default="uv",
+        help="how 'Run app' starts the project: uv run (default) or this Python",
+    )
+    dz.set_defaults(fn=cmd_designer)
 
     r = sub.add_parser("runtime", help="manage the pinned Neutralino runtime")
     rsub = r.add_subparsers(dest="runtime_command", required=True)

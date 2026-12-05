@@ -45,7 +45,7 @@ def test_modified_missing_and_unexpected_files_fail(
 def test_stale_sources_fail(
     staged: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setattr(ba, "source_digest", lambda: "0" * 64)
+    monkeypatch.setattr(ba, "source_digest", lambda target="renderer": "0" * 64)
     assert ba.check(staged) == 1
     assert "stale" in capsys.readouterr().err
 

@@ -22,3 +22,4 @@ node_modules/
 # renderer build output (rebuilt by tools/build_assets.py; staged copy is package data)
 /build/
 /src/neutralino/_data/renderer/
+/src/neutralino/_data/designer/

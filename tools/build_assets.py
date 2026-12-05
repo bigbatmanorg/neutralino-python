@@ -1,8 +1,14 @@
-"""Build the renderer and stage it as package data with an integrity manifest.
+"""Build the renderer and the Designer and stage them as package data with an
+integrity manifest each.
 
-    uv run python tools/build_assets.py          # npm run build:renderer + stage
+    uv run python tools/build_assets.py          # build:renderer + build:designer, stage both
     uv run python tools/build_assets.py --check  # fail if staged assets are missing/stale
-    uv run python tools/build_assets.py --out DIR  # stage into DIR (reproducibility checks)
+    uv run python tools/build_assets.py --out DIR  # stage the renderer into DIR (reproducibility)
+    uv run python tools/build_assets.py --target designer [--out DIR] [--check]
+
+The Designer (``_data/designer``, F03) is a second compiled entry over the same
+renderer sources: a custom frontend for ``neutralino designer``, with its own
+manifest and licence files, no import map and no shared modules.
 
 Output: src/neutralino/_data/renderer/{index.html, assets/*, neutralino.js,
 shared/*.mjs, LICENSES/*, manifest.json}. ``manifest.json`` records the SHA-256
@@ -46,6 +52,21 @@ SOURCES = [
     REPO / "tools" / "build_assets.py",
     REPO / "tools" / "licences",
 ]
+DESIGNER_SOURCES = [
+    *SOURCES,
+    REPO / "designer",
+    REPO / "vite.designer.config.ts",
+]
+# name -> (npm script, default vite output, default staging dir, sources)
+TARGETS: dict[str, tuple[str, Path, Path, list[Path]]] = {
+    "renderer": ("build:renderer", BUILD, DEST, SOURCES),
+    "designer": (
+        "build:designer",
+        REPO / "build" / "designer",
+        REPO / "src" / "neutralino" / "_data" / "designer",
+        DESIGNER_SOURCES,
+    ),
+}
 LICENCES = REPO / "tools" / "licences"
 UPSTREAM_LOCK = REPO / "src" / "neutralino" / "_data" / "upstream-lock.json"
 CLIENT_LICENSE = REPO / "src" / "neutralino" / "_data" / "LICENSE.neutralino-js-client"
@@ -58,10 +79,10 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def source_digest() -> str:
+def source_digest(target: str = "renderer") -> str:
     h = hashlib.sha256()
     files: list[Path] = []
-    for s in SOURCES:
+    for s in TARGETS[target][3]:
         if s.is_dir():
             files += [p for p in s.rglob("*") if p.is_file() and "node_modules" not in p.parts]
         else:
@@ -300,10 +321,10 @@ def check_licences(base: Path) -> list[str]:
     return problems
 
 
-def check(dest: Path = DEST) -> int:
+def check(dest: Path = DEST, target: str = "renderer") -> int:
     mf = dest / "manifest.json"
     if not mf.is_file():
-        print(f"missing {mf}; run tools/build_assets.py", file=sys.stderr)
+        print(f"missing {mf}; run tools/build_assets.py --target {target}", file=sys.stderr)
         return 1
     data = json.loads(mf.read_text(encoding="utf-8"))
     bad = 0
@@ -320,8 +341,8 @@ def check(dest: Path = DEST) -> int:
     for rel in sorted(extra):
         print(f"unexpected file: {rel}", file=sys.stderr)
         bad += 1
-    if data.get("source_digest") != source_digest():
-        print("renderer assets are stale (sources changed since the build)", file=sys.stderr)
+    if data.get("source_digest") != source_digest(target):
+        print(f"{target} assets are stale (sources changed since the build)", file=sys.stderr)
         bad += 1
     for problem in check_licences(dest):
         print(f"licence: {problem}", file=sys.stderr)
@@ -333,21 +354,21 @@ def check(dest: Path = DEST) -> int:
         json.loads((dest / "LICENSES" / "packages.json").read_text(encoding="utf-8"))["packages"]
     )
     print(
-        f"renderer assets OK ({len(data['files'])} files, build {data['build'][:12]}, "
+        f"{target} assets OK ({len(data['files'])} files, build {data['build'][:12]}, "
         f"{n} bundled packages with allowed licences)"
     )
     return 0
 
 
-def build(dest: Path = DEST, build_dir: Path = BUILD) -> int:
-    digest = source_digest()
+def build(dest: Path = DEST, build_dir: Path = BUILD, target: str = "renderer") -> int:
+    digest = source_digest(target)
     env = {**os.environ, "VITE_RENDERER_BUILD": digest[:16]}
     npm = shutil.which("npm")
     if npm is None:
-        print("npm is required to build the renderer (maintainers only)", file=sys.stderr)
+        print(f"npm is required to build the {target} (maintainers only)", file=sys.stderr)
         return 4
     subprocess.run(
-        [npm, "run", "--silent", "build:renderer", "--", "--outDir", str(build_dir)],
+        [npm, "run", "--silent", TARGETS[target][0], "--", "--outDir", str(build_dir)],
         cwd=REPO,
         env=env,
         check=True,
@@ -361,7 +382,8 @@ def build(dest: Path = DEST, build_dir: Path = BUILD) -> int:
             (dest / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(p, dest / rel)
     shutil.copyfile(CLIENT, dest / "neutralino.js")
-    inject_importmap(dest / "index.html", write_shared(dest))
+    if target == "renderer":  # application React modules import through these
+        inject_importmap(dest / "index.html", write_shared(dest))
     try:
         licensed = install_licences(build_dir, dest)
     except LicenceError as err:
@@ -384,7 +406,7 @@ def build(dest: Path = DEST, build_dir: Path = BUILD) -> int:
         json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
     )
     print(
-        f"renderer staged: {len(files)} files, {size / 1e6:.2f} MB, build {digest[:16]}, "
+        f"{target} staged: {len(files)} files, {size / 1e6:.2f} MB, build {digest[:16]}, "
         f"{len(licensed)} bundled packages licensed"
     )
     return 0
@@ -394,11 +416,26 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--out", type=Path, help="stage into this directory instead of the package")
+    ap.add_argument(
+        "--target",
+        choices=(*TARGETS, "all"),
+        help="what to build or check (default: all; with --out: renderer)",
+    )
     a = ap.parse_args()
-    dest = a.out.resolve() if a.out else DEST
-    if a.check:
-        return check(dest)
-    return build(dest, dest.parent / f".{dest.name}-vite" if a.out else BUILD)
+    target = a.target or ("renderer" if a.out else "all")
+    if a.out and target == "all":
+        ap.error("--out stages one target: give --target renderer or --target designer")
+    status = 0
+    for name in TARGETS if target == "all" else (target,):
+        _script, build_dir, default_dest, _sources = TARGETS[name]
+        dest = a.out.resolve() if a.out else default_dest
+        if a.check:
+            status = check(dest, name) or status
+            continue
+        status = build(dest, dest.parent / f".{dest.name}-vite" if a.out else build_dir, name)
+        if status:
+            return status
+    return status
 
 
 if __name__ == "__main__":
