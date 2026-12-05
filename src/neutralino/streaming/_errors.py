@@ -39,12 +39,13 @@ class StreamProtocolError(StreamError):
 
 
 class StreamFrameTooLarge(StreamProtocolError):
-    """A line, event or the whole stream went over its byte limit."""
+    """A line, event or the whole stream went over its limit (bytes, or lines
+    for ``max_event_lines``)."""
 
-    def __init__(self, what: str, limit: int, offset: int) -> None:
+    def __init__(self, what: str, limit: int, offset: int, *, unit: str = "bytes") -> None:
         self.what = what
         self.limit = limit
-        super().__init__(f"{what} exceeds the limit of {limit} bytes", offset=offset)
+        super().__init__(f"{what} exceeds the limit of {limit} {unit}", offset=offset)
 
 
 class StreamTimeoutError(StreamError, TimeoutError):

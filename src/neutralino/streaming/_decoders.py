@@ -261,7 +261,7 @@ class SSEDecoder(_Decoder):
             name, value = raw, b""
         if name == b"data":
             if len(self._data) >= self.max_event_lines:
-                raise StreamFrameTooLarge("event lines", self.max_event_lines, start)
+                raise StreamFrameTooLarge("event lines", self.max_event_lines, start, unit="lines")
             size = len(value) + 1  # + the LF that joins (or, last, terminates) data lines
             if self._data_bytes + size > self.max_event_bytes + 1:
                 raise StreamFrameTooLarge("event data", self.max_event_bytes, start)

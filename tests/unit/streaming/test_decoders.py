@@ -241,6 +241,7 @@ def test_sse_event_lines_limit_exact() -> None:
     assert got == []
     assert err is not None
     assert (err.what, err.limit, err.offset) == ("event lines", 5, 5 * 8)
+    assert "limit of 5 lines" in str(err) and "bytes" not in str(err)
     # the count is per event: a new event starts from zero
     got, _ = sse_all([ok * 3], max_event_lines=5)
     assert len(got) == 3
