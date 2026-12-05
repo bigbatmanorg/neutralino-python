@@ -522,6 +522,32 @@ def test_a_terminal_in_a_design_starts_no_process(generated: Path) -> None:
     assert console.status == "detached"
 
 
+def test_streaming_components_in_a_design_open_no_connection(generated: Path) -> None:
+    """F02C: a design can place StreamingText, StreamingMarkdown and LogViewer; the
+    generated code imports no HTTP or process module (feeding them is user code)."""
+    doc = example()
+    doc["pages"][0]["root"]["children"] += [
+        {"id": "answer", "type": "StreamingMarkdown", "props": {"height": 200}},
+        {"id": "raw", "type": "StreamingText", "props": {"monospace": True}},
+        {"id": "events", "type": "LogViewer", "props": {"max_records": 1000}},
+    ]
+    assert design.errors(design.validate_design(doc)) == []
+    emitted = emit_project(doc, package="demo_app")
+    banned = ("httpx2", "neutralino.streaming", "neutralino.process", "subprocess", "urllib")
+    for rel, data in files(emitted).items():
+        if rel.endswith(".py"):
+            text = data.decode()
+            assert not [b for b in banned if b in text], rel
+    write(emitted, generated)
+    page = importlib.import_module("demo_app.ui.main")
+    with ui.detached():
+        root = page.build()
+    answer, raw, events = root.children[-3:]
+    assert isinstance(answer, ui.StreamingMarkdown) and answer.status == "streaming"
+    assert isinstance(raw, ui.StreamingText) and raw.get_prop("monospace") is True
+    assert isinstance(events, ui.LogViewer) and events.total == 0
+
+
 def test_rich_pages_build_with_slots_state_events_and_windows(generated: Path) -> None:
     write(emit_project(rich(), package="demo_app"), generated)
     home = importlib.import_module("demo_app.ui.home")
