@@ -13544,6 +13544,51 @@ export const CONTRACTS: ContractEntry[] = [
  },
  {
   "children": false,
+  "events": {
+   "exit": "",
+   "input": "",
+   "resize": ""
+  },
+  "name": "Terminal",
+  "payloads": {},
+  "props": {
+   "cursorBlink": {
+    "kind": "boolean",
+    "py": "cursor_blink"
+   },
+   "fontSize": {
+    "kind": "integer",
+    "py": "font_size"
+   },
+   "height": {
+    "kind": "size",
+    "py": "height"
+   },
+   "readOnly": {
+    "kind": "boolean",
+    "py": "read_only"
+   },
+   "replayBytes": {
+    "kind": "integer",
+    "py": "replay_bytes"
+   },
+   "scrollback": {
+    "kind": "integer",
+    "py": "scrollback"
+   },
+   "theme": {
+    "kind": "enum",
+    "py": "theme"
+   }
+  },
+  "renderer": {
+   "adapter": "terminal"
+  },
+  "slots": [],
+  "value": null
+ },
+ {
+  "children": false,
   "events": {},
   "name": "Text",
   "payloads": {},

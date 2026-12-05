@@ -137,6 +137,7 @@ SEED_ONLY = {
     "Html": "P05",
     "HtmlFile": "P05",
     "CustomComponent": "P05",
+    "Terminal": "F02A",
 }
 
 TARGET_RE = re.compile(

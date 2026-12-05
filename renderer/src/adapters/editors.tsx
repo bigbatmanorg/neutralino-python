@@ -24,3 +24,4 @@ lazyAdapter('code_highlight', () => import('../editors/codehighlight').then((m) 
 lazyAdapter('code_highlight_tabs', () => import('../editors/codehighlight').then((m) => m.CodeHighlightTabsAdapter));
 lazyAdapter('diff', () => import('../editors/codehighlight').then((m) => m.DiffAdapter));
 lazyAdapter('json_viewer', () => import('../editors/codehighlight').then((m) => m.JsonViewerAdapter));
+lazyAdapter('terminal', () => import('../editors/terminal').then((m) => m.default), 400);

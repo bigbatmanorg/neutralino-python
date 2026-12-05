@@ -16,7 +16,7 @@ import logging
 import math
 import os
 import threading
-from collections.abc import Callable, Coroutine, Generator, Mapping, Sequence
+from collections.abc import AsyncIterator, Callable, Coroutine, Generator, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Generic, Literal, TypeVar, cast, overload
 
@@ -75,6 +75,10 @@ from ._protocol import (
     M_QUERY,
     M_RESYNC,
     M_SUBMIT,
+    M_TERMINAL_ACK,
+    M_TERMINAL_INPUT,
+    M_TERMINAL_RESIZE,
+    M_TERMINAL_STREAM,
     PROTOCOL_VERSION,
     ROUTE_RE,
     UiLimits,
@@ -86,8 +90,12 @@ from ._theme import normalize_theme
 if TYPE_CHECKING:
     from ..execution import ExecutionEngine
     from ..rpc import RpcEndpoint
+    from .components._terminal import TerminalRuntime
 
 log = logging.getLogger("neutralino.ui")
+TERMINAL_HEARTBEAT = 10.0
+"""Seconds without terminal output before a ``{"hb": true}`` item (the RPC
+layer ends a stream after ``stream_idle_timeout``, 30 s, without an item)."""
 
 __all__ = ["Application", "AsyncApplication", "PageHandle", "UiCore", "Window"]
 
@@ -179,8 +187,72 @@ class UiCore:
             (M_QUERY, self._query),
             (M_RESYNC, self._resync),
             (M_DISPOSE, self._dispose),
+            (M_TERMINAL_ACK, self._terminal_ack),
+            (M_TERMINAL_INPUT, self._terminal_input),
+            (M_TERMINAL_RESIZE, self._terminal_resize),
         ):
             self._unregister.append(reg.register(name, fn))
+        self._unregister.append(reg.register(M_TERMINAL_STREAM, self._terminal_stream, stream=True))
+
+    # ---------------------------------------------- terminal (F02A wire v1)
+    def _terminal(self, ctx: RpcContext, generation: int, id: str) -> TerminalRuntime:
+        from .components._terminal import TerminalRuntime  # no import cycle at load
+
+        session = self._session_for(ctx, generation)
+        with TREE_LOCK:
+            comp = session.nodes.get(id)
+        if not isinstance(comp, TerminalRuntime):
+            raise RpcError("INVALID_PARAMS", "unknown terminal")
+        return comp
+
+    async def _terminal_stream(
+        self, ctx: RpcContext, generation: int, id: str, epoch: int, **params: Any
+    ) -> AsyncIterator[dict[str, Any]]:
+        """Ordered output from offset ``from``; see TermLog.next_item."""
+        start = params.get("from", 0)
+        if isinstance(start, bool) or not isinstance(start, int) or start < 0:
+            raise RpcError("INVALID_PARAMS", "from must be a byte offset >= 0")
+        log = self._terminal(ctx, generation, id)._log  # pyright: ignore[reportPrivateUsage]
+        log.open_reader(epoch, start)
+        position = start
+        try:
+            while True:
+                item, position = await asyncio.to_thread(
+                    log.next_item, epoch, position, TERMINAL_HEARTBEAT
+                )
+                if item is None:
+                    if log.closed:
+                        return
+                    yield {"hb": True}
+                    continue
+                if "reset" in item:
+                    epoch = int(item["epoch"])
+                yield item
+                if "exit" in item:
+                    return
+        finally:
+            log.close_reader()
+
+    async def _terminal_ack(
+        self, ctx: RpcContext, generation: int, id: str, epoch: int, offset: int
+    ) -> None:
+        self._terminal(ctx, generation, id)._log.ack(epoch, offset)  # pyright: ignore[reportPrivateUsage]
+
+    async def _terminal_input(self, ctx: RpcContext, generation: int, id: str, data: str) -> None:
+        term = self._terminal(ctx, generation, id)
+        try:
+            await asyncio.to_thread(term._handle_input, data)  # pyright: ignore[reportPrivateUsage]
+        except ValidationError as err:
+            raise RpcError("INVALID_PARAMS", str(err)) from None
+
+    async def _terminal_resize(
+        self, ctx: RpcContext, generation: int, id: str, cols: int, rows: int
+    ) -> None:
+        term = self._terminal(ctx, generation, id)
+        try:
+            await asyncio.to_thread(term._handle_resize, cols, rows)  # pyright: ignore[reportPrivateUsage]
+        except ValidationError as err:
+            raise RpcError("INVALID_PARAMS", str(err)) from None
 
     def _session_for(self, ctx: RpcContext, generation: Any) -> WindowSession:
         endpoint = ctx._endpoint  # pyright: ignore[reportPrivateUsage]

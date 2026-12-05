@@ -249,6 +249,7 @@ __all__ = [
     "TabsPanel",
     "TabsTab",
     "TagsInput",
+    "Terminal",
     "Text",
     "TextInput",
     "Textarea",
@@ -25911,6 +25912,93 @@ class TagsInput(ValueComponent):
             handlers={"change": on_change, "search": on_search},
             validator=validator,
             sync=sync,
+            visible=visible,
+            classes=classes,
+            styles=styles,
+            aria_label=aria_label,
+            visible_from=visible_from,
+            hidden_from=hidden_from,
+        )
+
+
+class Terminal(Component):
+    """Terminal emulator (xterm.js, bundled, offline) showing an ordered byte log kept in Python. Output is replayed after a reload from a bounded ring (replay_bytes; older bytes show a visible gap marker) and flows with backpressure: Python's write() reports when the log has no room. Keystrokes reach Python as input events (never when read_only, never logged); attach_session() connects a neutralino.process TerminalSession. Clipboard escape sequences (OSC 52) are ignored, links are not activated, the title and bell have no effect. Constructing a Terminal never starts a process."""
+
+    TYPE: ClassVar[str] = "Terminal"
+    PROPS: ClassVar[Mapping[str, PropSpec]] = {
+        "height": PropSpec("height", "height", "size"),
+        "font_size": PropSpec("font_size", "fontSize", "integer", minimum=6, maximum=72),
+        "scrollback": PropSpec("scrollback", "scrollback", "integer", minimum=100, maximum=100000),
+        "read_only": PropSpec("read_only", "readOnly", "boolean"),
+        "cursor_blink": PropSpec("cursor_blink", "cursorBlink", "boolean"),
+        "theme": PropSpec(
+            "theme",
+            "theme",
+            "enum",
+            values=(
+                "auto",
+                "dark",
+                "light",
+            ),
+        ),
+        "replay_bytes": PropSpec(
+            "replay_bytes", "replayBytes", "integer", minimum=65536, maximum=16777216
+        ),
+    }
+    EVENTS: ClassVar[Mapping[str, EventSpec]] = {
+        "input": EventSpec("input", "Event"),
+        "resize": EventSpec("resize", "Event"),
+        "exit": EventSpec("exit", "Event"),
+    }
+    SLOTS: ClassVar[tuple[str, ...]] = ()
+    CHILDREN: ClassVar[bool] = False
+
+    height: Prop[str | float | Unset] = Prop("height")
+    """Terminal height (CSS length or px; default 400). Columns and rows follow the element size."""
+    font_size: Prop[int | Unset] = Prop("font_size")
+    """Font size in px (default 13)."""
+    scrollback: Prop[int | Unset] = Prop("scrollback")
+    """Lines kept above the screen in the page (default 10000)."""
+    read_only: Prop[bool | Unset] = Prop("read_only")
+    """Output only: keyboard input is not sent and Python refuses it (default False)."""
+    cursor_blink: Prop[bool | Unset] = Prop("cursor_blink")
+    """Blink the cursor (default True)."""
+    theme: Prop[Literal["auto", "dark", "light"] | Unset] = Prop("theme")
+    """Colours: auto follows the page colour scheme (default auto)."""
+    replay_bytes: Prop[int | Unset] = Prop("replay_bytes")
+    """Size of the replay ring in bytes (default 1 MiB); also the most output Python buffers ahead of the page."""
+
+    def __init__(
+        self,
+        *,
+        height: str | float | Unset = UNSET,
+        font_size: int | Unset = UNSET,
+        scrollback: int | Unset = UNSET,
+        read_only: bool | Unset = UNSET,
+        cursor_blink: bool | Unset = UNSET,
+        theme: Literal["auto", "dark", "light"] | Unset = UNSET,
+        replay_bytes: int | Unset = UNSET,
+        on_input: Handler[Event] | None = None,
+        on_resize: Handler[Event] | None = None,
+        on_exit: Handler[Event] | None = None,
+        visible: bool | Unset = UNSET,
+        classes: str | Sequence[str] | Unset = UNSET,
+        styles: Mapping[str, str | int | float] | Unset = UNSET,
+        aria_label: str | Unset = UNSET,
+        visible_from: Breakpoint | Unset = UNSET,
+        hidden_from: Breakpoint | Unset = UNSET,
+    ) -> None:
+        super().__init__(
+            props={
+                "height": height,
+                "font_size": font_size,
+                "scrollback": scrollback,
+                "read_only": read_only,
+                "cursor_blink": cursor_blink,
+                "theme": theme,
+                "replay_bytes": replay_bytes,
+            },
+            handlers={"input": on_input, "resize": on_resize, "exit": on_exit},
             visible=visible,
             classes=classes,
             styles=styles,

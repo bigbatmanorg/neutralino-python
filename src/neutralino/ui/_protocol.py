@@ -42,8 +42,24 @@ M_RESYNC: Final = "ui_internal.resync"
 M_DISPOSE: Final = "ui_internal.dispose"
 M_PATCH: Final = "ui_internal.patch"
 M_COMMAND: Final = "ui_internal.command"
+# Terminal wire format v1 (reports/final-cycle/F02A/DESIGN.md)
+M_TERMINAL_STREAM: Final = "ui_internal.terminal_stream"
+M_TERMINAL_ACK: Final = "ui_internal.terminal_ack"
+M_TERMINAL_INPUT: Final = "ui_internal.terminal_input"
+M_TERMINAL_RESIZE: Final = "ui_internal.terminal_resize"
 
-PAGE_TO_PYTHON: Final = (M_HELLO, M_EVENTS, M_SUBMIT, M_QUERY, M_RESYNC, M_DISPOSE)
+PAGE_TO_PYTHON: Final = (
+    M_HELLO,
+    M_EVENTS,
+    M_SUBMIT,
+    M_QUERY,
+    M_RESYNC,
+    M_DISPOSE,
+    M_TERMINAL_STREAM,
+    M_TERMINAL_ACK,
+    M_TERMINAL_INPUT,
+    M_TERMINAL_RESIZE,
+)
 PYTHON_TO_PAGE: Final = (M_PATCH, M_COMMAND)
 
 OPS: Final = frozenset(

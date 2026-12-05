@@ -26,6 +26,11 @@ classifiers = [
 # tzdata: Windows has no IANA zone database for zoneinfo (ui.DateTimePicker time zones)
 dependencies = ["websockets>=15.0", "tzdata>=2024.1; sys_platform == 'win32'"]  # websockets 15.0 added `proxy`
 
+[project.optional-dependencies]
+# ui.Terminal / neutralino.process.TerminalSession on Windows (ConPTY); POSIX uses
+# the standard library. Pinned: the session code relies on 3.1.2 behaviour (F00).
+terminal = ["pywinpty==3.1.2; sys_platform == 'win32'"]
+
 [project.scripts]
 neutralino = "neutralino.cli:main"
 
@@ -41,6 +46,7 @@ dev = [
     "ruff>=0.8",
     "pyright>=1.1.390",
     "pytest-xdist>=3.6",
+    "pywinpty==3.1.2; sys_platform == 'win32'",  # the [terminal] extra, for the Windows tests
 ]
 
 [build-system]

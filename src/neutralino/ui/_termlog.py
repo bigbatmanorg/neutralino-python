@@ -63,6 +63,15 @@ class TermLog:
     def exit(self) -> TerminalExit | None:
         return self._exit
 
+    @property
+    def closed(self) -> bool:
+        return self._closed
+
+    def snapshot(self) -> tuple[int, bytes]:
+        """The kept bytes of this epoch: (offset of the first, bytes)."""
+        with self._cond:
+            return self._start, b"".join(piece for _, piece in self._chunks)
+
     def room(self) -> int:
         """Bytes ``append`` accepts now without waiting."""
         with self._cond:
@@ -91,17 +100,31 @@ class TermLog:
                 return True
             view = memoryview(data)
             while view:
-                while not self._closed and self._room() <= 0:
-                    left = None if deadline is None else deadline - time.monotonic()
-                    if left is not None and left <= 0:
-                        return False
-                    self._cond.wait(left)
-                if self._closed:
+                n = self._write_some(view, deadline)
+                if n == 0:
                     return False
-                n = min(len(view), self._room())
-                self._put(bytes(view[:n]))
                 view = view[n:]
             return True
+
+    def write_some(self, data: bytes, *, timeout: float | None) -> int:
+        """Write as much of ``data`` as there is room for, waiting up to
+        ``timeout`` for some room; returns the count written (0: deadline
+        passed or closed). Bytes are taken from the front, in order."""
+        deadline = None if timeout is None else time.monotonic() + timeout
+        with self._cond:
+            return self._write_some(memoryview(data), deadline)
+
+    def _write_some(self, view: memoryview, deadline: float | None) -> int:
+        while not self._closed and self._room() <= 0:
+            left = None if deadline is None else deadline - time.monotonic()
+            if left is not None and left <= 0:
+                return 0
+            self._cond.wait(left)
+        if self._closed or not view:
+            return 0
+        n = min(len(view), self._room())
+        self._put(bytes(view[:n]))
+        return n
 
     def _put(self, data: bytes) -> None:
         for i in range(0, len(data), ITEM_BYTES):

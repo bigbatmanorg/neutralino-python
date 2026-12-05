@@ -63,6 +63,7 @@ from ._extensions import emoji_char as emoji_char
 from ._extensions import file_type_allowed as file_type_allowed
 from ._extras import Portal as Portal
 from ._extras import ThemeScope as ThemeScope
+from ._terminal import Terminal as Terminal
 
 __all__ = [  # pyright: ignore[reportUnsupportedDunderAll]
     *_generated_all,

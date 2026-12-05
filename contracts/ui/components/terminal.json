@@ -1,0 +1,86 @@
+{
+ "schema_version": 1,
+ "family": "terminal",
+ "components": [
+  {
+   "name": "Terminal",
+   "base": "Component",
+   "description": "Terminal emulator (xterm.js, bundled, offline) showing an ordered byte log kept in Python. Output is replayed after a reload from a bounded ring (replay_bytes; older bytes show a visible gap marker) and flows with backpressure: Python's write() reports when the log has no room. Keystrokes reach Python as input events (never when read_only, never logged); attach_session() connects a neutralino.process TerminalSession. Clipboard escape sequences (OSC 52) are ignored, links are not activated, the title and bell have no effect. Constructing a Terminal never starts a process.",
+   "renderer": {
+    "adapter": "terminal"
+   },
+   "props": [
+    {
+     "name": "height",
+     "kind": "size",
+     "doc": "Terminal height (CSS length or px; default 400). Columns and rows follow the element size."
+    },
+    {
+     "name": "font_size",
+     "kind": "integer",
+     "min": 6,
+     "max": 72,
+     "doc": "Font size in px (default 13)."
+    },
+    {
+     "name": "scrollback",
+     "kind": "integer",
+     "min": 100,
+     "max": 100000,
+     "doc": "Lines kept above the screen in the page (default 10000)."
+    },
+    {
+     "name": "read_only",
+     "kind": "boolean",
+     "doc": "Output only: keyboard input is not sent and Python refuses it (default False)."
+    },
+    {
+     "name": "cursor_blink",
+     "kind": "boolean",
+     "doc": "Blink the cursor (default True)."
+    },
+    {
+     "name": "theme",
+     "kind": "enum",
+     "values": [
+      "auto",
+      "dark",
+      "light"
+     ],
+     "doc": "Colours: auto follows the page colour scheme (default auto)."
+    },
+    {
+     "name": "replay_bytes",
+     "kind": "integer",
+     "min": 65536,
+     "max": 16777216,
+     "doc": "Size of the replay ring in bytes (default 1 MiB); also the most output Python buffers ahead of the page."
+    }
+   ],
+   "events": [
+    {
+     "name": "input",
+     "doc": "Keyboard or paste input: payload {data: str}. Not sent when read_only; never logged."
+    },
+    {
+     "name": "resize",
+     "doc": "The visible size changed (coalesced): payload {cols, rows}."
+    },
+    {
+     "name": "exit",
+     "doc": "The attached process ended: payload {reason: 'exited' | 'cancelled' | 'timeout' | 'failed', returncode}."
+    }
+   ],
+   "sources": [],
+   "examples": [
+    {
+     "props": {
+      "height": 240,
+      "font_size": 13,
+      "theme": "dark"
+     }
+    }
+   ]
+  }
+ ]
+}

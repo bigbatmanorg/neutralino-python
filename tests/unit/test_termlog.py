@@ -47,6 +47,9 @@ def test_without_a_reader_the_ring_keeps_the_newest_bytes_and_reports_a_gap() ->
     got, others, _ = drain(log, 0, 0)
     assert others[0] == {"gap": {"from": 0, "to": 40}}
     assert got == b"a" * 30 + b"b" * 70
+    assert log.snapshot() == (40, b"a" * 30 + b"b" * 70)
+    log.reset()
+    assert log.snapshot() == (140, b"")
 
 
 def test_a_reader_bounds_the_writer_until_it_acknowledges() -> None:

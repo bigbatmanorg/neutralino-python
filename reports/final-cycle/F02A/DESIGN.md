@@ -73,10 +73,24 @@ never logged), `resize` (`{"cols", "rows"}`, coalesced), `exit` (`{"reason",
 
 Python methods (`_terminal.py`): `write(data) -> bool` (nonblocking; False when the
 log has no room: overflow is explicit), `await write_async(data)` / `drain()`,
-`writeln(text)` (appends `\r\n`), `clear()` (scrollback), `reset()` (terminal state),
-`attach(session) -> None` (pumps the session into the log, feeds `input` and `resize`
-to it, emits `exit`), `detach()`. Search, copy and focus are page-side commands
+`writeln(text)` (appends `\r\n`), `clear_scrollback()` (page command `clear`; the name
+`clear` is taken by every component's container method), `reset()` (terminal state),
+`attach_session(session) -> None` (pumps the session into the log, feeds `input` and
+`resize` to it, emits `exit`), `detach_session()` (`attach`/`detach` would shadow every
+component's tree methods). Search, copy and focus are page-side commands
 (`search(text)`, `copy_selection()`, `focus()`).
+
+Added 2026-12-05 while wiring, to meet spec 07 ("pause/resume, status, copy/export",
+"dispose on window/app shutdown by default"): `pause()` / `resume()` (stop and
+restart reading the attached session; the child blocks, nothing is lost), `status`
+(`"detached" | "running" | "paused" | "exited"`), `export() -> bytes` (the raw output
+kept since the last reset, at most `replay_bytes`), and
+`attach_session(session, *, close_on_dispose=True)`: the session is closed when the
+component is disposed (window closed) unless the app takes ownership with `False`.
+Without a page reading, the log is a ring and `write` never refuses (a page that
+connects later gets a `gap`); with a reader, `write` is bounded by the page's ACKs.
+Custom/remote transports need no process: `write()` for output, `on_input` /
+`on_resize` for the other direction.
 
 ## Wire format (version 1)
 
