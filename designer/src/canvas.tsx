@@ -26,8 +26,10 @@ const memoryScheme = (s: 'light' | 'dark'): MantineColorSchemeManager => ({
   clear: () => {},
 });
 
-/** Input the canvas swallows in design mode (capture phase, before React). */
-const BLOCKED = ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerup', 'keydown', 'keyup', 'keypress', 'input', 'change', 'submit', 'focusin', 'contextmenu', 'wheel', 'touchstart'];
+/** Input the canvas swallows in design mode (capture phase, before React).
+ * Not pointerup/mouseup: a workbench drag (palette to canvas) ends with them on
+ * the document; with the press and the click blocked they start nothing. */
+const BLOCKED = ['click', 'dblclick', 'mousedown', 'keydown', 'keyup', 'keypress', 'input', 'change', 'submit', 'focusin', 'contextmenu', 'wheel', 'touchstart'];
 
 let counter = 0;
 
