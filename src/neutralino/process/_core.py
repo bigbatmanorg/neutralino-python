@@ -526,9 +526,9 @@ class Session:
             backend.write(bytes(data))
 
     def interrupt(self) -> None:
-        """Ctrl+C: PTY sessions send ``\\x03``; pipe sessions send SIGINT (POSIX)
-        or CTRL_BREAK (Windows) to the program's process group. Does nothing
-        once the program ended."""
+        """Ctrl+C: PTY sessions send ``\\x03``; pipe sessions send SIGINT to the
+        program's process group (POSIX) or Ctrl+C on the program's own console
+        (Windows). Does nothing once the program ended."""
         backend = self._require_started("interrupt()")
         if self._state is ProcessState.RUNNING and not self._closing:
             backend.interrupt()

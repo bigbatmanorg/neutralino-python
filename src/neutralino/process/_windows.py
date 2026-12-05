@@ -44,6 +44,8 @@ from ._core import (
 
 CREATE_SUSPENDED = 0x00000004
 CREATE_NEW_PROCESS_GROUP = 0x00000200
+CREATE_NEW_CONSOLE = 0x00000010
+CREATE_NO_WINDOW = 0x08000000
 CTRL_BREAK_EVENT = 1
 _KILL_ON_JOB_CLOSE = 0x00002000
 _JOB_BASIC_ACCOUNTING = 1
@@ -145,6 +147,73 @@ class _ProcessEntry(ctypes.Structure):  # PROCESSENTRY32W
 _api_cache: Any = None
 
 
+class _ProcessBasicInformation(ctypes.Structure):
+    _fields_ = [
+        ("Reserved1", ctypes.c_void_p),
+        ("PebBaseAddress", ctypes.c_void_p),
+        ("Reserved2", ctypes.c_void_p * 2),
+        ("UniqueProcessId", ctypes.c_void_p),
+        ("Reserved3", ctypes.c_void_p),
+    ]
+
+
+# 64-bit layout: PEB.ProcessParameters at 0x20, RTL_USER_PROCESS_PARAMETERS.ConsoleFlags
+# at 0x18 (bit 0: ignore Ctrl+C). Verified on Windows Server 2022 against
+# SetConsoleCtrlHandler(NULL, TRUE/FALSE) and CREATE_NEW_PROCESS_GROUP (F02A lab run).
+_PEB_PROCESS_PARAMETERS = 0x20
+_PARAMS_CONSOLE_FLAGS = 0x18
+
+
+def ctrl_c_ignored() -> bool | None:
+    """Whether this process ignores Ctrl+C (``SetConsoleCtrlHandler(NULL, TRUE)``,
+    or inherited: started with CREATE_NEW_PROCESS_GROUP as ``neutralino run``
+    does, or under OpenSSH). Children inherit the flag, ConPTY ones too. None
+    when it cannot be read (not 64-bit Windows)."""
+    if sys.platform != "win32" or ctypes.sizeof(ctypes.c_void_p) != 8:
+        return None
+    from ctypes import wintypes
+
+    try:
+        ntdll = ctypes.WinDLL("ntdll")
+        query = ntdll.NtQueryInformationProcess
+        query.restype = ctypes.c_long
+        query.argtypes = [
+            wintypes.HANDLE,
+            ctypes.c_int,
+            ctypes.c_void_p,
+            wintypes.ULONG,
+            ctypes.POINTER(wintypes.ULONG),
+        ]
+        info = _ProcessBasicInformation()
+        size = wintypes.ULONG()
+        if query(ctypes.c_void_p(-1), 0, ctypes.byref(info), ctypes.sizeof(info), size) != 0:
+            return None
+        if not info.PebBaseAddress:
+            return None
+        params = ctypes.c_void_p.from_address(info.PebBaseAddress + _PEB_PROCESS_PARAMETERS)
+        if not params.value:
+            return None
+        flags = ctypes.c_uint32.from_address(params.value + _PARAMS_CONSOLE_FLAGS).value
+    except (OSError, AttributeError, ValueError):
+        return None
+    return bool(flags & 1)
+
+
+@contextlib.contextmanager
+def _children_get_ctrl_c() -> Any:
+    """Create children with Ctrl+C enabled, then restore this process's flag.
+    While the flag is cleared (the CreateProcess call), a console Ctrl+C would
+    reach this process too; the window is the spawn itself."""
+    ignored = ctrl_c_ignored()
+    if ignored:
+        _api().SetConsoleCtrlHandler(None, False)
+    try:
+        yield
+    finally:
+        if ignored:
+            _api().SetConsoleCtrlHandler(None, True)
+
+
 def _api() -> Any:
     """kernel32 with the signatures used here (Windows only)."""
     global _api_cache
@@ -173,6 +242,7 @@ def _api() -> Any:
         "Thread32Next": (b, [h, ctypes.c_void_p]),
         "Process32FirstW": (b, [h, ctypes.c_void_p]),
         "Process32NextW": (b, [h, ctypes.c_void_p]),
+        "SetConsoleCtrlHandler": (b, [ctypes.c_void_p, b]),
         "PeekNamedPipe": (
             b,
             [h, ctypes.c_void_p, dw, ctypes.c_void_p, ctypes.POINTER(dw), ctypes.c_void_p],
@@ -352,6 +422,7 @@ def popen_in_job(
     stdout: Any = None,
     stderr: Any = None,
     creationflags: int = 0,
+    startupinfo: Any = None,
 ) -> tuple[subprocess.Popen[bytes], Job]:
     """Start ``argv`` suspended, put it in a new kill-on-close Job, resume it."""
     job = Job()
@@ -364,6 +435,7 @@ def popen_in_job(
             stdout=stdout,
             stderr=stderr,
             creationflags=creationflags | CREATE_SUSPENDED,
+            startupinfo=startupinfo,
         )
     except BaseException:
         job.close()
@@ -381,6 +453,57 @@ def popen_in_job(
         job.close()
         raise
     return proc, job
+
+
+def _hidden_window() -> Any:
+    startupinfo: Any = vars(subprocess)["STARTUPINFO"]  # Windows only
+    info: Any = startupinfo()
+    info.dwFlags |= 1  # STARTF_USESHOWWINDOW
+    info.wShowWindow = 0  # SW_HIDE
+    return info
+
+
+# Runs in a short-lived helper: attaching to another console would detach this
+# process from its own, so the helper attaches to the program's console and
+# raises Ctrl+C there (ignoring it itself). Measured in the F02A lab run: 8 of 8
+# delivered as KeyboardInterrupt, where CTRL_BREAK to a process group sharing
+# our console was lost in every trial.
+_CTRL_C_HELPER = (
+    "import ctypes,sys\n"
+    "k=ctypes.WinDLL('kernel32',use_last_error=True)\n"
+    "k.FreeConsole()\n"
+    "if not k.AttachConsole(int(sys.argv[1])): sys.exit(10)\n"
+    "k.SetConsoleCtrlHandler(None, True)\n"
+    "sys.exit(0 if k.GenerateConsoleCtrlEvent(0, 0) else 11)\n"
+)
+
+
+def send_ctrl_c(pid: int) -> None:
+    """Ctrl+C to every process on the console of ``pid`` (a program started
+    with its own console, as pipe sessions are)."""
+    if getattr(sys, "frozen", False):
+        raise ProcessError(
+            "interrupt(): unavailable in a frozen application on Windows (it needs a "
+            "Python interpreter for its helper); use close() to stop the program"
+        )
+    try:
+        done = subprocess.run(
+            [sys.executable, "-I", "-c", _CTRL_C_HELPER, str(pid)],
+            creationflags=CREATE_NO_WINDOW,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise ProcessError(f"interrupt(): the Ctrl+C helper failed: {e}") from None
+    if done.returncode == 10:
+        return  # the program's console is gone: it ended meanwhile
+    if done.returncode != 0:
+        raise ProcessError(
+            f"interrupt(): Windows refused the Ctrl+C (helper exit {done.returncode})"
+        )
 
 
 def _peek(handle: int) -> int | None:
@@ -443,7 +566,9 @@ class PipeBackend(Backend):
                 stdin=subprocess.PIPE if self.use_stdin else subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
-                creationflags=CREATE_NEW_PROCESS_GROUP,
+                # its own hidden console: interrupt() sends a real Ctrl+C there
+                creationflags=CREATE_NEW_CONSOLE,
+                startupinfo=_hidden_window(),
             )
         except OSError as e:
             raise StartFailure("failed", oserror_message(self.argv[0], e)) from None
@@ -499,8 +624,7 @@ class PipeBackend(Backend):
     def interrupt(self) -> None:
         proc = self.proc
         if proc is not None and proc.poll() is None:
-            with contextlib.suppress(OSError):
-                os.kill(proc.pid, CTRL_BREAK_EVENT)  # the program's process group
+            send_ctrl_c(proc.pid)
 
     def resize(self, cols: int, rows: int) -> None:
         raise ProcessError("resize(): a pipe session has no terminal size")
@@ -592,7 +716,8 @@ class ConPtyBackend(Backend):
             with _HOST_LOCK:
                 before = child_processes(os.getpid())
                 pty = winpty.PTY(self.cols, self.rows, backend=winpty.Backend.ConPTY)
-                ok = pty.spawn(exe, cmdline=cmdline, cwd=str(self.cwd), env=block)
+                with _children_get_ctrl_c():  # else Ctrl+C (\x03) would be ignored
+                    ok = pty.spawn(exe, cmdline=cmdline, cwd=str(self.cwd), env=block)
                 after = child_processes(os.getpid())
             if not ok:
                 raise OSError(errno.ENOEXEC, "ConPTY could not start the program")

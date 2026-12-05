@@ -18,7 +18,6 @@ from neutralino.process import (
     ProcessSession,
     ProcessState,
     TerminalSession,
-    _posix,
 )
 from tests.unit.process.helpers import (
     PY,
@@ -145,6 +144,8 @@ def test_argv_is_passed_verbatim_without_a_shell(kind: Kind, tmp_path: Path) -> 
 def test_start_timeout_kills_the_starting_program(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    from neutralino.process import _posix  # POSIX only: imports fcntl
+
     # A helper that never reaches exec: the start must give up at the deadline.
     monkeypatch.setattr(_posix, "_HELPER", "import time\ntime.sleep(60)\n")
     before = children_of_self()
@@ -160,6 +161,8 @@ def test_start_timeout_kills_the_starting_program(
 def test_frozen_application_fallback_still_gives_a_controlling_terminal(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    from neutralino.process import _posix  # POSIX only: imports fcntl
+
     monkeypatch.setattr(_posix, "_helper_prefix", lambda: None)
     code = "import os; print('TTY', os.isatty(0), os.tcgetpgrp(0) == os.getpgrp())"
     with TerminalSession([PY, "-c", code], cwd=tmp_path) as s:
@@ -218,7 +221,10 @@ def test_cancelled_reason_kills_child_and_grandchild(kind: Kind, tmp_path: Path)
     assert info.reason == "cancelled"
     assert info.returncode is not None and info.returncode < 0  # ended by a signal
     assert not alive(child) and not alive(grandchild)
-    assert _posix.session_members(child) == []
+    if sys.platform != "win32":
+        from neutralino.process import _posix
+
+        assert _posix.session_members(child) == []
     assert s.state is ProcessState.CLOSED
     assert s.close() is info  # idempotent
     assert s.read(timeout=0) is None

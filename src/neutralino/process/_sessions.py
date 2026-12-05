@@ -79,7 +79,8 @@ class TerminalSession(Session):
 class ProcessSession(Session):
     """A program with pipes: stdout and stderr are kept apart, each in order.
     ``stdin=False`` connects the program's input to the null device. Ctrl+C
-    (``interrupt()``) is SIGINT on POSIX and CTRL_BREAK on Windows."""
+    (``interrupt()``) is SIGINT on POSIX; on Windows the program has its own
+    hidden console and gets a real Ctrl+C there (Python: KeyboardInterrupt)."""
 
     def __init__(
         self,

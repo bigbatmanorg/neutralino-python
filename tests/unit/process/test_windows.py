@@ -170,6 +170,27 @@ def test_conpty_ctrl_c_interrupts_python(tmp_path: Path) -> None:
 
 
 @windows_only
+def test_conpty_ctrl_c_works_when_this_process_ignores_ctrl_c(tmp_path: Path) -> None:
+    """An app started by `neutralino run` (CREATE_NEW_PROCESS_GROUP) or over SSH
+    ignores Ctrl+C, and children inherit that flag: the terminal's program must
+    still get Ctrl+C, and the app's own flag must be left as it was."""
+    import ctypes
+
+    from neutralino.process import _windows
+
+    k32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+    original = _windows.ctrl_c_ignored()
+    assert original is not None  # readable on 64-bit Windows
+    k32.SetConsoleCtrlHandler(None, True)
+    try:
+        assert _windows.ctrl_c_ignored() is True
+        test_conpty_ctrl_c_interrupts_python(tmp_path)
+        assert _windows.ctrl_c_ignored() is True  # restored after the spawn
+    finally:
+        k32.SetConsoleCtrlHandler(None, bool(original))
+
+
+@windows_only
 def test_conpty_close_kills_child_grandchild_and_host(tmp_path: Path) -> None:
     s = TerminalSession([PY, "-c", TREE], cwd=tmp_path)
     s.start()
@@ -222,6 +243,8 @@ def test_pipe_session_job_kills_grandchild(tmp_path: Path) -> None:
 
 @windows_only
 def test_pipe_session_streams_and_ctrl_break(tmp_path: Path) -> None:
+    # Windows: the program runs on its own hidden console and interrupt() raises
+    # a real Ctrl+C there, so Python sees KeyboardInterrupt, as with SIGINT.
     code = (
         "import sys,time\n"
         "sys.stderr.write('ERR\\n'); sys.stderr.flush()\n"

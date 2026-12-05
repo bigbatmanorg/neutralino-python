@@ -1,0 +1,69 @@
+﻿START 2026-12-05T22:52:28.3040437+01:00 session=1 user=<local non-admin test user>
+uv : Python 3.13 is already installed
+At C:\npt\run.ps1:10 char:1
++ uv python install 3.13 *>> $log
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Python 3.13 is already installed:String) [], RemoteE 
+   xception
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+uv : Resolved 17 packages in 0.71ms
+At C:\npt\run.ps1:11 char:1
++ uv sync --python 3.13 *>> $log
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Resolved 17 packages in 0.71ms:String) [], RemoteExc 
+   eption
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Checked 17 packages in 0.46ms
+SYNC_EXIT 0
+.........sssssssssssssssss.sssssssssssssssssss.....................sss.. [ 75%]
+.....................sss                                                 [100%]
+============================== warnings summary ===============================
+tests\support\native.py:46
+  C:\npt\src\tests\support\native.py:46: EncodingWarning: 'encoding' argument not specified
+    LOCK = json.loads((REPO / "contracts" / "upstream-lock.json").read_text())
+
+tests/unit/ui/test_ui_terminal.py::test_importing_the_ui_loads_no_process_code
+  C:\npt\src\tests\unit\ui\test_ui_terminal.py:49: EncodingWarning: 'encoding' argument not specified.
+    run = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [2] tests\unit\process\test_lifecycle.py:121: uses /proc to observe processes (Linux)
+SKIPPED [2] tests\unit\process\test_lifecycle.py:132: uses /proc to observe processes (Linux)
+SKIPPED [1] tests\unit\process\test_lifecycle.py:143: uses /proc to observe processes (Linux)
+SKIPPED [1] tests\unit\process\test_lifecycle.py:160: uses /proc to observe processes (Linux)
+SKIPPED [2] tests\unit\process\test_lifecycle.py:177: uses /proc to observe processes (Linux)
+SKIPPED [2] tests\unit\process\test_lifecycle.py:203: uses /proc to observe processes (Linux)
+SKIPPED [1] tests\unit\process\test_lifecycle.py:235: uses /proc to observe processes (Linux)
+SKIPPED [1] tests\unit\process\test_lifecycle.py:256: uses /proc to observe processes (Linux)
+SKIPPED [2] tests\unit\process\test_lifecycle.py:276: uses /proc to observe processes (Linux)
+SKIPPED [1] tests\unit\process\test_lifecycle.py:288: uses /proc to observe processes (Linux)
+SKIPPED [1] tests\unit\process\test_lifecycle.py:303: uses /proc to observe processes (Linux)
+SKIPPED [1] tests\unit\process\test_lifecycle.py:319: uses /proc to observe processes (Linux)
+SKIPPED [1] tests\unit\process\test_pipes.py:19: POSIX pipes (Windows: own tests)
+SKIPPED [1] tests\unit\process\test_pipes.py:35: POSIX pipes (Windows: own tests)
+SKIPPED [1] tests\unit\process\test_pipes.py:50: POSIX pipes (Windows: own tests)
+SKIPPED [1] tests\unit\process\test_pipes.py:61: POSIX pipes (Windows: own tests)
+SKIPPED [1] tests\unit\process\test_pipes.py:72: POSIX pipes (Windows: own tests)
+SKIPPED [1] tests\unit\process\test_pipes.py:82: POSIX pipes (Windows: own tests)
+SKIPPED [1] tests\unit\process\test_pipes.py:88: POSIX pipes (Windows: own tests)
+SKIPPED [1] tests\unit\process\test_pipes.py:106: POSIX pipes (Windows: own tests)
+SKIPPED [1] tests\unit\process\test_pty.py:19: POSIX PTY (Windows: ConPTY tests)
+SKIPPED [1] tests\unit\process\test_pty.py:31: POSIX PTY (Windows: ConPTY tests)
+SKIPPED [1] tests\unit\process\test_pty.py:40: POSIX PTY (Windows: ConPTY tests)
+SKIPPED [1] tests\unit\process\test_pty.py:62: POSIX PTY (Windows: ConPTY tests)
+SKIPPED [1] tests\unit\process\test_pty.py:75: POSIX PTY (Windows: ConPTY tests)
+SKIPPED [1] tests\unit\process\test_pty.py:82: POSIX PTY (Windows: ConPTY tests)
+SKIPPED [1] tests\unit\process\test_pty.py:99: POSIX PTY (Windows: ConPTY tests)
+SKIPPED [1] tests\unit\process\test_pty.py:116: POSIX PTY (Windows: ConPTY tests)
+SKIPPED [1] tests\unit\process\test_pty.py:136: POSIX PTY (Windows: ConPTY tests)
+SKIPPED [1] tests\unit\process\test_pty.py:156: POSIX PTY (Windows: ConPTY tests)
+SKIPPED [1] tests\unit\process\test_pty.py:167: POSIX PTY (Windows: ConPTY tests)
+SKIPPED [2] tests\integration\test_process_native.py:54: observes processes and descriptors in /proc
+SKIPPED [1] tests\integration\test_process_native.py:106: observes processes and descriptors in /proc
+SKIPPED [2] tests\unit\test_process_ownership.py:72: POSIX signals
+SKIPPED [1] tests\unit\test_process_ownership.py:102: POSIX signals
+54 passed, 42 skipped, 2 warnings in 7.72s
+EXIT 0
