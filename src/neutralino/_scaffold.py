@@ -305,8 +305,9 @@ uv run neutralino build                  # portable directory in dist/
 uv run neutralino build --mode managed   # installer; the requirements come from uv.lock
 ```
 
-`app.toml` holds the application id (`{app_id}`) and the name; `pyproject.toml`
-holds the version and the Python range. The code is in `{pkg}/`; `app.py` is
+`app.toml` holds the application id (`{app_id}`), the name and the icon
+(`icon.png`, a generated placeholder: replace it with your own square PNG of
+256 to 1024 pixels); `pyproject.toml` holds the version and the Python range. The code is in `{pkg}/`; `app.py` is
 the entry point that `neutralino run` and `neutralino build` start.
 """
 

@@ -23,7 +23,8 @@ NumPy, DuckDB or any compiled wheel, a menu entry, updates -> managed.
 
 ```bash
 neutralino init myapp --template python-ui --name "My App" --app-id org.example.myapp
-neutralino doctor                                        # before building: runtime, webview, renderer
+neutralino init myapp --template python-ui --uv          # also a uv package: uv sync, uv run myapp
+neutralino doctor                                        # before building: runtime, webview, renderer, icon
 neutralino build                                         # portable -> dist/<slug>/
 dist/myapp/run.sh                                        # PYTHON=python3.12 to choose the interpreter
 neutralino build --mode managed                          # pip download for this machine (network)
@@ -40,13 +41,24 @@ python3 ~/.local/share/org.example.myapp/uninstall.py --purge
 [app]
 id = "org.example.inventory"
 name = "Inventory"
-version = "1.2.0"          # SemVer 2.0.0
+version = "1.2.0"          # SemVer 2.0.0; omit it when pyproject.toml [project].version has it
 entry = "app.py"
+icon = "icon.png"          # square PNG, 256-1024 px; init writes a generated one
 
 [package]                  # managed mode
 requirements = "requirements.txt"
-python = ">=3.11"
+python = ">=3.11"          # omit it when pyproject.toml has requires-python
 ```
+
+Both files setting different values is an error naming both. In app code, `neutralino.app_metadata()`
+gives the id, name and version.
+
+## Icon
+
+Every window starts with the app icon (config `modes.window.icon`, else `icon=` of the Application,
+else `[app].icon`, else a generated tile; `icon=False` for none). The managed install adds it to the menu
+entry (`Icon=`, `StartupWMClass=<app-id>`). Native Wayland shows only the menu entry's icon (GTK 3 cannot
+set a window icon there); X11/XWayland show the window's. `neutralino doctor --project DIR` reports it.
 
 Check it with the shared loader:
 
@@ -61,8 +73,10 @@ print(config.app.id, config.app.version)
 
 `requirements.txt` lists every package, transitive ones included, as `name==version --hash=sha256:...`
 (`uv pip compile --generate-hashes`, `pip-compile --generate-hashes`, or `uv export --format
-requirements-txt` without markers). `-r`, `-e`, index options, URLs, paths, ranges and environment markers are
-refused. Without `--wheelhouse` the build runs `pip download --only-binary=:all:` for the target (the only
+requirements-txt`). Environment markers are evaluated for the Linux target; `extra` and unknown variables are
+refused. `-r`, `-e`, index options, URLs, paths and ranges are refused. With a `uv.lock` next to `app.toml`
+and no requirements file, the build runs `uv export --frozen` itself and leaves out `neutralino-python` and
+`websockets` (vendored). Without `--wheelhouse` the build runs `pip download --only-binary=:all:` for the target (the only
 network step); no sdist is ever built. Every wheel is checked: name and version, tags compatible with
 the target, SHA-256 among the hashes. Failure is exit 3 (wrong ABI or platform, hash mismatch, no wheel).
 

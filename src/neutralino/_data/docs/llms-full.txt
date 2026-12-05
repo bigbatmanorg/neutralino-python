@@ -26,17 +26,19 @@ the SDK and pinned runtime versions.
 ```
 neutralino init [PATH] [--name NAME] [--force]
                 [--template {python-ui,hybrid,vanilla,react}]
-                [--app-id APP_ID] [--updates github --repo OWNER/NAME]
+                [--app-id APP_ID] [--updates github --repo OWNER/NAME] [--uv]
 ```
 
 Scaffolds an app in `PATH` (default `.`; created if missing).
 
 * No `--template`: the original scaffold, unchanged (`app.py` with
   `neutralino.Application`, `neutralino.config.json`, `frontend/` with
-  `index.html`, `app.js`, `styles.css`, the pinned `neutralino.js`,
-  `python-bridge.mjs` and its `.d.ts`). It writes no `app.toml`.
+  `index.html`, `app.js`, `styles.css`, `icon.png`, the pinned `neutralino.js`,
+  `python-bridge.mjs` and its `.d.ts`). It writes no `app.toml`; the config
+  names the icon (`modes.window.icon = "/frontend/icon.png"`).
 * `--template python-ui`: a pure Python `neutralino.ui` app — `app.py`,
-  `app.toml`, `requirements.txt` (empty; for `build --mode managed`),
+  `app.toml`, `icon.png` (512 x 512, generated from the name and id; named by
+  `[app].icon`), `requirements.txt` (empty; for `build --mode managed`),
   `README.md`, `.gitignore`. No Node files.
 * `--template hybrid`: `python-ui` plus `components/counter.mjs` (a custom
   component in plain JavaScript, loaded with `app.add_js_module`) and
@@ -47,7 +49,10 @@ Scaffolds an app in `PATH` (default `.`; created if missing).
   compiled `components/widget.mjs`, which is committed in the template, so
   running and building need no Node. Node is needed only to change the widget
   (`cd widget && npm install && npm run build`).
-* `--template vanilla`: the original scaffold, byte for byte, plus `app.toml`.
+* `--template vanilla`: the original scaffold plus `app.toml`.
+
+Replace the generated `icon.png` with your own artwork (square PNG, 256 to
+1024 pixels; [packaging.md](packaging.md#application-icon)).
 
 Options:
 
@@ -60,6 +65,15 @@ Options:
 * `--updates github --repo OWNER/NAME` — also write an `[updates]` section
   (provider `github`, the repository, and the documented defaults). Without
   `--updates` no update section is written and no update code runs.
+* `--uv` — with `python-ui`, `hybrid` or `react` only (exit 2 otherwise):
+  a project that is also a uv package. The app moves into a package
+  (`<pkg>/app.py` with `main()`; `app.py` stays the entry as a two-line shim),
+  `pyproject.toml` (uv_build, a console script named after the folder, the
+  dependency `neutralino-python>=` this version, `requires-python` from the
+  template) holds the version and Python range, so `app.toml` has neither. An
+  existing `.gitignore` gets the missing lines merged in; an existing
+  `pyproject.toml` is refused (exit 3) with the edits to make by hand.
+  Workflow: [packaging.md](packaging.md#uv-projects).
 * `--force` — replace files that exist and differ.
 
 `--app-id`, `--updates` and `--repo` need `--template` (exit 2); `--updates`
@@ -187,7 +201,7 @@ that use a private `XDG_CACHE_HOME` either run `install --archive ZIP
 ## `neutralino doctor`
 
 ```
-neutralino doctor [--json] [--config CONFIG] [--smoke]
+neutralino doctor [--json] [--config CONFIG] [--smoke] [--project DIR]
 ```
 
 Read-only checks: `python` (3.11+), `platform`, `runtime` (pinned hash),
@@ -195,11 +209,15 @@ Read-only checks: `python` (3.11+), `platform`, `runtime` (pinned hash),
 `libayatana-appindicator3`, `dialog-helper`, `ui-renderer` (every file listed
 in the packaged renderer `manifest.json` present and matching its SHA-256),
 `venv` (ensurepip available, needed by managed installs), `node`/`npm`
-(optional), `cache`, and with `--config` the given `neutralino.config.json`;
+(optional), `cache`, `icon` (the icon the app in `--project`, default `.`,
+starts with: `[app].icon` of `app.toml` with its size, the config's
+`modes.window.icon`, or the generated default; no line when the folder has
+neither file), and with `--config` the given `neutralino.config.json`;
 `--smoke` starts the runtime with a hidden window bound to 127.0.0.1 and makes
 one call. `--json` prints `{"sdk", "platform", "ok", "checks": [{check,
 status ok|warn|fail, detail, fix}], "error"?}`. Exit 0 when nothing failed,
-3 for an invalid `--config`, 4 when another check failed. No secrets are
+3 for an invalid `--config` or an unusable icon (missing, not a PNG, not
+square, too small or too large), 4 when another check failed. No secrets are
 printed.
 
 ## `neutralino run`
@@ -234,7 +252,9 @@ neutralino build [--project DIR] [--app ENTRY] [--out DIR] [--frontend DIR]
   `--mode managed` (exit 2).
 * Managed only (exit 2 with `--mode portable`): `--requirements FILE`
   (default `[package].requirements` of `app.toml`, else `requirements.txt` if
-  present; every line `name==version --hash=sha256:...`), `--wheelhouse DIR`
+  present, else the output of `uv export --frozen` when a `uv.lock` sits next
+  to `app.toml`; every line `name==version --hash=sha256:...`, environment
+  markers evaluated for the target), `--wheelhouse DIR`
   (use these wheels, no network; default: `pip download` for the target),
   `--python-version X.Y` (target CPython, >= 3.11; default: the running
   interpreter), `--platform TAG` (repeatable; default: this machine's
@@ -791,6 +811,26 @@ refused.
 **Measured.** In the native tests the `xdg-open` stub received exactly the
 accepted URL. Refused URLs never reached the runtime.
 
+### Window icon (`set_icon`)
+
+The app's start icon needs no helper: see
+[packaging.md](packaging.md#application-icon). `Window.set_icon(path)` changes
+it later; it stages the file in the instance root first. Limits of the pinned
+runtime, measured on 6.11.0:
+
+* **Linux, files under 4096 bytes.** The runtime ignores them (it never
+  finishes the image loader). `set_icon` pads a small PNG to 4096 bytes with a
+  text chunk (the image is unchanged) and refuses a small JPEG, ICO, BMP or GIF
+  with a message to use a PNG. The raw core route
+  (`app.native.window.set_icon`) has no such fix.
+* **Linux X11, 512 pixels or more.** GTK sets no `_NET_WM_ICON`; use at most
+  511 pixels (the start icon is scaled to 256).
+* **Linux native Wayland.** GTK 3 cannot set a window icon; the desktop shows
+  the icon of the menu entry that matches the app id.
+* **`--bundle`.** The runtime reads icon paths only inside `resources.neu`, so
+  a staged file is not found and `set_icon` does nothing. The raw route takes a
+  path inside the bundle.
+
 ## Permissions
 
 The UI facade starts from the SDK's minimal native allow list. Each helper
@@ -970,10 +1010,10 @@ Platforms: linux-x11, linux-wayland, windows, macos
 Steps:
 
 1. On a desktop with a window manager, from the repository root: `uv run python examples/multi_window/app.py` (opens the main window and a settings window)
-2. Put a PNG larger than 1 KiB (e.g. a 64x64 app icon) in `examples/multi_window/frontend/dist/` as `icon.png`; from a Python shell attached to the app, or by adding a temporary `await app.window.set_icon('/icon.png')` after start, set the icon
+2. Put a PNG of at most 511 pixels (e.g. a 64x64 app icon; small PNGs are padded by set_icon) in `examples/multi_window/frontend/dist/` as `icon.png`; from a Python shell attached to the app, or by adding a temporary `await app.window.set_icon('/icon.png')` after start, set the icon
 3. Click into the settings window, then call `await app.window.focus()` on the main window and type a key; then focus the settings window with `secondary.focus()` and type a key
 
-Expected: The taskbar/title bar shows the new icon. Each focus() call raises that window and keyboard input goes to it alone. Under the private Xvfb (no window manager) no _NET_WM_ICON was observed and only the first focus() took X input focus (2026-12-03), so these are manual.
+Expected: The taskbar/title bar shows the new icon. Each focus() call raises that window and keyboard input goes to it alone. The window already starts with the app icon; set_icon replaces it (_NET_WM_ICON is checked on Xvfb by tests/ui/test_behaviours_native.py; the title bar and taskbar need a real desktop). On native Wayland GTK 3 shows no window icon (use GDK_BACKEND=x11). Only the first focus() took X input focus under Xvfb (2026-12-03), so focus stays manual.
 
 ## MC-DIALOGS (unverified)
 
@@ -1122,6 +1162,79 @@ Steps:
 
 Expected: Image dimensions and pixels match; pasted text matches. Automated tests cover the same routes inside the private Xvfb clipboard.
 
+## MC-NATIVE-WINDOW-EVENTS (unverified)
+
+Covers:   
+Platforms: linux-x11, linux-wayland, windows, macos
+
+Steps:
+
+1. From the repository root: `uv run python examples/native/events.py` on a desktop session (a window manager, and the programs named below)
+2. Press 'Start listening', then run each entry of the 'Cause' menu in turn; also click another program and back, and close nothing
+3. Watch the log
+
+Expected: windowHide/windowShow, windowMaximize/windowRestore, windowMinimize/windowRestore, windowFullScreenEnter/windowFullScreenExit and windowBlur/windowFocus appear in the log. Under the private Xvfb only windowHide and windowShow are produced (measured): the automated test proves the ten subscriptions and the handler, not the runtime emission of the other eight. windowClose is not observable from Python before the runtime stops.
+
+## MC-NATIVE-TRAY-CLICK (unverified)
+
+Covers:   
+Platforms: linux-kde, linux-gnome+appindicator, windows, macos
+
+Steps:
+
+1. From the repository root: `uv run python examples/native/tray.py` on a desktop session (a window manager, and the programs named below)
+2. Press 'Show tray icon'; open the tray menu and click 'Say hello', then 'Goodbye'
+
+Expected: The page logs 'clicked hello (Say hello)' and 'clicked bye (Goodbye)'; the disabled item cannot be clicked and the checked item shows a check. The automated test only delivers the event to the handler locally (no tray host in the test session).
+
+## MC-NATIVE-MENU-CLICK (unverified)
+
+Covers:   
+Platforms: macos, linux-x11
+
+Steps:
+
+1. From the repository root: `uv run python examples/native/main_menu.py` on a desktop session (a window manager, and the programs named below)
+2. Press 'Set menu'; open File > Open and View > Word wrap
+
+Expected: On macOS the page logs 'clicked open (Open)' (the pinned runtime emits mainMenuItemClicked for macOS menus only). On Linux the GTK menu bar appears; no click event is expected (contracts/events.json). The automated test proves the route accepts the menu and the handler logs a locally delivered event.
+
+## MC-NATIVE-PRINT-SNAPSHOT (unverified)
+
+Covers:   
+Platforms: linux-x11, linux-wayland, windows, macos
+
+Steps:
+
+1. From the repository root: `uv run python examples/native/print_snapshot.py` on a desktop session (a window manager, and the programs named below)
+2. Press 'Snapshot' and check the picture shown; press 'Print', confirm, choose 'Print to File' and save
+
+Expected: The snapshot shows the window; the print dialog opens over the window and the page says 'print dialog closed' afterwards. The automated test cannot press Print: under the private Xvfb the modal print dialog blocks the runtime (the connection is lost), so it covers the snapshot and the cancelled confirmation only.
+
+## MC-NATIVE-RESOURCES-BUNDLE (unverified)
+
+Covers:   
+Platforms: linux-x11, windows, macos
+
+Steps:
+
+1. Package an application that mounts examples/native/resources.py's page (or reuse the resources.neu of tests/integration/test_resources_bundle_native.py) and start it from its resources.neu
+2. From the repository root: `uv run python examples/native/resources.py` on a desktop session (a window manager, and the programs named below) for the directory-mode fallback
+
+Expected: List shows the packed files, Read head shows the start of /index.html, Stats shows its size and Extract writes it into the sandbox directory. Started from a directory (the automated test) the runtime lists the staged files but read, stats and extract fail with a native error that the page shows with a hint.
+
+## MC-NATIVE-DESKTOP-EFFECTS (unverified)
+
+Covers:   
+Platforms: linux-kde, linux-gnome, windows, macos
+
+Steps:
+
+1. Run, on a desktop session, the examples notification, open_external (switch on 'Really open it'), trash, always_on_top, borderless, icon_badge, states, mouse, open_file, save_file, folder and message_box, each with `uv run python examples/native/<name>.py`
+2. Use the buttons of each page once; for borderless, wait for the automatic frame restore
+
+Expected: A notification appears (also the one fired 2 s after the click); the URL opens in the default browser; the file lands in the desktop trash and is restorable; the window stays above others; the native frame disappears and returns; the icon changes and the badge count shows where the platform supports it; maximize, minimize, full screen, hide and show happen and hide/minimize restore themselves; the pointer position follows the mouse; the native dialogs open, return the chosen paths/buttons and cancel cleanly. The automated tests prove each call reaches the runtime or the stub program and the page shows the result; they cannot show the desktop effect.
+
 # Packaging and installing apps
 
 Two build modes, both from `neutralino build` (exact syntax: [cli.md](cli.md)).
@@ -1145,8 +1258,9 @@ Written by `neutralino init --template ...`; read by `neutralino build` and by
 [app]
 id = "org.example.inventory"   # [A-Za-z0-9][A-Za-z0-9_.]{0,127}, same rule as ui.Application(app_id=)
 name = "Inventory"
-version = "1.2.0"               # SemVer 2.0.0
+version = "1.2.0"               # SemVer 2.0.0; may be left out next to a pyproject.toml
 entry = "app.py"                # relative to the project
+icon = "icon.png"               # optional; square PNG, 256-1024 px, relative to app.toml
 
 [updates]                       # optional; only with init --updates github --repo owner/name
 enabled = true
@@ -1162,9 +1276,71 @@ keep_versions = 2
 
 [package]                       # optional
 requirements = "requirements.txt"   # --mode managed
-python = ">=3.11"                   # --mode managed
+python = ">=3.11"                   # --mode managed; may be left out next to a pyproject.toml
 exclude = ["tests", "docs/*.png"]   # every build kind and release: left out
 ```
+
+When a `pyproject.toml` with a `[project]` table sits next to `app.toml`,
+`[app].version` and `[package].python` may be left out: they are read from
+`[project].version` and `requires-python`. If both files set a value and the
+values differ, loading fails with an error that names both files. In code,
+`neutralino.app_metadata()` returns the id, name and version of the app
+(looked up next to the calling code, or above it when the code is in a
+package).
+
+## Application icon
+
+Every window starts with the app's icon, with no native permission needed:
+
+1. `modes.window.icon` of the app's own `neutralino.config.json` (the stock
+   Neutralino way; the original scaffold uses it);
+2. else `ui.Application(icon=...)` / `neutralino.Application(icon=...)`: a
+   path;
+3. else `[app].icon` of `app.toml`;
+4. else a generated icon (a coloured tile with the name's first letter, from
+   the app id and name; cached under `$XDG_CACHE_HOME/neutralino-python/icons`).
+
+`icon=False` turns all of this off (the 0.1.0 behaviour).
+`neutralino init` writes the generated icon as `icon.png` so it can be
+replaced. Declared icons are PNG only, square, 256 to 1024 pixels, at most
+4 MiB; `neutralino doctor --project DIR` shows which icon an app uses and why
+one is refused. The window gets at most 256 pixels (larger files are scaled
+down once and cached); menu entries and packages keep the full file.
+
+With an `app_id`, the window also reports the app id as its X11 `WM_CLASS`
+and Wayland app id, so the desktop can match it to the app's menu entry.
+
+| Where | Icon shown |
+|---|---|
+| Linux X11 or XWayland (`GDK_BACKEND=x11`) | title bar and taskbar, from the window |
+| Linux native Wayland | only from a menu entry `<app-id>.desktop`: the managed install writes one (`Icon=`, `StartupWMClass=`); a source or portable run shows the desktop's generic icon (GTK 3 has no Wayland window-icon protocol) |
+| Windows | window and taskbar (not verified on a desktop session) |
+| `--bundle` | packed into `resources.neu` as `app-icon.png` unless the config names one |
+| managed install | `icon.png` in the package, installed as `<data>/menu-icon.png` |
+
+## uv projects
+
+`neutralino init my-app --template python-ui --uv` (also `hybrid`, `react`)
+writes one project that is both a uv package and a neutralino app: the code is
+in `my_app/app.py` (`main()`), `app.py` is a two-line shim and stays the
+entry, and `pyproject.toml` holds the version and Python range.
+
+```sh
+cd my-app
+uv sync                                   # venv + uv.lock
+uv run neutralino runtime install         # once
+uv run my-app                             # the console script; same app as below
+uv run neutralino run --watch             # dev loop
+uv run neutralino build                   # portable
+uv run neutralino build --mode managed    # requirements from uv.lock
+uv run neutralino release ...             # version from pyproject.toml
+```
+
+With `uv.lock` next to `app.toml` and no requirements file configured, the
+managed build runs `uv export --frozen --format requirements-txt --no-dev
+--no-emit-project` itself on every build (no resolution, no network for that
+step). `neutralino-python` and `websockets` are left out of the requirements,
+since the build vendors them, and the build says so.
 
 ## What a build ships (both modes)
 
@@ -1250,9 +1426,15 @@ dist/<slug>-managed/install.sh                           # on the target machine
 * `requirements.txt` (or `[package].requirements`, or `--requirements`) lists
   every package, transitive ones included, as `name==version` with one or
   more `--hash=sha256:...` (for example `uv pip compile --generate-hashes`,
-  `pip-compile --generate-hashes`, or `uv export --format requirements-txt`
-  without environment markers). Options (`-r`, `-e`, `--index-url`), URLs,
-  paths, ranges and environment markers are refused.
+  `pip-compile --generate-hashes`, or `uv export --format requirements-txt`).
+  Environment markers are evaluated for the target (Linux, the target
+  CPython and machine; `sys_platform`, `platform_system`, `os_name`,
+  `platform_machine`, `implementation_name`, `platform_python_implementation`,
+  `python_version`, `python_full_version`) and a line whose marker is false is
+  dropped; `extra`, other variables, `in`/`~=`/`===`, and a
+  `python_full_version` comparison that depends on the unknown patch version
+  are refused. Options (`-r`, `-e`, `--index-url`), URLs, paths and ranges are
+  refused.
 * Without `--wheelhouse`, the build runs `pip download --only-binary=:all:
   --implementation cp --python-version X.Y --abi cpXY --abi abi3 --abi none
   --platform <tags> --require-hashes` (the only network step; the pip found is
@@ -1502,7 +1684,8 @@ if __name__ == "__main__":
 
 `ui.Application` (blocking) and `ui.AsyncApplication` (`await app.run()`) wrap the core application
 (`app.native`, see [guide.md](guide.md)). Constructor: `title`, `width`, `height`,
-`theme="system"`, `app_id`, `remember_geometry`, `profile`, `native_allow_list`, `asset_roots`,
+`theme="system"`, `app_id`, `icon` (a PNG path, or `False` for none; default: `[app].icon` or a
+generated icon, see [packaging.md](packaging.md#application-icon)), `remember_geometry`, `profile`, `native_allow_list`, `asset_roots`,
 `ui_limits`, plus the core options (`resources`, `config`, `limits`, ...). Constructing creates no
 process and downloads nothing.
 

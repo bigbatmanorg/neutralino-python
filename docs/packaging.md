@@ -21,8 +21,9 @@ Written by `neutralino init --template ...`; read by `neutralino build` and by
 [app]
 id = "org.example.inventory"   # [A-Za-z0-9][A-Za-z0-9_.]{0,127}, same rule as ui.Application(app_id=)
 name = "Inventory"
-version = "1.2.0"               # SemVer 2.0.0
+version = "1.2.0"               # SemVer 2.0.0; may be left out next to a pyproject.toml
 entry = "app.py"                # relative to the project
+icon = "icon.png"               # optional; square PNG, 256-1024 px, relative to app.toml
 
 [updates]                       # optional; only with init --updates github --repo owner/name
 enabled = true
@@ -38,9 +39,71 @@ keep_versions = 2
 
 [package]                       # optional
 requirements = "requirements.txt"   # --mode managed
-python = ">=3.11"                   # --mode managed
+python = ">=3.11"                   # --mode managed; may be left out next to a pyproject.toml
 exclude = ["tests", "docs/*.png"]   # every build kind and release: left out
 ```
+
+When a `pyproject.toml` with a `[project]` table sits next to `app.toml`,
+`[app].version` and `[package].python` may be left out: they are read from
+`[project].version` and `requires-python`. If both files set a value and the
+values differ, loading fails with an error that names both files. In code,
+`neutralino.app_metadata()` returns the id, name and version of the app
+(looked up next to the calling code, or above it when the code is in a
+package).
+
+## Application icon
+
+Every window starts with the app's icon, with no native permission needed:
+
+1. `modes.window.icon` of the app's own `neutralino.config.json` (the stock
+   Neutralino way; the original scaffold uses it);
+2. else `ui.Application(icon=...)` / `neutralino.Application(icon=...)`: a
+   path;
+3. else `[app].icon` of `app.toml`;
+4. else a generated icon (a coloured tile with the name's first letter, from
+   the app id and name; cached under `$XDG_CACHE_HOME/neutralino-python/icons`).
+
+`icon=False` turns all of this off (the 0.1.0 behaviour).
+`neutralino init` writes the generated icon as `icon.png` so it can be
+replaced. Declared icons are PNG only, square, 256 to 1024 pixels, at most
+4 MiB; `neutralino doctor --project DIR` shows which icon an app uses and why
+one is refused. The window gets at most 256 pixels (larger files are scaled
+down once and cached); menu entries and packages keep the full file.
+
+With an `app_id`, the window also reports the app id as its X11 `WM_CLASS`
+and Wayland app id, so the desktop can match it to the app's menu entry.
+
+| Where | Icon shown |
+|---|---|
+| Linux X11 or XWayland (`GDK_BACKEND=x11`) | title bar and taskbar, from the window |
+| Linux native Wayland | only from a menu entry `<app-id>.desktop`: the managed install writes one (`Icon=`, `StartupWMClass=`); a source or portable run shows the desktop's generic icon (GTK 3 has no Wayland window-icon protocol) |
+| Windows | window and taskbar (not verified on a desktop session) |
+| `--bundle` | packed into `resources.neu` as `app-icon.png` unless the config names one |
+| managed install | `icon.png` in the package, installed as `<data>/menu-icon.png` |
+
+## uv projects
+
+`neutralino init my-app --template python-ui --uv` (also `hybrid`, `react`)
+writes one project that is both a uv package and a neutralino app: the code is
+in `my_app/app.py` (`main()`), `app.py` is a two-line shim and stays the
+entry, and `pyproject.toml` holds the version and Python range.
+
+```sh
+cd my-app
+uv sync                                   # venv + uv.lock
+uv run neutralino runtime install         # once
+uv run my-app                             # the console script; same app as below
+uv run neutralino run --watch             # dev loop
+uv run neutralino build                   # portable
+uv run neutralino build --mode managed    # requirements from uv.lock
+uv run neutralino release ...             # version from pyproject.toml
+```
+
+With `uv.lock` next to `app.toml` and no requirements file configured, the
+managed build runs `uv export --frozen --format requirements-txt --no-dev
+--no-emit-project` itself on every build (no resolution, no network for that
+step). `neutralino-python` and `websockets` are left out of the requirements,
+since the build vendors them, and the build says so.
 
 ## What a build ships (both modes)
 
@@ -126,9 +189,15 @@ dist/<slug>-managed/install.sh                           # on the target machine
 * `requirements.txt` (or `[package].requirements`, or `--requirements`) lists
   every package, transitive ones included, as `name==version` with one or
   more `--hash=sha256:...` (for example `uv pip compile --generate-hashes`,
-  `pip-compile --generate-hashes`, or `uv export --format requirements-txt`
-  without environment markers). Options (`-r`, `-e`, `--index-url`), URLs,
-  paths, ranges and environment markers are refused.
+  `pip-compile --generate-hashes`, or `uv export --format requirements-txt`).
+  Environment markers are evaluated for the target (Linux, the target
+  CPython and machine; `sys_platform`, `platform_system`, `os_name`,
+  `platform_machine`, `implementation_name`, `platform_python_implementation`,
+  `python_version`, `python_full_version`) and a line whose marker is false is
+  dropped; `extra`, other variables, `in`/`~=`/`===`, and a
+  `python_full_version` comparison that depends on the unknown patch version
+  are refused. Options (`-r`, `-e`, `--index-url`), URLs, paths and ranges are
+  refused.
 * Without `--wheelhouse`, the build runs `pip download --only-binary=:all:
   --implementation cp --python-version X.Y --abi cpXY --abi abi3 --abi none
   --platform <tags> --require-hashes` (the only network step; the pip found is

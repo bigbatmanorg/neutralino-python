@@ -286,6 +286,26 @@ refused.
 **Measured.** In the native tests the `xdg-open` stub received exactly the
 accepted URL. Refused URLs never reached the runtime.
 
+### Window icon (`set_icon`)
+
+The app's start icon needs no helper: see
+[packaging.md](packaging.md#application-icon). `Window.set_icon(path)` changes
+it later; it stages the file in the instance root first. Limits of the pinned
+runtime, measured on 6.11.0:
+
+* **Linux, files under 4096 bytes.** The runtime ignores them (it never
+  finishes the image loader). `set_icon` pads a small PNG to 4096 bytes with a
+  text chunk (the image is unchanged) and refuses a small JPEG, ICO, BMP or GIF
+  with a message to use a PNG. The raw core route
+  (`app.native.window.set_icon`) has no such fix.
+* **Linux X11, 512 pixels or more.** GTK sets no `_NET_WM_ICON`; use at most
+  511 pixels (the start icon is scaled to 256).
+* **Linux native Wayland.** GTK 3 cannot set a window icon; the desktop shows
+  the icon of the menu entry that matches the app id.
+* **`--bundle`.** The runtime reads icon paths only inside `resources.neu`, so
+  a staged file is not found and `set_icon` does nothing. The raw route takes a
+  path inside the bundle.
+
 ## Permissions
 
 The UI facade starts from the SDK's minimal native allow list. Each helper

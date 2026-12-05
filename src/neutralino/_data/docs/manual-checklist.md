@@ -36,10 +36,10 @@ Platforms: linux-x11, linux-wayland, windows, macos
 Steps:
 
 1. On a desktop with a window manager, from the repository root: `uv run python examples/multi_window/app.py` (opens the main window and a settings window)
-2. Put a PNG larger than 1 KiB (e.g. a 64x64 app icon) in `examples/multi_window/frontend/dist/` as `icon.png`; from a Python shell attached to the app, or by adding a temporary `await app.window.set_icon('/icon.png')` after start, set the icon
+2. Put a PNG of at most 511 pixels (e.g. a 64x64 app icon; small PNGs are padded by set_icon) in `examples/multi_window/frontend/dist/` as `icon.png`; from a Python shell attached to the app, or by adding a temporary `await app.window.set_icon('/icon.png')` after start, set the icon
 3. Click into the settings window, then call `await app.window.focus()` on the main window and type a key; then focus the settings window with `secondary.focus()` and type a key
 
-Expected: The taskbar/title bar shows the new icon. Each focus() call raises that window and keyboard input goes to it alone. Under the private Xvfb (no window manager) no _NET_WM_ICON was observed and only the first focus() took X input focus (2026-12-03), so these are manual.
+Expected: The taskbar/title bar shows the new icon. Each focus() call raises that window and keyboard input goes to it alone. The window already starts with the app icon; set_icon replaces it (_NET_WM_ICON is checked on Xvfb by tests/ui/test_behaviours_native.py; the title bar and taskbar need a real desktop). On native Wayland GTK 3 shows no window icon (use GDK_BACKEND=x11). Only the first focus() took X input focus under Xvfb (2026-12-03), so focus stays manual.
 
 ## MC-DIALOGS (unverified)
 
@@ -187,3 +187,76 @@ Steps:
 4. clipboard.writeHTML with data `<b>bold</b>`, clipboard.readHTML; clipboard.clear, clipboard.getFormat
 
 Expected: Image dimensions and pixels match; pasted text matches. Automated tests cover the same routes inside the private Xvfb clipboard.
+
+## MC-NATIVE-WINDOW-EVENTS (unverified)
+
+Covers:   
+Platforms: linux-x11, linux-wayland, windows, macos
+
+Steps:
+
+1. From the repository root: `uv run python examples/native/events.py` on a desktop session (a window manager, and the programs named below)
+2. Press 'Start listening', then run each entry of the 'Cause' menu in turn; also click another program and back, and close nothing
+3. Watch the log
+
+Expected: windowHide/windowShow, windowMaximize/windowRestore, windowMinimize/windowRestore, windowFullScreenEnter/windowFullScreenExit and windowBlur/windowFocus appear in the log. Under the private Xvfb only windowHide and windowShow are produced (measured): the automated test proves the ten subscriptions and the handler, not the runtime emission of the other eight. windowClose is not observable from Python before the runtime stops.
+
+## MC-NATIVE-TRAY-CLICK (unverified)
+
+Covers:   
+Platforms: linux-kde, linux-gnome+appindicator, windows, macos
+
+Steps:
+
+1. From the repository root: `uv run python examples/native/tray.py` on a desktop session (a window manager, and the programs named below)
+2. Press 'Show tray icon'; open the tray menu and click 'Say hello', then 'Goodbye'
+
+Expected: The page logs 'clicked hello (Say hello)' and 'clicked bye (Goodbye)'; the disabled item cannot be clicked and the checked item shows a check. The automated test only delivers the event to the handler locally (no tray host in the test session).
+
+## MC-NATIVE-MENU-CLICK (unverified)
+
+Covers:   
+Platforms: macos, linux-x11
+
+Steps:
+
+1. From the repository root: `uv run python examples/native/main_menu.py` on a desktop session (a window manager, and the programs named below)
+2. Press 'Set menu'; open File > Open and View > Word wrap
+
+Expected: On macOS the page logs 'clicked open (Open)' (the pinned runtime emits mainMenuItemClicked for macOS menus only). On Linux the GTK menu bar appears; no click event is expected (contracts/events.json). The automated test proves the route accepts the menu and the handler logs a locally delivered event.
+
+## MC-NATIVE-PRINT-SNAPSHOT (unverified)
+
+Covers:   
+Platforms: linux-x11, linux-wayland, windows, macos
+
+Steps:
+
+1. From the repository root: `uv run python examples/native/print_snapshot.py` on a desktop session (a window manager, and the programs named below)
+2. Press 'Snapshot' and check the picture shown; press 'Print', confirm, choose 'Print to File' and save
+
+Expected: The snapshot shows the window; the print dialog opens over the window and the page says 'print dialog closed' afterwards. The automated test cannot press Print: under the private Xvfb the modal print dialog blocks the runtime (the connection is lost), so it covers the snapshot and the cancelled confirmation only.
+
+## MC-NATIVE-RESOURCES-BUNDLE (unverified)
+
+Covers:   
+Platforms: linux-x11, windows, macos
+
+Steps:
+
+1. Package an application that mounts examples/native/resources.py's page (or reuse the resources.neu of tests/integration/test_resources_bundle_native.py) and start it from its resources.neu
+2. From the repository root: `uv run python examples/native/resources.py` on a desktop session (a window manager, and the programs named below) for the directory-mode fallback
+
+Expected: List shows the packed files, Read head shows the start of /index.html, Stats shows its size and Extract writes it into the sandbox directory. Started from a directory (the automated test) the runtime lists the staged files but read, stats and extract fail with a native error that the page shows with a hint.
+
+## MC-NATIVE-DESKTOP-EFFECTS (unverified)
+
+Covers:   
+Platforms: linux-kde, linux-gnome, windows, macos
+
+Steps:
+
+1. Run, on a desktop session, the examples notification, open_external (switch on 'Really open it'), trash, always_on_top, borderless, icon_badge, states, mouse, open_file, save_file, folder and message_box, each with `uv run python examples/native/<name>.py`
+2. Use the buttons of each page once; for borderless, wait for the automatic frame restore
+
+Expected: A notification appears (also the one fired 2 s after the click); the URL opens in the default browser; the file lands in the desktop trash and is restorable; the window stays above others; the native frame disappears and returns; the icon changes and the badge count shows where the platform supports it; maximize, minimize, full screen, hide and show happen and hide/minimize restore themselves; the pointer position follows the mouse; the native dialogs open, return the chosen paths/buttons and cancel cleanly. The automated tests prove each call reaches the runtime or the stub program and the page shows the result; they cannot show the desktop effect.

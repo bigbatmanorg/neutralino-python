@@ -1,16 +1,20 @@
 # Templates and configuration
 
 ```text
-neutralino init [PATH] [--name NAME] [--force] [--template {python-ui,hybrid,vanilla,react}] [--app-id ID] [--updates github --repo OWNER/NAME]
+neutralino init [PATH] [--name NAME] [--force] [--template {python-ui,hybrid,vanilla,react}] [--app-id ID] [--updates github --repo OWNER/NAME] [--uv]
 ```
 
 | Template | Writes | Node |
 |---|---|---|
-| none | original scaffold: `app.py` (`neutralino.Application`), `neutralino.config.json`, `frontend/` (`index.html`, `app.js`, `styles.css`, pinned `neutralino.js`, `python-bridge.mjs` + `.d.ts`); no `app.toml` | no |
-| `python-ui` | `app.py` (`profile="restricted"`), `app.toml`, empty `requirements.txt`, `README.md`, `.gitignore` | no |
+| none | original scaffold: `app.py` (`neutralino.Application`), `neutralino.config.json`, `frontend/` (`index.html`, `app.js`, `styles.css`, `icon.png` (named by `modes.window.icon`), pinned `neutralino.js`, `python-bridge.mjs` + `.d.ts`); no `app.toml` | no |
+| `python-ui` | `app.py` (`profile="restricted"`), `app.toml` (with `icon = "icon.png"`), `icon.png` (generated 512 px), empty `requirements.txt`, `README.md`, `.gitignore` | no |
 | `hybrid` | `python-ui` plus `components/counter.mjs` (plain JS custom component via `add_js_module`) and `styles.css` (`add_css_file`) | no |
 | `react` | `python-ui` plus `widget/` (React/Mantine/Vite source, versions pinned from the repository lock) and the compiled `components/widget.mjs`, committed | only to change the widget (Node 20.19+ or 22.12+, as Vite 8 requires: `cd widget && npm install && npm run build`) |
-| `vanilla` | the original scaffold byte for byte, plus `app.toml` | no |
+| `vanilla` | the original scaffold plus `app.toml` | no |
+
+`--uv` (python-ui, hybrid, react): the code moves to `<pkg>/app.py` with `main()`, `app.py` becomes a shim,
+`pyproject.toml` (uv_build, console script, `neutralino-python>=` dependency) holds version and Python range;
+an existing `pyproject.toml` is refused (exit 3) with the edits to make.
 
 - `--name`: 1-200 characters, no control characters; default is the folder name in title case; escaped for
   each file type (TOML, JSON, Python, JS string, HTML text).

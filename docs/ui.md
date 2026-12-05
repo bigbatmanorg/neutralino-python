@@ -32,7 +32,8 @@ if __name__ == "__main__":
 
 `ui.Application` (blocking) and `ui.AsyncApplication` (`await app.run()`) wrap the core application
 (`app.native`, see [guide.md](guide.md)). Constructor: `title`, `width`, `height`,
-`theme="system"`, `app_id`, `remember_geometry`, `profile`, `native_allow_list`, `asset_roots`,
+`theme="system"`, `app_id`, `icon` (a PNG path, or `False` for none; default: `[app].icon` or a
+generated icon, see [packaging.md](packaging.md#application-icon)), `remember_geometry`, `profile`, `native_allow_list`, `asset_roots`,
 `ui_limits`, plus the core options (`resources`, `config`, `limits`, ...). Constructing creates no
 process and downloads nothing.
 

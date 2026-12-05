@@ -66,10 +66,10 @@
       ],
       "steps": [
         "On a desktop with a window manager, from the repository root: `uv run python examples/multi_window/app.py` (opens the main window and a settings window)",
-        "Put a PNG larger than 1 KiB (e.g. a 64x64 app icon) in `examples/multi_window/frontend/dist/` as `icon.png`; from a Python shell attached to the app, or by adding a temporary `await app.window.set_icon('/icon.png')` after start, set the icon",
+        "Put a PNG of at most 511 pixels (e.g. a 64x64 app icon; small PNGs are padded by set_icon) in `examples/multi_window/frontend/dist/` as `icon.png`; from a Python shell attached to the app, or by adding a temporary `await app.window.set_icon('/icon.png')` after start, set the icon",
         "Click into the settings window, then call `await app.window.focus()` on the main window and type a key; then focus the settings window with `secondary.focus()` and type a key"
       ],
-      "expected": "The taskbar/title bar shows the new icon. Each focus() call raises that window and keyboard input goes to it alone. Under the private Xvfb (no window manager) no _NET_WM_ICON was observed and only the first focus() took X input focus (2026-12-03), so these are manual.",
+      "expected": "The taskbar/title bar shows the new icon. Each focus() call raises that window and keyboard input goes to it alone. The window already starts with the app icon; set_icon replaces it (_NET_WM_ICON is checked on Xvfb by tests/ui/test_behaviours_native.py; the title bar and taskbar need a real desktop). On native Wayland GTK 3 shows no window icon (use GDK_BACKEND=x11). Only the first focus() took X input focus under Xvfb (2026-12-03), so focus stays manual.",
       "status": "unverified"
     },
     {

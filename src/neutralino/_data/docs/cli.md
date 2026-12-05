@@ -26,17 +26,19 @@ the SDK and pinned runtime versions.
 ```
 neutralino init [PATH] [--name NAME] [--force]
                 [--template {python-ui,hybrid,vanilla,react}]
-                [--app-id APP_ID] [--updates github --repo OWNER/NAME]
+                [--app-id APP_ID] [--updates github --repo OWNER/NAME] [--uv]
 ```
 
 Scaffolds an app in `PATH` (default `.`; created if missing).
 
 * No `--template`: the original scaffold, unchanged (`app.py` with
   `neutralino.Application`, `neutralino.config.json`, `frontend/` with
-  `index.html`, `app.js`, `styles.css`, the pinned `neutralino.js`,
-  `python-bridge.mjs` and its `.d.ts`). It writes no `app.toml`.
+  `index.html`, `app.js`, `styles.css`, `icon.png`, the pinned `neutralino.js`,
+  `python-bridge.mjs` and its `.d.ts`). It writes no `app.toml`; the config
+  names the icon (`modes.window.icon = "/frontend/icon.png"`).
 * `--template python-ui`: a pure Python `neutralino.ui` app — `app.py`,
-  `app.toml`, `requirements.txt` (empty; for `build --mode managed`),
+  `app.toml`, `icon.png` (512 x 512, generated from the name and id; named by
+  `[app].icon`), `requirements.txt` (empty; for `build --mode managed`),
   `README.md`, `.gitignore`. No Node files.
 * `--template hybrid`: `python-ui` plus `components/counter.mjs` (a custom
   component in plain JavaScript, loaded with `app.add_js_module`) and
@@ -47,7 +49,10 @@ Scaffolds an app in `PATH` (default `.`; created if missing).
   compiled `components/widget.mjs`, which is committed in the template, so
   running and building need no Node. Node is needed only to change the widget
   (`cd widget && npm install && npm run build`).
-* `--template vanilla`: the original scaffold, byte for byte, plus `app.toml`.
+* `--template vanilla`: the original scaffold plus `app.toml`.
+
+Replace the generated `icon.png` with your own artwork (square PNG, 256 to
+1024 pixels; [packaging.md](packaging.md#application-icon)).
 
 Options:
 
@@ -60,6 +65,15 @@ Options:
 * `--updates github --repo OWNER/NAME` — also write an `[updates]` section
   (provider `github`, the repository, and the documented defaults). Without
   `--updates` no update section is written and no update code runs.
+* `--uv` — with `python-ui`, `hybrid` or `react` only (exit 2 otherwise):
+  a project that is also a uv package. The app moves into a package
+  (`<pkg>/app.py` with `main()`; `app.py` stays the entry as a two-line shim),
+  `pyproject.toml` (uv_build, a console script named after the folder, the
+  dependency `neutralino-python>=` this version, `requires-python` from the
+  template) holds the version and Python range, so `app.toml` has neither. An
+  existing `.gitignore` gets the missing lines merged in; an existing
+  `pyproject.toml` is refused (exit 3) with the edits to make by hand.
+  Workflow: [packaging.md](packaging.md#uv-projects).
 * `--force` — replace files that exist and differ.
 
 `--app-id`, `--updates` and `--repo` need `--template` (exit 2); `--updates`
@@ -187,7 +201,7 @@ that use a private `XDG_CACHE_HOME` either run `install --archive ZIP
 ## `neutralino doctor`
 
 ```
-neutralino doctor [--json] [--config CONFIG] [--smoke]
+neutralino doctor [--json] [--config CONFIG] [--smoke] [--project DIR]
 ```
 
 Read-only checks: `python` (3.11+), `platform`, `runtime` (pinned hash),
@@ -195,11 +209,15 @@ Read-only checks: `python` (3.11+), `platform`, `runtime` (pinned hash),
 `libayatana-appindicator3`, `dialog-helper`, `ui-renderer` (every file listed
 in the packaged renderer `manifest.json` present and matching its SHA-256),
 `venv` (ensurepip available, needed by managed installs), `node`/`npm`
-(optional), `cache`, and with `--config` the given `neutralino.config.json`;
+(optional), `cache`, `icon` (the icon the app in `--project`, default `.`,
+starts with: `[app].icon` of `app.toml` with its size, the config's
+`modes.window.icon`, or the generated default; no line when the folder has
+neither file), and with `--config` the given `neutralino.config.json`;
 `--smoke` starts the runtime with a hidden window bound to 127.0.0.1 and makes
 one call. `--json` prints `{"sdk", "platform", "ok", "checks": [{check,
 status ok|warn|fail, detail, fix}], "error"?}`. Exit 0 when nothing failed,
-3 for an invalid `--config`, 4 when another check failed. No secrets are
+3 for an invalid `--config` or an unusable icon (missing, not a PNG, not
+square, too small or too large), 4 when another check failed. No secrets are
 printed.
 
 ## `neutralino run`
@@ -234,7 +252,9 @@ neutralino build [--project DIR] [--app ENTRY] [--out DIR] [--frontend DIR]
   `--mode managed` (exit 2).
 * Managed only (exit 2 with `--mode portable`): `--requirements FILE`
   (default `[package].requirements` of `app.toml`, else `requirements.txt` if
-  present; every line `name==version --hash=sha256:...`), `--wheelhouse DIR`
+  present, else the output of `uv export --frozen` when a `uv.lock` sits next
+  to `app.toml`; every line `name==version --hash=sha256:...`, environment
+  markers evaluated for the target), `--wheelhouse DIR`
   (use these wheels, no network; default: `pip download` for the target),
   `--python-version X.Y` (target CPython, >= 3.11; default: the running
   interpreter), `--platform TAG` (repeatable; default: this machine's

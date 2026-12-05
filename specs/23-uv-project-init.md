@@ -2,8 +2,8 @@
 
 **Status:** Approved 2026-12-05 by the owner ("Approve, start M0"), together with
 spec 24 as one packaging sweep (order: spec 24 section 8). D2 and D4: the
-recommended options. M0 done 2026-12-05 (`reports/sweep/m0/uv.md`); M1–M4 done
-2026-12-05 (evidence in the milestone table); M5 is the sweep's docs pass.
+recommended options. M0 done 2026-12-05 (`reports/sweep/m0/uv.md`); M1–M5 done
+2026-12-05 (evidence in the milestone table).
 
 ## 1. The workflow we want
 
@@ -161,7 +161,7 @@ nothing in a user's `pyproject.toml` is rewritten silently. The recommended path
 | M2 | Metadata from `pyproject.toml` (D2, D3) | Version change in one file shows in `build` manifest, `release` assets and `app_metadata()`; mismatch error tested; projects without `pyproject.toml` unchanged (existing tests green). **Done 2026-12-05**: `tests/unit/test_uv_init.py` (merge, both mismatches, dynamic version, bad pyproject, no `[project]` table, `app_metadata()` lookup), manifest version in `tests/unit/test_build_packaging.py`, release versions in the M4 test; all earlier tests green |
 | M3 | Managed build from the uv lock (D4) | `uv export` output of a template builds and installs managed on Linux; Windows target build from Linux passes; unknown-marker refusal tested. **Done 2026-12-05** for Linux: `tests/unit/test_markers.py` (every marker of the M0 exports, all operators, refusals), `tests/unit/test_build_packaging.py` (a stand-in uv writes the real M0 export plus forked lines; the target's line kept, SDK left out with a note, stale lock and missing uv reported). The Windows-target line is not applicable: managed builds target Linux only (spec 18) |
 | M4 | Updates end to end | `init --uv --updates github`: release 0.1.0 and 0.2.0 from a loopback test server; installed app updates and rolls back; versions come from `pyproject.toml`. **Done 2026-12-05**: `tests/e2e/test_updates_e2e.py::test_update_trial_confirm_and_rollback_with_real_runtime[uv]`: the uv layout (version only in `pyproject.toml`, code in a package behind the shim) installs 1.0.0, updates to 1.1.0, confirms, rolls back a broken 1.2.0 on the real runtime (url provider on a loopback server; the github provider is covered by the existing tests) |
-| M5 | Docs and skills | `docs/packaging.md`, `docs/cli.md`, templates' README and the `neutralino-packaging`/`neutralino-python` skills describe the uv workflow; generated `_data` copies pass `--check` |
+| M5 | Docs and skills | `docs/packaging.md`, `docs/cli.md`, templates' README and the `neutralino-packaging`/`neutralino-python` skills describe the uv workflow; generated `_data` copies pass `--check` **Done 2026-12-05** (generators' `--check` in the release gate) |
 
 ## 6. Compatibility
 

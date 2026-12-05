@@ -3,8 +3,7 @@
 **Status:** Approved 2026-12-05 by the owner ("Approve, start M0"), with D3a = yes
 (apps that declare nothing get the generated icon). Part of the packaging sweep
 with spec 23 (order in section 8). M0 done 2026-12-05 (`reports/sweep/m0/icon.md`);
-M1–M5 not implemented. Nothing here is claimed to work until its milestone is
-done with evidence.
+M1–M5 done 2026-12-05 (evidence in the milestone table; M4 on Linux only).
 
 ## 1. The workflow we want
 
@@ -191,7 +190,7 @@ reports the effective icon (declared, generated or none) and its problems
 | M2 | `icon=` on both Application classes, `[app].icon`, startup flag for main and managed windows, runtime fallback with cache, `argv[0]` symlink (D4) | Real-runtime tests on a private display: `_NET_WM_ICON` present and `WM_CLASS` = app id for main and secondary windows, for declared, generated and `icon=False`; `restricted` profile works. **Done 2026-12-05** (`tests/ui/test_app_icon_native.py`, `tests/unit/test_app_icon_identity.py`); I8 found and handled by the 256 px window icon |
 | M3 | Builds and managed install (D2 bundle, D5) | Portable, `--bundle` and managed builds show the icon; installed `.desktop` has `Icon=` and `StartupWMClass=`, file exists, uninstall removes it; refusal paths tested. **Done 2026-12-05**: `--bundle` window icon read on Xvfb from a real offline `neu` build (`tests/integration/test_tooling_native.py`); managed install, `--no-desktop`, reinstall, uninstall, generated default and refused icon in `tests/unit/test_build_packaging.py`. Portable builds ship `app.toml` and the declared file in `app/` and resolve them at start like a source checkout (the template screenshots of M4 cover a built app) |
 | M4 | Templates and doctor (D7) | Fresh `init` of every template shows its icon in a screenshot read on X11 and Wayland (lab), Windows window/taskbar on the lab; doctor output tested **Done 2026-12-05 for Linux X11**: `tests/ui/test_template_icon_native.py` (python-ui from source and from the portable build, the original scaffold through `modes.window.icon`; the window's centre pixel is the project's own file; mutations of the expected colour and of the config line fail it); `tests/unit/test_cli_templates.py`, `tests/unit/test_cli.py` (doctor). Lab (Debian 13): all five templates started under kwin_x11 + plasmashell with WM_CLASS = app id, doctor reported both icon kinds. Owner check on the KDE Plasma desktop: the python-ui demo shows the icon with `GDK_BACKEND=x11` (XWayland) and none as a native Wayland client from source (expected: GTK 3 has no Wayland window-icon protocol; the dock reads the `.desktop` entry, which only the managed install writes, D5). Windows window/taskbar: not run (owner chose one local demo instead) |
-| M5 | Docs and skills | `docs/packaging.md`, `docs/desktop-helpers.md`, `docs/cli.md`, the packaging skill and `docs/manual-checklist.md` MC-ICON updated; generated `_data` copies pass `--check` |
+| M5 | Docs and skills | `docs/packaging.md`, `docs/desktop-helpers.md`, `docs/cli.md`, the packaging skill and `docs/manual-checklist.md` MC-ICON updated; generated `_data` copies pass `--check` **Done 2026-12-05** (generators' `--check` in the release gate) |
 
 ## 7. Not verified yet
 
