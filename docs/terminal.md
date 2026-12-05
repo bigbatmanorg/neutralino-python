@@ -134,3 +134,8 @@ it continues from the last acknowledged byte; output older than the kept
   object (Windows). A process that leaves on purpose (a daemon calling `setsid`, or a
   program that breaks away from the job) is out of reach.
 - IME input on Windows and macOS terminals is not verified (`docs/platforms.md`).
+- Windows: ConPTY redraws the screen itself, so the bytes a program writes are not
+  passed through unchanged (escape sequences are rewritten; the text is the same).
+  Exact bytes need a `ProcessSession` (pipes).
+- Windows: `interrupt()` on a `ProcessSession` raises Ctrl+C on the program's own
+  hidden console. It needs a desktop session: over SSH no console event arrives.

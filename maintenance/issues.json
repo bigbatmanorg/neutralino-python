@@ -643,30 +643,61 @@
       "id": "TERM-CONPTY-001",
       "title": "ConPTY host lifetime, Job race, byte transparency and cancel_io",
       "severity": "medium",
-      "status": "blocked",
+      "status": "fixed",
       "source": "F00-04 Windows terminal probe, 2026-12-05",
-      "mitigation_or_action": "Observed in the pywinpty 3.1.2 prototype: the ConPTY host can outlive a killed owner, assigning the child to a Job object can race with its first children, ConPTY output is not byte-transparent (it re-renders), and cancel_io behaviour depends on the pywinpty version. Each needs a test in the F02A Windows terminal work before the terminal ships on Windows.",
-      "review_trigger": "F02A-03 Windows ConPTY implementation",
+      "mitigation_or_action": "Observed in the pywinpty 3.1.2 prototype: the ConPTY host can outlive a killed owner, assigning the child to a Job object can race with its first children, ConPTY output is not byte-transparent (it re-renders), and cancel_io behaviour depends on the pywinpty version. F02A: the ConPTY host process is found and put in the session's Job, the child is created inside the Job so later grandchildren are in it too, and close() kills child, grandchild and host (tested on Windows Server 2022 in a desktop session); cancel_io is used only to end the one outstanding read; the re-rendering is a documented limit (docs/terminal.md: exact bytes need a ProcessSession). pywinpty is pinned to 3.1.2 in the [terminal] extra.",
+      "review_trigger": "a pywinpty version other than 3.1.2, or a Windows version other than Server 2022 / Windows 11",
       "target_phase": "F02A",
       "last_verified": "2026-12-05",
       "acceptance_reason": null,
       "evidence": [
-        "reports/final-cycle/F00/DECISION.md"
+        "reports/final-cycle/F00/DECISION.md",
+        "commit 869a1ba",
+        "commit 85cc72b",
+        "tests/unit/process/test_windows.py::test_conpty_close_kills_child_grandchild_and_host",
+        "tests/unit/process/test_windows.py::test_conpty_resize",
+        "tests/unit/process/test_windows.py::test_conpty_input_is_echoed_by_an_interactive_program",
+        "reports/final-cycle/F02A/evidence/windows/process-terminal-tests.log",
+        "docs/terminal.md"
       ]
     },
     {
       "id": "WIN-PROC-001",
       "title": "Windows launchers hide the app process from Popen",
       "severity": "medium",
-      "status": "blocked",
+      "status": "fixed",
       "source": "F00-03 Windows probe, 2026-12-05",
-      "mitigation_or_action": "On Windows, Popen.terminate() on a console-script .exe or a venv python.exe stops only the launcher; the app keeps running. Run/stop in the Explorer, Designer and terminal must own the whole process tree with a Job object (kill on close).",
-      "review_trigger": "F02A-01 process ownership",
+      "mitigation_or_action": "On Windows, Popen.terminate() on a console-script .exe or a venv python.exe stops only the launcher; the app keeps running. F02A: development.processes (neutralino run, Explorer, Designer) and every ProcessSession/TerminalSession start the program inside a kill-on-close Job object; terminate, kill and stop_group act on the Job, so the launcher, the interpreter and its children end together.",
+      "review_trigger": "a change to development/processes.py or process/_windows.py",
       "target_phase": "F02A",
       "last_verified": "2026-12-05",
       "acceptance_reason": null,
       "evidence": [
-        "reports/final-cycle/F00/DECISION.md"
+        "reports/final-cycle/F00/DECISION.md",
+        "commit 869a1ba",
+        "tests/unit/process/test_windows.py::test_development_stop_group_kills_the_app_tree",
+        "tests/unit/process/test_windows.py::test_pipe_session_job_kills_grandchild",
+        "tests/unit/process/test_windows.py::test_terminate_and_kill_go_to_the_job_when_there_is_one",
+        "reports/final-cycle/F02A/evidence/windows/process-terminal-tests.log"
+      ]
+    },
+    {
+      "id": "WIN-CTRLC-001",
+      "title": "Windows Ctrl+C is lost for inherited ignore flags and shared consoles",
+      "severity": "medium",
+      "status": "fixed",
+      "source": "F02A Windows lab run, 2026-12-05",
+      "mitigation_or_action": "Found on Windows Server 2022: a program started by `neutralino run` (CREATE_NEW_PROCESS_GROUP) or over SSH ignores Ctrl+C and its children inherit that flag, so a terminal's program never saw Ctrl+C; CTRL_BREAK to a pipe program's process group on the shared console was lost or unreliable. Fix: the ignore flag is cleared only around the ConPTY spawn and restored; pipe programs get their own hidden console and interrupt() raises Ctrl+C there through a short helper process (8 of 8 KeyboardInterrupt in the lab). Remaining limit, documented in docs/terminal.md: over SSH no console event is delivered at all, so the Windows tests run in a desktop session.",
+      "review_trigger": "a change to the interrupt or spawn code in process/_windows.py, or a new Windows version",
+      "target_phase": "F02A",
+      "last_verified": "2026-12-05",
+      "acceptance_reason": null,
+      "evidence": [
+        "commit 85cc72b",
+        "tests/unit/process/test_windows.py::test_conpty_ctrl_c_works_when_this_process_ignores_ctrl_c",
+        "tests/unit/process/test_windows.py::test_pipe_session_streams_and_ctrl_break",
+        "reports/final-cycle/F02A/evidence/windows/process-terminal-tests.log",
+        "docs/terminal.md"
       ]
     },
     {
