@@ -117,6 +117,15 @@ def test_stream_resumes_coalesces_resets_and_finishes(
     ]
 
 
+def test_reset_is_announced_so_an_ended_page_stream_reopens(m: Mounted) -> None:
+    m.text.append("first answer")
+    m.text.finish()  # the page's stream has ended here
+    assert m.text.id not in m.session._sets  # pyright: ignore[reportPrivateUsage]
+    m.text.reset()
+    assert m.session._sets[m.text.id] == {"textEpoch": 1}  # pyright: ignore[reportPrivateUsage]
+    assert "textEpoch" not in m.text.to_node()["props"]  # patch only
+
+
 def test_stream_cadence_is_bounded(m: Mounted, loop: asyncio.AbstractEventLoop) -> None:
     # A writer appending every millisecond for 0.5 s: the page gets at most
     # about 30 items per second, and every character arrives in order.

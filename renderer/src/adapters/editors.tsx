@@ -1,5 +1,6 @@
 // Editors and content (P04.05): CodeEditor, MarkdownEditor, Markdown, RichTextEditor,
-// CodeHighlight(Tabs), DiffViewer, JsonViewer. Each implementation lives in a lazy
+// CodeHighlight(Tabs), DiffViewer, JsonViewer; Terminal, StreamingText,
+// StreamingMarkdown and LogViewer. Each implementation lives in a lazy
 // chunk of the packaged renderer (CodeMirror, Tiptap, marked, code-highlight), so the
 // base renderer does not grow; language packs are further lazy chunks.
 import { lazy, Suspense, type ComponentType } from 'react';
@@ -25,3 +26,6 @@ lazyAdapter('code_highlight_tabs', () => import('../editors/codehighlight').then
 lazyAdapter('diff', () => import('../editors/codehighlight').then((m) => m.DiffAdapter));
 lazyAdapter('json_viewer', () => import('../editors/codehighlight').then((m) => m.JsonViewerAdapter));
 lazyAdapter('terminal', () => import('../editors/terminal').then((m) => m.default), 400);
+lazyAdapter('streaming_text', () => import('../editors/streaming').then((m) => m.StreamingTextAdapter), 40);
+lazyAdapter('streaming_markdown', () => import('../editors/streaming').then((m) => m.StreamingMarkdownAdapter), 40);
+lazyAdapter('log_viewer', () => import('../editors/logviewer').then((m) => m.default), 400);

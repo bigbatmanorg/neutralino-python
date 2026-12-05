@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Literal, cast
 
-from .._component import Component
+from .._component import TREE_LOCK, Component
 from .._textlog import TextLog
 from ._generated import StreamingMarkdown as _StreamingMarkdown
 from ._generated import StreamingText as _StreamingText
@@ -55,7 +55,12 @@ class StreamingTextRuntime(Component):
     def reset(self, text: str = "") -> None:
         """Replace the text with ``text`` and start streaming again; updates
         still on their way to the page for the old text are dropped there."""
-        self._log.reset(text)
+        epoch = self._log.reset(text)
+        # A page whose stream ended (finish/fail) learns of the new text this way.
+        with TREE_LOCK:
+            window = self._window
+            if window is not None:
+                window.queue_set(self, {"textEpoch": epoch})
 
     @property
     def status(self) -> Literal["streaming", "finished", "failed"]:
