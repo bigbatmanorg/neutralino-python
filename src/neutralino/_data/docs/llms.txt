@@ -14,6 +14,7 @@
 - [Performance (measured baseline, Linux x86_64)](performance.md)
 - [Platforms](platforms.md)
 - [Security model](security.md)
+- [HTTP streaming (SSE, NDJSON, text)](streaming.md)
 - [Terminal and processes](terminal.md)
 - [Python UI (`neutralino.ui`)](ui.md)
 - [Application updates (`neutralino.updates`)](updates.md)

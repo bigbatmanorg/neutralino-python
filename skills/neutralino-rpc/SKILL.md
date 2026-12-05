@@ -89,6 +89,8 @@ ext.run()
 - **Streams** use credit (default window 16, max 64); each item is bounded by the method timeout or
   `RpcLimits.stream_idle_timeout` (30 s). Items at most 256 KiB. The terminal value comes from a sync
   generator's `return value` or `ctx.set_result(v)` (async generators cannot return a value).
+  To pass an HTTP event stream on, yield from `neutralino.streaming.relay_events(events)`: it batches
+  under the chunk limit, and the page's credit and cancel reach the HTTP response (docs `streaming.md`).
 - **Concurrency.** Plain handlers run on a bounded pool (default 4, `workers=`); at most 32 active calls per
   page, further ones get `BUSY`. Handlers may use the blocking API; async handlers may not block the loop.
 - **Python calls the page:** `async with app.frontend.stream(name, params) as s:` cancels on early exit.

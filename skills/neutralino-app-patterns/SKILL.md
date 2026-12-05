@@ -36,6 +36,7 @@ snippet shown here.
 | Files and folders | native dialogs or file-drop with checked paths | the packaged `file-manager` example, `patterns/file_drop.py` |
 | Interactive shell or console | `ui.blocks.TerminalPanel` + `neutralino.process.TerminalSession`, started by the app on a user action | docs `terminal.md` |
 | Run a program, show its output | `ui.blocks.ProcessOutput` + `neutralino.process.ProcessSession` (argv list, explicit `cwd`) | docs `terminal.md` |
+| Read an SSE/NDJSON API (LLM tokens, feeds) | `neutralino.streaming.SSEClient` (`[streaming]` extra), limits and timeouts by default; to the page: `@app.expose(stream=True)` + `relay_events` | docs `streaming.md` |
 
 ## Minimal paged table with a provider
 
