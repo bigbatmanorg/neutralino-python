@@ -47,6 +47,7 @@ SDIST_ROOT_FILES = {"pyproject.toml", "README.md", "LICENSE", "THIRD_PARTY_NOTIC
 # Content groups the release must carry (prefix below the package -> label).
 REQUIRED_GROUPS = {
     "_data/renderer/": "renderer",
+    "_data/designer/": "designer",
     "_data/skills/": "skills",
     "_data/examples/": "examples",
     "templates/": "templates",
@@ -151,14 +152,17 @@ def _compare(kind: str, got: dict[str, bytes], want: dict[str, bytes]) -> list[s
 
 
 def check_renderer(kind: str, files: dict[str, bytes]) -> list[str]:
-    raw = files.get("_data/renderer/manifest.json")
-    if raw is None:
-        return [f"{kind}: renderer manifest missing (run tools/build_assets.py)"]
+    """The staged renderer and Designer builds match their manifests."""
     errors: list[str] = []
-    for rel, sha in json.loads(raw)["files"].items():
-        data = files.get(f"_data/renderer/{rel}")
-        if data is None or hashlib.sha256(data).hexdigest() != sha:
-            errors.append(f"{kind}: renderer file missing or modified: {rel}")
+    for target in ("renderer", "designer"):
+        raw = files.get(f"_data/{target}/manifest.json")
+        if raw is None:
+            errors.append(f"{kind}: {target} manifest missing (run tools/build_assets.py)")
+            continue
+        for rel, sha in json.loads(raw)["files"].items():
+            data = files.get(f"_data/{target}/{rel}")
+            if data is None or hashlib.sha256(data).hexdigest() != sha:
+                errors.append(f"{kind}: {target} file missing or modified: {rel}")
     return errors
 
 

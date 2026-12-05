@@ -8,6 +8,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -45,6 +46,11 @@ SOURCE: dict[str, bytes] = {
         }
     ).encode(),
     "_data/renderer/LICENSES/packages.json": b"{}",
+    "_data/designer/index.html": b"<html>",
+    "_data/designer/manifest.json": json.dumps(
+        {"files": {"index.html": hashlib.sha256(b"<html>").hexdigest()}}
+    ).encode(),
+    "_data/designer/LICENSES/packages.json": b"{}",
     "_data/skills/s/SKILL.md": b"x",
     "_data/examples/e/app.py": b"x",
     "templates/t/app.py": b"x",
@@ -59,10 +65,11 @@ def make_dist(out: Path, files: dict[str, bytes], sdist_extra: dict[str, bytes] 
     with zipfile.ZipFile(out / "neutralino_python-1-py3-none-any.whl", "w") as z:
         for rel, data in files.items():
             z.writestr(f"neutralino/{rel}", data)
-        z.writestr(
-            "neutralino_python-1.dist-info/licenses/src/neutralino/_data/renderer/LICENSES/packages.json",
-            b"{}",
-        )
+        for target in ("renderer", "designer"):
+            z.writestr(
+                f"neutralino_python-1.dist-info/licenses/src/neutralino/_data/{target}/LICENSES/packages.json",
+                b"{}",
+            )
     root = {"pyproject.toml": b"", "README.md": b"", "LICENSE": b"", "THIRD_PARTY_NOTICES.md": b""}
     root["PKG-INFO"] = b""
     with tarfile.open(out / "neutralino_python-1.tar.gz", "w:gz") as t:
@@ -92,6 +99,18 @@ def test_wheel_without_the_renderer_is_rejected(source: dict[str, bytes], tmp_pa
     assert "wheel: missing neutralino/_data/renderer/manifest.json" in errors
     assert "wheel: renderer manifest missing (run tools/build_assets.py)" in errors
     assert "sdist: renderer manifest missing (run tools/build_assets.py)" in errors
+
+
+def test_wheel_without_the_designer_is_rejected(source: dict[str, bytes], tmp_path: Path) -> None:
+    files = {r: d for r, d in source.items() if not r.startswith("_data/designer/")}
+    make_dist(tmp_path / "d", files)
+    errors = bd.verify(tmp_path / "d")
+    assert "wheel: designer manifest missing (run tools/build_assets.py)" in errors
+    files = dict(source)
+    files["_data/designer/index.html"] = b"changed"
+    shutil.rmtree(tmp_path / "d")
+    make_dist(tmp_path / "d", files)
+    assert "wheel: designer file missing or modified: index.html" in bd.verify(tmp_path / "d")
 
 
 def test_modified_renderer_file_and_stray_sdist_file_are_rejected(
