@@ -24,6 +24,7 @@ uv run python tools/emoji_data.py --check
 uv run python tools/build_assets.py --check
 if command -v npm >/dev/null 2>&1 && [ -d node_modules ]; then
   npm run --silent typecheck:renderer
+  npm run --silent typecheck:designer
 fi
 if [ -d .upstream/core ]; then
   uv run python tools/inventory/scan_upstream.py --check

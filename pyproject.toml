@@ -9,7 +9,7 @@ license = "MIT"
 # here (PEP 639: a pattern matching nothing is an error) instead of producing an
 # incomplete wheel. Build with tools/build_dist.py. Only the manifest is listed:
 # the licence texts stay package data (their LICENSE file names would collide).
-license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "src/neutralino/_data/renderer/LICENSES/packages.json"]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "src/neutralino/_data/renderer/LICENSES/packages.json", "src/neutralino/_data/designer/LICENSES/packages.json"]
 requires-python = ">=3.11"
 authors = [{ name = "neutralino-python contributors" }]
 classifiers = [
