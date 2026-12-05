@@ -2,11 +2,12 @@
 
 - Baseline commit / source hash: `c6ae4bd` (0.3.0 plus release evidence). The supplied archive
   is byte-identical to this tree (1402 files).
-- Current branch / commit: `main`; last verified revision `62e56f8` (F02 gate). Recovery
+- Current branch / commit: `main`; last verified revision `bc14f2f` (F02A gate). Recovery
   point: local branch `recovery/0.3.0-baseline` (not pushed).
 - Owner F00 approval reference: 2026-12-05, in the chat session: "I agree with everything". Approves F00, all proposed decisions and Q1-Q5 (httpx2 as the single HTTP stack, `state.json` split, overlay lint fix, Windows desktop scripts on a dedicated VM before release, start F01).
-- Current phase / task IDs: F00, F01 and F02 passed (F02 CI green on `73cd164`).
-  Now: F02A (terminal and process).
+- Current phase / task IDs: F00, F01, F02 and F02A passed (F02A CI: Linux and Windows
+  green on `722cfc3`; the macOS 3.11 failure is fixed in `7457709`). Now: F02B (HTTP/SSE
+  streaming) gate.
 - Scope changes (owner approval required): none. Approved dependency choice: httpx2 2.18.0 instead of httpx (Q1).
 
 ## Phase record
@@ -134,7 +135,7 @@ D native terminal tests.
 | Windows terminal GUI + portable payload build | Server 2022, WebView2 158 | `reports/windows-desktop/terminal_check.py` | 11/11, repeated 11/11 (`F02A/evidence/windows/terminal-gui/`) |
 | Linux native terminal | Debian 13, 3.13, WebKitGTK (Xvfb) | `tests/ui/test_terminal_native.py` | 10 passed (`F02A/evidence/linux/`) |
 | Full gate | Debian 13 x86_64, 3.13, WebKitGTK (Xvfb) | `nice -n 10 sh tools/check_all.sh` at `bc14f2f` | EXIT 0; 4722 passed, 19 skipped (Windows-only and POSIX-only tests among them); serial 6 passed, 1 xpassed (UPS-THREAD-001); 422 s (`F02A/logs/full-gate.log`). First run failed at `ruff format --check` (doc snippets), fixed |
-| GitHub CI | Linux, Windows, macOS, ARM | push of the F02A commits | pending |
+| GitHub CI | Linux, Windows, macOS, ARM | run 47576860735 on `722cfc3` | **Failed** on one job, 11 of 12 success (all Linux and Windows jobs green). `unit (macos-15, 3.11)`: `os.waitid` does not exist on macOS before Python 3.13; fixed test-first in `7457709` (F02B push) |
 
 Findings for the owner: `WIN-TLS-001` (runtime install TLS on a fresh Windows; blocked
 on a decision). Lab: the WebView2 Evergreen runtime (signed by Microsoft) was installed
@@ -149,3 +150,21 @@ Rule slips, recorded:
   reviewed in the diff;
 - `docs/terminal.md` snippets were not run through `ruff format` before commit; the first
   F02A gate run failed on it at the format step (fixed in `bc14f2f`).
+
+## F02B — HTTP/SSE streaming (2026-12-05)
+
+Commits `94db303` to the F02B gate; frozen design and the changes made during
+implementation in `F02B/DESIGN.md`, per-acceptance evidence in `F02B/README.md`. The
+decoders (`_decoders.py` and their tests) were written by a worker on disjoint files and
+reviewed by the coordinator (diff read, mutation checks, its tests rerun).
+
+| Check | OS / Python | Command | Result |
+|---|---|---|---|
+| Streaming unit tests | Debian 13 x86_64, 3.13 | `uv run pytest -q -n 4 tests/unit/streaming` | 133 passed |
+| Native relay end-to-end | Debian 13, 3.13, WebKitGTK (Xvfb) | `pytest tests/e2e/test_rpc_page.py` | 5 passed; mutation (wrong corpus seed) fails the hash check |
+| Full gate | Debian 13 x86_64, 3.13, WebKitGTK (Xvfb) | `nice -n 10 sh tools/check_all.sh` | pending |
+| GitHub CI | Linux, Windows, macOS, ARM | push of the F02B commits | pending |
+
+Rule slip, recorded: the decoder worker ran `ruff format`/`ruff check --fix` over the
+whole `tests/unit/streaming/` folder, which reformatted the coordinator's untracked test
+files there (formatting only, no behaviour change; reviewed in the diff).
