@@ -414,41 +414,54 @@
       "depends_on": [
         "F02A"
       ],
-      "status": "pending",
+      "status": "passed",
       "owner_approval_required": false,
       "tasks": [
         {
           "id": "F02B-01",
           "title": "Bounded protocol decoders",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/08-streaming.md",
           "requirement": "SSE standard framing/ID/retry/UTF8, NDJSON/raw, no unbounded buffering.",
           "acceptance_ids": [
             "A-F02B-01"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02B/README.md#acceptance",
+            "tests/unit/streaming/test_decoders.py",
+            "gate 558084f: reports/final-cycle/F02B/logs/full-gate.log"
+          ]
         },
         {
           "id": "F02B-02",
           "title": "HTTPX sync/async client",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/08-streaming.md",
           "requirement": "GET/POST, auth/body, TLS/proxy/timeouts, status/content type, explicit close and concurrency.",
           "acceptance_ids": [
             "A-F02B-02"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02B/README.md#acceptance",
+            "tests/unit/streaming/test_client.py, test_sync.py, test_without_httpx2.py",
+            "gate 558084f: reports/final-cycle/F02B/logs/full-gate.log"
+          ]
         },
         {
           "id": "F02B-03",
           "title": "Reconnect and RPC integration",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/08-streaming.md",
           "requirement": "Explicit safe reconnect, no repeated POST by default, Last-Event-ID and bounded retries; reuse existing RPC credits/cancel.",
           "acceptance_ids": [
             "A-F02B-03"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02B/README.md#acceptance",
+            "tests/unit/streaming/test_reconnect.py, test_relay.py",
+            "tests/e2e/test_rpc_page.py::test_sse_relay_reaches_the_page_whole_and_cancel_closes_it",
+            "gate 558084f: reports/final-cycle/F02B/logs/full-gate.log"
+          ]
         }
       ]
     },

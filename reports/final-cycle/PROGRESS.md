@@ -162,9 +162,11 @@ reviewed by the coordinator (diff read, mutation checks, its tests rerun).
 |---|---|---|---|
 | Streaming unit tests | Debian 13 x86_64, 3.13 | `uv run pytest -q -n 4 tests/unit/streaming` | 133 passed |
 | Native relay end-to-end | Debian 13, 3.13, WebKitGTK (Xvfb) | `pytest tests/e2e/test_rpc_page.py` | 5 passed; mutation (wrong corpus seed) fails the hash check |
-| Full gate | Debian 13 x86_64, 3.13, WebKitGTK (Xvfb) | `nice -n 10 sh tools/check_all.sh` | pending |
+| Full gate | Debian 13 x86_64, 3.13, WebKitGTK (Xvfb) | `nice -n 10 sh tools/check_all.sh` at `558084f` | EXIT 0; 4858 passed, 19 skipped; serial 6 passed, 1 xpassed (UPS-THREAD-001); 380 s (`F02B/logs/full-gate.log`). First run failed at `ruff format --check` (the code block in `F02B/DESIGN.md`), fixed in `558084f` |
 | GitHub CI | Linux, Windows, macOS, ARM | push of the F02B commits | pending |
 
 Rule slip, recorded: the decoder worker ran `ruff format`/`ruff check --fix` over the
 whole `tests/unit/streaming/` folder, which reformatted the coordinator's untracked test
-files there (formatting only, no behaviour change; reviewed in the diff).
+files there (formatting only, no behaviour change; reviewed in the diff). Repeat of an
+F02A slip: a Markdown code block (`F02B/DESIGN.md`) committed without `ruff format`; from
+now on `uv run ruff format --check .` runs before every commit that touches Markdown.
