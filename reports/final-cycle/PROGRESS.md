@@ -163,7 +163,7 @@ reviewed by the coordinator (diff read, mutation checks, its tests rerun).
 | Streaming unit tests | Debian 13 x86_64, 3.13 | `uv run pytest -q -n 4 tests/unit/streaming` | 133 passed |
 | Native relay end-to-end | Debian 13, 3.13, WebKitGTK (Xvfb) | `pytest tests/e2e/test_rpc_page.py` | 5 passed; mutation (wrong corpus seed) fails the hash check |
 | Full gate | Debian 13 x86_64, 3.13, WebKitGTK (Xvfb) | `nice -n 10 sh tools/check_all.sh` at `558084f` | EXIT 0; 4858 passed, 19 skipped; serial 6 passed, 1 xpassed (UPS-THREAD-001); 380 s (`F02B/logs/full-gate.log`). First run failed at `ruff format --check` (the code block in `F02B/DESIGN.md`), fixed in `558084f` |
-| GitHub CI | Linux, Windows, macOS, ARM | push of the F02B commits | pending |
+| GitHub CI | Linux, Windows, macOS, ARM | run 47580587573 on `a0d0348` | **Failed** on one job, 11 of 12 success (all Linux and Windows jobs green, streaming tests included). `unit (macos-15, 3.11)`: the new test `test_without_os_waitid_exit_and_close_still_work` called `monkeypatch.delattr(os, "waitid")`, which raises where `waitid` is already absent; the product fallback itself passed. Test fixed in the next commit (F02C push) |
 
 Rule slip, recorded: the decoder worker ran `ruff format`/`ruff check --fix` over the
 whole `tests/unit/streaming/` folder, which reformatted the coordinator's untracked test

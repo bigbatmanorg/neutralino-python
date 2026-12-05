@@ -72,6 +72,7 @@ from ._protocol import (
     M_DISPOSE,
     M_EVENTS,
     M_HELLO,
+    M_LOG_QUERY,
     M_QUERY,
     M_RESYNC,
     M_SUBMIT,
@@ -194,6 +195,7 @@ class UiCore:
             (M_TERMINAL_ACK, self._terminal_ack),
             (M_TERMINAL_INPUT, self._terminal_input),
             (M_TERMINAL_RESIZE, self._terminal_resize),
+            (M_LOG_QUERY, self._log_query),
         ):
             self._unregister.append(reg.register(name, fn))
         self._unregister.append(reg.register(M_TERMINAL_STREAM, self._terminal_stream, stream=True))
@@ -296,6 +298,33 @@ class UiCore:
                 return
             if "t" in item and position >= log.length:
                 await asyncio.sleep(TEXT_INTERVAL)
+
+    # ----------------------------------------- log viewer (F02C wire v1)
+    async def _log_query(
+        self,
+        ctx: RpcContext,
+        generation: int,
+        id: str,
+        start: int,
+        count: int,
+        levels: list[str] | None = None,
+        sources: list[str] | None = None,
+        search: str = "",
+    ) -> dict[str, Any]:
+        from .components._logviewer import LogViewerRuntime  # no import cycle at load
+
+        session = self._session_for(ctx, generation)
+        with TREE_LOCK:
+            comp = session.nodes.get(id)
+        if not isinstance(comp, LogViewerRuntime):
+            raise RpcError("INVALID_PARAMS", "unknown log viewer")
+        store = comp._store  # pyright: ignore[reportPrivateUsage]
+        try:
+            return await asyncio.to_thread(
+                store.query, start, count, levels=levels, sources=sources, search=search
+            )
+        except ValidationError as err:
+            raise RpcError("INVALID_PARAMS", str(err)) from None
 
     def _session_for(self, ctx: RpcContext, generation: Any) -> WindowSession:
         endpoint = ctx._endpoint  # pyright: ignore[reportPrivateUsage]

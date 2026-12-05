@@ -43,7 +43,7 @@ Lossy by design and labelled so: a rolling log of structured records.
 |---|---|
 | `log(message, *, level="info", source="", time=None)` | thread-safe; `time` defaults to now (UTC) |
 | `extend(records)` | many at once (`dict`s with the same keys) |
-| `clear()` | drops all records, resets `dropped` to 0 |
+| `clear_records()` | drops all records, resets `dropped` to 0 (`clear()` is `Component.clear(slot)`) |
 | `records(...)` / `dropped` / `total` (read) | the retained records; how many were dropped |
 
 - Record: `{seq, time (ISO 8601 UTC ms), level ("debug"|"info"|"warning"|"error"), source, message}`;
@@ -51,10 +51,14 @@ Lossy by design and labelled so: a rolling log of structured records.
 - Retention: oldest records dropped when `max_records` or `max_bytes` is passed; the
   dropped count is shown in the toolbar ("1 234 older records dropped").
 - Page: virtual rows (fixed row height, only visible rows in the DOM), filter by level and
-  source, text search (case-insensitive substring), follow tail, export button that
-  saves the *filtered* records as text through the native save dialog (explicit export only).
-- Redaction: `LogViewer(redact=[re.Pattern, ...])` replaces matches with `"[redacted]"`
-  before a record is stored (default: none; docs show a token pattern).
+  source, text search (case-insensitive substring), follow tail.
+- Export is explicit and done by Python: `export(path, *, levels, sources, search)` writes
+  the matching records as text, atomically (an app wires it to a button and a save dialog).
+  Changed before implementation: no page export button (it would need a new page→Python
+  file path; the Python call covers the need).
+- Redaction: `redact(*patterns)` replaces matches with `"[redacted]"` in message and source
+  before a record is stored (default: none; docs show a token pattern). A method, not a
+  constructor argument: patterns are not JSON props.
 
 ProcessOutput stays a read-only Terminal (F02A); stdout/stderr separation is: stderr is
 marked (red) there, and `LogViewer.attach(session)` reads a `ProcessSession` line by line
@@ -83,7 +87,9 @@ Two new internal methods, page → Python, addressed like the terminal ones
 `sources` are lists (empty: all), `search` a string (empty: all). New records are
 announced through the normal prop patch: the internal prop `logState` =
 `{"rev": n, "count": c, "dropped": d}` (`queue_set`, merged, so at most one per flush;
-also in the tree snapshot, so a reloaded page has it); the page
+only in patches, not in the tree snapshot, which holds contract props only: the page
+queries on mount and after a resync); the result also has `"sources"`, the sorted
+sources of the kept records, for the source filter; the page
 re-queries the visible window (and the tail when following), at most every 100 ms.
 
 `docs/ui.md` (protocol section) records both methods; `contracts` carry them as adapters.
