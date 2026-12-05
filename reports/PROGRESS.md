@@ -373,3 +373,17 @@ Next: P01 transport.
 - **Not verified:** the lab VMs refused this machine's SSH key, so no lab runs; Linux is
   verified on GitHub CI only. Windows tray, dialogs, notifications, clipboard and the native
   UI suite remain unverified.
+- **Release 0.2.1 (delivered 2026-12-05):**
+  - CI on `69ff117` (run 47540468140): all 12 jobs succeeded. native-linux ran on a host with
+    `dm-0` and `zram0` (the type that failed before): 4313 passed, 4 skipped; serial 6 passed,
+    1 xfailed. Windows unit jobs: 3765 passed, 242 skipped on CPython 3.11 and 3.13.
+  - tag `v0.2.1`: `release.yml` run 47541669775 succeeded; PyPI files are byte-identical to
+    the workflow artifacts (wheel `ad20283e…8845`, sdist `d702920f…2390`). GitHub release
+    `v0.2.1` carries the same files and `SHA256SUMS`. A local Windows build of the same commit
+    gives the same sdist; its wheel differs only in the `Generator:` line (uv 0.13.12 vs
+    0.13.10) and the matching `RECORD` line.
+  - fresh install from PyPI on Windows 11 Pro (CPython 3.11.18 and 3.13.18, private cache and
+    app data): `--version` 0.2.1, `runtime install` hash matches the lock, `doctor --smoke` ok,
+    a `ui.AsyncApplication` window rendered and its renderer connected (about 1 s), clean exit 0.
+  - fresh install from PyPI on GitHub ubuntu-24.04 (run 47541954419, CPython 3.11 and 3.13,
+    test HOME, Xvfb): the same checks passed, plus `init --template python-ui`.
