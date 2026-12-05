@@ -251,3 +251,5 @@ component adapters: [custom-components.md](custom-components.md).
 - Packaging and updates: [packaging.md](packaging.md), [updates.md](updates.md).
 - Terminals and running programs (`ui.Terminal`, `ui.blocks.TerminalPanel`,
   `ui.blocks.ProcessOutput`, `neutralino.process`): [terminal.md](terminal.md).
+- Text that arrives while it is produced (`ui.StreamingText`, `ui.StreamingMarkdown`), logs
+  (`ui.LogViewer`) and HTTP event streams (`neutralino.streaming`): [streaming.md](streaming.md).

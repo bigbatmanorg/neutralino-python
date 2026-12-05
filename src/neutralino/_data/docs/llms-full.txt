@@ -2011,6 +2011,85 @@ for await (const batch of backend.stream('chat', { prompt })) {
 - RPC waits at most 30 s (`RpcLimits.stream_idle_timeout`) or the method's `timeout` for
   each item: set `expose(timeout=...)` for slow sources.
 
+## Showing a stream in `neutralino.ui`
+
+`ui.StreamingMarkdown` and `ui.StreamingText` show text while it is produced. Python
+calls `append(delta)`; the page gets only the new text, at most about 30 updates a
+second, and catches up after a reload.
+
+```python
+from neutralino import ui
+from neutralino.streaming import SSEClient, StreamError
+
+app = ui.Application(title="Chat")
+
+with app.page("/"):
+    answer = ui.StreamingMarkdown(height=320)
+
+    async def ask(ev: ui.Event) -> None:
+        answer.reset()
+        try:
+            async with (
+                SSEClient() as client,
+                client.connect(method="POST", url=URL, json={"prompt": "Hi"}) as events,
+            ):
+                async for event in events:
+                    answer.append(event.data)
+            answer.finish()
+        except StreamError as err:
+            answer.fail(str(err))
+
+    ui.Button("Ask", on_click=ask)
+```
+
+The whole example, with a Stop button and an offline fake API, is
+`examples/patterns/streaming_chat.py`.
+
+- **Nothing is lost.** The text is kept in Python up to `max_chars` (default 1,000,000
+  characters). An `append` past it adds nothing, shows the stream as failed and raises
+  `StreamLimitError`.
+- **End.** `finish()` shows the final form: for `StreamingMarkdown` exactly what
+  `ui.Markdown` shows for the same text, with the same sanitising (model output cannot run
+  scripts or add forms). `fail(message)` shows an error under the text. `append` after
+  either raises `ValidationError` until `reset()`.
+- **Reading.** The page follows new text only while the user is at the bottom; scrolling
+  up stops following. A copy button copies the raw text or Markdown source.
+- `text` / `markdown` and `status` (`"streaming"`, `"finished"`, `"failed"`) read the state
+  back. All methods are thread-safe and never block.
+
+### Logs
+
+`ui.LogViewer` is a rolling log: lossy on purpose, and it says so.
+
+```python
+import re
+
+from neutralino import ui
+from neutralino.process import ProcessSession
+
+with app.page("/build"):
+    log = ui.LogViewer(height=300, max_records=50_000)
+    log.redact(re.compile(r"Bearer \S+"))
+    log.log("build started", source="ci")
+
+    async def build(ev: ui.Event) -> None:
+        session = ProcessSession(["make", "all"], cwd=PROJECT)
+        session.start()
+        log.attach(session)  # stdout lines at info, stderr at error
+
+    ui.Button("Build", on_click=build)
+```
+
+- Records are `{seq, time, level, source, message}`; levels `debug`, `info`, `warning`,
+  `error`; messages over 16 KiB are cut with a visible "…(cut N bytes)".
+- Past `max_records` (default 10,000) or `max_bytes` (default 16 MiB) the oldest records
+  are dropped; the toolbar shows how many (`dropped`). `clear_records()` starts over.
+- The page holds only the visible rows and fetches them as the user scrolls, filters by
+  level and source, or searches.
+- `redact(pattern, ...)` replaces matches before a record is stored. `records(...)`
+  returns the matching records; `export(path, levels=..., search=...)` writes them as text.
+- For output that must not lose anything use `ui.Terminal` or `ui.StreamingText`.
+
 ## Redirects, TLS and proxies
 
 - Redirects are not followed by default; a 3xx is a `StreamStatusError`. With
@@ -2421,6 +2500,8 @@ component adapters: [custom-components.md](custom-components.md).
 - Packaging and updates: [packaging.md](packaging.md), [updates.md](updates.md).
 - Terminals and running programs (`ui.Terminal`, `ui.blocks.TerminalPanel`,
   `ui.blocks.ProcessOutput`, `neutralino.process`): [terminal.md](terminal.md).
+- Text that arrives while it is produced (`ui.StreamingText`, `ui.StreamingMarkdown`), logs
+  (`ui.LogViewer`) and HTTP event streams (`neutralino.streaming`): [streaming.md](streaming.md).
 
 # Application updates (`neutralino.updates`)
 

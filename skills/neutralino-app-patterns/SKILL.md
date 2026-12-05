@@ -37,6 +37,8 @@ snippet shown here.
 | Interactive shell or console | `ui.blocks.TerminalPanel` + `neutralino.process.TerminalSession`, started by the app on a user action | docs `terminal.md` |
 | Run a program, show its output | `ui.blocks.ProcessOutput` + `neutralino.process.ProcessSession` (argv list, explicit `cwd`) | docs `terminal.md` |
 | Read an SSE/NDJSON API (LLM tokens, feeds) | `neutralino.streaming.SSEClient` (`[streaming]` extra), limits and timeouts by default; to the page: `@app.expose(stream=True)` + `relay_events` | docs `streaming.md` |
+| Show a growing answer or transcript | `ui.StreamingMarkdown` / `ui.StreamingText`: `append(delta)`, `finish()`, `fail(msg)`, `reset()`; lossless up to `max_chars` | `patterns/streaming_chat.py` |
+| Rolling log with filters | `ui.LogViewer`: `log()`, `attach(ProcessSession)`, `redact()`; lossy, shows the dropped count | docs `streaming.md` |
 
 ## Minimal paged table with a provider
 
