@@ -238,7 +238,7 @@ def test_without_os_waitid_exit_and_close_still_work(
     kind: Kind, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # CI on macOS: Python < 3.13 has no os.waitid there (F02A CI run 47576860735).
-    monkeypatch.delattr(os, "waitid")
+    monkeypatch.delattr(os, "waitid", raising=False)  # already absent there
     with kind([PY, "-c", "print('done')"], cwd=tmp_path) as s:
         s.start()
         assert b"done" in _read_text(s)
