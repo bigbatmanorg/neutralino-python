@@ -9,6 +9,7 @@ import * as Core from '@mantine/core';
 import { registerAdapter, baseProps, eventProps, useSession, Slot, NodeView, type AdapterProps } from '../runtime/node';
 import type { JSONValue, NodeState } from '../runtime/store';
 import { contracts } from '../runtime/session';
+import { findInRoot } from '../runtime/host';
 import { buildTheme } from '../runtime/theme';
 import { groupOptions } from './inputs';
 
@@ -211,8 +212,10 @@ registerAdapter('focus_trap', ({ node, contract }: AdapterProps) => (
 ));
 
 // ------------------------------------------------------------------ Portal
-/** Find the target element by DOM id or component id; retried for a while when it renders later. */
+/** Find the target element by DOM id or component id inside the host root;
+ * retried for a while when it renders later. */
 function usePortalTarget(target: unknown): HTMLElement | null | undefined {
+  const s = useSession();
   const valid = typeof target === 'string' && SAFE_ID.test(target);
   const [el, setEl] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
@@ -221,13 +224,13 @@ function usePortalTarget(target: unknown): HTMLElement | null | undefined {
     let raf = 0;
     const find = () => {
       const t = target as string;
-      const found = document.getElementById(t) ?? document.querySelector<HTMLElement>(`[data-ui-id="${t}"]`);
+      const found = findInRoot(s.root(), t, true);
       if (found) setEl(found);
       else if (frames++ < 120) raf = requestAnimationFrame(find);
     };
     find();
     return () => cancelAnimationFrame(raf);
-  }, [target, valid]);
+  }, [target, valid, s]);
   if (target === undefined || target === null) return undefined; // document body
   return valid ? el : null;
 }

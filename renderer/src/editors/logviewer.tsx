@@ -117,6 +117,9 @@ export default function LogViewerAdapter({ node }: AdapterProps) {
   const knownTotal = useRef(0);
   const latest = useRef<() => void>(() => {});
   latest.current = () => {
+    // A host without a backend (Designer canvas) has no log to query.
+    const backend = s.backend;
+    if (!backend) return;
     if (inflight.current) {
       again.current = true;
       return;
@@ -132,7 +135,7 @@ export default function LogViewerAdapter({ node }: AdapterProps) {
     const w = queryWindow(rows.first, rows.last, MAX_COUNT);
     const key = filterKey;
     inflight.current = true;
-    s.backend
+    backend
       .invoke('ui_internal.log_query', { generation: s.generation, id, start: w.start, count: Math.max(1, w.count), ...filter })
       .then((raw) => {
         const a = parseAnswer(raw);

@@ -20,7 +20,7 @@ import {
   type AdapterProps,
 } from '../runtime/node';
 import type { JSONValue, NodeState } from '../runtime/store';
-import type { Session } from '../runtime/session';
+import type { RenderHost } from '../runtime/host';
 import { mantine } from './basic';
 
 type Rec = Record<string, unknown>;
@@ -28,7 +28,7 @@ type Rec = Record<string, unknown>;
 const C_ = Core as unknown as Record<string, any>;
 
 /** True when ``node`` sits below a node of one of ``types`` (compound parts need their parent's context). */
-function inside(s: Session, node: NodeState, types: string[]): boolean {
+function inside(s: RenderHost, node: NodeState, types: string[]): boolean {
   let p = node.parent;
   while (p) {
     const n = s.store.get(p);
@@ -155,11 +155,14 @@ reg('floating', ({ node, contract }) => {
   const escape = controlled && opened && node.props.closeOnEscape !== false;
   useEffect(() => {
     if (!escape) return;
-    const h = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onChange(false);
+    // On the host root (the document in a runtime window): a Designer canvas
+    // does not react to keys typed elsewhere in the workbench.
+    const r = s.root();
+    const h = (e: Event) => {
+      if ((e as KeyboardEvent).key === 'Escape') onChange(false);
     };
-    window.addEventListener('keydown', h);
-    return () => window.removeEventListener('keydown', h);
+    r.addEventListener('keydown', h);
+    return () => r.removeEventListener('keydown', h);
   });
   if (name === 'Tooltip' || name === 'TooltipFloating')
     return <C {...props}>{target(node, 'children')}</C>;

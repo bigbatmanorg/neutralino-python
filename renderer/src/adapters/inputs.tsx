@@ -7,7 +7,7 @@ import { NamedIcon } from '../runtime/icons';
 import { registerAdapter, baseProps, eventProps, extract, textChild, useSession, Slot, type AdapterProps } from '../runtime/node';
 import type { NodeState } from '../runtime/store';
 import type { JSONValue } from '../runtime/store';
-import type { Session } from '../runtime/session';
+import type { RenderHost } from '../runtime/host';
 import type { ContractEntry } from '../contracts-types';
 import { mantine } from './basic';
 
@@ -44,7 +44,7 @@ export function groupOptions(data: unknown): unknown {
   return out;
 }
 
-function inGroup(s: Session, node: NodeState, groups: string[]): boolean {
+function inGroup(s: RenderHost, node: NodeState, groups: string[]): boolean {
   let p = node.parent;
   while (p) {
     const n = s.store.get(p);
@@ -121,7 +121,7 @@ function useField(node: NodeState, contract: ContractEntry | undefined) {
   return { s, vp, local, setLocal, shown, ref, empty };
 }
 
-function useDebouncedEmit(s: Session, id: string, name: string, ms: number) {
+function useDebouncedEmit(s: RenderHost, id: string, name: string, ms: number) {
   const t = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(t.current), []);
   return (payload: Record<string, JSONValue>) => {

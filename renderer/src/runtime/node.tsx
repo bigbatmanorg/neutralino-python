@@ -1,12 +1,12 @@
 import { Component, createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
 import { Alert, Box } from '@mantine/core';
 import type { NodeState, JSONValue } from './store';
-import type { Session } from './session';
+import type { RenderHost } from './host';
 import { contracts } from './session';
 import type { ContractEntry } from '../contracts-types';
 import { NamedIcon } from './icons';
 
-export const SessionCtx = createContext<Session>(null as unknown as Session);
+export const SessionCtx = createContext<RenderHost>(null as unknown as RenderHost);
 export const useSession = () => useContext(SessionCtx);
 
 export interface AdapterProps {
@@ -117,7 +117,7 @@ export function extract(kind: string | undefined, args: unknown[]): JSONValue {
 }
 
 /** Generic event handlers for the node's active events; typed `value` payload when declared. */
-export function eventProps(session: Session, node: NodeState, contract: ContractEntry | undefined, skip: string[] = []) {
+export function eventProps(session: RenderHost, node: NodeState, contract: ContractEntry | undefined, skip: string[] = []) {
   const out: Record<string, unknown> = {};
   for (const name of node.events) {
     if (skip.includes(name)) continue;

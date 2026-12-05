@@ -79,10 +79,21 @@ export default function TerminalAdapter({ node }: AdapterProps) {
     term.open(el);
     termRef.current = term;
 
+    // A host without a backend (Designer canvas) shows the terminal unconnected.
+    const backend = s.backend;
+    if (!backend) {
+      el.setAttribute('data-terminal-state', 'offline');
+      s.store.refs.set(id, { focus: () => term.focus(), blur: () => term.blur(), el });
+      return () => {
+        s.store.refs.delete(id);
+        termRef.current = null;
+        term.dispose();
+      };
+    }
     const link = new TerminalLink({
       id,
       term,
-      backend: s.backend,
+      backend,
       generation: () => s.generation,
       onState: (st) => el.setAttribute('data-terminal-state', st),
       onExit: (x) => {

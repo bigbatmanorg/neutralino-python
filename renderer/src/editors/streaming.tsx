@@ -44,11 +44,14 @@ function useStream(
   followRef.current = follow;
 
   useEffect(() => {
+    // A host without a backend (Designer canvas): no stream, the view stays empty.
+    const backend = s.backend;
+    if (!backend) return;
     const binding = bind();
     bindingRef.current = binding;
     const client = new TextStreamClient({
       id,
-      backend: s.backend as never,
+      backend: backend as never,
       generation: () => s.generation,
       onState: setState,
       apply: (f) => {

@@ -7,6 +7,7 @@ import { PythonBackend, RpcError } from '@bridge';
 import type { JSONValue, Op, Store, WireNode, Props } from './store';
 import { CONTRACTS } from '../generated/contracts';
 import type { ContractEntry } from '../contracts-types';
+import { findInRoot, type CommandHandler, type HostStatus, type Notify, type NotifyArgs, type RenderHost } from './host';
 
 export const PROTOCOL = 1;
 export const RENDERER_BUILD: string = (import.meta.env.VITE_RENDERER_BUILD as string | undefined) ?? 'dev';
@@ -43,24 +44,13 @@ export interface Snapshot {
 let eidCounter = 0;
 const eid = () => `e${Date.now().toString(36)}${(++eidCounter).toString(36)}`;
 
-export interface NotifyArgs {
-  message: string;
-  title?: string;
-  color?: string;
-  id?: string;
-  autoClose?: number | boolean;
-  loading?: boolean;
-  withCloseButton?: boolean;
-}
-export type Notify = (args: NotifyArgs) => void;
-/** Handler of an allowlisted page-level command (registered by runtime modules). */
-export type CommandHandler = (args: Record<string, JSONValue>) => JSONValue | Promise<JSONValue>;
+export type { NotifyArgs, Notify, CommandHandler } from './host';
 
-export class Session {
+export class Session implements RenderHost {
   backend: PythonBackend;
   generation = 0;
   revision = 0;
-  status: 'connecting' | 'ready' | 'error' | 'stale' = 'connecting';
+  status: HostStatus = 'connecting';
   error: string | null = null;
   private queue: OutEvent[] = [];
   private sending = false;
@@ -103,9 +93,14 @@ export class Session {
     this.commands.set(name, fn);
   }
 
-  onStatus(fn: () => void) {
+  onStatus(fn: () => void): () => void {
     this.statusListeners.add(fn);
-    return () => this.statusListeners.delete(fn);
+    return () => void this.statusListeners.delete(fn);
+  }
+
+  /** The runtime window renders one tree into the whole document. */
+  root(): Document {
+    return document;
   }
 
   private setStatus(s: Session['status'], error: string | null = null) {
@@ -191,7 +186,7 @@ export class Session {
         return null;
       case 'scroll_into_view': {
         const block = (['start', 'center', 'end', 'nearest'] as const).find((b) => b === args.align) ?? 'nearest';
-        const target = ref?.el ?? (id ? document.querySelector(`[data-ui-id="${CSS.escape(id)}"]`) : null);
+        const target = ref?.el ?? (id ? findInRoot(this.root(), id) : null);
         target?.scrollIntoView({ block, behavior: args.smooth === true ? 'smooth' : 'auto' });
         return null;
       }
