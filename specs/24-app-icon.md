@@ -1,0 +1,187 @@
+# 24 — Application icon by default (proposal)
+
+**Status:** Proposed 2026-12-05. Not approved, not implemented. Nothing here is
+claimed to work until its milestone below is done with evidence. Part of the
+packaging sweep with spec 23 (order in section 8).
+
+## 1. The workflow we want
+
+```sh
+neutralino init my-app --template python-ui    # writes icon.png: a generated, app-specific icon
+neutralino run                                 # window, taskbar and dock show that icon
+# replace icon.png with your own square PNG -> the same places show yours
+neutralino build --mode managed && dist/my-app/install.sh
+                                               # the menu entry and dock show it too
+```
+
+An app that declares nothing still gets a neat app-specific icon, never the
+generic system one. No extra configuration, no new dependency, no native
+permission.
+
+## 2. What happens today (0.1.0, read from the code and probed 2026-12-05)
+
+| # | Problem | Evidence |
+| --- | --- | --- |
+| I1 | No way to declare an app icon | `app.toml` `[app]` keys are `id`, `name`, `version`, `entry` (`_scaffold._APP_KEYS`); no `icon=` on `ui.Application` or `neutralino.Application` |
+| I2 | No icon in any template, none shipped in the package | `templates/*` have no icon file; `modes.window.icon` is never set |
+| I3 | The only route is `app.window.set_icon()` after start | needs `ui.desktop_routes("set_icon")` in the allow list, so the `restricted` profile of the templates cannot use it; the window starts without an icon either way |
+| I4 | **The pinned runtime ignores icon files under 4096 bytes on Linux** | probe on Xvfb/X11, runtime 6.11.0, Debian 13: PNGs (16 to 256 px) of 125, 158, 666, 1108 and 4090 bytes -> no `_NET_WM_ICON`; 4096, 4097, 4110, 16516 and 225148 bytes -> set at once. Cause in `api/window/window.cpp` `setIcon`: `gdk_pixbuf_loader_write` without `gdk_pixbuf_loader_close`; gdk-pixbuf keeps the first 4096 bytes to sniff the format. The SDK's `set_icon` passes files through unchanged, so a small valid PNG silently does nothing |
+| I5 | Every app has the same WM_CLASS, so docks group all apps together and cannot match a menu entry | probe: `WM_CLASS = "neutralino-linux_x64"`. GLib takes the program name from `argv[0]`: the same binary started with `argv[0]=org.example.probe` reports `WM_CLASS = "org.example.probe", "Org.example.probe"`. The supervisor trampoline runs `os.execv(path, [path, ...])` |
+| I6 | The managed install's menu entry has no icon | `_managed.write_desktop` writes no `Icon=` and no `StartupWMClass=` |
+| I7 | Bundle mode (`--bundle`) cannot read a staged icon | `resources::getFile` reads from `resources.neu` in bundle mode, not from the instance root where `stage_icon` writes. Not probed; M0 checks it |
+
+Upstream facts (pinned source `v6.11.0`): the startup icon comes from
+`modes.window.icon` / `--window-icon`, read through `resources::getFile` (path
+relative to the app path in directory mode). Linux: one `GdkPixbuf`
+(`gtk_window_set_icon`). Windows: one GDI+ `HICON` sent as both `ICON_SMALL` and
+`ICON_BIG`. macOS: `NSApplication.setApplicationIconImage` (the dock icon).
+
+## 3. Scope
+
+In: declaring an icon in `app.toml` and in code; a generated default; the window
+icon at start for the main and SDK-managed windows on every platform the runtime
+supports; the Linux WM_CLASS / app id; `Icon=` and `StartupWMClass=` in the managed
+install; templates; the I4 workaround in `set_icon` too.
+
+Out (backlog, only if asked for): the Windows `.exe` resource icon (the runtime is
+the stock binary; editing it breaks its recorded SHA-256); Windows/macOS
+installers, shortcuts and `.ico`/`.icns` files (managed installs are Linux only,
+spec 18); tray icons; per-window different icons at start (`set_icon` still does
+that); resizing user icons into several sizes; refreshing the menu icon on an
+automatic update (see D6).
+
+## 4. Design
+
+### D1. Declaring the icon
+
+- `app.toml`: optional `[app].icon = "icon.png"`, a path relative to `app.toml`.
+- Code: `ui.Application(..., icon=...)` and `neutralino.Application(..., icon=...)`.
+  `icon` is a path (relative paths resolve like `set_icon` paths: from the app
+  directory), `None` (default: use `[app].icon` of an `app.toml` next to the entry
+  script, else the generated default of D3), or `False` (no icon: today's
+  behaviour).
+- A `modes.window.icon` that the user's own `neutralino.config.json` sets wins;
+  the SDK then adds nothing.
+- Accepted file: PNG only, square, 256 to 1024 px, at most 4 MiB, checked from the
+  signature and `IHDR` without decoding. The error names the file, the found
+  size or type, and the requirement. (`set_icon` keeps its wider format list.)
+
+### D2. Applying it at start (no native permission needed)
+
+The SDK stages the icon into the instance root (`stage_icon`, as `set_icon` does
+today) and passes `--window-icon=/icons/<hash>.png` when it starts the runtime:
+for the main window and for every `app.windows.create` window. It's a startup
+flag, not a native call, so it works with every profile, including `restricted`.
+
+I4 workaround, used by staging for both the startup icon and `set_icon`: a PNG
+under 4096 bytes is staged with one ancillary `tEXt` chunk added before `IDAT`, so
+the file reaches 4096 bytes. The image is unchanged (the 4096-byte padded probe
+file loaded). `set_icon` with a JPEG/ICO/BMP/GIF under 4096 bytes is refused
+with a message that says why and suggests a PNG. That is a change in behaviour
+from "silently nothing", recorded as a fix.
+
+Bundle mode: `neutralino build --bundle` packs the icon into `resources.neu` as
+`/app-icon.png` and sets `modes.window.icon` in the packed config; the
+SDK passes no flag. The fix for `set_icon` in bundle mode depends on M0.
+
+### D3. The generated default icon
+
+A small stdlib-only generator (`zlib`, `struct`, `hashlib`) in the package:
+
+- 512 × 512 RGBA PNG: a rounded square (corner radius 22 %, 6 % margin) filled with
+  a vertical two-stop gradient; the hue comes from SHA-256 of the app id,
+  picked from a fixed list of 12 hues that pass contrast against white text.
+- A white monogram: the first letter or digit of the app name (A–Z, 0–9, accents
+  folded; anything else gets a generic window glyph). Glyphs are stroked paths
+  from a built-in table, drawn with analytic anti-aliasing (coverage per pixel), with no font
+  files.
+- Deterministic: same app id and name, same bytes. A generator version is
+  embedded so a later design change is visible.
+- Used at two points: `neutralino init` writes it as `icon.png` and sets
+  `[app].icon` (the user can see it and replace it); at run time, when nothing is
+  declared (D1 `None` without `[app].icon`), it's generated into the user cache
+  (`<cache>/neutralino-python/icons/<key>.png`, atomic write) and reused.
+- Budget: generation at most 300 ms on the Linux lab machine (measured in M1); the
+  cached path costs one file read.
+
+**Owner decision D3a** (recommended: yes): existing apps that declare nothing
+get the generated icon automatically. The alternative is to generate only in `init`,
+which leaves existing apps unchanged but means "default" only for new projects.
+
+### D4. One app identity on Linux (WM_CLASS / Wayland app id)
+
+The runtime is started with `argv[0]` set to a per-app symlink
+`<instance root>/bin/<app-id>` → the verified runtime binary. GLib then uses the app
+id as program name: `WM_CLASS` on X11, and (to verify in M0) the `xdg_toplevel`
+app id on Wayland. `argv[0]` stays a real executable path, so the client's
+`window.create`, which re-runs `NL_ARGS[0]` (ADR-008), keeps working. The
+app path does not change, because the SDK always passes `--path`
+(`settings.cpp` uses `argv[0]` only when `--path` is missing). Without an
+`app_id`, `argv[0]` is left as today. Windows and macOS: no change.
+
+### D5. Desktop integration of the managed install (Linux)
+
+`install.py` copies the icon to `<data>/<app-id>/icon.png` (atomic) and the
+`.desktop` entry gets `Icon=<that absolute path>` and
+`StartupWMClass=<app-id>`. The file id is already `<app-id>.desktop`, which is
+what Wayland compositors match against the app id of D4. The uninstaller
+removes the icon with the entry (same ownership marker rules). An absolute path
+avoids the icon theme's fixed size folders, so no resizing is needed.
+
+### D6. Updates
+
+An automatic update (the launcher switches `current.json`) does not touch
+`<data>/<app-id>/icon.png`, and the menu keeps the old icon until the next
+`install.sh`. The window icon always comes from the running version, so it
+updates. A changed menu icon after an update is backlog.
+
+### D7. Templates
+
+`python-ui`, `hybrid`, `react`: `init` writes `icon.png` (D3) and
+`[app].icon = "icon.png"`. Legacy `default` (raw config): `init` writes
+`frontend/icon.png` and `modes.window.icon = "/frontend/icon.png"`, the stock
+Neutralino way. `init --uv` (spec 23) puts `icon.png` next to `app.toml`. `doctor`
+reports the effective icon (declared, generated or none) and its problems
+(missing, wrong size, not square).
+
+## 5. Compatibility
+
+- `icon=False` gives exactly the 0.1.0 behaviour. With D3a the default changes
+  from no icon to the generated icon; nothing else visible changes.
+- `app.toml` without `icon` stays valid. A user config that sets
+  `modes.window.icon` is not overridden.
+- `set_icon` keeps its signature; small non-PNG files are now refused instead of
+  ignored (D2).
+- Changing `argv[0]` (D4) changes `NL_ARGS[0]` seen by pages from the runtime path to
+  the symlink path. Both are executables that start the same runtime.
+
+## 6. Milestones
+
+| M | Work | Done when |
+| --- | --- | --- |
+| M0 | Phase Zero probes, scripted and kept as tests or fixtures: (a) the 4096-byte threshold on the Debian 13 lab (X11 and `kwin_wayland --virtual`) and the Windows lab; (b) Wayland app id equals `argv[0]` basename; (c) symlinked `argv[0]` starts, `--path` honoured, `window.create` from the page works; (d) `set_icon` and `--window-icon` in bundle mode | Results recorded with dates; D4 confirmed or replaced; I7 confirmed or rejected; owner decision D3a recorded |
+| M1 | Icon checks and staging with padding (D1 file rules, D2 workaround), `set_icon` fix test-first, generator (D3) with golden-hash tests | A 158-byte PNG via `set_icon` sets `_NET_WM_ICON` on Xvfb (failing test first); generator deterministic; timing measured; issue register entry for I4 |
+| M2 | `icon=` on both Application classes, `[app].icon`, startup flag for main and managed windows, runtime fallback with cache, `argv[0]` symlink (D4) | Real-runtime tests on a private display: `_NET_WM_ICON` present and `WM_CLASS` = app id for main and secondary windows, for declared, generated and `icon=False`; `restricted` profile works |
+| M3 | Builds and managed install (D2 bundle, D5) | Portable, `--bundle` and managed builds show the icon; installed `.desktop` has `Icon=` and `StartupWMClass=`, file exists, uninstall removes it; refusal paths tested |
+| M4 | Templates and doctor (D7) | Fresh `init` of every template shows its icon in a screenshot read on X11 and Wayland (lab), Windows window/taskbar on the lab; doctor output tested |
+| M5 | Docs and skills | `docs/packaging.md`, `docs/desktop-helpers.md`, `docs/cli.md`, the packaging skill and `docs/manual-checklist.md` MC-ICON updated; generated `_data` copies pass `--check` |
+
+## 7. Not verified yet
+
+Wayland app id behaviour, Windows (GDI+ path, threshold), macOS (dock icon),
+`set_icon` in bundle mode. What GNOME Shell and KDE Plasma show in the dock for an
+`Icon=` absolute path is checked on the lab in M4, not assumed.
+
+## 8. Packaging sweep with spec 23
+
+Both specs change `_scaffold.py` (`app.toml` keys), the templates, `_managed.py`
+and the packaging docs, so they go as one sweep with one docs pass and one
+release:
+
+1. Spec 23 M0 and spec 24 M0: probes only, independent; owner decisions 23-D2,
+   23-D4 and 24-D3a together.
+2. Spec 24 M1–M3: icon runtime and builds (does not depend on uv).
+3. Spec 23 M1–M4: uv layout, metadata, lock, updates.
+4. Spec 24 M4: templates, including the `--uv` layout from step 3.
+5. Spec 23 M5 + spec 24 M5: one docs and skills pass; then one release `0.2.0`
+   (version and release need the owner's approval).
