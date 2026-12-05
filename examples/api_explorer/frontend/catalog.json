@@ -1,7 +1,7 @@
 {
  "generated_by": "tools/generate_explorer.py",
  "source": "contracts/api-inventory.json",
- "source_sha256": "1938aea2b1b2b41cf6c1b30278976fbcae03e02b3b190ac1c876194b158a34cf",
+ "source_sha256": "191490acc04f67d5c29e3a622ecb9776edc11f66189f9964f6b8579ac8136f78",
  "schema_version": 1,
  "upstream": {
   "core": "v6.11.0",
@@ -719,7 +719,7 @@
    "status": "wrapped",
    "safety": "safe",
    "returns": "list[Disk]",
-   "notes": "Returns an array (client .d.ts says Disk); native adds mountPoint.",
+   "notes": "Returns an array (client .d.ts says Disk); native adds mountPoint. On Linux the pinned runtime fails it with NE_RT_NATRTER on every call when a whole block device has no device link in /sys/class/block (LVM dm-*, zram swap); handle that error (VERIFY-CI-001).",
    "python": {
     "namespace": "computer",
     "name": "get_disks",

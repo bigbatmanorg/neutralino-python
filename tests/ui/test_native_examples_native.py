@@ -732,7 +732,14 @@ async def test_computer_displays_mouse_system_info(
         # --- system information: the same facts Python reads from the OS
         await goto(w, "/system", cs["refresh"])
         await click(w, cs["refresh"])
-        await wait_shown(w, cs["status"], " disks")
+        if native.disks_without_device_link():
+            # upstream getDisks throws on this host (VERIFY-CI-001): the example
+            # names the failed route and still shows the other facts
+            await wait_shown(w, cs["status"], "disks unavailable: NE_RT_NATRTER")
+            assert "disks: computer.getDisks failed (NE_RT_NATRTER)" in await shown(w, cs["info"])
+        else:
+            await wait_shown(w, cs["status"], " disks")
+            assert "disk " in await shown(w, cs["info"])
         info = await shown(w, cs["info"])
         u = os.uname()
         assert f"kernel: {u.sysname}" in info or "kernel: Linux" in info

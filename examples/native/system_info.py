@@ -52,10 +52,16 @@ def build(
                     await c.get_arch(),
                 )
                 mem = await c.get_memory_info()
-                disks = await c.get_disks()
             except NativeError as err:
                 status.update(text=f"failed: {err.code}")
                 return
+            # Asked alone: runtime 6.11.0 fails getDisks (NE_RT_NATRTER) on Linux
+            # hosts with LVM or zram devices; the other facts still show.
+            disks_error: NativeError | None = None
+            try:
+                disks = await c.get_disks()
+            except NativeError as err:
+                disks, disks_error = [], err
             lines = [
                 f"os: {os_info['name']} {os_info['version']}",
                 f"kernel: {kernel['variant']} {kernel['version']}",
@@ -68,8 +74,13 @@ def build(
             lines += [
                 f"disk {d['mountPoint'] or d['id']}: {d['total'] / GIB:.1f} GiB" for d in disks
             ]
+            if disks_error is not None:
+                lines.append(f"disks: computer.getDisks failed ({disks_error.code})")
             info.update(text="\n".join(lines))
-            status.update(text=f"{len(disks)} disks")
+            if disks_error is not None:
+                status.update(text=f"disks unavailable: {disks_error.code}")
+            else:
+                status.update(text=f"{len(disks)} disks")
 
         async def poll() -> None:
             while True:

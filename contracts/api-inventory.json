@@ -1255,7 +1255,7 @@
         "controller": "computer::controllers::getDisks",
         "client": "src/api/computer.ts:43"
       },
-      "notes": "Returns an array (client .d.ts says Disk); native adds mountPoint."
+      "notes": "Returns an array (client .d.ts says Disk); native adds mountPoint. On Linux the pinned runtime fails it with NE_RT_NATRTER on every call when a whole block device has no device link in /sys/class/block (LVM dm-*, zram swap); handle that error (VERIFY-CI-001)."
     },
     {
       "id": "computer.getDisplays",

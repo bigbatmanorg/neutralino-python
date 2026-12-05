@@ -356,7 +356,10 @@ native(
     C,
     "getDisks",
     returns="list[Disk]",
-    notes="Returns an array (client .d.ts says Disk); native adds mountPoint.",
+    notes="Returns an array (client .d.ts says Disk); native adds mountPoint. On Linux the "
+    "pinned runtime fails it with NE_RT_NATRTER on every call when a whole block device has "
+    "no device link in /sys/class/block (LVM dm-*, zram swap); handle that error "
+    "(VERIFY-CI-001).",
 )
 native(C, "getMousePosition", returns="MousePosition", safety="display")
 native(C, "getHostname", returns="str")
@@ -1259,7 +1262,7 @@ def main() -> int:
             return 1
         print("api inventory matches its author script")
         return 0
-    out.write_text(text, encoding="utf-8")
+    out.write_text(text, encoding="utf-8", newline="\n")
     cats: dict[str, int] = {}
     for e in entries:
         cats[e["category"]] = cats.get(e["category"], 0) + 1

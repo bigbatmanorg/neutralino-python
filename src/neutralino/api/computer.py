@@ -49,7 +49,10 @@ class ComputerApi(ComputerCustom):
     async def get_disks(self, *, timeout: float | None = None) -> list[Disk]:
         """Native route ``computer.getDisks``.
 
-        Returns an array (client .d.ts says Disk); native adds mountPoint.
+        Returns an array (client .d.ts says Disk); native adds mountPoint. On Linux the pinned
+        runtime fails it with NE_RT_NATRTER on every call when a whole block device has no
+        device link in /sys/class/block (LVM dm-*, zram swap); handle that error (VERIFY-
+        CI-001).
 
         Upstream: core: server/router.cpp:90; client: src/api/computer.ts:43.
         """

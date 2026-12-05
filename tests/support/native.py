@@ -66,6 +66,23 @@ def binary_path() -> Path | None:
     return p
 
 
+def disks_without_device_link(block: Path = Path("/sys/class/block")) -> list[str]:
+    """Whole block devices that make the pinned runtime's ``computer.getDisks``
+    throw (NE_RT_NATRTER): upstream hwinfo (``src/linux/disk.cpp``) lists
+    ``/sys/class/block`` minus partitions, ``loop*`` and ``ram*``, and calls
+    ``std::filesystem::canonical(<disk>/device)``, which throws for a device
+    without that link: device-mapper (``dm-*``, LVM), ``zram*`` and other virtual
+    disks. GitHub's ubuntu-24.04 runners on Xeon 6975P-C hosts have ``dm-0`` and
+    ``zram0`` (VERIFY-CI-001)."""
+    return sorted(
+        e.name
+        for e in block.iterdir()
+        if not e.name.startswith(("loop", "ram"))
+        and not (e / "partition").exists()
+        and not (e / "device").exists()
+    )
+
+
 def client_js_path() -> Path:
     return REPO / "src" / "neutralino" / "templates" / "default" / "frontend" / "neutralino.js"
 

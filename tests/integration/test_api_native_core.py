@@ -308,20 +308,21 @@ async def test_computer_info_shapes(
         displays = await c.computer.get_displays()
         assert displays and set(displays[0]) == {"id", "resolution", "dpi", "bpp", "refreshRate"}
         assert displays[0]["resolution"] == {"width": 1280, "height": 1024}  # the Xvfb screen
-        try:
-            disks = await c.computer.get_disks()
-        except NativeError as e:
-            # Observed on GitHub's ubuntu-24.04 runners (2026-12-03): upstream's
-            # getDisks controller throws (NE_RT_NATRTER) on that host's disks.
-            # The SDK passes the native error through; the behaviour is then
-            # not verified on this host.
-            assert e.code == "NE_RT_NATRTER", e
+        if offenders := native.disks_without_device_link():
+            # Upstream getDisks throws on such a host, every time (VERIFY-CI-001);
+            # the SDK passes the native error through. The disk list itself is
+            # then not verified on this host.
+            with pytest.raises(NativeError) as ei:
+                await c.computer.get_disks()
+            assert ei.value.code == "NE_RT_NATRTER", ei.value
             request.node.add_marker(
                 pytest.mark.route_only(
-                    "computer.getDisks", reason=f"upstream getDisks failed on this host: {e}"
+                    "computer.getDisks",
+                    reason=f"upstream getDisks throws on this host's {offenders}",
                 )
             )
         else:
+            disks = await c.computer.get_disks()
             expected_disks, root_partitions = _sysfs_disks()
             assert disks, "getDisks returned nothing"
             assert len(disks) == len(expected_disks), (disks, expected_disks)
