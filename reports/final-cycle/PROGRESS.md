@@ -103,6 +103,11 @@ are entered into `maintenance/issues.json` with the F02 work that owns them.
   Deviation, recorded: the test user's password was not taken from the lab secrets store;
   a random one was generated inside the guest and stored only in its autologon setting, so
   the agent never saw a password.
+- 2026-12-06, Linux first: all Windows and macOS work is deferred (including red CI jobs on
+  those platforms) until the Linux stage is done; the owner troubleshoots them later. To
+  finish faster: no waiting for CI between phases, one full gate every 2–3 phases, lighter
+  evidence (logs and screenshots only where acceptance needs them), up to 2 parallel
+  workers. The Windows lab clone (stopped, not deleted) is kept for that later work.
 
 ## F02 — unified native generator (2026-12-05)
 
