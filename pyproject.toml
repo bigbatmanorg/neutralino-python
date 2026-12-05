@@ -1,6 +1,6 @@
 [project]
 name = "neutralino-python"
-version = "0.2.1"
+version = "0.3.0"
 description = "Desktop apps in Python on the unmodified Neutralinojs runtime: typed native SDK, Python-only UI toolkit, RPC bridge, packaging and updates"
 readme = "README.md"
 license = "MIT"
@@ -15,6 +15,7 @@ authors = [{ name = "neutralino-python contributors" }]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
+    "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
@@ -55,7 +56,7 @@ line-length = 100
 target-version = "py311"
 # The packaged Explorer's sources/ are copies of examples/, as is _data/examples
 # (checked there, under the examples rules).
-extend-exclude = ["src/neutralino/_data/explorer/sources", "src/neutralino/_data/examples", ".upstream", ".claude", "specs", "reports/independent-audit", "reports/consolidation/p10", "reports/consolidation/p11/audit", "reports/consolidation/p11/release", "examples/react/frontend/node_modules"]
+extend-exclude = ["src/neutralino/_data/explorer/sources", "src/neutralino/_data/examples", ".upstream", ".claude", "specs", "reports/independent-audit", "reports/consolidation/p10", "reports/consolidation/p11/audit", "reports/consolidation/p11/release", "reports/windows-desktop", "examples/react/frontend/node_modules"]
 
 [tool.ruff.format]
 # specs/12 examples 1 and 3 are kept exactly as written in the specification.

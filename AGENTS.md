@@ -27,8 +27,10 @@ uv run --no-project python tools/build_dist.py                  # wheel + sdist,
 
 - Stock Neutralinojs runtime (pinned in `maintenance/upstream.json`), no fork.
   Upstream security limits are documented in `docs/security.md` and the register.
-- Linux x86_64 is the primary platform; Windows is secondary; macOS and ARM are not
-  verified (`docs/platforms.md`, PLAT-002, PLAT-003).
+- 2026-12-05 (0.3.0): Linux x86_64 and Windows x64 are supported; their CI jobs must
+  pass. Windows has no managed install (owner decision: not in scope). macOS and ARM
+  are not verified (`docs/platforms.md`, PLAT-002, PLAT-003). Windows desktop checks
+  that CI cannot run are scripts in `reports/windows-desktop/`.
 - Update manifests are unsigned; integrity is HTTPS plus SHA-256 (accepted risk).
 - Releases: push a tag `vX.Y.Z` equal to the `pyproject.toml` version;
   `.github/workflows/release.yml` builds, checks and publishes to PyPI by trusted

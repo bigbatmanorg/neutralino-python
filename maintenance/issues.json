@@ -126,17 +126,20 @@
     },
     {
       "id": "PLAT-002",
-      "title": "Windows unit failures and unverified desktop",
+      "title": "Windows support: unit failures, desktop verification",
       "severity": "medium",
       "status": "mitigated",
       "source": "reports/release-readiness.md; reports/platform-matrix.json",
-      "mitigation_or_action": "Historical SDK report (pre-consolidation): 48 unit failures, POSIX expectations; doctor smoke only. Consolidation run 2026-12-04 on a Windows Server 2022 lab VM (CPython 3.13.18, WebView2 158, pinned win_x64 runtime): first run 70 unit failures + 4 errors; four product defects fixed with tests (locale-encoded text I/O, missing tzdata, zip names with backslashes accepted, auth-file directory error), tests made portable or skipped with a POSIX reason. Now the whole tests/ tree: 3499 passed, 0 failed, 498 skipped. Real-window smoke (RPC in two windows, title, clean exit) and screenshots of two examples and a portable build passed. Remaining impact: the native UI suite (Linux/Xvfb harness), run.bat (needs the py launcher, absent on the lab), tray, dialogs, notifications and clipboard are not verified on Windows; Windows stays a secondary platform (maintenance/compatibility.json). GitHub CI (2026-12-04, reports/ci/README.md): windows-2022 runs the unit suite on CPython 3.11 and 3.13 and the doctor smoke. Two build defects fixed with tests (npm.cmd not launched by tools/build_dist.py; renderer licence attribution compared backslash and forward-slash paths); CRLF checkouts fixed in the workflow; the remaining failures were test portability (tsc.cmd shim, directory modes, 15.6 ms clock) and the Linux-only managed install, now skipped with that reason. The Windows unit jobs run with continue-on-error (owner decision 2026-12-04), so a Windows regression shows as a failed job but does not fail the workflow.",
-      "review_trigger": "runtime or WebView2 release; any change to platform code (_platform.py, supervisor, updates layout); a failed Windows job in ci.yml; re-run the Windows lab per reports/consolidation/p09/platforms/README.md",
+      "mitigation_or_action": "Historical SDK report (pre-consolidation): 48 unit failures, POSIX expectations; doctor smoke only. Consolidation run 2026-12-04 on a Windows Server 2022 lab VM (CPython 3.13.18, WebView2 158, pinned win_x64 runtime): first run 70 unit failures + 4 errors; four product defects fixed with tests (locale-encoded text I/O, missing tzdata, zip names with backslashes accepted, auth-file directory error), tests made portable or skipped with a POSIX reason. Now the whole tests/ tree: 3499 passed, 0 failed, 498 skipped. Real-window smoke (RPC in two windows, title, clean exit) and screenshots of two examples and a portable build passed. 2026-12-05 (0.3.0, owner decision: Windows is a supported platform): on a Windows 11 Pro desktop the remaining items were checked with the real runtime (reports/windows-desktop/README.md): clipboard, message boxes, open/save/folder dialogs, notifications, tray icon and menu clicks, window and taskbar icon, desktop helpers, a portable build through run.bat, and the update flow from first install to rollback; two defects found and fixed with tests (WIN-STOP-001 hidden-window stop, WIN-RUNBAT-001 run.bat without py), one upstream limit recorded (WIN-TRAY-001). The Windows unit jobs no longer use continue-on-error. Remaining impact: no managed install on Windows (out of scope by owner decision); the native UI suite runs only on Linux (Xvfb harness), so Windows desktop behaviour is re-checked with the scripts, not on every push. Earlier: GitHub CI (2026-12-04, reports/ci/README.md): windows-2022 runs the unit suite on CPython 3.11 and 3.13 and the doctor smoke. Two build defects fixed with tests (npm.cmd not launched by tools/build_dist.py; renderer licence attribution compared backslash and forward-slash paths); CRLF checkouts fixed in the workflow; the remaining failures were test portability (tsc.cmd shim, directory modes, 15.6 ms clock) and the Linux-only managed install, now skipped with that reason.",
+      "review_trigger": "runtime or WebView2 release; any change to platform code (_platform.py, supervisor, updates layout); a failed Windows job in ci.yml; re-run reports/windows-desktop/ on a Windows desktop",
       "target_phase": "P09",
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-05",
       "acceptance_reason": null,
       "evidence": [
         "commit b7f5d61",
+        "commit 621ff3b",
+        "reports/windows-desktop/README.md",
+        "tests/unit/test_run_bat_windows.py::test_run_bat_falls_back_to_python_without_the_py_launcher",
         "tests/unit/test_build_dist.py::test_run_launches_the_resolved_executable",
         "tests/frontend/test_vite_bundled_packages.py::test_bundled_packages_plugin",
         "reports/ci/README.md",
@@ -561,6 +564,58 @@
       "evidence": [
         "commit 2beb9aa",
         "tests/unit/maintenance/test_tools_write_lf.py::test_tools_write_text_with_lf"
+      ]
+    },
+    {
+      "id": "WIN-STOP-001",
+      "title": "Hidden windows on Windows ignored the graceful stop",
+      "severity": "medium",
+      "status": "fixed",
+      "source": "Windows 11 desktop check and CI windows-2022 doctor smoke, 2026-12-05",
+      "mitigation_or_action": "Measured: a runtime started with a hidden window answered app.exit but kept running, so shutdown() killed it after the grace (10.02 s, exit code 1); a visible window stopped in 0.09 s. Cause (upstream webview.h): app.exit closes the window through a thread message, and while WebView2 is being set up the runtime runs its own message loop that drops thread messages; start() does not wait for a hidden window, so an early stop arrived during setup (after a 4 s wait, or after the window existed, app.exit worked). Fix (621ff3b; bound corrected in e0f6f3a after independent review): the Windows stop waits for the window for at most half the shutdown grace, then sends app.exit within the same grace: 0.32 s, exit code 0. Remaining impact: a window that never reports readiness (a page without the client library) gets app.exit after half the grace; if that arrives during WebView2 setup it is still lost and the runtime is killed after the grace.",
+      "review_trigger": "runtime release; any change to stop_session or the readiness events",
+      "target_phase": "next-release",
+      "last_verified": "2026-12-05",
+      "evidence": [
+        "commit 621ff3b",
+        "commit e0f6f3a",
+        "tests/unit/test_windows_stop.py::test_app_exit_waits_for_the_window",
+        "tests/unit/test_windows_stop.py::test_app_exit_is_still_sent_when_the_window_never_appears",
+        "reports/windows-desktop/hidden_stop.py"
+      ]
+    },
+    {
+      "id": "WIN-RUNBAT-001",
+      "title": "run.bat needed the py launcher",
+      "severity": "medium",
+      "status": "fixed",
+      "source": "Windows 11 desktop check, 2026-12-05",
+      "mitigation_or_action": "The portable build's run.bat called only `py -3`; Python installed by uv, winget or the Microsoft Store has no py launcher, so the build could not start there. Fix (621ff3b): %PYTHON% if set, else py -3, else python on PATH (like run.sh with $PYTHON/python3), and the app's exit status is returned. A portable build from `neutralino init --template python-ui` then ran through run.bat with only python on PATH. Remaining impact: none known.",
+      "review_trigger": "any change to the build launchers",
+      "target_phase": "next-release",
+      "last_verified": "2026-12-05",
+      "evidence": [
+        "commit 621ff3b",
+        "tests/unit/test_run_bat_windows.py::test_run_bat_falls_back_to_python_without_the_py_launcher",
+        "tests/unit/test_run_bat_windows.py::test_run_bat_uses_PYTHON_when_set",
+        "reports/windows-desktop/portable_run_bat.py"
+      ]
+    },
+    {
+      "id": "WIN-TRAY-001",
+      "title": "Windows tray icon can attach to another Neutralino window",
+      "severity": "low",
+      "status": "accepted-risk",
+      "source": "Windows 11 desktop check, 2026-12-05",
+      "mitigation_or_action": "Upstream tray_init (lib/tray/tray.h) finds its window with FindWindow(L\"Neutralinojs_webview\", NULL): the first window of that class in z-order, in any process. Measured on Windows 11 with another Neutralino app open: os.setTray put the icon on that app's window, so the menu click never reached our app; with no other Neutralino window it works end to end (menu click arrives as trayMenuItemClicked). Bringing our window to the front first did not change the result. The runtime removes the icon when it exits. Impact: with another Neutralinojs app (or another runtime window of the same app, such as a managed window) open, the tray icon and its menu belong to that window. Documented in docs/platforms.md.",
+      "review_trigger": "next upstream core release (tray_init); re-run reports/windows-desktop/tray_menu.py",
+      "target_phase": "next-release",
+      "last_verified": "2026-12-05",
+      "acceptance_reason": "Upstream behaviour of the stock runtime; changing it needs a runtime fork, which the owner has not approved. Tray icons are optional and the common case (one Neutralino app) works.",
+      "evidence": [
+        "upstream lib/tray/tray.h tray_init uses FindWindow by class name",
+        "reports/windows-desktop/tray_menu.py",
+        "reports/windows-desktop/README.md"
       ]
     }
   ]

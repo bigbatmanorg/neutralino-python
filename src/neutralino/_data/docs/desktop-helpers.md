@@ -127,8 +127,9 @@ Constructing the application creates nothing.
   `%LOCALAPPDATA%` is unset or relative, the helpers use
   `%USERPROFILE%\AppData\Roaming` or `%USERPROFILE%\AppData\Local`.
 * **Tested platforms.** The macOS and Windows layouts are unit-tested by
-  simulating the platform and environment. They have not been run natively on
-  macOS or Windows.
+  simulating the platform and environment. The Windows layout was also run
+  natively on Windows 11 (`reports/windows-desktop/desktop_helpers.py`); macOS
+  was not.
 
 ## Settings
 
@@ -217,8 +218,11 @@ across two runs:
 * The size and position were restored exactly.
 * The final save on shutdown recorded a move made just before.
 
+On a Windows 11 desktop a 700x500 window moved to (210, 160) was saved and
+restored exactly at the next start.
+
 Not measured: Wayland compositors, real X11 window managers (which may adjust
-positions for decorations), macOS and Windows.
+positions for decorations), macOS.
 
 ## Platform caveats of the native helpers
 
@@ -230,7 +234,10 @@ positions for decorations), macOS and Windows.
   whichever it finds on `PATH`. A desktop without any of them has no dialogs.
   That case was not measured here.
 * macOS: `osascript`.
-* Windows: the native Win32/COM dialogs.
+* Windows: the native Win32/COM dialogs. Measured on Windows 11: message
+  boxes return the pressed button (`OK`, `NO`, ...), the open, save and folder
+  dialogs return the chosen path or `[]`/`""` when cancelled, and paths use
+  forward slashes (`C:/Users/...`).
 
 **Filters.** The runtime turns each extension into `*.<ext>`, so a custom
 `"*"` becomes `*.*`. Without `filters`, the runtime uses `All files|*`.
@@ -249,6 +256,8 @@ test against a live session. The native tests use recording stubs.
   information --text "<title>\n<body>"`. This was observed with the stub.
 * macOS: `NSUserNotificationCenter` when the app runs as an app bundle,
   otherwise `osascript`.
+* Windows: a toast shown in the notification area; Windows names the sender
+  `neutralino-win_x64.exe` (measured on Windows 11).
 
 ### Clipboard
 
@@ -262,7 +271,9 @@ uses X11 selections.
 the process exits, the text stays available only if a clipboard manager copied
 it.
 
-**Not measured:** Wayland without XWayland, macOS and Windows.
+On Windows 11, text and HTML round trips, `get_format` and `clear` work.
+
+**Not measured:** Wayland without XWayland, macOS.
 
 ### `open_url`
 

@@ -917,11 +917,12 @@ def test_package_metadata_claims_only_what_is_tested() -> None:
     assert {"proxy", "max_size", "compression"} <= used
     assert used <= set(inspect.signature(connect.__init__).parameters), used
     classifiers = project["classifiers"]
-    assert "Operating System :: POSIX :: Linux" in classifiers
-    assert not any(
-        c.startswith(("Operating System :: Microsoft", "Operating System :: MacOS"))
-        for c in classifiers
-    )
+    # Supported platforms only: Linux and Windows (docs/platforms.md); macOS is not verified.
+    oses = {c for c in classifiers if c.startswith("Operating System ::")}
+    assert oses == {
+        "Operating System :: POSIX :: Linux",
+        "Operating System :: Microsoft :: Windows",
+    }
     versions = {
         c.rsplit(" ", 1)[1]
         for c in classifiers

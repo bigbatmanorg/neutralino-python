@@ -387,3 +387,36 @@ Next: P01 transport.
     a `ui.AsyncApplication` window rendered and its renderer connected (about 1 s), clean exit 0.
   - fresh install from PyPI on GitHub ubuntu-24.04 (run 47541954419, CPython 3.11 and 3.13,
     test HOME, Xvfb): the same checks passed, plus `init --template python-ui`.
+
+## Windows supported, release 0.3.0 (2026-12-05)
+
+Owner decision 2026-12-05: Windows x64 is a supported platform when its features are
+verified; the managed install on Windows stays out of scope.
+
+- **Hidden-window stop (WIN-STOP-001), fixed in `621ff3b`:** the runtime answered `app.exit`
+  but kept running only when it arrived while WebView2 was still being set up (upstream
+  `webview.h` setup loop drops thread messages); a 4 s wait or a ready window made it work.
+  `stop_session` now waits for the window (bounded by the grace) before `app.exit`. Measured
+  on Windows 11: hidden 10.02 s / exit 1 -> 0.32 s / exit 0; visible 0.09 s / exit 0. Tests
+  `tests/unit/test_windows_stop.py` (failed before the fix). Independent review found that a
+  window which never reports readiness lost `app.exit` (the wait used the whole grace that
+  the supervisor also bounds); fixed in `e0f6f3a` (wait at most half the grace), the tests now
+  model the supervisor timeout; re-measured hidden stop 0.34 s, exit 0. Other review findings
+  fixed: install steps in `docs/updates.md`, stale CI table, wording of README/CHANGELOG/platforms.
+- **`run.bat` (WIN-RUNBAT-001), fixed in `621ff3b`:** it needed the `py` launcher, absent with
+  uv/winget/Store Python; now `%PYTHON%`, else `py -3`, else `python`, exit status returned.
+  Tests `tests/unit/test_run_bat_windows.py` run the real launcher under `cmd.exe` (3 failed
+  before the fix).
+- **Desktop checks on Windows 11 Pro** (`reports/windows-desktop/`, real runtime, private
+  profile): clipboard, message boxes, open/save/folder dialogs, notification, tray icon and
+  menu click, window and taskbar icon, desktop helpers, portable build through `run.bat`,
+  update flow 11/11. Screenshots were read and are not committed (they show the desktop).
+- **Upstream limit (WIN-TRAY-001, accepted):** `os.setTray` attaches to the first
+  `Neutralinojs_webview` window in z-order of any process. With another Neutralino app open
+  the icon landed on that app's window (the runtime removed it again on exit); the tray check
+  passed after that app was closed, with the owner's permission.
+- **Declared:** classifier `Operating System :: Microsoft :: Windows` (test pins Linux and
+  Windows, no macOS); Windows CI unit jobs no longer `continue-on-error`; README, AGENTS.md,
+  docs, skills, register (PLAT-002) and `maintenance/compatibility.json` updated.
+- **Not verified:** Windows 10; the native UI suite on Windows (its harness is Linux/Xvfb);
+  managed install on Windows (not available).

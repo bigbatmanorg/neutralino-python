@@ -652,8 +652,9 @@ Constructing the application creates nothing.
   `%LOCALAPPDATA%` is unset or relative, the helpers use
   `%USERPROFILE%\AppData\Roaming` or `%USERPROFILE%\AppData\Local`.
 * **Tested platforms.** The macOS and Windows layouts are unit-tested by
-  simulating the platform and environment. They have not been run natively on
-  macOS or Windows.
+  simulating the platform and environment. The Windows layout was also run
+  natively on Windows 11 (`reports/windows-desktop/desktop_helpers.py`); macOS
+  was not.
 
 ## Settings
 
@@ -742,8 +743,11 @@ across two runs:
 * The size and position were restored exactly.
 * The final save on shutdown recorded a move made just before.
 
+On a Windows 11 desktop a 700x500 window moved to (210, 160) was saved and
+restored exactly at the next start.
+
 Not measured: Wayland compositors, real X11 window managers (which may adjust
-positions for decorations), macOS and Windows.
+positions for decorations), macOS.
 
 ## Platform caveats of the native helpers
 
@@ -755,7 +759,10 @@ positions for decorations), macOS and Windows.
   whichever it finds on `PATH`. A desktop without any of them has no dialogs.
   That case was not measured here.
 * macOS: `osascript`.
-* Windows: the native Win32/COM dialogs.
+* Windows: the native Win32/COM dialogs. Measured on Windows 11: message
+  boxes return the pressed button (`OK`, `NO`, ...), the open, save and folder
+  dialogs return the chosen path or `[]`/`""` when cancelled, and paths use
+  forward slashes (`C:/Users/...`).
 
 **Filters.** The runtime turns each extension into `*.<ext>`, so a custom
 `"*"` becomes `*.*`. Without `filters`, the runtime uses `All files|*`.
@@ -774,6 +781,8 @@ test against a live session. The native tests use recording stubs.
   information --text "<title>\n<body>"`. This was observed with the stub.
 * macOS: `NSUserNotificationCenter` when the app runs as an app bundle,
   otherwise `osascript`.
+* Windows: a toast shown in the notification area; Windows names the sender
+  `neutralino-win_x64.exe` (measured on Windows 11).
 
 ### Clipboard
 
@@ -787,7 +796,9 @@ uses X11 selections.
 the process exits, the text stays available only if a clipboard manager copied
 it.
 
-**Not measured:** Wayland without XWayland, macOS and Windows.
+On Windows 11, text and HTML round trips, `get_format` and `clear` work.
+
+**Not measured:** Wayland without XWayland, macOS.
 
 ### `open_url`
 
@@ -1315,7 +1326,7 @@ and Wayland app id, so the desktop can match it to the app's menu entry.
 |---|---|
 | Linux X11 or XWayland (`GDK_BACKEND=x11`) | title bar and taskbar, from the window |
 | Linux native Wayland | only from a menu entry `<app-id>.desktop`: the managed install writes one (`Icon=`, `StartupWMClass=`); a source or portable run shows the desktop's generic icon (GTK 3 has no Wayland window-icon protocol) |
-| Windows | window and taskbar (not verified on a desktop session) |
+| Windows | title bar and taskbar, from the window (Windows 11 desktop, `reports/windows-desktop/`) |
 | `--bundle` | packed into `resources.neu` as `app-icon.png` unless the config names one |
 | managed install | `icon.png` in the package, installed as `<data>/menu-icon.png` |
 
@@ -1545,8 +1556,9 @@ removed, never followed.
 * Tested end to end on Linux x86_64 only (Debian 13, glibc 2.41, CPython 3.12
   and 3.13): template builds started Node-free in a network namespace, managed
   install of a real NumPy wheel offline, then the app launched on the pinned
-  runtime under Xvfb. Windows and macOS are untested here: `run.bat` exists
-  for portable builds, but managed installs refuse non-Linux systems, and
+  runtime under Xvfb. On Windows 11 a portable build from `neutralino init`
+  ran through `run.bat` (`%PYTHON%`, else the `py` launcher, else `python`);
+  managed installs refuse non-Linux systems, and
   `--platform` accepts Linux tags only (manylinux/musllinux/linux_<arch>;
   musl systems are refused by the installer's glibc check).
 * No interpreter is bundled; the target's CPython must match the build's
@@ -1583,7 +1595,7 @@ The page round trip is dominated by the runtime's missing `TCP_NODELAY` on its W
 | Linux x86_64, KDE Plasma Wayland | smoke-verified | `tests/e2e/test_wayland_smoke.py` (launch, title, RPC round trip, second window, clean exit) passed under KDE's `kwin_wayland --virtual` on Debian 13 (WebKitGTK 2.54.3), and earlier once on a live KDE session (`reports/test-results/wayland-smoke.json`). The manual GUI checklist has not been run |
 | Linux x86_64, GNOME Wayland | not verified | never run |
 | Linux arm64 / armhf | not verified | official binaries exist; CI workflow provided |
-| Windows Server 2022 and Windows 11 x64 | unit- and smoke-verified | the test suite passes there (tests that need the Linux/Xvfb harness or POSIX behaviour are skipped with a reason; tests that create symlinks need Developer Mode or an administrator account); a real window on the stock runtime and WebView2 ran page-to-Python RPC, two windows and a clean exit; Python UI examples and a portable `neutralino build` render. Windows 11 Pro (0.2.1): the wheel installs in a fresh Python 3.11 venv, `runtime install` verifies the pinned binary, `doctor --smoke` passes. A runtime started with a hidden window ignores the graceful stop (`app.exit`) and is ended after the shutdown grace (about 10 s); a visible window closes at once. Not verified: `run.bat` (needs the `py` launcher), tray, dialogs, notifications, clipboard, the native UI suite. Managed install and update apply are Linux-only. WebView2 required |
+| Windows 11 and Windows Server 2022 x64 | supported; desktop features verified on Windows 11 | WebView2 required. Windows 10 was not run. The unit suite runs on every CI push (windows-2022, Python 3.11 and 3.13) and fails the workflow; tests that need the Linux/Xvfb harness or POSIX behaviour are skipped with a reason; tests that create symlinks need Developer Mode or an administrator account. Checked on a Windows 11 Pro desktop (0.3.0, `reports/windows-desktop/`): real windows with page-to-Python RPC, hidden and visible windows stop cleanly, clipboard (text, HTML), message boxes, open/save/folder dialogs, notifications, tray icon and menu clicks, window and taskbar icon, desktop helpers (paths, settings, geometry restore), a portable build started by `run.bat`, and the whole update flow (stage, trial, confirm, rollback) with the release's launcher. Not available: managed install (`--mode managed`, the generated `install.sh`); install an update-enabled app by unpacking the release zip and running its launcher with `--install` (`docs/updates.md`). Upstream limits: `os.setTray` attaches the icon to the first Neutralino window it finds, which can be another app's window (`WIN-TRAY-001`); returned dialog paths use `/`. The native UI suite runs on Linux only |
 | macOS arm64 / x64 | not verified | official binaries exist |
 | Windows arm64 | unsupported | no official runtime binary |
 
@@ -1911,9 +1923,11 @@ update code. This is **not** the native runtime updater
 and separate: `neutralino.updates` installs complete application versions
 side by side and switches between them when the app is launched.
 
-Linux x86_64 is the tested platform. Windows and macOS code paths exist
-(`msvcrt` locks, `venv\Scripts\python.exe`, zip archives, platform keys) but
-are **untested**; see [Limitations](#limitations).
+Linux x86_64 and Windows x64 are tested. On Windows the update flow (zip
+archives, `msvcrt` locks, the launcher waiting for the app) was run end to end
+with the real runtime; the generated installer is a POSIX shell script, so a
+first install on Windows is done with the release's launcher (see
+[Limitations](#limitations)). macOS code paths exist but are **untested**.
 
 ## Configuration (`app.toml`)
 
@@ -2250,10 +2264,18 @@ or back up their data themselves.
 
 ## Limitations
 
-* Linux x86_64 is the only platform tested end to end (real runtime, real
-  installer, real launcher). Windows (zip, `msvcrt` locking, no `exec`: the
-  launcher waits for the app) and macOS are implemented but untested; the
-  installer script is Linux only.
+* Linux x86_64 is tested end to end (real runtime, real installer, real
+  launcher). Windows x64 (zip, `msvcrt` locking, no `exec`: the launcher waits
+  for the app) is tested from the first install onwards with the real runtime
+  and launcher (`reports/windows-desktop/update_flow.py`), but the generated
+  installer (`install.sh`) is a POSIX shell script. On Windows, install the
+  first version by creating the install directory, unpacking
+  `<app id>-<version>-windows-x86_64.zip` into `<install dir>\staging\<version>`
+  (the launcher moves that folder into `versions\`, so it must be on the same
+  drive), and running
+  `python -I <install dir>\staging\<version>\vendor\neutralino\updates\_layout.py --app-dir <install dir> --install <version> --from <install dir>\staging\<version>`;
+  start the app with `python -I <install dir>\launcher.py --app-dir <install dir>`.
+  macOS is implemented but untested.
 * No signed manifests (see the accepted risk above).
 * Cross-platform release builds are not supported: build on each platform.
 * A trial that the user closes before the page confirmed counts as failed

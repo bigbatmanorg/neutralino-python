@@ -41,7 +41,8 @@ def pick() -> None:  # sync callback on a worker thread
 `app.paths` (`ui.AppPaths(app_id)`): `data_dir`, `config_dir`, `cache_dir`, `log_dir`, `state_dir`
 (created on first use, mode 0700 on POSIX); `location(kind)` returns the path without creating it.
 Linux uses XDG (`~/.local/share/<id>`, `~/.config/<id>`, `~/.cache/<id>`, `~/.local/state/<id>`).
-Relative `XDG_*` values are ignored. macOS/Windows layouts are unit-tested by simulation only.
+Relative `XDG_*` values are ignored. The Windows layout also ran natively on Windows 11; macOS is unit-tested
+by simulation only.
 
 `app.settings` is `ui.Settings(config_dir / "settings.json")`: `get`, `set`, `update`, `delete`,
 `clear`, `as_dict`, `reload`, mapping operators, `subscribe(fn) -> unsubscribe`. Each write is atomic

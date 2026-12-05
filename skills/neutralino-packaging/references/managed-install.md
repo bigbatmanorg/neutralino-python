@@ -55,5 +55,5 @@ marker) and exactly the managed names in `<data>`: `versions/`, `staging/`, `qua
 
 Tested on Debian 13 (glibc 2.41), CPython 3.12 and 3.13: template builds started Node-free in a network
 namespace, managed install of a real NumPy wheel offline, then the app launched on the pinned runtime under
-Xvfb. Windows and macOS: untested. No interpreter bundled. No signature (integrity only). Updates of a managed
+Xvfb. Managed installs are Linux only (Windows and macOS are refused). No interpreter bundled. No signature (integrity only). Updates of a managed
 install need managed releases (`neutralino release --mode managed`).

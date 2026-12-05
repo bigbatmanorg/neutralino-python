@@ -13,9 +13,11 @@ runtime (pinned 6.11.0, unmodified). One package, `neutralino-python` (import na
   release assets, and an updater with public/private GitHub or URL sources and rollback;
 - a component Explorer, nine agent skills and offline docs (`llms.txt`).
 
-Status: `0.2.1`. Linux x86_64 is the primary
-platform; Windows is secondary; macOS and ARM are not verified
-(see [docs/platforms.md](https://github.com/bigbatmanorg/neutralino-python/blob/main/docs/platforms.md)).
+Status: `0.3.0`. Supported platforms: Linux x86_64 and Windows x64 (WebView2).
+On Windows the managed install (`--mode managed` and the generated installer) is
+not available yet; portable builds and the update flow work (details and limits in
+the platform table). macOS and ARM are not
+verified (see [docs/platforms.md](https://github.com/bigbatmanorg/neutralino-python/blob/main/docs/platforms.md)).
 
 Requirements: Python 3.11 or later. On Linux the runtime needs WebKitGTK
 (Debian/Ubuntu: `sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0`, plus `zenity` for

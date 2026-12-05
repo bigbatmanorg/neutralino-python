@@ -7,8 +7,9 @@ description: Add optional per-application updates with neutralino.updates - app.
 
 Optional and per application: an app without `[updates]` runs no update code. This is not the runtime's
 native `updater.*` API (`Application.updater`); `neutralino.updates` installs complete application versions
-side by side and switches between them at launch. Linux x86_64 is the only platform tested end to end;
-Windows and macOS code paths exist but are untested.
+side by side and switches between them at launch. Linux x86_64 and Windows x64 are tested
+with the real runtime; the generated installer is POSIX sh, so on Windows the first install uses the
+release's launcher (`docs/updates.md`, Limitations). macOS code paths exist but are untested.
 
 ## Decision rules
 

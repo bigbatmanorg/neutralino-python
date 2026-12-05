@@ -89,8 +89,8 @@ On both application classes: `open_file`, `save_file`, `select_folder`, `message
 and raise `RuntimeError` on the loop thread (use `await app.desktop.<name>(...)` in async callbacks);
 before `start()` they raise `StartupError`. Dialogs wait up to 24 hours. Filters are
 `[("Images", ["png", "jpg"])]` with bare extensions. `app_id` allows ASCII letters, digits, `_`, `.`,
-at most 128 characters, no `..`. Directories per OS: XDG on Linux; macOS and Windows layouts are
-unit-tested by simulation only. A settings file that cannot be read is renamed `*.corrupt-<time>`.
+at most 128 characters, no `..`. Directories per OS: XDG on Linux; Windows (`%APPDATA%`,
+`%LOCALAPPDATA%`) also verified natively; macOS unit-tested by simulation only. A settings file that cannot be read is renamed `*.corrupt-<time>`.
 
 ```python
 from neutralino import ui

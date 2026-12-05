@@ -12,7 +12,8 @@ pass, what each job covers, and what is still allowed to fail.
 | `native-linux` | `tools/check_all.sh` (the local gate: parallel pass, then the serial pass for UPS-THREAD-001) with the real runtime on Xvfb | yes |
 | `native-other (windows-2022, macos-15, ubuntu-24.04-arm)` | `neutralino runtime install`, `doctor --smoke` | yes |
 | `build` | `tools/build_dist.py`, wheel and sdist installed without Node | yes |
-| `unit (windows-2022, macos-15, ...)` | `pytest -m "not native"` | no: `continue-on-error`, owner decision 2026-12-04 (PLAT-002, PLAT-003 in `maintenance/issues.json`) |
+| `unit (windows-2022, 3.11 / 3.13)` | `pytest -m "not native"` | yes, since 0.3.0 (Windows supported, PLAT-002); before: `continue-on-error`, owner decision 2026-12-04 |
+| `unit (macos-15, 3.11 / 3.13)` | `pytest -m "not native"` | no: `continue-on-error` (macOS not verified, PLAT-003) |
 
 ## Starting point
 

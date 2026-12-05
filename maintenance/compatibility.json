@@ -27,12 +27,13 @@
     },
     {
       "platform": "windows-amd64",
-      "priority": "secondary",
-      "current_consolidation_status": "unit-verified and smoke-verified; native suite and manual checks not run",
+      "priority": "supported",
+      "current_consolidation_status": "supported since 0.3.0: unit suite blocking in CI (windows-2022, Python 3.11 and 3.13); desktop features verified on Windows 11 Pro with reports/windows-desktop/; no managed install",
+      "desktop_0_3_0": "Windows 11 Pro x64, CPython 3.13.18 and 3.11.18, WebView2, pinned neutralino-win_x64.exe 6.11.0: clipboard (text, HTML, format, clear), message boxes, open/save/folder dialogs, notification, tray icon and menu click (WIN-TRAY-001: only when no other Neutralino window is in front), window and taskbar icon, desktop helpers (paths, settings, geometry restore), hidden and visible window stop (WIN-STOP-001 fixed), portable build through run.bat without the py launcher (WIN-RUNBAT-001 fixed), update flow install -> stage -> trial -> confirm -> broken update -> rollback -> quarantine (11/11)",
       "environment": "Windows Server 2022 lab VM, CPython 3.13.18, WebView2 158, pinned neutralino-win_x64.exe 6.11.0 (sha256 matches the lock)",
       "tests": "whole tests/ tree: 3499 passed, 0 failed, 498 skipped with stated reasons (the native harness is Linux/Xvfb only: 287; POSIX-only behaviour: the rest)",
       "smoke": "page-to-Python RPC with non-ASCII data in two windows, title round trip, clean exit (code 0); Settings and CRUD examples and a portable build from `neutralino init` + `neutralino build` render (screenshots)",
-      "not_verified": "run.bat itself (the lab has no py launcher; boot.py was started with the same -I command); managed install and update apply (the installer is Linux-only by design); tray, dialogs, notifications, clipboard; the native UI suite",
+      "not_verified": "managed install (Linux only by design; the generated install.sh is POSIX sh, a first install on Windows uses the release's launcher); the native UI suite (Linux/Xvfb harness); Windows 10 (only Windows 11 and Server 2022 were run)",
       "fixed_here": "package text I/O named no encoding (cp1252 on Windows); tzdata missing for ui time zones; zip names with backslashes were accepted on Windows only; from_auth_file on a directory raised PermissionError",
       "historical": "doctor smoke; 48 unit failures recorded"
     },

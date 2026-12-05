@@ -17,7 +17,8 @@
 Examples of what is tracked: upstream local HTTP file exposure and token race (SEC-001, high, accepted risk with
 mitigations: loopback, port 0, `tokenSecurity: "one-time"`, window mode, restricted profile, per-app staging);
 shared page/Python allow list (ADR-006: not an independent sandbox); unsigned update manifests (integrity
-only); Windows and macOS unverified; manual GUI checks pending.
+only); macOS unverified; Windows tray attaching to another app's window (upstream); manual GUI checks
+pending.
 
 ## `maintenance/upstream.json`
 

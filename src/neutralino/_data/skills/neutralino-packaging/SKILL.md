@@ -102,8 +102,8 @@ the target, SHA-256 among the hashes. Failure is exit 3 (wrong ABI or platform, 
 - No interpreter is bundled: the target CPython must equal the build's `--python-version` and have
   `venv`/`ensurepip` (Debian/Ubuntu: `python3-venv`).
 - Integrity is SHA-256, not authenticity: distribute over a channel you trust.
-- Windows and macOS are not verified: managed installs refuse non-Linux systems and `--platform` accepts
-  Linux tags only; `run.bat` exists for portable builds but is untested.
+- Windows: portable builds run through `run.bat` (`%PYTHON%`, else `py -3`, else `python`); managed installs
+  refuse non-Linux systems and `--platform` accepts Linux tags only. macOS is not verified.
 - `--bundle` (resources.neu) needs Node at build time and is refused with `--mode managed`.
 
 ## References

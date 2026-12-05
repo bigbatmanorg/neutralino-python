@@ -78,7 +78,7 @@ and Wayland app id, so the desktop can match it to the app's menu entry.
 |---|---|
 | Linux X11 or XWayland (`GDK_BACKEND=x11`) | title bar and taskbar, from the window |
 | Linux native Wayland | only from a menu entry `<app-id>.desktop`: the managed install writes one (`Icon=`, `StartupWMClass=`); a source or portable run shows the desktop's generic icon (GTK 3 has no Wayland window-icon protocol) |
-| Windows | window and taskbar (not verified on a desktop session) |
+| Windows | title bar and taskbar, from the window (Windows 11 desktop, `reports/windows-desktop/`) |
 | `--bundle` | packed into `resources.neu` as `app-icon.png` unless the config names one |
 | managed install | `icon.png` in the package, installed as `<data>/menu-icon.png` |
 
@@ -308,8 +308,9 @@ removed, never followed.
 * Tested end to end on Linux x86_64 only (Debian 13, glibc 2.41, CPython 3.12
   and 3.13): template builds started Node-free in a network namespace, managed
   install of a real NumPy wheel offline, then the app launched on the pinned
-  runtime under Xvfb. Windows and macOS are untested here: `run.bat` exists
-  for portable builds, but managed installs refuse non-Linux systems, and
+  runtime under Xvfb. On Windows 11 a portable build from `neutralino init`
+  ran through `run.bat` (`%PYTHON%`, else the `py` launcher, else `python`);
+  managed installs refuse non-Linux systems, and
   `--platform` accepts Linux tags only (manylinux/musllinux/linux_<arch>;
   musl systems are refused by the installer's glibc check).
 * No interpreter is bundled; the target's CPython must match the build's

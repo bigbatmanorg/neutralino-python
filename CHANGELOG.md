@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.0 (2026-12-05)
+
+Windows x64 is a supported platform, next to Linux x86_64. Verified against Neutralinojs
+6.11.0 on GitHub CI (Linux, Windows Server 2022) and on a Windows 11 desktop.
+
+- **Windows supported.** The package declares `Operating System :: Microsoft :: Windows`;
+  the Windows CI jobs now fail the workflow. On a Windows 11 desktop, real windows, the
+  clipboard, message boxes and file dialogs, notifications, the tray, window and taskbar
+  icons, the desktop helpers, portable builds and the update flow (install, trial, confirm,
+  rollback) were checked with the real runtime (`reports/windows-desktop/`). Not available on
+  Windows: the managed install (`--mode managed`, the generated `install.sh`); a first install
+  of an update-enabled app uses the release's launcher (`docs/updates.md`).
+- **Hidden windows stop at once on Windows.** `shutdown()` of an app whose window was hidden
+  took 10 s and ended with the runtime killed (exit code 1); the runtime drops
+  `app.exit` while WebView2 is still being set up. The stop now waits for the window first.
+- **`run.bat` without the `py` launcher.** Portable builds start with `%PYTHON%`, else
+  `py -3`, else `python` on PATH, and return the app's exit status. Before, Python installed by
+  uv, winget or the Microsoft Store could not start them.
+- Known upstream limit on Windows: `os.set_tray` attaches the icon to the first Neutralino
+  window it finds, which can belong to another Neutralino app (`WIN-TRAY-001`).
+
 ## 0.2.1 (2026-12-05)
 
 Fixes. Verified on Linux x86_64 (GitHub CI) and Windows 11 against Neutralinojs 6.11.0.

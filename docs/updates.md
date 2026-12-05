@@ -6,9 +6,11 @@ update code. This is **not** the native runtime updater
 and separate: `neutralino.updates` installs complete application versions
 side by side and switches between them when the app is launched.
 
-Linux x86_64 is the tested platform. Windows and macOS code paths exist
-(`msvcrt` locks, `venv\Scripts\python.exe`, zip archives, platform keys) but
-are **untested**; see [Limitations](#limitations).
+Linux x86_64 and Windows x64 are tested. On Windows the update flow (zip
+archives, `msvcrt` locks, the launcher waiting for the app) was run end to end
+with the real runtime; the generated installer is a POSIX shell script, so a
+first install on Windows is done with the release's launcher (see
+[Limitations](#limitations)). macOS code paths exist but are **untested**.
 
 ## Configuration (`app.toml`)
 
@@ -345,10 +347,18 @@ or back up their data themselves.
 
 ## Limitations
 
-* Linux x86_64 is the only platform tested end to end (real runtime, real
-  installer, real launcher). Windows (zip, `msvcrt` locking, no `exec`: the
-  launcher waits for the app) and macOS are implemented but untested; the
-  installer script is Linux only.
+* Linux x86_64 is tested end to end (real runtime, real installer, real
+  launcher). Windows x64 (zip, `msvcrt` locking, no `exec`: the launcher waits
+  for the app) is tested from the first install onwards with the real runtime
+  and launcher (`reports/windows-desktop/update_flow.py`), but the generated
+  installer (`install.sh`) is a POSIX shell script. On Windows, install the
+  first version by creating the install directory, unpacking
+  `<app id>-<version>-windows-x86_64.zip` into `<install dir>\staging\<version>`
+  (the launcher moves that folder into `versions\`, so it must be on the same
+  drive), and running
+  `python -I <install dir>\staging\<version>\vendor\neutralino\updates\_layout.py --app-dir <install dir> --install <version> --from <install dir>\staging\<version>`;
+  start the app with `python -I <install dir>\launcher.py --app-dir <install dir>`.
+  macOS is implemented but untested.
 * No signed manifests (see the accepted risk above).
 * Cross-platform release builds are not supported: build on each platform.
 * A trial that the user closes before the page confirmed counts as failed

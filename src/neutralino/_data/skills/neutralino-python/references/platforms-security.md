@@ -8,7 +8,7 @@
 | Linux x86_64, KDE Plasma Wayland | smoke-verified once (launch, title, RPC round trip, second window, clean exit); manual GUI checklist not run |
 | Linux x86_64, GNOME Wayland | not verified |
 | Linux arm64/armhf | not verified |
-| Windows Server 2022 x64 (Windows 11 expected the same) | secondary: test suite and a real-window smoke pass; tray, dialogs, `run.bat` and managed install not verified (WebView2 required) |
+| Windows 11 / Server 2022 x64 | supported (WebView2 required): unit suite in CI; on a desktop, windows, dialogs, tray, notifications, clipboard, icons, `run.bat` portable builds and the update flow verified. No managed install; `os.setTray` may attach to another Neutralino app's window (upstream) |
 | macOS arm64/x64 | not verified |
 | Windows arm64 | unsupported (no official runtime binary) |
 

@@ -45,4 +45,5 @@ download or install holds the lock). Each has a message and a `hint`; show them 
 Unit tests of every module, and end-to-end tests (real Neutralino launch, local release server: first install, stage, restart, confirmed version, broken version rolled back, process
 lock, data unchanged, managed venv with a compiled wheel). A private-repository smoke against github.com is not
 automated (needs owner-authorized credentials); the private flow is tested against a fake API and a fake `gh`.
-Windows and macOS: implemented, untested.
+Windows: stage, trial, confirm, rollback and quarantine run with the real runtime (first install through the
+release's launcher, not `install.sh`). macOS: implemented, untested.

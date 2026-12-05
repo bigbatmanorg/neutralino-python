@@ -44,10 +44,9 @@ jobs:
         python: ["3.11", "3.13"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
-    # Windows and macOS are secondary platforms with known test failures
-    # (maintenance/issues.json PLAT-002, PLAT-003; reports/ci/README.md). They
-    # run and report but do not fail the workflow (owner decision 2026-12-04).
-    continue-on-error: ${{ matrix.os != 'ubuntu-24.04' }}
+    # Linux and Windows are supported: a failure there fails the workflow. macOS is
+    # not verified (PLAT-003): it runs and reports but does not fail the workflow.
+    continue-on-error: ${{ matrix.os == 'macos-15' }}
     env:
       NEUTRALINO_SKIP_NATIVE: "1"
     steps:

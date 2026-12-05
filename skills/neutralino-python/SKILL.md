@@ -8,9 +8,9 @@ description: Entry point for neutralino-python, a Python SDK that drives the sto
 One package (`neutralino-python`, import name `neutralino`) with a CLI (`neutralino`).
 Python launches the pinned official Neutralinojs runtime in a private instance
 directory, connects to it as an extension and serves a window. Nothing is downloaded
-on import and nothing is ever published by the CLI. Linux x86_64 is the tested
-platform; Windows is secondary (test suite and a window smoke pass) and macOS is not
-verified (see `references/platforms-security.md`).
+on import and nothing is ever published by the CLI. Linux x86_64 and Windows x64
+are supported and tested (on Windows the managed install is not available); macOS is
+not verified (see `references/platforms-security.md`).
 
 ## 1. Install and check
 
