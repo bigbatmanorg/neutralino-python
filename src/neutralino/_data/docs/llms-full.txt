@@ -1895,7 +1895,7 @@ from neutralino.process import ProcessSession
 out = ui.blocks.ProcessOutput("Tests")
 session = ProcessSession(["python", "-m", "pytest", "-q"], cwd=project, stdin=False)
 session.start()
-out.attach_session(session)          # stderr in red, status and exit code shown
+out.attach_session(session)  # stderr in red, status and exit code shown
 ```
 
 ## Your own transport
@@ -1904,8 +1904,10 @@ Remote shells, SSH libraries or simulated consoles need no process: write their
 output with `write()` and handle the page side with `on_input` and `on_resize`.
 
 ```python
-term = ui.Terminal(on_input=lambda e: channel.send(e.payload["data"]),
-                   on_resize=lambda e: channel.resize(e.payload["cols"], e.payload["rows"]))
+term = ui.Terminal(
+    on_input=lambda e: channel.send(e.payload["data"]),
+    on_resize=lambda e: channel.resize(e.payload["cols"], e.payload["rows"]),
+)
 ```
 
 ## Methods and events
