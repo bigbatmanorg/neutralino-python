@@ -78,8 +78,22 @@ const scenarios = {
     return { value, progressCount: seen.length, last: seen[seen.length - 1] ?? null };
   },
   async peer() { return { peerId: backend.peerId, session: backend.session }; },
+  async relay({ url, idleUrl }) {
+    // An SSE stream relayed by Python (relay_events): hash what arrived, then
+    // leave a second relay after its first batch (cancel).
+    const events = [];
+    let chunks = 0;
+    const s = backend.stream('relay', { url });
+    for await (const batch of s) { chunks++; for (const e of batch) events.push([e.event, e.data, e.id]); }
+    const bytes = new TextEncoder().encode(JSON.stringify(events));
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    const digest = Array.from(hash, (b) => b.toString(16).padStart(2, '0')).join('');
+    let first = null;
+    for await (const batch of backend.stream('relay', { url: idleUrl })) { first = batch; break; }
+    return { count: events.length, chunks, digest, first };
+  },
 };
-backend.register('page.run', async ({ scenario }) => scenarios[scenario]());
+backend.register('page.run', async ({ scenario, ...args }) => scenarios[scenario](args));
 backend.ready().then(() => report('pageReady', { peer: backend.peerId }), (e) => report('pageError', 'ready failed: ' + (e.code || e)));
 </script></body></html>
 """

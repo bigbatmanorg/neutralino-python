@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import hashlib
+import json
 import time
 from collections.abc import AsyncIterator
 from typing import Any
@@ -15,8 +17,11 @@ from neutralino.client import AsyncClient
 from neutralino.errors import RpcError
 from neutralino.events import Event
 from neutralino.rpc import Registry, RpcContext, RpcEndpoint
+from neutralino.streaming import SSEClient, relay_events
 from tests.support import native
 from tests.support.rpc_page import COMPANION, PAGE
+from tests.support.stream_server import StreamServer
+from tests.unit.streaming.corpus import make_sse_corpus
 
 pytestmark = [pytest.mark.native, pytest.mark.e2e]
 
@@ -62,6 +67,13 @@ def registry(log: list[Any]) -> Registry:
     reg.register("ping", lambda: "pong")
     reg.register("returns_none", lambda: None)
     reg.register("log_click", lambda x: log.append(("click", x)))
+
+    async def relay(url: str):  # type: ignore[no-untyped-def]
+        async with SSEClient() as c, c.connect(method="GET", url=url) as events:
+            async for chunk in relay_events(events):
+                yield chunk
+
+    reg.register("relay", relay, stream=True)
     return reg
 
 
@@ -127,6 +139,31 @@ async def test_stream_10000_in_order_and_other_call_responsive(sandbox: native.S
         # A second call while 10,000 chunks flow must stay responsive.
         assert res["maxPingMs"] < 2000, res
         print(f"10k stream took {res['ms']:.0f} ms, max ping {res['maxPingMs']:.0f} ms")
+
+
+async def test_sse_relay_reaches_the_page_whole_and_cancel_closes_it(
+    sandbox: native.Sandbox,
+) -> None:
+    # A-F02B-03: an SSE stream relayed by relay_events through the real runtime.
+    _, expected = make_sse_corpus(3000, 20261205)
+    text = json.dumps([list(e) for e in expected], ensure_ascii=False, separators=(",", ":"))
+    log: list[Any] = []
+    with StreamServer() as server:
+        async with rpc_app(sandbox, log) as (_, _c, ep):
+            res = await ep.invoke(
+                "page.run",
+                {
+                    "scenario": "relay",
+                    "url": server.url("/corpus?n=3000&frag=97"),
+                    "idleUrl": server.url("/idle?label=e2e-relay"),
+                },
+                timeout=60,
+            )
+            assert res["count"] == 3000 and res["chunks"] >= 3000 // 64, res
+            assert res["digest"] == hashlib.sha256(text.encode()).hexdigest()
+            assert res["first"] == [{"event": "message", "data": "ready", "id": ""}]
+            # the page left the second stream: Python closed that HTTP connection
+            assert await asyncio.to_thread(server.wait_closed, "e2e-relay") is not None
 
 
 async def test_cancel_timeout_progress(sandbox: native.Sandbox) -> None:
