@@ -141,6 +141,23 @@ async def test_without_credit_the_http_stream_is_not_read_ahead(server: StreamSe
     await ep.close()
 
 
+async def test_closing_the_endpoint_closes_every_relayed_http_stream(
+    server: StreamServer,
+) -> None:
+    # The app (or its window) closing ends all streams it owns.
+    host, ep = await endpoint(_registry([0]))
+    page = FakePage(host)
+    await page.hello()
+    for k in range(3):
+        url = server.url(f"/idle?label=owned-{k}")
+        page.send("request", f"o{k}", method="relay", params={"url": url}, stream=True, credit=4)
+        await page.wait(lambda m, k=k: m["id"] == f"o{k}" and m["kind"] == "chunk", timeout=10)
+    await ep.close()
+    for k in range(3):
+        assert await asyncio.to_thread(server.wait_closed, f"owned-{k}") is not None
+    assert await asyncio.to_thread(server.wait_all_closed) == 0
+
+
 async def test_cancel_from_the_page_closes_the_http_connection(server: StreamServer) -> None:
     host, ep = await endpoint(_registry([0]))
     page = FakePage(host)
