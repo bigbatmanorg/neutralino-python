@@ -5,8 +5,8 @@
 - Current branch / commit: `main`; last verified revision `62e56f8` (F02 gate). Recovery
   point: local branch `recovery/0.3.0-baseline` (not pushed).
 - Owner F00 approval reference: 2026-12-05, in the chat session: "I agree with everything". Approves F00, all proposed decisions and Q1-Q5 (httpx2 as the single HTTP stack, `state.json` split, overlay lint fix, Windows desktop scripts on a dedicated VM before release, start F01).
-- Current phase / task IDs: F00, F01 and F02 passed (F02 CI pending at the time of
-  writing). Now: F02A (terminal and process).
+- Current phase / task IDs: F00, F01 and F02 passed (F02 CI green on `73cd164`).
+  Now: F02A (terminal and process).
 - Scope changes (owner approval required): none. Approved dependency choice: httpx2 2.18.0 instead of httpx (Q1).
 
 ## Phase record
@@ -111,7 +111,7 @@ reviewed by the coordinator (diff read, its tests, strict pyright on generated c
 |---|---|---|---|
 | Full gate | Debian 13 x86_64, 3.13, WebKitGTK (Xvfb) | `nice -n 10 sh tools/check_all.sh` at `62e56f8` | EXIT 0; 4565 passed, 9 skipped; serial 6 passed, 1 xpassed (UPS-THREAD-001); 390 s (`F02/logs/full-gate.log`) |
 | Native designer run | same | `test_packaging_native.py::test_designer_project_portable_build_runs_its_binding` | passed (also in the gate) |
-| GitHub CI | Linux, Windows, macOS, ARM | after push | pending |
+| GitHub CI | Linux, Windows, macOS, ARM | run 47568988588 on `73cd164` | **Verified** green: 12 of 12 jobs success |
 
 Rule slips in F02, recorded: three shell edits after the owner's Edit-only instruction
 (one `sed` in `design.py` before the instruction arrived, one heredoc append to
