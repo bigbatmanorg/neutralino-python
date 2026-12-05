@@ -105,7 +105,8 @@ Runs the entry recorded in manifest.json like ``python <entry>`` from app/:
 vendor/ and the entry's folder first on sys.path, the pinned runtime (and, for
 a bundled build, app/resources.neu) in the environment. Started with
 ``python -I``, so neither PYTHON* variables nor the current folder change what
-is imported.
+is imported. A build with compiled payloads (vendor-abi/<tag>/) also puts the
+folder for this interpreter's tag after vendor/, or stops when it has none.
 """
 
 import json
@@ -117,6 +118,30 @@ import sys
 def _fail(message):
     sys.stderr.write("neutralino build: " + message + "\\n")
     raise SystemExit(2)
+
+
+def _abi_path(here):
+    """vendor-abi/<this interpreter's tag>, None without vendor-abi/; exit 1 if
+    the build carries compiled payloads for other interpreters only."""
+    root = os.path.join(here, "vendor-abi")
+    if not os.path.isdir(root):
+        return None
+    import sysconfig
+
+    tag = "cp%d%d-%s" % (
+        sys.version_info[0],
+        sys.version_info[1],
+        sysconfig.get_platform().replace("-", "_").replace(".", "_"),
+    )
+    path = os.path.join(root, tag)
+    if not os.path.isdir(path):
+        carried = sorted(n for n in os.listdir(root) if os.path.isdir(os.path.join(root, n)))
+        sys.stderr.write(
+            "neutralino build: this build has no compiled payload for %s; it carries: %s; "
+            "rebuild with --abi-tag %s\\n" % (tag, ", ".join(carried) or "none", tag)
+        )
+        raise SystemExit(1)
+    return path
 
 
 def main():
@@ -143,12 +168,14 @@ def main():
         _fail("manifest.json names an invalid runtime binary %r" % (binary,))
     if os.path.basename(binary) != binary:
         _fail("manifest.json names an invalid runtime binary %r" % (binary,))
+    abi = _abi_path(here)
     os.environ["NEUTRALINO_RUNTIME"] = os.path.join(here, "runtime", binary)
     if manifest.get("bundle") == "resources.neu":
         os.environ["NEUTRALINO_RESOURCES"] = os.path.join(app, "resources.neu")
     os.chdir(app)
     rel = os.path.join(*parts)
-    sys.path[:0] = [os.path.join(here, "vendor"), os.path.dirname(os.path.abspath(rel))]
+    paths = [os.path.join(here, "vendor")] + ([abi] if abi else [])
+    sys.path[:0] = paths + [os.path.dirname(os.path.abspath(rel))]
     sys.argv = [rel] + sys.argv[1:]
     runpy.run_path(rel, run_name="__main__")
 
@@ -602,6 +629,361 @@ def _check_vendored_imports(dists: Sequence[_Distribution]) -> None:
             )
 
 
+# ------------------------------------------- --abi-payload (vendor-abi/<tag>)
+# Compiled distributions for named interpreters: one wheel per ABI tag,
+# unpacked (never executed) into vendor-abi/<tag>/. boot.py picks the folder
+# of the interpreter it runs on and refuses one the build does not carry.
+_PIN_RE = re.compile(r"([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)==([A-Za-z0-9.+!_-]+)")
+_ABI_TAG_RE = re.compile(r"cp3(\d{1,2})-([a-z0-9_]{1,64})")
+_LICENSE_PREFIXES = ("LICENSE", "LICENCE", "COPYING", "NOTICE", "THIRD_PARTY_NOTICES")
+_ABI_WHEEL_LIMIT = 512 * 1024 * 1024  # unpacked bytes per wheel
+_RECORD_SIGNATURES = ("RECORD.jws", "RECORD.p7s")
+
+
+@dataclass(frozen=True)
+class _AbiPin:
+    name: str  # canonical
+    version: str
+    line: str
+
+
+@dataclass(frozen=True)
+class _AbiWheel:
+    tag: str
+    name: str  # as METADATA spells it
+    version: str
+    path: Path
+    sha256: str
+    modules: tuple[str, ...]
+
+
+def _canonical(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def interpreter_abi_tag() -> str:
+    """This interpreter's payload tag, computed exactly as boot.py does."""
+    import sysconfig
+
+    plat = sysconfig.get_platform().replace("-", "_").replace(".", "_")
+    return f"cp{sys.version_info[0]}{sys.version_info[1]}-{plat}"
+
+
+def _parse_abi_pins(payloads: Sequence[str]) -> list[_AbiPin]:
+    pins: dict[str, _AbiPin] = {}
+    for line in payloads:
+        m = _PIN_RE.fullmatch(line.strip())
+        if m is None:
+            raise ValidationError(
+                f"--abi-payload {line!r}: expected an exact pin NAME==VERSION "
+                "(e.g. pywinpty==3.1.2); ranges, extras, markers, URLs and paths are refused"
+            )
+        pin = _AbiPin(_canonical(m.group(1)), m.group(2), f"{m.group(1)}=={m.group(2)}")
+        if pin.name in _SDK_DISTRIBUTIONS:
+            raise ValidationError(f"--abi-payload {line}: always vendored by the build")
+        old = pins.setdefault(pin.name, pin)
+        if old.version != pin.version:
+            raise ValidationError(f"--abi-payload names {pin.name} twice: {old.line}, {pin.line}")
+    return list(pins.values())
+
+
+def _parse_abi_tags(tags: Sequence[str]) -> list[tuple[str, int, str]]:
+    """(tag, minor, platform) for each ``cp3Y-<platform>`` tag."""
+    parsed: list[tuple[str, int, str]] = []
+    for tag in dict.fromkeys(tags or [interpreter_abi_tag()]):
+        m = _ABI_TAG_RE.fullmatch(tag)
+        if m is None or int(m.group(1)) < 11:
+            raise ValidationError(
+                f"--abi-tag {tag!r}: expected cp3Y-<platform> with Y >= 11 "
+                f"(e.g. cp313-win_amd64; this interpreter is {interpreter_abi_tag()})"
+            )
+        parsed.append((tag, int(m.group(1)), m.group(2)))
+    return parsed
+
+
+def _wheel_rank(tags: Iterable[tuple[str, str, str]], minor: int, plat: str) -> int | None:
+    """How well a wheel fits CPython 3.minor on ``plat`` (0 best), None if not."""
+    arch_linux = plat[len("linux_") :] if plat.startswith("linux_") else None
+    ranks: list[int] = []
+    for py, abi, pl in tags:
+        fits_platform = pl in (plat, "any") or (
+            arch_linux is not None
+            and re.fullmatch(rf"manylinux(?:_\d+_\d+|\d+)_{re.escape(arch_linux)}", pl) is not None
+        )
+        if not fits_platform:
+            continue
+        m = re.fullmatch(r"(?:cp|py)3(\d*)", py)
+        older = m is not None and (m.group(1) == "" or int(m.group(1)) <= minor)
+        if abi == f"cp3{minor}" and py == f"cp3{minor}":
+            ranks.append(0)
+        elif abi == "abi3" and py.startswith("cp") and older:
+            ranks.append(1)
+        elif abi == "none" and older:
+            ranks.append(2)
+    return min(ranks) if ranks else None
+
+
+def _member_target(name: str, info_dir: str, data_dir: str) -> PurePosixPath | None:
+    """Where a wheel member goes below vendor-abi/<tag>/ (None: not a file)."""
+    if name.endswith("/"):
+        return None
+    rel = PurePosixPath(name)
+    if (
+        "\\" in name
+        or rel.is_absolute()
+        or ":" in rel.parts[0]
+        or any(p in ("", ".", "..") for p in name.split("/"))
+    ):
+        raise ValidationError(f"unsafe path {name!r}")
+    if rel.parts[0] == data_dir:
+        if len(rel.parts) < 3 or rel.parts[1] not in ("purelib", "platlib"):
+            raise ValidationError(
+                f"{name}: only purelib/platlib data can be shipped (no scripts, headers or data)"
+            )
+        rel = PurePosixPath(*rel.parts[2:])
+    elif rel.parts[0] != info_dir and rel.parts[0].endswith((".dist-info", ".data")):
+        raise ValidationError(f"{name}: unexpected metadata folder")
+    if rel.parts[0] in _SDK_MODULES:
+        raise ValidationError(f"{name}: clashes with the SDK ({rel.parts[0]})")
+    return rel
+
+
+def _record_hash(entry: str) -> str | None:
+    algo, _, value = entry.partition("=")
+    return value if algo == "sha256" and value else None
+
+
+def _b64sha256(data: bytes) -> str:
+    return base64.urlsafe_b64encode(hashlib.sha256(data).digest()).decode().rstrip("=")
+
+
+@dataclass
+class _WheelPlan:
+    info_dir: str
+    meta_name: str
+    members: list[tuple[str, PurePosixPath, str]]  # member, target, RECORD sha256
+    modules: tuple[str, ...]
+
+
+def _plan_wheel(path: Path, pin: _AbiPin) -> _WheelPlan:
+    """Check a payload wheel without unpacking it: safe member paths, every
+    member hashed in RECORD and matching, METADATA naming the pin, a licence
+    file in the dist-info. Returns where each member goes."""
+    import csv
+    import io
+    import zipfile
+
+    where = f"--abi-payload {pin.line}: {path.name}"
+    try:
+        with zipfile.ZipFile(path) as z:
+            infos = z.infolist()
+            tops = {i.filename.split("/", 1)[0] for i in infos}
+            info_dirs = [t for t in tops if t.endswith(".dist-info")]
+            if len(info_dirs) != 1:
+                raise ValidationError(f"{where}: expected exactly one .dist-info folder")
+            info_dir = info_dirs[0]
+            data_dir = info_dir[: -len(".dist-info")] + ".data"
+            if sum(i.file_size for i in infos) > _ABI_WHEEL_LIMIT:
+                raise ValidationError(f"{where}: unpacks to more than {_ABI_WHEEL_LIMIT} bytes")
+            names = {i.filename for i in infos}
+            try:
+                record_text = z.read(f"{info_dir}/RECORD").decode("utf-8")
+                meta = z.read(f"{info_dir}/METADATA").decode("utf-8")
+            except KeyError as e:
+                raise ValidationError(f"{where}: no {e.args[0]}") from None
+            record = {
+                row[0]: row[1] if len(row) > 1 else ""
+                for row in csv.reader(io.StringIO(record_text))
+                if row
+            }
+            members: list[tuple[str, PurePosixPath, str]] = []
+            for info in infos:
+                if (info.external_attr >> 16) & 0o170000 == 0o120000:
+                    raise ValidationError(f"{where}: {info.filename} is a symbolic link")
+                try:
+                    target = _member_target(info.filename, info_dir, data_dir)
+                except ValidationError as e:
+                    raise ValidationError(f"{where}: {e}") from None
+                if target is None or info.filename in (
+                    f"{info_dir}/RECORD",
+                    *(f"{info_dir}/{s}" for s in _RECORD_SIGNATURES),
+                ):
+                    continue
+                expected = _record_hash(record.get(info.filename, ""))
+                if expected is None:
+                    raise ValidationError(f"{where}: {info.filename} has no sha256 in RECORD")
+                if not hmac.compare_digest(_b64sha256(z.read(info)), expected):
+                    raise ValidationError(
+                        f"{where}: {info.filename} does not match its RECORD hash "
+                        "(damaged or modified wheel)"
+                    )
+                members.append((info.filename, target, expected))
+            listed = [n for n, h in record.items() if _record_hash(h) and n not in names]
+            if listed:
+                raise ValidationError(f"{where}: RECORD lists missing files: {listed[:5]}")
+            top_level = (
+                z.read(f"{info_dir}/top_level.txt").decode("utf-8").split()
+                if f"{info_dir}/top_level.txt" in names
+                else []
+            )
+    except (OSError, zipfile.BadZipFile, UnicodeDecodeError) as e:
+        raise ValidationError(f"{where}: not a readable wheel ({e})") from None
+    fields = dict(
+        (k.strip().lower(), v.strip())
+        for k, _, v in (line.partition(":") for line in meta.split("\n\n", 1)[0].splitlines())
+        if k and not k[0].isspace()
+    )
+    meta_name = fields.get("name", "")
+    if _canonical(meta_name) != pin.name or fields.get("version") != pin.version:
+        raise ValidationError(
+            f"{where}: METADATA names {meta_name} {fields.get('version')}, not {pin.line}"
+        )
+    licences = [
+        t
+        for _, t, _ in members
+        if t.parts[0] == info_dir
+        and (
+            (len(t.parts) > 2 and t.parts[1] == "licenses")
+            or t.name.upper().startswith(_LICENSE_PREFIXES)
+        )
+    ]
+    if not licences:
+        raise ValidationError(
+            f"{where}: no licence file in {info_dir}; it cannot be redistributed with its licence"
+        )
+    derived = {
+        top if nested else top.split(".", 1)[0]
+        for top, nested, suffix in (
+            (t.as_posix().split("/", 1)[0], "/" in t.as_posix(), t.suffix) for _, t, _ in members
+        )
+        if top != info_dir and (nested or suffix in (".py", ".pyd", ".so"))
+    }
+    modules = tuple(sorted(m for m in (top_level or derived) if m.isidentifier()))
+    return _WheelPlan(info_dir, meta_name, members, modules)
+
+
+def _download_abi_wheels(pins: Sequence[_AbiPin], minor: int, plat: str, dest: Path) -> None:
+    """``pip download`` the pinned wheels for one tag (no dependencies)."""
+    from . import managed
+
+    scratch = Path(tempfile.mkdtemp(prefix="neutralino-pip-"))
+    try:
+        pip = managed._find_pip(managed.Target(f"3.{minor}", plat, (plat,)), scratch)  # pyright: ignore[reportPrivateUsage]
+        cmd = [
+            *pip,
+            "download",
+            "--no-deps",
+            "--only-binary=:all:",
+            "--implementation",
+            "cp",
+            "--python-version",
+            f"3.{minor}",
+            "--abi",
+            f"cp3{minor}",
+            "--abi",
+            "abi3",
+            "--abi",
+            "none",
+            "--platform",
+            plat,
+            "--disable-pip-version-check",
+            "--no-input",
+            "--dest",
+            str(dest),
+            *(p.line for p in pins),
+        ]
+        env = {k: v for k, v in os.environ.items() if not k.startswith("PIP_")}
+        r = subprocess.run(
+            cmd, capture_output=True, encoding="utf-8", errors="replace", env=env, check=False
+        )
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+    if r.returncode != 0:
+        tail = (r.stderr or r.stdout)[-1200:].strip()
+        if any(marker in tail for marker in managed._NETWORK_ERRORS):  # pyright: ignore[reportPrivateUsage]
+            raise UnsupportedError(
+                f"pip download failed: no network? ({tail[-300:]}); "
+                "pass --wheelhouse DIR to build offline"
+            )
+        raise ValidationError(
+            f"pip download of {', '.join(p.line for p in pins)} for cp3{minor}-{plat} failed "
+            f"(exit {r.returncode}): {tail}"
+        )
+
+
+def _resolve_abi_payloads(
+    pins: Sequence[_AbiPin],
+    tags: Sequence[tuple[str, int, str]],
+    wheelhouse: Path | None,
+    scratch: Path,
+) -> list[_AbiWheel]:
+    """One checked wheel per (tag, pin), from ``wheelhouse`` or pip download."""
+    from .managed import parse_wheel_name
+
+    chosen: list[_AbiWheel] = []
+    for tag, minor, plat in tags:
+        if wheelhouse is None:
+            source = scratch / tag
+            source.mkdir(parents=True)
+            _download_abi_wheels(pins, minor, plat, source)
+        else:
+            source = wheelhouse
+            if not source.is_dir():
+                raise ValidationError(f"--wheelhouse {source}: not a directory")
+        seen: dict[PurePosixPath, str] = {}
+        for pin in pins:
+            fitting: list[tuple[int, str, Path]] = []
+            for p in sorted(source.iterdir()):
+                if p.suffix != ".whl":
+                    continue
+                try:
+                    name, version, wtags = parse_wheel_name(p.name)
+                except ValidationError:
+                    continue
+                if name != pin.name or version != pin.version:
+                    continue
+                rank = _wheel_rank(wtags, minor, plat)
+                if rank is None:
+                    continue
+                if p.is_symlink() or not p.is_file():
+                    raise ValidationError(f"{p}: wheels must be regular files (not links)")
+                fitting.append((rank, p.name, p))
+            if not fitting:
+                raise ValidationError(
+                    f"--abi-payload {pin.line}: no wheel for --abi-tag {tag} in {source} "
+                    f"(needs cp3{minor}, abi3 or none on {plat}); download it for that tag or "
+                    "drop the tag"
+                )
+            path = min(fitting)[2]
+            plan = _plan_wheel(path, pin)
+            for _, target, _ in plan.members:
+                if target in seen:
+                    raise ValidationError(
+                        f"--abi-payload: {seen[target]} and {pin.line} both ship {target}"
+                    )
+                seen[target] = pin.line
+            chosen.append(
+                _AbiWheel(tag, plan.meta_name, pin.version, path, sha256_file(path), plan.modules)
+            )
+    return chosen
+
+
+def _unpack_abi_wheel(wheel: _AbiWheel, dest: Path) -> None:
+    """Unpack (nothing runs) and check every written file against RECORD."""
+    import zipfile
+
+    plan = _plan_wheel(wheel.path, _AbiPin(_canonical(wheel.name), wheel.version, wheel.name))
+    with zipfile.ZipFile(wheel.path) as z:
+        for member, target, expected in plan.members:
+            out = dest.joinpath(*target.parts)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(z.read(member))
+            if not hmac.compare_digest(_b64sha256(out.read_bytes()), expected):
+                raise RuntimeIntegrityError(
+                    f"{out}: unpacked file does not match the RECORD hash of {wheel.path.name}"
+                )
+
+
 # ------------------------------------------------------------- neu (bundle)
 @dataclass
 class _NodeTools:
@@ -710,6 +1092,9 @@ def build(
     extra_modules: Iterable[str] = (),
     extend: Callable[[Path, dict[str, Any]], None] | None = None,
     out_name: str | None = None,
+    abi_payloads: Sequence[str] = (),
+    abi_tags: Sequence[str] = (),
+    wheelhouse: Path | None = None,
 ) -> BuildResult:
     """Stage a portable application directory (no installer, not a single file).
 
@@ -733,6 +1118,12 @@ def build(
     import names its wheelhouse provides, a hook that adds files and manifest
     keys before the manifest and checksums are written, and the default
     output folder name.
+
+    ``abi_payloads`` (exact ``name==version`` pins) ship compiled
+    distributions per interpreter: for each of ``abi_tags`` (``cp3Y-<platform>``,
+    default this interpreter's) one compatible wheel, from ``wheelhouse`` or
+    ``pip download``, RECORD-checked and unpacked into ``vendor-abi/<tag>/``.
+    boot.py selects the folder of the interpreter it runs on.
 
     Every precondition (pinned runtime, build tools, neu integrity, output
     location, source safety, imports) is checked before anything is written.
@@ -769,6 +1160,10 @@ def build(
     entry_path = project.joinpath(*entry_rel.parts)
     if not entry_path.is_file():
         raise ValidationError(f"entry point {entry_path} not found")
+    if not abi_payloads and (abi_tags or wheelhouse is not None):
+        raise ValidationError("--abi-tag and --wheelhouse need --abi-payload in a portable build")
+    pins = _parse_abi_pins(abi_payloads)
+    tags = _parse_abi_tags(abi_tags) if pins else []
     info = resolve_binary(runtime_path)
     member, expected = binary_spec(CORE_VERSION)
     if info.source != "cache" and info.sha256 != expected:
@@ -796,6 +1191,9 @@ def build(
             "refusing to delete it (choose another --out)"
         )
     with tempfile.TemporaryDirectory(prefix="neutralino-neu-") as tmp:
+        abi = (
+            _resolve_abi_payloads(pins, tags, wheelhouse, Path(tmp) / "abi-wheels") if pins else []
+        )
         neu = _fetch_verified_neu(tools, Path(tmp), offline) if tools is not None else None
         if frontend_cmd:
             subprocess.run(list(frontend_cmd), cwd=project, check=True)
@@ -804,7 +1202,13 @@ def build(
         frontend_files = [s for s in sources if under(s.rel, fe_rel)] if bundle else []
         app_files = [s for s in sources if not (bundle and under(s.rel, fe_rel))]
         _check_app_imports(
-            entry_rel, app_files, [*(m for d in dists for m in d.modules), *extra_modules]
+            entry_rel,
+            app_files,
+            [
+                *(m for d in dists for m in d.modules),
+                *extra_modules,
+                *(m for w in abi for m in w.modules),
+            ],
         )
         out.parent.mkdir(parents=True, exist_ok=True)
         stage = Path(tempfile.mkdtemp(prefix=f".{out.name}.building-", dir=out.parent))
@@ -828,6 +1232,7 @@ def build(
                 app_meta=app_meta,
                 app_cfg=app_cfg,
                 extend=extend,
+                abi=abi,
             )
             _swap_into_place(stage, out)
         except BaseException:
@@ -880,6 +1285,7 @@ def _stage_build(
     app_meta: dict[str, str] | None = None,
     app_cfg: _AppToml | None = None,
     extend: Callable[[Path, dict[str, Any]], None] | None = None,
+    abi: Sequence[_AbiWheel] = (),
 ) -> tuple[int, dict[str, Any]]:
     """Write a complete build into the empty directory ``out``."""
     (out / "runtime").mkdir(parents=True)
@@ -927,6 +1333,12 @@ def _stage_build(
             _copy_source(src, vendor.joinpath(*src.rel.parts))
         vendored.extend(d.modules)
     ui_info = _verify_vendored_renderer(vendor / "neutralino")
+    abi_manifest: dict[str, list[dict[str, str]]] = {}
+    for w in abi:
+        _unpack_abi_wheel(w, out / "vendor-abi" / w.tag)
+        abi_manifest.setdefault(w.tag, []).append(
+            {"name": w.name, "version": w.version, "wheel": w.path.name, "sha256": w.sha256}
+        )
     (out / "boot.py").write_text(_BOOT_PY, encoding="utf-8")
     (out / "run.sh").write_text(_LAUNCHER_SH, encoding="utf-8")
     (out / "run.sh").chmod(0o755)
@@ -948,6 +1360,8 @@ def _stage_build(
         "app": app_meta,
         "ui": ui_info,
     }
+    if abi_manifest:
+        manifest["abi_payloads"] = abi_manifest
     if neu is not None:
         lock_neu = LOCK["build_tools"]["neu"]
         manifest["build_tools"] = {

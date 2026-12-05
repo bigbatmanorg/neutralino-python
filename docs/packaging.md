@@ -189,7 +189,61 @@ dist/<slug>/run.sh                # or run.bat on Windows; PYTHON=python3.12 to 
 
 Imports are checked statically: anything that is not the standard library,
 the app's own modules, `neutralino`/`websockets` or a `--vendor`ed package
-fails the build. Compiled extensions cannot be vendored; use managed mode.
+fails the build. Compiled extensions cannot be vendored; use managed mode, or
+ship them as compiled payloads per Python ABI (next section).
+
+### Compiled payloads per Python ABI (vendor-abi)
+
+A portable build runs on the target's own Python, so a compiled extension
+must match that interpreter's version and platform. `--abi-payload` ships a
+compiled distribution once per interpreter you name. For example, the
+`[terminal]` extra needs pywinpty on Windows, which has no `abi3` wheel:
+
+```sh
+neutralino build --abi-payload pywinpty==3.1.2 --abi-tag cp311-win_amd64 --abi-tag cp313-win_amd64
+neutralino build --abi-payload pywinpty==3.1.2 --abi-tag cp313-win_amd64 --wheelhouse ./wheels
+```
+
+* `--abi-payload NAME==VERSION` (repeatable) must be an exact pin. Ranges,
+  extras, markers, URLs and paths are refused. Dependencies are not resolved:
+  name each compiled distribution the app needs.
+* `--abi-tag cp3Y-<platform>` (repeatable) names a target interpreter. The
+  default is the interpreter that runs the build, for example
+  `cp313-win_amd64` or `cp313-linux_x86_64`. A tag is `cp` plus the version
+  without the dot, then `sysconfig.get_platform()` with `-` and `.` replaced
+  by `_`.
+* Wheels come from `pip download --no-deps --only-binary=:all:` for each tag,
+  or from `--wheelhouse DIR` without network. A build never compiles an sdist.
+* For each tag and each pin, the build takes one wheel: the `cp3Y` ABI first,
+  then `abi3`, then `none`, for the tag's platform or `any`. For a
+  `linux_<arch>` tag, `manylinux` wheels of the same architecture also fit.
+  A tag without a fitting wheel fails the build and names the tag and the pin.
+* Before it unpacks anything, the build checks each wheel. Every file must
+  match its sha256 in `RECORD`, and no path may be unsafe or a link.
+  `METADATA` must name the pinned version, and the `.dist-info` must hold a
+  licence file. Only `purelib`/`platlib` content is accepted. The wheel is
+  then unpacked (nothing in it runs) into `vendor-abi/<tag>/`, and each written
+  file is checked against `RECORD` again.
+* `manifest.json` records `abi_payloads`: for each tag, the `name`, `version`,
+  `wheel` file name and the wheel's `sha256`. `checksums.txt` covers the
+  unpacked files.
+* The import check counts the payload's top-level modules as provided.
+  They come from `top_level.txt`, or else from the wheel's file list.
+
+At start, `boot.py` computes the running interpreter's tag. It then puts
+`vendor-abi/<tag>/` on `sys.path` right after `vendor/`. If the build has no
+folder for that tag, the app does not start and exits with status 1:
+
+```
+neutralino build: this build has no compiled payload for cp312-win_amd64; it carries: cp311-win_amd64, cp313-win_amd64; rebuild with --abi-tag cp312-win_amd64
+```
+
+A build without `--abi-payload` has no `vendor-abi/`, and `boot.py` behaves
+as before. `--abi-payload` is for portable builds only. A managed build lists
+compiled dependencies in its hashed requirements instead. Each tag adds a full
+copy of the payload: pywinpty 3.1.2 is about 6.8 MiB per tag. A downloaded
+payload is checked against `RECORD` and recorded by hash, but it has no pinned
+`--hash`. Use `--wheelhouse` with wheels you checked yourself if you need that.
 
 ## Managed mode
 

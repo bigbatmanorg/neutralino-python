@@ -244,7 +244,8 @@ def _check_build_options(p: argparse.ArgumentParser, a: argparse.Namespace) -> N
         return
     managed_only = {
         "--requirements": a.requirements,
-        "--wheelhouse": a.wheelhouse,
+        # portable builds take wheels from --wheelhouse only for --abi-payload
+        "--wheelhouse": a.wheelhouse and not a.abi_payload,
         "--python-version": a.python_version,
         "--platform": a.platform,
     }
@@ -252,8 +253,16 @@ def _check_build_options(p: argparse.ArgumentParser, a: argparse.Namespace) -> N
         used = [k for k, v in managed_only.items() if v]
         if used:
             p.error(f"{', '.join(used)} need --mode managed")
-    elif a.bundle:
-        p.error("--bundle is not supported with --mode managed")
+        if a.abi_tag and not a.abi_payload:
+            p.error("--abi-tag needs --abi-payload")
+    else:
+        if a.bundle:
+            p.error("--bundle is not supported with --mode managed")
+        if a.abi_payload or a.abi_tag:
+            p.error(
+                "--abi-payload/--abi-tag are portable-build options; with --mode managed, "
+                "list compiled dependencies in the hashed requirements instead"
+            )
 
 
 def _json_out(data: Any) -> None:
@@ -438,6 +447,9 @@ def cmd_build(a: argparse.Namespace) -> int:
         bundle=a.bundle,
         offline=a.offline,
         vendor=a.vendor,
+        abi_payloads=a.abi_payload,
+        abi_tags=a.abi_tag,
+        wheelhouse=Path(a.wheelhouse) if a.wheelhouse else None,
     )
     print(f"built {result.out} ({result.files} files)")
     print(f"run with: {result.out / ('run.bat' if os.name == 'nt' else 'run.sh')}")
@@ -739,6 +751,22 @@ def build_parser() -> argparse.ArgumentParser:
         "resolution, compiled extensions refused). Imports the build cannot provide fail it",
     )
     b.add_argument(
+        "--abi-payload",
+        action="append",
+        default=[],
+        metavar="REQ",
+        help="portable: ship this compiled distribution, an exact pin NAME==VERSION, as one "
+        "wheel per --abi-tag in vendor-abi/<tag>/ (repeatable; no dependency resolution)",
+    )
+    b.add_argument(
+        "--abi-tag",
+        action="append",
+        default=[],
+        metavar="TAG",
+        help="portable, with --abi-payload: target interpreter tag cp3Y-<platform>, e.g. "
+        "cp313-win_amd64 (repeatable; default: this interpreter's)",
+    )
+    b.add_argument(
         "--mode",
         choices=("portable", "managed"),
         default="portable",
@@ -754,7 +782,8 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument(
         "--wheelhouse",
         metavar="DIR",
-        help="managed: take the wheels from this directory (no network) instead of pip download",
+        help="managed (or portable with --abi-payload): take the wheels from this directory "
+        "(no network) instead of pip download",
     )
     b.add_argument(
         "--python-version",
