@@ -1,0 +1,93 @@
+# Generated from the design document. Do not edit: regeneration overwrites this file.
+"""The home page (route /)."""
+
+from __future__ import annotations
+
+import textwrap
+import threading
+from typing import Any
+
+from neutralino import ui
+
+from .. import functions
+from ..functions import greetings
+from . import _state
+
+ROUTE = "/"
+TITLE = 'Home — "start"'
+
+
+def build() -> ui.AppShell:
+    """Build the page and return its root component.
+
+    In a page builder the root attaches to the page being built; under
+    ``ui.detached()`` the whole tree stays detached.
+    """
+    shell = ui.AppShell(header_height=56)
+    with ui.detached():
+        top = ui.Group(justify="space-between")
+        shell.add(top, slot="header")
+        brand_title = ui.Title(order=3, text="Workbench")
+        top.add(brand_title)
+        body = ui.Stack(gap="sm")
+        shell.add(body, slot="main")
+        name = ui.TextInput(label="Name", value="")
+        body.add(name)
+        hint = ui.Badge(text="?")
+        name.add(hint, slot="right_section")
+        greet = ui.Button(label="Greet")
+        body.add(greet)
+        class_ = ui.Badge(text="*")
+        greet.add(class_, slot="left_section")
+        greeting = ui.Text(text="Line 1\nTab\t\"quoted\" \\ back — ünïcode ✓ 'single'")
+        body.add(greeting)
+        greeting_2 = ui.Text(text="It's a second text whose id differs from another only by case")
+        body.add(greeting_2)
+        list_2 = ui.Text(text="")
+        body.add(list_2)
+        table = ui.DataTable(
+            columns=[{"key": "name", "title": "Name"}, {"key": "size", "title": "Size"}],
+            row_key="name",
+            rows=[{"name": "a.txt", "size": 1}, {"name": "b.txt", "size": 2048}],
+            selection="multiple",
+            total=None,
+        )
+        body.add(table)
+
+    greet_click_lock = threading.Lock()
+    greet_click_calls = 0
+
+    async def on_greet_click() -> None:
+        """Binding greet_click: call greet on click of greet."""
+        nonlocal greet_click_calls
+        with greet_click_lock:
+            greet_click_calls += 1
+            call = greet_click_calls
+        result = await greetings.greet(name.get_prop("value"), excited=True)
+        with greet_click_lock:
+            if call == greet_click_calls:  # not superseded by a newer call
+                greeting.set_prop("text", result)
+
+    greet.on("click", on_greet_click)
+
+    def on_name_change(event: Any) -> None:
+        """Binding name-change: call shorten on change of name-input."""
+        result = textwrap.shorten(text=event.value, width=20)
+        hint.set_prop("text", result)
+
+    name.on("change", on_name_change)
+
+    selected_lock = threading.Lock()
+
+    def on_selected() -> None:
+        """Binding selected: call count_selected on selection_change of table."""
+        if not selected_lock.acquire(blocking=False):
+            return  # single flight: the previous call is still running
+        try:
+            result = functions.count_selected(keys=table.selected_keys, label=_state.greeting.value)
+            list_2.set_prop("text", result)
+        finally:
+            selected_lock.release()
+
+    table.on("selection_change", on_selected)
+    return shell

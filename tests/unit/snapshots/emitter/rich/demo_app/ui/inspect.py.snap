@@ -1,0 +1,22 @@
+# Generated from the design document. Do not edit: regeneration overwrites this file.
+"""The Inspect page (route /inspect)."""
+
+from __future__ import annotations
+
+from neutralino import ui
+
+ROUTE = "/inspect"
+TITLE = ""
+
+
+def build() -> ui.Stack:
+    """Build the page and return its root component.
+
+    In a page builder the root attaches to the page being built; under
+    ``ui.detached()`` the whole tree stays detached.
+    """
+    root = ui.Stack(gap="xs")
+    with ui.detached():
+        out = ui.Text(text="Inspector")
+        root.add(out)
+    return root

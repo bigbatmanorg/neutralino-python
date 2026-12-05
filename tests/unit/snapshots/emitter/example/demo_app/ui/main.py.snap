@@ -1,0 +1,50 @@
+# Generated from the design document. Do not edit: regeneration overwrites this file.
+"""The main page (route /)."""
+
+from __future__ import annotations
+
+import threading
+
+from neutralino import ui
+
+from ..functions import reports
+
+ROUTE = "/"
+TITLE = "Directory report"
+
+
+def build() -> ui.Stack:
+    """Build the page and return its root component.
+
+    In a page builder the root attaches to the page being built; under
+    ``ui.detached()`` the whole tree stays detached.
+    """
+    root = ui.Stack(gap="md")
+    with ui.detached():
+        heading = ui.Title(order=2, text="Directory report")
+        root.add(heading)
+        query = ui.TextInput(label="Filter", value="")
+        root.add(query)
+        recursive = ui.Checkbox(checked=False, label="Include details")
+        root.add(recursive)
+        run = ui.Button(label="Run report")
+        root.add(run)
+        output = ui.Text(text="Ready")
+        root.add(output)
+
+    run_report_lock = threading.Lock()
+
+    def on_run_report() -> None:
+        """Binding run_report: call make_report on click of run."""
+        if not run_report_lock.acquire(blocking=False):
+            return  # single flight: the previous call is still running
+        try:
+            result = reports.make_report(
+                query=query.get_prop("value"), include_details=recursive.get_prop("checked")
+            )
+            output.set_prop("text", result)
+        finally:
+            run_report_lock.release()
+
+    run.on("click", on_run_report)
+    return root

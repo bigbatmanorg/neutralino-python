@@ -1,0 +1,12 @@
+# Generated from the design document. Do not edit: regeneration overwrites this file.
+"""The design's state: one ``ui.State`` per entry, shared by every page."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from neutralino import ui
+
+count: ui.State[Any] = ui.State(0)
+greeting: ui.State[Any] = ui.State('Hi "there"')
+items: ui.State[Any] = ui.State([1, 2.5, None])

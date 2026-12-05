@@ -1,0 +1,36 @@
+# Generated from the design document. Do not edit: regeneration overwrites this file.
+"""The designed pages and windows.
+
+The application module creates the application (``ui.Application`` takes
+its configuration and asset origin from the file that calls it) and
+registers the pages::
+
+    app = ui.Application(**SETTINGS, app_id=META.id, profile="restricted")
+    register(app)
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from neutralino import ui
+
+from . import home, inspect, settings
+
+__all__ = ["SETTINGS", "register"]
+
+SETTINGS: dict[str, Any] = {
+    "title": "Workbench",
+    "width": 1000,
+    "height": 700,
+    "theme": {"color_scheme": "system", "primary_color": "teal"},
+}
+"""``ui.Application`` arguments from the design (main window, theme)."""
+
+
+def register(app: ui.Application) -> None:
+    """Register every designed page with ``app`` and open the extra windows."""
+    app.page(home.ROUTE)(home.build)
+    app.page(inspect.ROUTE)(inspect.build)
+    app.page(settings.ROUTE)(settings.build)
+    app.window("/inspect", title="Inspector", width=480)

@@ -1,0 +1,44 @@
+# Generated from the design document. Do not edit: regeneration overwrites this file.
+"""The settings page (route /settings)."""
+
+from __future__ import annotations
+
+import threading
+
+from neutralino import ui
+
+from ..functions.live import ticks
+
+ROUTE = "/settings"
+TITLE = "Settings"
+
+
+def build() -> ui.Stack:
+    """Build the page and return its root component.
+
+    In a page builder the root attaches to the page being built; under
+    ``ui.detached()`` the whole tree stays detached.
+    """
+    root = ui.Stack()
+    with ui.detached():
+        count = ui.NumberInput(label="Count", value=3)
+        root.add(count)
+        save = ui.Button(label="Count up")
+        root.add(save)
+        status = ui.Text(text="Idle")
+        root.add(status)
+
+    tick_lock = threading.Lock()
+
+    def on_tick() -> None:
+        """Binding tick: call ticks on click of save."""
+        if not tick_lock.acquire(blocking=False):
+            return  # single flight: the previous call is still running
+        try:
+            for result in ticks.ticks(count=count.get_prop("value")):
+                status.set_prop("text", result)
+        finally:
+            tick_lock.release()
+
+    save.on("click", on_tick)
+    return root

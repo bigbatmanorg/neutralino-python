@@ -1,0 +1,14 @@
+"""Functions called by the generated UI.
+
+This file is yours: the generator creates it once and never overwrites it.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+
+
+def ticks(count: int | float) -> Iterator[str]:
+    """Called by the generated UI. Replace this stub with your code."""
+    raise NotImplementedError("ticks is not written yet")
+    yield  # makes this function a generator

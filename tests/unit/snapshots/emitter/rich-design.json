@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "project_id": "0b7d6a52-2f0e-4c1e-9a43-3d7f3b0c9e11",
+  "revision": 3,
+  "sdk_version": "0.3.0",
+  "contract_digest": "replaced-by-the-test",
+  "windows": [
+    {"id": "main", "title": "Workbench", "width": 1000, "height": 700, "pages": ["home", "settings"]},
+    {"id": "inspector", "title": "Inspector", "width": 480, "pages": ["Inspect"]}
+  ],
+  "theme": {"primary_color": "teal", "color_scheme": "auto"},
+  "state": {"greeting": "Hi \"there\"", "count": 0, "items": [1, 2.5, null]},
+  "pages": [
+    {
+      "id": "home",
+      "route": "/",
+      "title": "Home — \"start\"",
+      "root": {
+        "id": "shell",
+        "type": "AppShell",
+        "props": {"header_height": 56},
+        "slots": {
+          "header": [
+            {"id": "top", "type": "Group", "props": {"justify": "space-between"}, "children": [
+              {"id": "brand", "alias": "brandTitle", "type": "Title", "props": {"text": "Workbench", "order": 3}}
+            ]}
+          ],
+          "main": [
+            {"id": "body", "type": "Stack", "props": {"gap": "sm"}, "children": [
+              {"id": "name-input", "alias": "name", "type": "TextInput", "props": {"label": "Name", "value": ""},
+               "slots": {"right_section": [{"id": "hint", "type": "Badge", "props": {"text": "?"}}]}},
+              {"id": "greet", "type": "Button", "props": {"label": "Greet"},
+               "slots": {"left_section": [{"id": "class", "type": "Badge", "props": {"text": "*"}}]}},
+              {"id": "greeting", "type": "Text", "props": {"text": "Line 1\nTab\t\"quoted\" \\ back — ünïcode ✓ 'single'"}},
+              {"id": "Greeting", "type": "Text", "props": {"text": "It's a second text whose id differs from another only by case"}},
+              {"id": "list", "type": "Text", "props": {"text": ""}},
+              {"id": "table", "type": "DataTable", "props": {
+                "columns": [{"key": "name", "title": "Name"}, {"key": "size", "title": "Size"}],
+                "rows": [{"name": "a.txt", "size": 1}, {"name": "b.txt", "size": 2048}],
+                "row_key": "name",
+                "selection": "multiple",
+                "total": null
+              }}
+            ]}
+          ]
+        }
+      }
+    },
+    {
+      "id": "settings",
+      "route": "/settings",
+      "title": "Settings",
+      "root": {"id": "root", "type": "Stack", "props": {}, "children": [
+        {"id": "count", "type": "NumberInput", "props": {"label": "Count", "value": 3}},
+        {"id": "save", "type": "Button", "props": {"label": "Count up"}},
+        {"id": "status", "type": "Text", "props": {"text": "Idle"}}
+      ]}
+    },
+    {
+      "id": "Inspect",
+      "route": "/inspect",
+      "root": {"id": "root", "type": "Stack", "props": {"gap": "xs"}, "children": [
+        {"id": "out", "type": "Text", "props": {"text": "Inspector"}}
+      ]}
+    }
+  ],
+  "functions": [
+    {"id": "greet", "module": "demo_app.functions.greetings", "callable": "greet", "execution": "async",
+     "parameters": [
+       {"name": "name", "kind": "positional_only", "type": "str", "required": true},
+       {"name": "excited", "kind": "keyword_only", "type": "bool", "required": false, "default": false}
+     ], "returns": "str"},
+    {"id": "ticks", "module": "demo_app.functions.live.ticks", "callable": "ticks", "execution": "generator",
+     "parameters": [{"name": "count", "kind": "positional_or_keyword", "type": "int | float", "required": true}],
+     "returns": "str"},
+    {"id": "shorten", "module": "textwrap", "callable": "shorten", "execution": "sync",
+     "parameters": [
+       {"name": "text", "kind": "positional_or_keyword", "type": "str", "required": true},
+       {"name": "width", "kind": "positional_or_keyword", "type": "int", "required": true}
+     ], "returns": "str"},
+    {"id": "count_selected", "module": "demo_app.functions", "callable": "count_selected", "execution": "sync",
+     "parameters": [
+       {"name": "keys", "kind": "positional_or_keyword", "type": "list[Any]", "required": true},
+       {"name": "label", "kind": "positional_or_keyword", "type": "Path", "required": false},
+       {"name": "options", "kind": "var_keyword", "type": "object", "required": false}
+     ], "returns": "str"}
+  ],
+  "bindings": [
+    {"id": "greet_click", "page": "home", "trigger": {"node": "greet", "event": "click"}, "function": "greet",
+     "arguments": {"name": {"kind": "component", "node": "name-input", "property": "value"},
+                   "excited": {"kind": "literal", "value": true}},
+     "result": {"node": "greeting", "property": "text"}, "concurrency": "latest_wins"},
+    {"id": "name-change", "page": "home", "trigger": {"node": "name-input", "event": "change"}, "function": "shorten",
+     "arguments": {"text": {"kind": "event", "path": ["value"]}, "width": {"kind": "literal", "value": 20}},
+     "result": {"node": "hint", "property": "text"}, "concurrency": "parallel"},
+    {"id": "selected", "page": "home", "trigger": {"node": "table", "event": "selection_change"}, "function": "count_selected",
+     "arguments": {"keys": {"kind": "selection", "node": "table", "path": []},
+                   "label": {"kind": "state", "name": "greeting"}},
+     "result": {"node": "list", "property": "text"}},
+    {"id": "tick", "page": "settings", "trigger": {"node": "save", "event": "click"}, "function": "ticks",
+     "arguments": {"count": {"kind": "component", "node": "count", "property": "value"}},
+     "result": {"node": "status", "property": "text"}, "concurrency": "single_flight"}
+  ]
+}

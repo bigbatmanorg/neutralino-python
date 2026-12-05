@@ -1,0 +1,11 @@
+"""Functions called by the generated UI.
+
+This file is yours: the generator creates it once and never overwrites it.
+"""
+
+from __future__ import annotations
+
+
+def make_report(query: str, *, include_details: bool = False) -> str:
+    """Called by the generated UI. Replace this stub with your code."""
+    raise NotImplementedError("make_report is not written yet")

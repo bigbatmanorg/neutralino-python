@@ -1,0 +1,11 @@
+"""Functions called by the generated UI.
+
+This file is yours: the generator creates it once and never overwrites it.
+"""
+
+from __future__ import annotations
+
+
+async def greet(name: str, /, *, excited: bool = False) -> str:
+    """Called by the generated UI. Replace this stub with your code."""
+    raise NotImplementedError("greet is not written yet")

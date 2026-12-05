@@ -1,0 +1,13 @@
+"""Your functions, called by the generated UI.
+
+This file is yours: the generator creates it once and never overwrites it.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+
+def count_selected(keys: list[Any], label: Any = None, **options: object) -> str:
+    """Called by the generated UI. Replace this stub with your code."""
+    raise NotImplementedError("count_selected is not written yet")
