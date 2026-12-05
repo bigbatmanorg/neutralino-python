@@ -315,74 +315,96 @@
       "depends_on": [
         "F02"
       ],
-      "status": "in_progress",
+      "status": "passed",
       "owner_approval_required": false,
       "tasks": [
         {
           "id": "F02A-01",
           "title": "Process ownership and pipe output",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/07-terminal.md",
           "requirement": "Common lifecycle for explicit process sessions, stdout/stderr, cancellation and exit metadata.",
           "acceptance_ids": [
             "A-F02A-01"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02A/README.md#acceptance",
+            "gate bc14f2f: reports/final-cycle/F02A/logs/full-gate.log"
+          ]
         },
         {
           "id": "F02A-02",
           "title": "POSIX PTY",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/07-terminal.md",
           "requirement": "Controlling tty, safe spawn, resize, interrupt, cleanup.",
           "acceptance_ids": [
             "A-F02A-02"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02A/README.md#acceptance",
+            "gate bc14f2f: reports/final-cycle/F02A/logs/full-gate.log"
+          ]
         },
         {
           "id": "F02A-03",
           "title": "Windows ConPTY",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/07-terminal.md",
           "requirement": "Pinned Windows dependency, real interactive shell, resize, interrupt, tree ownership and compiled wheels.",
           "acceptance_ids": [
             "A-F02A-03"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02A/README.md#acceptance",
+            "reports/final-cycle/F02A/evidence/windows/process-terminal-tests.log",
+            "reports/final-cycle/F02A/evidence/windows/terminal-gui/terminal-check.log"
+          ]
         },
         {
           "id": "F02A-04",
           "title": "Ordered terminal transport",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/07-terminal.md",
           "requirement": "Sequenced bytes, bounded queue, ACK on emulator consumption, no silent drops, resync/replay/gap.",
           "acceptance_ids": [
             "A-F02A-04"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02A/README.md#acceptance",
+            "reports/final-cycle/F02A/evidence/linux/measurements.json",
+            "gate bc14f2f: reports/final-cycle/F02A/logs/full-gate.log"
+          ]
         },
         {
           "id": "F02A-05",
           "title": "Terminal component and blocks",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/07-terminal.md",
           "requirement": "xterm, search, copy/paste, readonly, fit/theme, attach/custom/replay, TerminalPanel, ProcessOutput, safe output.",
           "acceptance_ids": [
             "A-F02A-05"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02A/README.md#acceptance",
+            "reports/final-cycle/F02A/evidence/linux/",
+            "gate bc14f2f: reports/final-cycle/F02A/logs/full-gate.log"
+          ]
         },
         {
           "id": "F02A-06",
           "title": "Terminal integration",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/07-terminal.md",
           "requirement": "Contract generation, Explorer, design/mock metadata, emitter and skills, optional dependency and packaging.",
           "acceptance_ids": [
             "A-F02A-06"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02A/README.md#acceptance",
+            "reports/final-cycle/F02A/evidence/windows/terminal-gui/terminal-check.log",
+            "gate bc14f2f: reports/final-cycle/F02A/logs/full-gate.log"
+          ]
         }
       ]
     },

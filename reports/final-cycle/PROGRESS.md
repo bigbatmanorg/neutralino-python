@@ -97,9 +97,11 @@ are entered into `maintenance/issues.json` with the F02 work that owns them.
   disjoint files, Edit tool only for source, push at every phase gate, a CI watcher that
   retries GitHub 5xx errors and treats a missing result as unknown (never green).
 - 2026-12-05, Windows GUI checks (F00 question Q4): a dedicated Windows 11 clone of the lab
-  template with a local non-admin test user on autologon (that clone only; password from the
-  lab secrets store, never written down). GUI checks run in that session; the owner's
-  session is never used. The clone is removed at close-out.
+  template with a local non-admin test user on autologon (that clone only). GUI checks run in
+  that session; the owner's session is never used. The clone is removed at close-out.
+  Deviation, recorded: the test user's password was not taken from the lab secrets store;
+  a random one was generated inside the guest and stored only in its autologon setting, so
+  the agent never saw a password.
 
 ## F02 — unified native generator (2026-12-05)
 
@@ -118,9 +120,32 @@ Rule slips in F02, recorded: three shell edits after the owner's Edit-only instr
 `tests/unit/test_design_project.py`, and `sed` edits by the emitter worker in its own
 files). All were reviewed and are covered by tests; later edits use the Edit tool only.
 
-## F02A — terminal and process (in progress)
+## F02A — terminal and process (2026-12-05)
 
-Rule slip, recorded: one heredoc append (`class Terminal` at the end of
-`src/neutralino/ui/components/_terminal.py`, 2026-12-05). Covered by
-`tests/unit/ui/test_ui_terminal.py`. A second slip: one `sed` substitution in the
-docstring of `tests/ui/test_explorer_native.py` (route count text), reviewed in the diff.
+Commits `96ba61d` to `bc14f2f`; per-acceptance evidence, defects found by real runs and
+limits in `F02A/README.md`. Workers (at most 2 at a time, disjoint files, diffs reviewed
+by the coordinator): A `neutralino.process`, B renderer review fixes, C vendor-abi,
+D native terminal tests.
+
+| Check | OS / Python | Command | Result |
+|---|---|---|---|
+| Windows process/terminal tests | Server 2022, 3.13.18, desktop session | `pytest tests/unit/process tests/integration/test_process_native.py tests/unit/ui/test_ui_terminal.py tests/unit/ui/test_blocks_terminal.py tests/unit/test_vendor_abi.py` | 54 passed, 42 skipped (POSIX-only), 0 failed (`F02A/evidence/windows/process-terminal-tests.log`) |
+| Windows pip bootstrap | same | `pytest tests/unit/test_vendor_abi.py -k bootstrapped` | 1 passed (ensurepip branch) |
+| Windows terminal GUI + portable payload build | Server 2022, WebView2 158 | `reports/windows-desktop/terminal_check.py` | 11/11, repeated 11/11 (`F02A/evidence/windows/terminal-gui/`) |
+| Linux native terminal | Debian 13, 3.13, WebKitGTK (Xvfb) | `tests/ui/test_terminal_native.py` | 10 passed (`F02A/evidence/linux/`) |
+| Full gate | Debian 13 x86_64, 3.13, WebKitGTK (Xvfb) | `nice -n 10 sh tools/check_all.sh` at `bc14f2f` | EXIT 0; 4722 passed, 19 skipped (Windows-only and POSIX-only tests among them); serial 6 passed, 1 xpassed (UPS-THREAD-001); 422 s (`F02A/logs/full-gate.log`). First run failed at `ruff format --check` (doc snippets), fixed |
+| GitHub CI | Linux, Windows, macOS, ARM | push of the F02A commits | pending |
+
+Findings for the owner: `WIN-TLS-001` (runtime install TLS on a fresh Windows; blocked
+on a decision). Lab: the WebView2 Evergreen runtime (signed by Microsoft) was installed
+on the lab clone, which lacked it.
+
+Rule slips, recorded:
+- one heredoc append (`class Terminal` at the end of
+  `src/neutralino/ui/components/_terminal.py`), covered by `tests/unit/ui/test_ui_terminal.py`;
+- one `sed` substitution in the docstring of `tests/ui/test_explorer_native.py` (route
+  count text), reviewed in the diff;
+- one `sed` adding `UnsupportedError` to an import line in `tests/unit/test_vendor_abi.py`,
+  reviewed in the diff;
+- `docs/terminal.md` snippets were not run through `ruff format` before commit; the first
+  F02A gate run failed on it at the format step (fixed in `bc14f2f`).
