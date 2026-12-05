@@ -220,74 +220,92 @@
       "depends_on": [
         "F01"
       ],
-      "status": "in_progress",
+      "status": "passed",
       "owner_approval_required": false,
       "tasks": [
         {
           "id": "F02-01",
           "title": "ApplicationSpec and composable features",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/03-generator-packaging.md",
           "requirement": "One validated spec and generation plan for CLI/GUI/Explorer/MCP; uv default, existing templates retained by capability, no string app.run rewriting.",
           "acceptance_ids": [
             "A-F02-01"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02/README.md#acceptance",
+            "gate 62e56f8: reports/final-cycle/F02/logs/full-gate.log"
+          ]
         },
         {
           "id": "F02-02",
           "title": "Project command and revision foundation",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/04-project-engine.md",
           "requirement": "Stable IDs, strict authoring model, typed transactions, optimistic revision, journal, recovery and migration.",
           "acceptance_ids": [
             "A-F02-02"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02/README.md#acceptance",
+            "gate 62e56f8: reports/final-cycle/F02/logs/full-gate.log"
+          ]
         },
         {
           "id": "F02-03",
           "title": "Native Python emitter",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/03-generator-packaging.md",
           "requirement": "Deterministic source, slots, named variables, page/window factories, imports/events, AST compile, no runtime design loader.",
           "acceptance_ids": [
             "A-F02-03"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02/README.md#acceptance",
+            "gate 62e56f8: reports/final-cycle/F02/logs/full-gate.log"
+          ]
         },
         {
           "id": "F02-04",
           "title": "Ownership, diff and regeneration",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/04-project-engine.md",
           "requirement": "Generated hashes, plan/apply, all conflicts before write, protect user source, explicit detach/recover.",
           "acceptance_ids": [
             "A-F02-04"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02/README.md#acceptance",
+            "gate 62e56f8: reports/final-cycle/F02/logs/full-gate.log"
+          ]
         },
         {
           "id": "F02-05",
           "title": "CLI and Explorer migration",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/03-generator-packaging.md",
           "requirement": "Unified init/generate/validate, preserve existing command capabilities and source export.",
           "acceptance_ids": [
             "A-F02-05"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02/README.md#acceptance",
+            "gate 62e56f8: reports/final-cycle/F02/logs/full-gate.log"
+          ]
         },
         {
           "id": "F02-06",
           "title": "Standard uv package",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/03-generator-packaging.md",
           "requirement": "One tested entry point, valid lock via uv, installed resources and actual independently installed wheel.",
           "acceptance_ids": [
             "A-F02-06"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02/README.md#acceptance",
+            "gate 62e56f8: reports/final-cycle/F02/logs/full-gate.log"
+          ]
         }
       ]
     },
@@ -297,7 +315,7 @@
       "depends_on": [
         "F02"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "owner_approval_required": false,
       "tasks": [
         {

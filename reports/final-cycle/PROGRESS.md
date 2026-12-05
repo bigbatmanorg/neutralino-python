@@ -2,10 +2,11 @@
 
 - Baseline commit / source hash: `c6ae4bd` (0.3.0 plus release evidence). The supplied archive
   is byte-identical to this tree (1402 files).
-- Current branch / commit: `main`; last verified revision `3404953` (F01 gate). Recovery
+- Current branch / commit: `main`; last verified revision `62e56f8` (F02 gate). Recovery
   point: local branch `recovery/0.3.0-baseline` (not pushed).
 - Owner F00 approval reference: 2026-12-05, in the chat session: "I agree with everything". Approves F00, all proposed decisions and Q1-Q5 (httpx2 as the single HTTP stack, `state.json` split, overlay lint fix, Windows desktop scripts on a dedicated VM before release, start F01).
-- Current phase / task IDs: F00 and F01 passed. Now: F02 (F02-01 to F02-06).
+- Current phase / task IDs: F00, F01 and F02 passed (F02 CI pending at the time of
+  writing). Now: F02A (terminal and process).
 - Scope changes (owner approval required): none. Approved dependency choice: httpx2 2.18.0 instead of httpx (Q1).
 
 ## Phase record
@@ -100,10 +101,19 @@ are entered into `maintenance/issues.json` with the F02 work that owns them.
   lab secrets store, never written down). GUI checks run in that session; the owner's
   session is never used. The clone is removed at close-out.
 
-## F02 — in progress
+## F02 — unified native generator (2026-12-05)
 
-| Sub-task | Commit | Evidence |
-|---|---|---|
-| F02-01, F02-05 (part), F02-06 | `f1bf2bd` (not pushed) | `tests/unit/test_generator.py`, `tests/unit/test_installed_package.py`, `F02/logs/uv-project-e2e.log` |
-| F02-02 design document and bindings | `e4436f9` (not pushed) | `tests/unit/test_design.py` (60 passed) |
-| F02-02 transactions | `791ebbb` (not pushed) | `tests/unit/test_project_txn.py` (31 passed: crash at each of 6 steps, killed process, threads, links) |
+Commits `f1bf2bd` to `62e56f8`; per-acceptance evidence, decisions and limitations in
+`F02/README.md`. The emitter (F02-03) was written by a worker on disjoint files and
+reviewed by the coordinator (diff read, its tests, strict pyright on generated code).
+
+| Check | OS / Python | Command | Result |
+|---|---|---|---|
+| Full gate | Debian 13 x86_64, 3.13, WebKitGTK (Xvfb) | `nice -n 10 sh tools/check_all.sh` at `62e56f8` | EXIT 0; 4565 passed, 9 skipped; serial 6 passed, 1 xpassed (UPS-THREAD-001); 390 s (`F02/logs/full-gate.log`) |
+| Native designer run | same | `test_packaging_native.py::test_designer_project_portable_build_runs_its_binding` | passed (also in the gate) |
+| GitHub CI | Linux, Windows, macOS, ARM | after push | pending |
+
+Rule slips in F02, recorded: three shell edits after the owner's Edit-only instruction
+(one `sed` in `design.py` before the instruction arrived, one heredoc append to
+`tests/unit/test_design_project.py`, and `sed` edits by the emitter worker in its own
+files). All were reviewed and are covered by tests; later edits use the Edit tool only.
