@@ -509,6 +509,40 @@
         "tests/ui/test_app_icon_native.py::test_declared_icon_file_and_no_icon",
         "tests/unit/ui/test_ui_behaviours.py::test_read_icon_refuses_small_non_png_files_the_runtime_would_ignore"
       ]
+    },
+    {
+      "id": "VERIFY-CI-001",
+      "title": "CI native-linux: test_computer_displays_mouse_system_info failed once; the system page showed failed: NE_RT_NATRTER",
+      "severity": "low",
+      "status": "accepted-risk",
+      "source": "GitHub CI run 47494376818 (main, 5ab4301, 2026-12-05), job native-linux, serial pass of tools/check_all.sh",
+      "mitigation_or_action": "Seen once. The same code passed on the tag's CI run 47494378513 and in two local full gates. Not reproduced or diagnosed. What is known: in runtime 6.11.0, NE_RT_NATRTER without a parameter name is the router's catch-all for a C++ exception thrown inside a native method (.upstream/core/server/router.cpp, the catch block after the native call). examples/native/system_info.py refresh() calls computer.getOSInfo, getCPUInfo, getKernelInfo, getArch, getMemoryInfo and getDisks in a row; any of them can have thrown. Unverified hypotheses: hwinfo (getDisks, getMemoryInfo, getCPUInfo) failing to parse /proc or /sys on the runner, for example a loop or snap device appearing or disappearing; on Linux computer.* runs on the server thread, not the GTK main thread (UPS-THREAD-001). Next step: run the test in a loop under load (pytest -m serial plus a parallel CPU load) and call each computer.* route alone to see which one throws. If it is the runtime, make the example and the test name the failing route and handle it, instead of letting the whole page fail. Remaining impact: a desktop app's computer.* call can fail at random with NE_RT_NATRTER; the example shows the error code.",
+      "review_trigger": "Before the next release: reproduce and fix this first (owner instruction 2026-12-05). Also when either test fails again in CI or a local gate, or on a runtime upgrade.",
+      "target_phase": "next-release",
+      "last_verified": "2026-12-05",
+      "acceptance_reason": "Owner decision 2026-12-05: 0.2.0 was already on PyPI when CI finished. Document now; troubleshoot before the next release. Impact: CI is red for this run, and an app's computer.* call may fail intermittently on some Linux hosts.",
+      "evidence": [
+        "tests/ui/test_native_examples_native.py::test_computer_displays_mouse_system_info",
+        "examples/native/system_info.py",
+        "upstream .upstream/core/server/router.cpp catch block returns NE_RT_NATRTER for any exception",
+        "manual: CI run 47494376818 job native-linux, AssertionError: ' disks' not shown; page has 'failed: NE_RT_NATRTER'"
+      ]
+    },
+    {
+      "id": "VERIFY-CI-002",
+      "title": "CI native-linux: test_users_table_and_table_block_variants timed out waiting for the email field error",
+      "severity": "low",
+      "status": "accepted-risk",
+      "source": "GitHub CI run 47494378513 (tag v0.2.0, 5ab4301, 2026-12-05), job native-linux, parallel pass of tools/check_all.sh",
+      "mitigation_or_action": "Seen once. The same code passed on the main CI run 47494376818 and in two local full gates. Not reproduced or diagnosed. The test waits with until() (default deadline) for drive(s, 'fieldError', id=table.fields['email'].id) after submitting an invalid row; TimeoutError: condition not met. It failed in the parallel pass (xdist), so likely a deadline too short under a loaded 4-core runner, or a lost click or patch. Next step: run the test with -n auto plus a CPU load (or tests/ui with --count) and log the page state at timeout; then fix the race or wait on the real event instead of a time-bound poll. Never raise the timeout alone or retry to get green. Remaining impact: CI can fail at random on this test; no user-visible defect has been shown.",
+      "review_trigger": "Before the next release: reproduce and fix this first (owner instruction 2026-12-05). Also when either test fails again in CI or a local gate, or on a runtime upgrade.",
+      "target_phase": "next-release",
+      "last_verified": "2026-12-05",
+      "acceptance_reason": "Owner decision 2026-12-05: 0.2.0 was already on PyPI when CI finished. Document now; troubleshoot before the next release. Impact: CI is red for this run, and the test cannot be trusted under load until it is fixed.",
+      "evidence": [
+        "tests/ui/test_blocks_data_native.py::test_users_table_and_table_block_variants",
+        "manual: CI run 47494378513 job native-linux, TimeoutError: condition not met at tests/ui/support.py until()"
+      ]
     }
   ]
 }

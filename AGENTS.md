@@ -35,6 +35,10 @@ uv run --no-project python tools/build_dist.py                  # wheel + sdist,
   publishing. No TestPyPI. A version can be uploaded only once.
 - 2026-12-04: the archived PMO sources (`explorer/`, `migration/`) were removed before the
   first public release; the history before 0.1.0 was squashed.
+- 2026-12-05: 0.2.0 shipped with GitHub CI red on two native-linux tests that failed
+  once each under load (`VERIFY-CI-001`, `VERIFY-CI-002` in `maintenance/issues.json`).
+  Before the next release: reproduce and fix both first, then check that CI is green on
+  `main` before tagging. CI is the only place the gate runs on a loaded 4-core runner.
 
 ## Rules
 
