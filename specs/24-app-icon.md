@@ -30,6 +30,7 @@ permission.
 | I4 | **The pinned runtime ignores icon files under 4096 bytes on Linux** | probe on Xvfb/X11, runtime 6.11.0, Debian 13: PNGs (16 to 256 px) of 125, 158, 666, 1108 and 4090 bytes -> no `_NET_WM_ICON`; 4096, 4097, 4110, 16516 and 225148 bytes -> set at once. Cause in `api/window/window.cpp` `setIcon`: `gdk_pixbuf_loader_write` without `gdk_pixbuf_loader_close`; gdk-pixbuf keeps the first 4096 bytes to sniff the format. The SDK's `set_icon` passes files through unchanged, so a small valid PNG silently does nothing |
 | I5 | Every app has the same WM_CLASS, so docks group all apps together and cannot match a menu entry | probe: `WM_CLASS = "neutralino-linux_x64"`. GLib takes the program name from `argv[0]`: the same binary started with `argv[0]=org.example.probe` reports `WM_CLASS = "org.example.probe", "Org.example.probe"`. The supervisor trampoline runs `os.execv(path, [path, ...])` |
 | I6 | The managed install's menu entry has no icon | `_managed.write_desktop` writes no `Icon=` and no `StartupWMClass=` |
+| I8 | **GTK on X11 sets no window icon of 512 × 512 pixels or more** (found in M2) | probe on Xvfb, runtime 6.11.0, startup icon from the config: 128, 256, 300 to 511 px set `_NET_WM_ICON`; 512 px (flat 4096-byte file and the generated 6,433-byte icon) leave it unset, also with `Xvfb -maxbigreqsize 64`. The property would hold 4 × (512² + 2) bytes, just over 1 MiB. Note for probes: xprop prints an empty value for large icons in its default format and reads only 250,000 bytes; read it with `-len 16777216 -f _NET_WM_ICON 32c` |
 | I7 | Bundle mode (`--bundle`) cannot read a staged icon, so `set_icon` silently does nothing there | `resources::getFile` reads from `resources.neu` in bundle mode, not from the instance root where `stage_icon` writes. M0 confirmed on Linux and Windows: icon inside the bundle set, `--window-icon` to a staged file outside it not set |
 
 M0 (`reports/sweep/m0/icon.md`) also showed: I4 is Linux-only (Windows sets icons of
@@ -71,13 +72,21 @@ automatic update (see D6).
 - Accepted file: PNG only, square, 256 to 1024 px, at most 4 MiB, checked from the
   signature and `IHDR` without decoding. The error names the file, the found
   size or type, and the requirement. (`set_icon` keeps its wider format list.)
+- The window gets the icon at most 256 px wide (I8). A larger declared icon is
+  decoded and scaled down once by a stdlib PNG decoder (every colour type and bit
+  depth, not interlaced) with area averaging, and the result is kept in the icon
+  cache under a hash of the file (0.4 s for a 512 px, 1.5 s for a noisy 1024 px
+  file on the development machine, in a worker thread). Menu entries and
+  packaged copies keep the declared file at full size.
 
 ### D2. Applying it at start (no native permission needed)
 
-The SDK stages the icon into the instance root (`stage_icon`, as `set_icon` does
-today) and passes `--window-icon=/icons/<hash>.png` when it starts the runtime:
-for the main window and for every `app.windows.create` window. It's a startup
-flag, not a native call, so it works with every profile, including `restricted`.
+The SDK stages the icon into the instance root as `icons/app.png` and sets
+`modes.window.icon = "/icons/app.png"` in the instance config it writes there
+(as built, M2: the same effect as `--window-icon`, without a command-line
+argument), for the main window and for every `app.windows.create` window. It's
+startup configuration, not a native call, so it works with every profile,
+including `restricted`.
 
 I4 workaround, used by staging for both the startup icon and `set_icon`: a PNG
 under 4096 bytes is staged with one ancillary `tEXt` chunk added before `IDAT`, so
@@ -88,15 +97,18 @@ from "silently nothing", recorded as a fix.
 
 Bundle mode: `neutralino build --bundle` packs the icon into `resources.neu` as
 `/app-icon.png` and sets `modes.window.icon` in the packed config; the
-SDK passes no flag. `set_icon` in bundle mode accepts only a path inside the
-bundle (passed through unchanged) and refuses a local file with a message that
-says the runtime reads icons only from `resources.neu` (I7).
+SDK stages nothing. (As built: UI apps never run in bundle mode, because
+`ui.Application` composes its own resources, so the staging `set_icon` of the UI
+layer cannot meet a bundle. The core `window.set_icon` is the raw route and takes
+a runtime path, which in bundle mode is a path inside `resources.neu`; the I7
+limit is documented in `docs/desktop-helpers.md`.)
 
 ### D3. The generated default icon
 
 A small stdlib-only generator (`zlib`, `struct`, `hashlib`) in the package:
 
-- 512 × 512 RGBA PNG: a rounded square (corner radius 22 %, 6 % margin) filled with
+- RGBA PNG, 512 × 512 for files (`init`, packaging), 256 × 256 for the window
+  (I8): a rounded square (corner radius 22 %, 6 % margin) filled with
   a vertical two-stop gradient; the hue comes from SHA-256 of the app id,
   picked from a fixed list of 12 hues that pass contrast against white text.
 - A white monogram: the first letter or digit of the app name (A–Z, 0–9, accents
@@ -129,9 +141,13 @@ app path does not change, because the SDK always passes `--path`
 
 ### D5. Desktop integration of the managed install (Linux)
 
-`install.py` copies the icon to `<data>/<app-id>/icon.png` (atomic) and the
-`.desktop` entry gets `Icon=<that absolute path>` and
-`StartupWMClass=<app-id>`. The file id is already `<app-id>.desktop`, which is
+`neutralino build --mode managed` puts the icon at the package's top level as
+`icon.png` (the declared file at full size, else the generated 512 px default) and
+names it in `manifest.json` (`app.icon`). `install.py` checks it before
+installing anything and copies it to `<data>/<app-id>/menu-icon.png` (atomic;
+as built, M3: a name of its own in `MANAGED_NAMES`, so it can't collide with an
+app's own `icon.png` data file), and the `.desktop` entry gets
+`Icon=<that absolute path>` and `StartupWMClass=<app-id>`. The file id is already `<app-id>.desktop`, which is
 what Wayland compositors match against the app id of D4. The uninstaller
 removes the icon with the entry (same ownership marker rules). An absolute path
 avoids the icon theme's fixed size folders, so no resizing is needed.
@@ -139,7 +155,7 @@ avoids the icon theme's fixed size folders, so no resizing is needed.
 ### D6. Updates
 
 An automatic update (the launcher switches `current.json`) does not touch
-`<data>/<app-id>/icon.png`, and the menu keeps the old icon until the next
+`<data>/<app-id>/menu-icon.png`, and the menu keeps the old icon until the next
 `install.sh`. The window icon always comes from the running version, so it
 updates. A changed menu icon after an update is backlog.
 
@@ -169,8 +185,8 @@ reports the effective icon (declared, generated or none) and its problems
 | --- | --- | --- |
 | M0 | Phase Zero probes, scripted and kept as tests or fixtures: (a) the 4096-byte threshold on the Debian 13 lab (X11 and `kwin_wayland --virtual`) and the Windows lab; (b) Wayland app id equals `argv[0]` basename; (c) symlinked `argv[0]` starts, `--path` honoured, `window.create` from the page works; (d) `set_icon` and `--window-icon` in bundle mode | **Done 2026-12-05.** D4 confirmed (X11, KWin Wayland); I7 confirmed (Linux, Windows); threshold Linux-only; D3a = yes. Windows ran from the SSH session (no one logged on), so the taskbar was not seen. The `window.create` child was run locally only |
 | M1 | Icon checks and staging with padding (D1 file rules, D2 workaround), `set_icon` fix test-first, generator (D3) with golden-hash tests | A 158-byte PNG via `set_icon` sets `_NET_WM_ICON` on Xvfb (failing test first); generator deterministic; timing measured; issue register entry for I4 |
-| M2 | `icon=` on both Application classes, `[app].icon`, startup flag for main and managed windows, runtime fallback with cache, `argv[0]` symlink (D4) | Real-runtime tests on a private display: `_NET_WM_ICON` present and `WM_CLASS` = app id for main and secondary windows, for declared, generated and `icon=False`; `restricted` profile works |
-| M3 | Builds and managed install (D2 bundle, D5) | Portable, `--bundle` and managed builds show the icon; installed `.desktop` has `Icon=` and `StartupWMClass=`, file exists, uninstall removes it; refusal paths tested |
+| M2 | `icon=` on both Application classes, `[app].icon`, startup flag for main and managed windows, runtime fallback with cache, `argv[0]` symlink (D4) | Real-runtime tests on a private display: `_NET_WM_ICON` present and `WM_CLASS` = app id for main and secondary windows, for declared, generated and `icon=False`; `restricted` profile works. **Done 2026-12-05** (`tests/ui/test_app_icon_native.py`, `tests/unit/test_app_icon_identity.py`); I8 found and handled by the 256 px window icon |
+| M3 | Builds and managed install (D2 bundle, D5) | Portable, `--bundle` and managed builds show the icon; installed `.desktop` has `Icon=` and `StartupWMClass=`, file exists, uninstall removes it; refusal paths tested. **Done 2026-12-05**: `--bundle` window icon read on Xvfb from a real offline `neu` build (`tests/integration/test_tooling_native.py`); managed install, `--no-desktop`, reinstall, uninstall, generated default and refused icon in `tests/unit/test_build_packaging.py`. Portable builds ship `app.toml` and the declared file in `app/` and resolve them at start like a source checkout (the template screenshots of M4 cover a built app) |
 | M4 | Templates and doctor (D7) | Fresh `init` of every template shows its icon in a screenshot read on X11 and Wayland (lab), Windows window/taskbar on the lab; doctor output tested |
 | M5 | Docs and skills | `docs/packaging.md`, `docs/desktop-helpers.md`, `docs/cli.md`, the packaging skill and `docs/manual-checklist.md` MC-ICON updated; generated `_data` copies pass `--check` |
 

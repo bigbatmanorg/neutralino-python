@@ -37,9 +37,10 @@ from pathlib import Path
 from typing import Any
 
 from . import devtools
+from ._icon import project_icon
 from ._scaffold import AppConfig, load_app_toml
 from .errors import UnsupportedError, ValidationError
-from .updates._layout import DESKTOP_MARKER, LAUNCHER_MARKER, MANAGED_NAMES
+from .updates._layout import DESKTOP_MARKER, LAUNCHER_MARKER, MANAGED_NAMES, MENU_ICON
 
 __all__ = [
     "ManagedResult",
@@ -477,6 +478,9 @@ def build_managed(
                     raise ValidationError(f"{w.path.name} changed while it was copied")
             lock = "".join(f"{r.line} --hash=sha256:{chosen_hash[r.name]}\n" for r in reqs)
             (stage / "requirements.lock.txt").write_text(lock, encoding="utf-8")
+            # The menu icon (spec 24 D5): the declared one at full size, else
+            # the generated default.
+            (stage / "icon.png").write_bytes(project_icon(project, cfg))
             for name, text in (("install.py", INSTALL_PY), ("uninstall.py", UNINSTALL_PY)):
                 (stage / name).write_text(text, encoding="utf-8")
             for name, text in (("install.sh", INSTALL_SH), ("uninstall.sh", UNINSTALL_SH)):
@@ -484,7 +488,13 @@ def build_managed(
                 (stage / name).chmod(0o755)
             manifest.update(
                 mode="managed",
-                app={"id": cfg.id, "name": cfg.name, "version": cfg.version, "entry": cfg.entry},
+                app={
+                    "id": cfg.id,
+                    "name": cfg.name,
+                    "version": cfg.version,
+                    "entry": cfg.entry,
+                    "icon": "icon.png",
+                },
                 target=target.to_json(),
                 wheels=[
                     {
@@ -555,6 +565,7 @@ EXIT_FAILED, EXIT_VALIDATION, EXIT_ENVIRONMENT = 1, 3, 4
 # neutralino.updates._layout.MANAGED_NAMES: everything the installers, the
 # updater and the launcher write in <data>/<app-id>/ (the rest is user data)
 MANAGED_NAMES = @MANAGED_NAMES@
+MENU_ICON = @MENU_ICON@
 LAUNCHER_SRC = ("vendor", "neutralino", "updates", "_layout.py")
 
 
@@ -669,6 +680,7 @@ _COMMON_PY = (
     _COMMON_TEMPLATE.replace("@MANAGED_NAMES@", repr(MANAGED_NAMES))
     .replace("@LAUNCHER_MARKER@", repr(LAUNCHER_MARKER))
     .replace("@DESKTOP_MARKER@", repr(DESKTOP_MARKER))
+    .replace("@MENU_ICON@", repr(MENU_ICON))
 )
 
 INSTALL_PY = (
@@ -694,6 +706,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 COPY = ("app", "runtime", "vendor", "licenses", "boot.py", "manifest.json", "checksums.txt",
         "requirements.lock.txt", "uninstall.py")
 LEGACY = {"manylinux1": 5, "manylinux2010": 12, "manylinux2014": 17}
+BUNDLE_ICON = "icon.png"
 
 
 def check_interpreter(target):
@@ -762,7 +775,7 @@ def verify_checksums():
             fail(EXIT_VALIDATION, "%s does not match checksums.txt (corrupted package)" % (rel,))
     # Nothing that is installed may be missing from checksums.txt (no extra
     # files, no links slipped into the bundle).
-    for name in COPY + ("wheelhouse",):
+    for name in COPY + ("wheelhouse", BUNDLE_ICON):
         top = os.path.join(HERE, name)
         if os.path.islink(top):
             fail(EXIT_VALIDATION, "%s is a symlink" % (name,))
@@ -887,13 +900,34 @@ def write_launcher(paths, app_id):
     return launcher
 
 
-def write_desktop(paths, app_id, name, launcher):
+def read_icon(manifest):
+    # The bundle's icon.png (spec 24 D5), checked before anything is installed.
+    rel = (manifest.get("app") or {}).get("icon")
+    if rel is None:
+        return None
+    if rel != BUNDLE_ICON:
+        fail(EXIT_VALIDATION, "manifest.json names an invalid icon %r" % (rel,))
+    try:
+        with open(os.path.join(HERE, rel), "rb") as f:
+            png = f.read(8 * 1024 * 1024 + 1)
+    except OSError as e:
+        fail(EXIT_VALIDATION, "the package's %s is unreadable: %s" % (rel, e))
+    if not png.startswith(b"\x89PNG\r\n\x1a\n") or len(png) > 8 * 1024 * 1024:
+        fail(EXIT_VALIDATION, "the package's %s is not a PNG file of at most 8 MiB" % (rel,))
+    return png
+
+
+def write_desktop(paths, app_id, name, launcher, icon):
+    # Icon= names the copy in the install root by absolute path (no icon theme
+    # sizes needed); StartupWMClass= is the app id, which the app's windows
+    # report as WM_CLASS (and as the Wayland app id).
     os.makedirs(paths["applications"], exist_ok=True)
     entry = check_desktop_slot(paths, app_id)
+    icon_line = "Icon=%s\n" % (desktop_escape(icon),) if icon else ""
     text = (
-        "[Desktop Entry]\nType=Application\nVersion=1.5\nName=%s\nExec=%s\n"
-        "Terminal=false\nCategories=Utility;\n%s%s\n"
-    ) % (desktop_escape(name), exec_quote(launcher), DESKTOP_MARKER, app_id)
+        "[Desktop Entry]\nType=Application\nVersion=1.5\nName=%s\nExec=%s\n%s"
+        "StartupWMClass=%s\nTerminal=false\nCategories=Utility;\n%s%s\n"
+    ) % (desktop_escape(name), exec_quote(launcher), icon_line, app_id, DESKTOP_MARKER, app_id)
     tmp = entry + ".tmp-%d" % os.getpid()
     with open(tmp, "w", encoding="utf-8") as f:
         f.write(text)
@@ -944,6 +978,7 @@ def main(argv):
     check_interpreter(target)
     check_platform(target, wheels)
     verify_checksums()
+    icon = read_icon(manifest)
     paths = app_paths(app_id)
     check_launcher_slot(paths, app_id)
     if "--no-desktop" not in flags:
@@ -984,7 +1019,14 @@ def main(argv):
         write_pointer(data, pointer, version)
         write_update_launcher(data)
         launcher = write_launcher(paths, app_id)
-        desktop = None if "--no-desktop" in flags else write_desktop(paths, app_id, name, launcher)
+        desktop = icon_path = None
+        if "--no-desktop" not in flags:
+            if icon is not None:
+                icon_path = os.path.join(data, MENU_ICON)
+                write_bytes_atomic(icon_path, icon, 0o644)
+            elif os.path.lexists(os.path.join(data, MENU_ICON)):
+                remove_path(os.path.join(data, MENU_ICON))  # from an older install
+            desktop = write_desktop(paths, app_id, name, launcher, icon_path)
         shutil.copy2(os.path.join(HERE, "uninstall.py"), os.path.join(data, "uninstall.py"))
         record = {"app_id": app_id, "launcher": launcher, "desktop": desktop}
         write_json_atomic(os.path.join(data, "install.json"), record)
@@ -998,6 +1040,8 @@ def main(argv):
     print("  launcher:  %s" % (launcher,))
     if desktop:
         print("  menu:      %s" % (desktop,))
+    if icon_path:
+        print("  icon:      %s" % (icon_path,))
     print("  uninstall: python3 %s [--purge]" % (os.path.join(data, "uninstall.py"),))
     if paths["bin"] not in os.environ.get("PATH", "").split(os.pathsep):
         print("  note: %s is not on PATH" % (paths["bin"],))

@@ -1392,6 +1392,7 @@ def build(
                 tools=tools,
                 neu=neu,
                 app_meta=app_meta,
+                app_cfg=app_cfg,
                 extend=extend,
             )
             _swap_into_place(stage, out)
@@ -1443,6 +1444,7 @@ def _stage_build(
     tools: _NodeTools | None,
     neu: _VerifiedNeu | None,
     app_meta: dict[str, str] | None = None,
+    app_cfg: _AppToml | None = None,
     extend: Callable[[Path, dict[str, Any]], None] | None = None,
 ) -> tuple[int, dict[str, Any]]:
     """Write a complete build into the empty directory ``out``."""
@@ -1482,7 +1484,7 @@ def _stage_build(
     for src in app_files:
         _copy_source(src, app_dir.joinpath(*src.rel.parts))
     if tools is not None and neu is not None:
-        _bundle_with_neu(project, frontend_files, app_dir, offline, tools, neu)
+        _bundle_with_neu(project, frontend_files, app_dir, offline, tools, neu, app_cfg)
     vendor = out / "vendor"
     vendor.mkdir()
     vendored = _vendor_packages(vendor)
@@ -1594,11 +1596,15 @@ def _bundle_with_neu(
     offline: bool,
     tools: _NodeTools,
     neu: _VerifiedNeu,
+    app_cfg: _AppToml | None = None,
 ) -> None:
     """Pack resources.neu with the verified official neu (build-time Node only).
 
     neu sees only a private staging folder holding the frontend files the
-    directory build would ship (same rules) and the SDK-compatible config."""
+    directory build would ship (same rules) and the SDK-compatible config.
+    In bundle mode the runtime reads the window icon only from the bundle
+    (spec 24 I7): unless the config names one, the app's icon is packed as
+    ``<resourcesPath>/app-icon.png`` and named in the packed config."""
     staging = app_dir.parent / ".neu-staging"
     for src in frontend_files:
         _copy_source(src, staging.joinpath(*src.rel.parts))
@@ -1613,6 +1619,7 @@ def _bundle_with_neu(
     packed = config_mod.bundle_config(
         base, default_application_id=config_mod.derive_application_id(project)
     )
+    _pack_icon(project, staging, packed, frontend_files, app_cfg)
     staging.mkdir(exist_ok=True)
     (staging / config_mod.CONFIG_FILE).write_text(
         json.dumps(packed, indent=2) + "\n", encoding="utf-8"
@@ -1640,6 +1647,41 @@ def _bundle_with_neu(
     config_mod.check_bundle_config(read_bundle_config(produced[0]), config_mod.BUNDLE_EXTENSION_ID)
     shutil.copy2(produced[0], app_dir / "resources.neu")
     shutil.rmtree(staging)
+
+
+def _pack_icon(
+    project: Path,
+    staging: Path,
+    packed: dict[str, Any],
+    frontend_files: Sequence[_Source],
+    app_cfg: _AppToml | None,
+) -> None:
+    from ._icon import WINDOW_ICON_SIZE, generate_icon, pad_png, project_icon, window_icon
+
+    modes = packed.setdefault("modes", {})
+    if not isinstance(modes, dict):
+        return  # check_bundle_config reports a malformed config
+    window = cast("dict[str, Any]", modes).setdefault("window", {})
+    if not isinstance(window, dict) or cast("dict[str, Any]", window).get("icon"):
+        return
+    cli = packed.get("cli")
+    res = cast("dict[str, Any]", cli).get("resourcesPath") if isinstance(cli, dict) else None
+    rel = PurePosixPath(str(res or "/resources/").strip("/"), "app-icon.png")
+    if any(s.rel == rel for s in frontend_files):
+        raise ValidationError(
+            f"{rel} exists in the frontend; the build packs the app icon under that name. "
+            "Rename the file, or name your icon in modes.window.icon of neutralino.config.json"
+        )
+    if app_cfg is not None:
+        png = window_icon(project_icon(project, app_cfg), None)
+    else:
+        app_id = str(packed.get("applicationId") or project.name)
+        title = cast("dict[str, Any]", window).get("title")
+        png = generate_icon(app_id, str(title or app_id), WINDOW_ICON_SIZE)
+    target = staging.joinpath(*rel.parts)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(pad_png(png))
+    cast("dict[str, Any]", window)["icon"] = "/" + rel.as_posix()
 
 
 # ------------------------------------------------------------------ run app

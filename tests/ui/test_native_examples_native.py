@@ -572,16 +572,19 @@ async def test_app_lifecycle_pids_and_guarded_exit(
 
 
 def _runtime_children(runtime_bin: Path, exclude: set[int]) -> list[int]:
-    """Pids of runtime processes started from ``runtime_bin`` other than ``exclude``."""
+    """Pids of runtime processes running ``runtime_bin`` other than ``exclude``.
+    By executable, not argv[0]: the SDK starts the runtime through a per-app
+    symlink (spec 24 D4), and the restarted runtime reuses that argv[0]."""
     found: list[int] = []
+    binary = str(runtime_bin.resolve())
     for p in Path("/proc").iterdir():
         if not p.name.isdigit() or int(p.name) in exclude:
             continue
         try:
-            cmd = (p / "cmdline").read_bytes().split(b"\0")[0].decode()
+            exe = os.readlink(p / "exe")
         except OSError:
             continue
-        if cmd == str(runtime_bin):
+        if exe == binary:
             found.append(int(p.name))
     return found
 

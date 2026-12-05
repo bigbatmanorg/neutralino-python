@@ -313,3 +313,16 @@ Next: P01 transport.
   The specs are updated with these.
 - **Not verified:** Windows taskbar in an interactive session (nobody was logged on; probed from SSH); Wayland dock icon in a real desktop session; macOS. The I4/I7 defects are not yet in `maintenance/issues.json` (spec 24 M1).
 - **Next:** sweep step 2, spec 24 M1 (icon checks, staging with padding, `set_icon` fixes test-first, generator).
+
+## Packaging sweep, spec 24 M1–M3 (2026-12-05)
+- **Done:**
+  - M1 (commit `1662ce6`): icon checks, padding, `set_icon` fix, generator.
+  - M2: `icon=` on both Application classes, `[app].icon`, the startup icon for the main and managed windows (`icons/app.png`, `modes.window.icon`), the generated default cached in the user cache, and the per-app `argv[0]` symlink.
+  - M3: `--bundle` packs `<resourcesPath>/app-icon.png`; the managed package carries `icon.png`; the installer writes `<data>/<id>/menu-icon.png`, `Icon=` and `StartupWMClass=`; the uninstaller removes the icon.
+- **Finding (I8):** GTK on X11 sets no window icon of 512 px or more. On Xvfb, 511 px is set and 512 px is not. The window icon is therefore 256 px: larger declared icons are decoded and scaled down once by a new stdlib PNG decoder and cached. Probes also showed that xprop prints nothing for large icons and reads only 250,000 bytes; the test helper now reads the raw cardinals.
+- **Changed test:** the lifecycle restart test now finds runtimes by executable, because `argv[0]` is the per-app symlink.
+- **Evidence:**
+  - the native icon tests fail without the config entry (mutation) and pass with it;
+  - the bundle test fails without the packing step (mutation);
+  - on the working tree: 4219 passed, 3 skipped; serial: 6 passed, 1 xpassed.
+- **Not verified:** a real Plasma or GNOME dock and menu (lab, M4); Windows.

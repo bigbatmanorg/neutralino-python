@@ -41,6 +41,16 @@ from tests.support import native
 REPO = Path(__file__).resolve().parents[1]
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _private_icon_cache(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
+    """Generated default icons go to a test directory, never the user's cache
+    (applications started in this process; subprocesses get a test HOME)."""
+    cache = tmp_path_factory.mktemp("icon-cache")
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr("neutralino.application.icon_cache_dir", lambda: cache)
+        yield
+
+
 def _native_unavailable() -> str | None:
     if os.environ.get("NEUTRALINO_SKIP_NATIVE") == "1":
         return "NEUTRALINO_SKIP_NATIVE=1"

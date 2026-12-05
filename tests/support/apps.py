@@ -126,12 +126,35 @@ def x11_property(display: str, wid: str, name: str) -> str:
     ).stdout
 
 
+def x11_icon_property(display: str, wid: str) -> str:
+    """``_NET_WM_ICON`` of ``wid`` as plain cardinals."""
+    return subprocess.run(
+        # -len: xprop reads only 250000 bytes of a property by default.
+        ["xprop", "-id", wid, "-len", "16777216", "-f", "_NET_WM_ICON", "32c", "_NET_WM_ICON"],
+        env=_x11_env(display),
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    ).stdout
+
+
 def x11_icon_sizes(text: str) -> list[tuple[int, int]]:
-    """The (width, height) pairs in ``xprop _NET_WM_ICON`` output (xprop shows
-    each image as "Icon (W x H):" art, or as a flat list of numbers)."""
-    sizes = [(int(w), int(h)) for w, h in re.findall(r"\((\d+) x (\d+)\)", text)]
-    if not sizes and (m := re.search(r"=\s*(\d+), (\d+),", text)):
-        sizes = [(int(m.group(1)), int(m.group(2)))]
+    """The (width, height) of each image in ``xprop -f _NET_WM_ICON 32c``
+    output: a flat list of width, height, then width x height pixels, per
+    image. (xprop's default art format prints nothing for large icons.)"""
+    head, _, body = text.partition("=")
+    if "_NET_WM_ICON" not in head or "not found" in text:
+        return []
+    values = [int(v) for v in re.findall(r"\d+", body)]
+    sizes: list[tuple[int, int]] = []
+    pos = 0
+    while pos + 2 <= len(values):
+        w, h = values[pos], values[pos + 1]
+        if w == 0 or h == 0 or pos + 2 + w * h > len(values):
+            break
+        sizes.append((w, h))
+        pos += 2 + w * h
     return sizes
 
 
@@ -142,7 +165,7 @@ async def wait_x11_icon(display: str, title: str, timeout: float = 5.0) -> list[
     deadline = loop.time() + timeout
     while True:
         for wid in await asyncio.to_thread(x11_window_ids, display, title):
-            prop = await asyncio.to_thread(x11_property, display, wid, "_NET_WM_ICON")
+            prop = await asyncio.to_thread(x11_icon_property, display, wid)
             if sizes := x11_icon_sizes(prop):
                 return sizes
         if loop.time() > deadline:

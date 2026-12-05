@@ -20,9 +20,10 @@ import threading
 from collections.abc import AsyncIterator, Callable, Coroutine, Iterator, Mapping, Sequence
 from pathlib import Path
 from types import TracebackType
-from typing import TYPE_CHECKING, Any, TypeVar, overload
+from typing import TYPE_CHECKING, Any, TypeVar, cast, overload
 
 from . import config as config_mod
+from ._icon import check_icon_option, icon_cache_dir, resolve_app_icon
 from ._platform import announce_reload_ready, is_windows
 from .bundle import read_bundle_config
 from .client import AsyncClient
@@ -324,9 +325,14 @@ class AsyncApplication(Exposer):
         window_options: Mapping[str, Any] | None = None,
         native_allow_list: Sequence[str] | str | None = None,
         allow_remote_url: bool = False,
+        icon: str | os.PathLike[str] | bool | None = None,
     ) -> None:
+        check_icon_option(icon)
         self.registry = Registry()
         self._origin = _caller_dir()
+        self._icon_arg = icon
+        self.icon: bytes | None = None
+        """The window icon (PNG bytes) the runtimes start with, once started."""
         self.limits = limits or Limits()
         self.rpc_limits = rpc_limits or RpcLimits()
         self.engine = ExecutionEngine(workers)
@@ -388,6 +394,24 @@ class AsyncApplication(Exposer):
         if self._height is not None:
             w["height"] = self._height
         return w
+
+    def _resolve_icon(self, cfg: Mapping[str, Any]) -> bytes | None:
+        """The window icon for this application's runtimes (spec 24 D1-D3):
+        none with ``icon=False``, in bundle mode (the bundled config decides)
+        or when the config or window options name one already."""
+        if self._icon_arg is False or self.bundle_mode:
+            return None
+        modes = cfg.get("modes")
+        window = cast("dict[str, Any]", modes).get("window") if isinstance(modes, dict) else None
+        if isinstance(window, dict) and cast("dict[str, Any]", window).get("icon"):
+            return None
+        return resolve_app_icon(
+            self._icon_arg,
+            origin=self._origin,
+            app_id=str(cfg["applicationId"]),
+            title=self._title,
+            cache=icon_cache_dir(),
+        )
 
     def _default_application_id(self) -> str:
         """Stable per project, different between projects (independent audit A17)."""
@@ -472,6 +496,7 @@ class AsyncApplication(Exposer):
             if self.bundle_mode:
                 self.mode = self._check_bundle()
                 args += self.bundle_args(url=self._url, window=self.window_overrides())
+            self.icon = await asyncio.to_thread(self._resolve_icon, cfg)
             self.process = RuntimeProcess(
                 self.runtime_info,
                 cfg,
@@ -482,6 +507,8 @@ class AsyncApplication(Exposer):
                 args=args,
                 limits=self.limits,
                 name="main",
+                icon=self.icon,
+                program_name=cfg["applicationId"],
             )
             try:
                 creds = await self.process.start()
@@ -894,6 +921,7 @@ class Application(Exposer):
         window_options: Mapping[str, Any] | None = None,
         native_allow_list: Sequence[str] | str | None = None,
         allow_remote_url: bool = False,
+        icon: str | os.PathLike[str] | bool | None = None,
     ) -> None:
         self._async = AsyncApplication(
             resources,
@@ -914,6 +942,7 @@ class Application(Exposer):
             window_options=window_options,
             native_allow_list=native_allow_list,
             allow_remote_url=allow_remote_url,
+            icon=icon,
         )
         self.registry = self._async.registry
         self._runner: LoopThread | None = None

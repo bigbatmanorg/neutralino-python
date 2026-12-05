@@ -212,7 +212,7 @@ def scaffold_template(
 
 
 # ------------------------------------------------------------------ app.toml
-_APP_KEYS = {"id", "name", "version", "entry"}
+_APP_KEYS = {"id", "name", "version", "entry", "icon"}
 _UPDATE_KEYS = {
     "enabled": bool,
     "provider": str,
@@ -277,6 +277,8 @@ class AppConfig:
     entry: str
     updates: dict[str, Any] = field(default_factory=dict[str, Any])
     package: dict[str, Any] = field(default_factory=dict[str, Any])
+    icon: str | None = None
+    """``[app].icon``: a PNG path relative to app.toml (spec 24 D1)."""
 
 
 def load_app_toml(path: Path) -> AppConfig:
@@ -341,4 +343,23 @@ def load_app_toml_text(text: str, *, source: str = "app.toml") -> AppConfig:
         _typed(section, value, schema, source)
     if updates.get("provider") == "github" and "repository" in updates:
         validate_repository(updates["repository"])
-    return AppConfig(app["id"], app["name"], app["version"], entry, updates, package)
+    icon = app.get("icon")
+    if icon is not None:
+        _check_icon_path(icon, package.get("exclude", []), source)
+    return AppConfig(app["id"], app["name"], app["version"], entry, updates, package, icon)
+
+
+def _check_icon_path(value: object, excludes: list[str], source: str) -> None:
+    where = f"{source}: [app].icon"
+    if not isinstance(value, str) or not value:
+        raise ValidationError(f'{where} must be a path (a string), e.g. "icon.png"')
+    segments = value.split("/")
+    if value.startswith("/") or "\\" in value or any(s in ("", ".", "..") for s in segments):
+        raise ValidationError(
+            f"{where}: {value!r} must be a relative POSIX path inside the project "
+            "(no leading /, no \\, no empty, . or .. parts)"
+        )
+    if not value.lower().endswith(".png"):
+        raise ValidationError(f"{where}: {value!r} must be a PNG file (.png)")
+    if exclude_match(value, excludes):
+        raise ValidationError(f"{where}: {value!r} is excluded by [package].exclude")

@@ -17,6 +17,7 @@ import json
 import logging
 import os
 import queue
+import re
 import select
 import shutil
 import signal
@@ -29,9 +30,10 @@ import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from . import protocol
+from ._icon import pad_png
 from ._platform import is_windows, link_directory, make_private_dir, secure_directory
 from .config import CONFIG_FILE
 from .errors import StartupError, ValidationError
@@ -433,9 +435,18 @@ class RuntimeProcess:
         args: Sequence[str] = (),
         limits: Limits | None = None,
         name: str = "main",
+        icon: bytes | None = None,
+        program_name: str | None = None,
     ) -> None:
+        """``icon``: PNG bytes staged as the window icon (directory mode only;
+        a bundle's own config decides there). ``program_name``: on Linux the
+        runtime starts through a symlink of that name, so GTK reports it as
+        WM_CLASS and Wayland app id (spec 24 D4); ``None`` keeps the binary's
+        name."""
         self.runtime = runtime
         self.config = dict(config)
+        self.icon = icon
+        self.program_name = program_name
         self.extension_id = extension_id
         self.resources = resources
         self.cwd = cwd or Path.cwd()
@@ -475,6 +486,9 @@ class RuntimeProcess:
                     link_directory(self.resources, root / RESOURCES_MOUNT.strip("/"))
                 else:
                     link_directory(self.resources, root / "resources.neu")
+            bundle = self.resources is not None and not self.resources.is_dir()
+            if self.icon is not None and not bundle:
+                self._stage_icon(root)
             try:
                 text = json.dumps(self.config, indent=2, ensure_ascii=False)
             except (TypeError, ValueError) as e:
@@ -485,6 +499,38 @@ class RuntimeProcess:
             _remove_tree(root)
             raise
         return root
+
+    def _stage_icon(self, root: Path) -> None:
+        """Write the window icon into the instance root and point the
+        instance config at it, unless the config names an icon already."""
+        modes = self.config.get("modes")
+        window = cast("dict[str, Any]", modes).get("window") if isinstance(modes, dict) else None
+        if isinstance(window, dict) and cast("dict[str, Any]", window).get("icon"):
+            return
+        assert self.icon is not None
+        icons = root / "icons"
+        icons.mkdir(mode=0o700, exist_ok=True)
+        (icons / "app.png").write_bytes(pad_png(self.icon))
+        new_modes: dict[str, Any] = dict(cast("dict[str, Any]", modes or {}))
+        new_modes["window"] = {**cast("dict[str, Any]", window or {}), "icon": "/icons/app.png"}
+        self.config["modes"] = new_modes
+
+    def _program_path(self, root: Path) -> str:
+        """argv[0]: a symlink named program_name to the runtime on Linux."""
+        binary = str(self.runtime.path)
+        name = self.program_name
+        if not name or not sys.platform.startswith(("linux", "freebsd")):
+            return binary
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", name):
+            return binary
+        link = root / "bin" / name
+        try:
+            link.parent.mkdir(mode=0o700, exist_ok=True)
+            link.symlink_to(Path(binary).resolve())
+        except OSError as e:
+            log.debug("runtime symlink %s not created (%s): keeping the binary name", link, e)
+            return binary
+        return str(link)
 
     @property
     def auth_file(self) -> Path:
@@ -507,7 +553,7 @@ class RuntimeProcess:
         self.root = self._stage()
         bundle = self.resources is not None and not self.resources.is_dir()
         self.argv = [
-            str(self.runtime.path),
+            self._program_path(self.root),
             f"--path={self.root}",
             "--res-mode=bundle" if bundle else "--res-mode=directory",
             *self.args,

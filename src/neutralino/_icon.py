@@ -18,6 +18,7 @@ generated default icon (spec 24). Standard library only.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import itertools
 import math
@@ -25,10 +26,14 @@ import os
 import struct
 import unicodedata
 import zlib
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from .errors import ValidationError
+
+if TYPE_CHECKING:
+    from ._scaffold import AppConfig
 
 __all__ = [
     "APP_ICON_MAX",
@@ -36,11 +41,20 @@ __all__ = [
     "GENERATOR_VERSION",
     "ICON_MAX_BYTES",
     "RUNTIME_MIN_BYTES",
+    "WINDOW_ICON_SIZE",
     "check_app_icon",
+    "check_icon_option",
+    "decode_png",
+    "default_icon",
     "generate_icon",
+    "icon_cache_dir",
     "monogram",
     "pad_png",
     "png_size",
+    "project_icon",
+    "resolve_app_icon",
+    "scale_icon",
+    "window_icon",
 ]
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -376,10 +390,310 @@ def generate_icon(app_id: str, name: str, size: int = 512) -> bytes:
                 raw += bytes((cr, cg, cb, round(255 * a)))
     ihdr = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
     text = b"Software\0neutralino-python default icon v%d" % GENERATOR_VERSION
+    return _png(ihdr, text, bytes(raw))
+
+
+def _png(ihdr: bytes, text: bytes, raw: bytes) -> bytes:
     return (
         PNG_SIGNATURE
         + _chunk(b"IHDR", ihdr)
         + _chunk(b"tEXt", text)
-        + _chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+        + _chunk(b"IDAT", zlib.compress(raw, 9))
         + _chunk(b"IEND", b"")
     )
+
+
+# ------------------------------------------------- decoding and downscaling
+def _unfilter(raw: bytes, width: int, height: int, bpp: int, row_bytes: int) -> list[bytearray]:
+    """The scanlines of a non-interlaced PNG image, filters undone."""
+    rows: list[bytearray] = []
+    prev = bytearray(row_bytes)
+    stride = row_bytes + 1
+    if len(raw) < stride * height:
+        raise ValidationError("icon is not a valid PNG file (image data too short)")
+    for y in range(height):
+        f = raw[y * stride]
+        cur = bytearray(raw[y * stride + 1 : (y + 1) * stride])
+        if f == 1:
+            for i in range(bpp, row_bytes):
+                cur[i] = (cur[i] + cur[i - bpp]) & 0xFF
+        elif f == 2:
+            cur = bytearray((a + b) & 0xFF for a, b in zip(cur, prev, strict=True))
+        elif f == 3:
+            for i in range(row_bytes):
+                left = cur[i - bpp] if i >= bpp else 0
+                cur[i] = (cur[i] + ((left + prev[i]) >> 1)) & 0xFF
+        elif f == 4:
+            for i in range(row_bytes):
+                a = cur[i - bpp] if i >= bpp else 0
+                b = prev[i]
+                c = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pred = a if pa <= pb and pa <= pc else b if pb <= pc else c
+                cur[i] = (cur[i] + pred) & 0xFF
+        elif f != 0:
+            raise ValidationError(f"icon is not a valid PNG file (unknown filter {f})")
+        rows.append(cur)
+        prev = cur
+    return rows
+
+
+def decode_png(data: bytes) -> tuple[int, int, bytes]:
+    """(width, height, RGBA bytes) of a non-interlaced PNG of any colour type
+    and bit depth. Standard library only; used to scale declared icons."""
+    width, height = png_size(data)
+    depth, ctype, _comp, _filt, interlace = data[24:29]
+    if interlace:
+        raise ValidationError("icon must not be an interlaced PNG; save it without interlacing")
+    channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(ctype)
+    if channels is None or depth not in {1, 2, 4, 8, 16} or (ctype in {2, 4, 6} and depth < 8):
+        raise ValidationError("icon is not a valid PNG file (unsupported colour type or depth)")
+    palette = b""
+    trns = b""
+    idat = bytearray()
+    pos = len(PNG_SIGNATURE)
+    while pos + 8 <= len(data):
+        (n,) = struct.unpack(">I", data[pos : pos + 4])
+        kind = data[pos + 4 : pos + 8]
+        body = data[pos + 8 : pos + 8 + n]
+        if kind == b"PLTE":
+            palette = body
+        elif kind == b"tRNS":
+            trns = body
+        elif kind == b"IDAT":
+            idat += body
+        elif kind == b"IEND":
+            break
+        pos += 12 + n
+    try:
+        raw = zlib.decompress(bytes(idat))
+    except zlib.error as e:
+        raise ValidationError(f"icon is not a valid PNG file ({e})") from None
+    bits = channels * depth
+    row_bytes = (width * bits + 7) // 8
+    rows = _unfilter(raw, width, height, max(1, bits // 8), row_bytes)
+    out = bytearray()
+    # tRNS keys are 16-bit samples; 8-bit images use their low byte, 16-bit
+    # images are reduced to their high byte below.
+    key_at = 1 if depth <= 8 else 0
+    if depth == 16:
+        rows = [r[0::2] for r in rows]  # the high byte of each sample
+        depth = 8
+    if ctype == 6:
+        for r in rows:
+            out += r
+    elif ctype == 2:
+        key = bytearray(trns[key_at:6:2]) if len(trns) == 6 else None
+        for r in rows:
+            for i in range(0, len(r), 3):
+                px = r[i : i + 3]
+                out += px + (b"\0" if px == key else b"\xff")
+    elif ctype == 4:
+        for r in rows:
+            for i in range(0, len(r), 2):
+                out += bytes((r[i], r[i], r[i], r[i + 1]))
+    else:  # grey (0) or palette (3), possibly below 8 bits per pixel
+        per = 8 // depth if depth < 8 else 1
+        mask = (1 << depth) - 1
+        scale = 255 // mask if ctype == 0 else 1
+        grey_key = trns[key_at] if len(trns) >= 2 else None
+        for r in rows:
+            for x in range(width):
+                if depth < 8:
+                    shift = 8 - depth * (x % per + 1)
+                    v = (r[x // per] >> shift) & mask
+                else:
+                    v = r[x]
+                if ctype == 3:
+                    if 3 * v + 3 > len(palette):
+                        raise ValidationError("icon is not a valid PNG file (bad palette index)")
+                    a = trns[v] if v < len(trns) else 255
+                    out += palette[3 * v : 3 * v + 3] + bytes((a,))
+                else:
+                    g = v * scale
+                    out += bytes((g, g, g, 0 if grey_key is not None and v == grey_key else 255))
+    return width, height, bytes(out)
+
+
+def _downscale(width: int, height: int, rgba: bytes, size: int) -> bytes:
+    """``rgba`` scaled to ``size`` x ``size`` by area averaging with alpha
+    weighting (no dark fringes at transparent edges)."""
+
+    def spans(n: int) -> list[list[tuple[int, float]]]:
+        f = n / size
+        out: list[list[tuple[int, float]]] = []
+        for i in range(size):
+            a, b = i * f, (i + 1) * f
+            out.append(
+                [
+                    (j, min(b, j + 1) - max(a, j))
+                    for j in range(math.floor(a), min(n, math.ceil(b)))
+                    if min(b, j + 1) > max(a, j)
+                ]
+            )
+        return out
+
+    xs, ys = spans(width), spans(height)
+    # Premultiplied rows scaled horizontally first.
+    hrows: list[list[tuple[float, float, float, float]]] = []
+    for y in range(height):
+        base = y * width * 4
+        row: list[tuple[float, float, float, float]] = []
+        for sx in xs:
+            r = g = b = a = 0.0
+            for j, w in sx:
+                k = base + 4 * j
+                al = rgba[k + 3] * w
+                r += rgba[k] * al
+                g += rgba[k + 1] * al
+                b += rgba[k + 2] * al
+                a += al
+            row.append((r, g, b, a))
+        hrows.append(row)
+    out = bytearray()
+    area = (width / size) * (height / size)
+    for sy in ys:
+        for x in range(size):
+            r = g = b = a = 0.0
+            for j, w in sy:
+                pr, pg, pb, pa = hrows[j][x]
+                r += pr * w
+                g += pg * w
+                b += pb * w
+                a += pa * w
+            if a <= 0.0:
+                out += b"\0\0\0\0"
+            else:
+                out += bytes(
+                    (
+                        min(255, round(r / a)),
+                        min(255, round(g / a)),
+                        min(255, round(b / a)),
+                        min(255, round(a / area)),
+                    )
+                )
+    return bytes(out)
+
+
+def scale_icon(data: bytes, size: int) -> bytes:
+    """A PNG of ``size`` x ``size`` pixels made from the square PNG ``data``
+    (returned unchanged when it is not larger)."""
+    w, h = png_size(data)
+    if w <= size and h <= size:
+        return data
+    width, height, rgba = decode_png(data)
+    small = _downscale(width, height, rgba, size)
+    raw = b"".join(b"\0" + small[y * size * 4 : (y + 1) * size * 4] for y in range(size))
+    ihdr = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
+    return _png(ihdr, b"Software\0neutralino-python scaled icon", raw)
+
+
+# ---------------------------------------------------------- which icon to use
+DEFAULT_SIZE = 512
+# The window icon the runtime gets. GTK on X11 does not set _NET_WM_ICON for
+# icons of 512 x 512 pixels or more (probed 2026-12-05 on Xvfb: 511 set,
+# 512 not); 256 is what desktops show at their largest window-icon size.
+WINDOW_ICON_SIZE = 256
+
+
+def check_icon_option(icon: object) -> None:
+    """``icon=`` is a path, None (the declared or generated icon) or False."""
+    if icon is None or icon is False or isinstance(icon, (str, os.PathLike)):
+        return
+    raise ValidationError(
+        "icon must be a path to a PNG file, None (the app.toml icon or the generated "
+        "default) or False (no icon)"
+    )
+
+
+def icon_cache_dir() -> Path:
+    """Where generated default icons are kept (the package's user cache)."""
+    from ._platform import user_cache_dir
+
+    return user_cache_dir() / "icons"
+
+
+def _cached(cache: Path | None, ident: bytes, make: Callable[[], bytes]) -> bytes:
+    """``make()``, kept in ``cache`` under a hash of ``ident``. A cache that
+    cannot be read or written only costs the work."""
+    if cache is None:
+        return make()
+    key = hashlib.sha256(ident).hexdigest()[:24]
+    path = cache / f"{key}.png"
+    try:
+        data = path.read_bytes()
+        if data.startswith(PNG_SIGNATURE):
+            return data
+    except OSError:
+        pass
+    data = make()
+    tmp = path.with_name(f".{key}.{os.getpid()}.tmp")
+    try:
+        cache.mkdir(parents=True, exist_ok=True)
+        tmp.write_bytes(data)
+        tmp.replace(path)
+    except OSError:
+        with contextlib.suppress(OSError):
+            tmp.unlink()
+    return data
+
+
+def default_icon(app_id: str, name: str, cache: Path | None, size: int = WINDOW_ICON_SIZE) -> bytes:
+    """The generated icon at ``size`` pixels, from ``cache`` when it was
+    generated before."""
+    ident = f"v{GENERATOR_VERSION}\0{size}\0{app_id}\0{name}".encode()
+    return _cached(cache, ident, lambda: generate_icon(app_id, name, size))
+
+
+def window_icon(data: bytes, cache: Path | None) -> bytes:
+    """A declared icon as the runtime gets it: at most WINDOW_ICON_SIZE
+    pixels (scaled once, then from ``cache``)."""
+    w, _ = png_size(data)
+    if w <= WINDOW_ICON_SIZE:
+        return data
+    ident = b"scaled\0%d\0" % WINDOW_ICON_SIZE + hashlib.sha256(data).digest()
+    return _cached(cache, ident, lambda: scale_icon(data, WINDOW_ICON_SIZE))
+
+
+def resolve_app_icon(
+    icon: str | os.PathLike[str] | bool | None,
+    *,
+    origin: Path | None,
+    app_id: str,
+    title: str | None,
+    cache: Path | None,
+) -> bytes | None:
+    """The window icon an application starts with (spec 24 D1/D3), at most
+    WINDOW_ICON_SIZE pixels.
+
+    ``False``: none. A path: that file (relative paths against the app's
+    directory), checked by :func:`check_app_icon`. ``None``: ``[app].icon`` of
+    the ``app.toml`` next to the app, else the generated default for the app
+    id and name (``[app].name``, else the title, else the id)."""
+    check_icon_option(icon)
+    if icon is False or icon is True:
+        return None
+    if icon is not None:
+        p = Path(icon)
+        if not p.is_absolute() and not p.exists() and origin is not None:
+            p = origin / p
+        return window_icon(check_app_icon(p), cache)
+    name = None
+    toml = origin / "app.toml" if origin is not None else None
+    if toml is not None and toml.is_file():
+        from ._scaffold import load_app_toml
+
+        meta = load_app_toml(toml)
+        if meta.icon:
+            return window_icon(check_app_icon(toml.parent / meta.icon), cache)
+        name = meta.name
+    return default_icon(app_id, name or title or app_id, cache)
+
+
+def project_icon(project: Path, cfg: AppConfig) -> bytes:
+    """The icon packaged with a project (menu entries, bundles): its
+    ``[app].icon`` at full size, else the generated default at DEFAULT_SIZE."""
+    if cfg.icon:
+        return check_app_icon(project.joinpath(*cfg.icon.split("/")))
+    return generate_icon(cfg.id, cfg.name, DEFAULT_SIZE)

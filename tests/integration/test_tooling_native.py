@@ -16,8 +16,11 @@ from pathlib import Path
 import pytest
 
 from neutralino import AsyncApplication, RpcError
+from neutralino._icon import RUNTIME_MIN_BYTES, png_size
+from neutralino.bundle import read_bundle_config, read_bundle_file
 from neutralino.devtools import Watcher, build, scaffold
 from tests.support import native
+from tests.support.apps import wait_x11_icon, x11_tools_available
 from tests.support.rpc_page import COMPANION, PAGE
 
 pytestmark = pytest.mark.native
@@ -266,6 +269,10 @@ def test_bundle_build_runs_the_verified_neu_and_the_built_app(
     assert tools["neu"]["version"] == neu["version"] and tools["npm"] != "unknown"
     assert (out / "app" / "resources.neu").is_file() and not (out / "app" / "frontend").exists()
     assert b"SECRET=1" not in (out / "app" / "resources.neu").read_bytes()
+    neu_file = out / "app" / "resources.neu"
+    assert read_bundle_config(neu_file)["modes"]["window"]["icon"] == "/frontend/app-icon.png"
+    packed_icon = read_bundle_file(neu_file, "/frontend/app-icon.png", max_bytes=1 << 22)
+    assert png_size(packed_icon) == (256, 256) and len(packed_icon) >= RUNTIME_MIN_BYTES
     result_file = tmp_path / "result.json"
     env = sandbox.env({"RESULT_FILE": str(result_file), "PYTHON": sys.executable})
     env.pop("PYTHONPATH", None)
@@ -284,6 +291,10 @@ def test_bundle_build_runs_the_verified_neu_and_the_built_app(
         log = "" if proc.poll() is None else (proc.stdout.read() or b"").decode()  # type: ignore[union-attr]
         assert result_file.exists(), f"bundled app did not answer; log={log[-3000:]}"
         assert json.loads(result_file.read_text())["name"] == "offline ✓"
+        # Spec 24 D2/I7: the runtime reads the icon only from the bundle, so the
+        # build packs it (256 px, padded) and names it in the packed config.
+        if x11_tools_available():
+            assert asyncio.run(wait_x11_icon(sandbox.display, "Bundled")) == [(256, 256)]
     finally:
         if proc.poll() is None:
             os.killpg(proc.pid, signal.SIGINT)

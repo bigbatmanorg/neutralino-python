@@ -15,7 +15,7 @@ import shutil
 import subprocess
 import sys
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
@@ -589,6 +589,67 @@ def test_install_upgrade_uninstall_keep_and_purge(tmp_path: Path, pinned: Path) 
     assert not data.exists() and not (home / "config" / "org.example.packtest").exists()
 
 
+def _set_icon(proj: Path, icon: str | None) -> None:
+    """Point [app].icon of the project at ``icon`` (None: no icon key)."""
+    import re
+
+    toml = re.sub(r"(?m)^icon = .*\n", "", (proj / "app.toml").read_text())
+    if icon is not None:
+        toml = toml.replace("[app]\n", f'[app]\nicon = "{icon}"\n', 1)
+    (proj / "app.toml").write_text(toml)
+
+
+def test_managed_install_gives_the_menu_entry_the_app_icon(tmp_path: Path, pinned: Path) -> None:
+    """Spec 24 D5: the package carries the icon; the installer copies it into
+    the install root, names it in Icon= with StartupWMClass=<app id>, and the
+    uninstaller removes it."""
+    from neutralino._icon import generate_icon, png_size
+    from tests.support.images import make_png
+
+    proj = project(tmp_path)
+    _set_icon(proj, "art/logo.png")
+    (proj / "art").mkdir()
+    logo = make_png(512, rgba=b"\x20\x80\x40\xff")
+    (proj / "art" / "logo.png").write_bytes(logo)
+    b = _build_version(proj, "1.0.0")
+    manifest = json.loads((b / "manifest.json").read_text())
+    assert manifest["app"]["icon"] == "icon.png"
+    assert (b / "icon.png").read_bytes() == logo  # full size for the menu
+    verify_checksums(b)
+    home = tmp_path / "home"
+    env = _env(home)
+    env["PYTHON"] = sys.executable
+    r = _sh(b / "install.sh", env)
+    assert r.returncode == 0, r.stderr
+    data = home / "data" / "org.example.packtest"
+    icon = data / "menu-icon.png"
+    assert icon.read_bytes() == logo and f"icon:      {icon}" in r.stdout
+    text = (home / "data" / "applications" / "org.example.packtest.desktop").read_text()
+    assert f"\nIcon={icon}\n" in text and "\nStartupWMClass=org.example.packtest\n" in text
+    # --no-desktop: no menu entry, so no menu icon is (re)written
+    icon.unlink()
+    r = _sh(b / "install.sh", env, "--reinstall", "--no-desktop")
+    assert r.returncode == 0, r.stderr
+    assert not icon.exists()
+    r = _sh(b / "install.sh", env, "--reinstall")
+    assert r.returncode == 0 and icon.is_file(), r.stderr
+    r = _sh(b / "uninstall.sh", env)
+    assert r.returncode == 0, r.stderr
+    assert not icon.exists() and f"removed  {icon}" in r.stdout
+
+    # Nothing declared: the generated default at 512 px.
+    _set_icon(proj, None)
+    b2 = _build_version(proj, "1.0.1")
+    assert (b2 / "icon.png").read_bytes() == generate_icon("org.example.packtest", "Pack Test")
+    assert png_size((b2 / "icon.png").read_bytes()) == (512, 512)
+    # A declared icon the rules refuse fails the build and names the file.
+    (proj / "art" / "logo.png").write_bytes(make_png(32))
+    _set_icon(proj, "art/logo.png")
+    with pytest.raises(ValidationError, match=r"logo\.png must be 256 to 1024 pixels"):
+        _managed.build_managed(proj, out=tmp_path / "bad")
+    assert not (tmp_path / "bad").exists()
+
+
 def test_managed_launcher_applies_trial_rollback_and_uninstall_is_complete(
     tmp_path: Path, pinned: Path
 ) -> None:
@@ -850,3 +911,40 @@ def test_download_without_network_is_an_environment_error(tmp_path: Path, pinned
     assert r.returncode == cli.EXIT_ENVIRONMENT, r.stderr
     assert "no network?" in r.stderr and "--wheelhouse" in r.stderr
     assert not (proj / "dist").exists()
+
+
+def test_bundle_build_packs_the_icon_unless_the_config_names_one(tmp_path: Path) -> None:
+    """Spec 24 D2/I7 (the packing step of --bundle; the real neu run and the
+    window are covered by tests/integration/test_tooling_native.py)."""
+    from neutralino._icon import generate_icon, pad_png, png_size, scale_icon
+    from neutralino._scaffold import load_app_toml_text
+    from tests.support.images import make_png
+
+    pack = devtools._pack_icon  # pyright: ignore[reportPrivateUsage]
+    staging = tmp_path / "staging"
+    cfg = {"applicationId": "org.example.core", "cli": {"resourcesPath": "/www/"}}
+    packed: dict[str, object] = {**cfg, "modes": {"window": {"title": "Core App"}}}
+    pack(tmp_path, staging, packed, [], None)
+    assert packed["modes"] == {"window": {"title": "Core App", "icon": "/www/app-icon.png"}}
+    want = pad_png(generate_icon("org.example.core", "Core App", 256))
+    assert (staging / "www" / "app-icon.png").read_bytes() == want
+    # A declared [app].icon is packed at window size.
+    (tmp_path / "logo.png").write_bytes(make_png(1024))
+    toml = load_app_toml_text(
+        '[app]\nid = "org.example.core"\nname = "Core"\nversion = "1.0.0"\nicon = "logo.png"\n'
+    )
+    packed = {**cfg}
+    pack(tmp_path, staging, packed, [], toml)
+    got = (staging / "www" / "app-icon.png").read_bytes()
+    assert got == pad_png(scale_icon(make_png(1024), 256)) and png_size(got) == (256, 256)
+    # The config's own icon wins; nothing is written.
+    shutil.rmtree(staging)
+    packed = {**cfg, "modes": {"window": {"icon": "/www/mine.png"}}}
+    pack(tmp_path, staging, packed, [], toml)
+    assert packed["modes"] == {"window": {"icon": "/www/mine.png"}} and not staging.exists()
+    # A frontend file with the packed name is never overwritten.
+    taken = devtools._Source(  # pyright: ignore[reportPrivateUsage]
+        PurePosixPath("www/app-icon.png"), tmp_path / "logo.png", os.lstat(tmp_path)
+    )
+    with pytest.raises(ValidationError, match=r"www/app-icon\.png exists in the frontend"):
+        pack(tmp_path, staging, {**cfg}, [taken], toml)

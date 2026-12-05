@@ -14,13 +14,15 @@ from neutralino._icon import (
     APP_ICON_MIN,
     RUNTIME_MIN_BYTES,
     check_app_icon,
+    decode_png,
     generate_icon,
     monogram,
     pad_png,
     png_size,
+    scale_icon,
 )
 from neutralino.errors import ValidationError
-from tests.support.images import make_png
+from tests.support.images import encode_png, make_png, png_chunk
 
 
 def chunks(data: bytes) -> list[tuple[bytes, bytes]]:
@@ -172,3 +174,80 @@ def test_generate_icon_refuses_bad_sizes() -> None:
     for bad in (8, 2048):
         with pytest.raises(ValidationError):
             generate_icon("org.example.app", "x", bad)
+
+
+# ------------------------------------------------- decoding and downscaling
+def _noise(n: int, seed: int = 7) -> bytes:
+    out = bytearray()
+    x = seed
+    for _ in range(n):
+        x = (x * 1103515245 + 12345) & 0x7FFFFFFF
+        out.append(x >> 16 & 0xFF)
+    return bytes(out)
+
+
+def test_decode_png_undoes_every_filter() -> None:
+    rgba = _noise(9 * 7 * 4)
+    assert decode_png(encode_png(9, 7, rgba)) == (9, 7, rgba)
+    rgb = _noise(5 * 6 * 3, 3)
+    want = b"".join(rgb[i : i + 3] + b"\xff" for i in range(0, len(rgb), 3))
+    assert decode_png(encode_png(5, 6, rgb, ctype=2)) == (5, 6, want)
+
+
+def test_decode_png_colour_types_and_depths() -> None:
+    # 16-bit RGBA keeps the high byte.
+    hi = encode_png(1, 1, b"\x12\x34\x56\x78\x9a\xbc\xde\xf0", depth=16)
+    assert decode_png(hi)[2] == b"\x12\x56\x9a\xde"
+    # Grey + alpha, grey with a tRNS key, 2-bit grey.
+    assert decode_png(encode_png(2, 1, b"\x10\x80\xf0\xff", ctype=4))[2] == (
+        b"\x10\x10\x10\x80\xf0\xf0\xf0\xff"
+    )
+    keyed = encode_png(2, 1, b"\x05\x06", ctype=0, extra=png_chunk(b"tRNS", b"\x00\x05"))
+    assert decode_png(keyed)[2] == b"\x05\x05\x05\x00\x06\x06\x06\xff"
+    two_bit = encode_png(4, 1, bytes([0b00011011]), ctype=0, depth=2)
+    assert decode_png(two_bit)[2] == b"".join(bytes((v, v, v, 255)) for v in (0, 85, 170, 255))
+    # RGB with a tRNS colour key, 8 and 16 bits.
+    rgb_key = png_chunk(b"tRNS", b"\x00\x01\x00\x02\x00\x03")
+    assert decode_png(encode_png(2, 1, b"\x01\x02\x03\x01\x02\x04", ctype=2, extra=rgb_key))[2] == (
+        b"\x01\x02\x03\x00\x01\x02\x04\xff"
+    )
+    key16 = png_chunk(b"tRNS", b"\x01\x00\x02\x00\x03\x00")
+    rgb16 = encode_png(1, 1, b"\x01\x00\x02\x00\x03\x00", ctype=2, depth=16, extra=key16)
+    assert decode_png(rgb16)[2] == b"\x01\x02\x03\x00"
+    # 4-bit palette with partial transparency.
+    plte = png_chunk(b"PLTE", b"\xff\x00\x00\x00\xff\x00") + png_chunk(b"tRNS", b"\x40")
+    pal = encode_png(3, 1, bytes([0x01, 0x00]), ctype=3, depth=4, extra=plte)
+    assert decode_png(pal)[2] == b"\xff\x00\x00\x40\x00\xff\x00\xff\xff\x00\x00\x40"
+
+
+def test_decode_png_refuses_interlaced_and_broken_files() -> None:
+    good = encode_png(2, 2, bytes(16))
+    interlaced = good[:28] + b"\x01" + good[29:]
+    with pytest.raises(ValidationError, match="interlaced"):
+        decode_png(interlaced)
+    plte = png_chunk(b"PLTE", b"\0\0\0")
+    with pytest.raises(ValidationError, match="palette index"):
+        decode_png(encode_png(1, 1, b"\x05", ctype=3, extra=plte))
+    with pytest.raises(ValidationError, match="unknown filter"):
+        decode_png(encode_png(1, 1, bytes(4), filters=(5,)))
+
+
+def test_scale_icon_averages_and_keeps_edges_clean() -> None:
+    # Left half opaque red, right half fully transparent black: the scaled
+    # left half stays pure red (no dark fringe), the right stays transparent.
+    row = b"\xff\x00\x00\xff" * 4 + b"\x00\x00\x00\x00" * 4
+    big = encode_png(8, 8, row * 8)
+    small = scale_icon(big, 2)
+    assert png_size(small) == (2, 2)
+    assert decode_png(small)[2] == (b"\xff\x00\x00\xff" + b"\x00" * 4) * 2
+    # A 2x2 checker of black and white averages to mid grey at 1 x 1.
+    checker = encode_png(2, 2, b"\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\xff")
+    assert decode_png(scale_icon(checker, 1))[2] == b"\x80\x80\x80\xff"
+    # A non-integer factor keeps a flat colour flat.
+    flat = make_png(300, rgba=b"\x20\x80\x40\xff")
+    assert set(_runs(decode_png(scale_icon(flat, 256))[2])) == {b"\x20\x80\x40\xff"}
+    assert scale_icon(flat, 300) is flat
+
+
+def _runs(rgba: bytes) -> list[bytes]:
+    return [rgba[i : i + 4] for i in range(0, len(rgba), 4)]

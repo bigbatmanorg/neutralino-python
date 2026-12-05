@@ -202,7 +202,8 @@ async def test_native_title_fullscreen_icon_main_and_secondary(
         await w.set_icon(icon)
         root = app.native.process.root  # pyright: ignore[reportOptionalMemberAccess]
         assert root is not None
-        staged = list((Path(root) / "icons").glob("*.png"))
+        # icons/app.png is the icon the window started with (spec 24).
+        staged = [p for p in (Path(root) / "icons").glob("*.png") if p.name != "app.png"]
         assert len(staged) == 1 and staged[0].read_bytes() == pad_png(PNG_1X1)
 
         # A secondary window: its own native title, document title kept on reload.

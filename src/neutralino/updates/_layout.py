@@ -67,6 +67,8 @@ DESKTOP_MARKER = "X-Neutralino-Python-App="
 # The managed installer's own files in the install root (P07.03).
 INSTALL_RECORD = "install.json"
 UNINSTALLER = "uninstall.py"
+# The menu entry's icon (spec 24 D5), written by the installer.
+MENU_ICON = "menu-icon.png"
 # Every name the installers, the updater and the launcher write in an install
 # root: the only names an uninstall removes (without --purge). Anything else in
 # the root is the application's own data. ``install.lock`` comes last: an
@@ -83,6 +85,7 @@ MANAGED_NAMES = (
     LAUNCH_LOCK,
     INSTALL_RECORD,
     UNINSTALLER,
+    MENU_ICON,
     UPDATE_LOCK,
 )
 
