@@ -353,7 +353,24 @@ def _find_pip(target: Target, scratch: Path) -> list[str]:
         )
         if probe.returncode == 0:
             return [py, "-m", "pip"]
-    for n, py in enumerate(found):
+    try:
+        return _bootstrap_pip(found, scratch)
+    except UnsupportedError:
+        raise UnsupportedError(
+            "pip is needed to download the wheels (none of this Python, "
+            f"python{target.python} or python3 has pip or ensurepip); install pip, or pass "
+            "--wheelhouse DIR with the wheels"
+        ) from None
+
+
+def _venv_python(venv: Path, *, windows: bool = os.name == "nt") -> Path:
+    return venv / "Scripts" / "python.exe" if windows else venv / "bin" / "python"
+
+
+def _bootstrap_pip(pythons: Sequence[str], scratch: Path) -> list[str]:
+    """pip in a throw-away venv (``venv`` runs ensurepip, offline) from the first
+    of ``pythons`` that can make one."""
+    for n, py in enumerate(pythons):
         venv = scratch / f"pip-{n}"
         made = subprocess.run(
             [py, "-m", "venv", str(venv)],
@@ -362,14 +379,10 @@ def _find_pip(target: Target, scratch: Path) -> list[str]:
             errors="replace",
             check=False,
         )
-        vpy = venv / "bin" / "python"
+        vpy = _venv_python(venv)
         if made.returncode == 0 and vpy.exists():
             return [str(vpy), "-m", "pip"]
-    raise UnsupportedError(
-        "pip is needed to download the wheels (none of this Python, "
-        f"python{target.python} or python3 has pip or ensurepip); install pip, or pass "
-        "--wheelhouse DIR with the wheels"
-    )
+    raise UnsupportedError("no Python could make a venv with pip (ensurepip)")
 
 
 _NETWORK_ERRORS = (

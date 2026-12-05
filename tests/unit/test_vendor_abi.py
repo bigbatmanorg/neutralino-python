@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import importlib.util
 import json
 import os
 import subprocess
@@ -20,7 +21,7 @@ import pytest
 from neutralino import cli, devtools
 from neutralino.development import managed, packaging
 from neutralino.devtools import build
-from neutralino.errors import ValidationError
+from neutralino.errors import UnsupportedError, ValidationError
 from tests.support import native
 
 OWN = packaging.interpreter_abi_tag()
@@ -462,6 +463,27 @@ def test_a_failed_download_names_the_tag(
             abi_payloads=["fastpty==1.0"],
             abi_tags=[OTHER],
         )
+
+
+@pytest.mark.parametrize(("windows", "rel"), [(False, "bin/python"), (True, "Scripts/python.exe")])
+def test_venv_python_follows_the_platform_layout(windows: bool, rel: str) -> None:
+    # Found on Windows (F02A lab): the bootstrapped venv was looked for in bin/.
+    assert managed._venv_python(Path("v"), windows=windows) == Path("v") / rel
+
+
+def test_a_pip_is_bootstrapped_with_ensurepip_when_none_is_installed(tmp_path: Path) -> None:
+    """Real venv + ensurepip, no network: the returned pip runs. An interpreter
+    without ensurepip (Debian's python3 without python3-venv) is refused."""
+    if importlib.util.find_spec("ensurepip") is None:
+        with pytest.raises(UnsupportedError, match="ensurepip"):
+            managed._bootstrap_pip([sys.executable], tmp_path)
+        return
+    pip = managed._bootstrap_pip([sys.executable], tmp_path)
+    run = subprocess.run(
+        [*pip, "--version"], capture_output=True, encoding="utf-8", errors="replace", check=False
+    )
+    assert run.returncode == 0, run.stderr
+    assert run.stdout.startswith("pip ") and str(tmp_path) in pip[0]
 
 
 # ---------------------------------------------------------------- CLI
