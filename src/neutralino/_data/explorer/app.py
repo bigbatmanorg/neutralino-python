@@ -41,6 +41,8 @@ from pathlib import Path
 from typing import Any, cast
 
 from neutralino import ui
+from neutralino.development.files import create_files
+from neutralino.errors import ValidationError
 from neutralino.types import UNSET
 
 HERE = Path(__file__).resolve().parent
@@ -530,14 +532,10 @@ def export_example(directory: str | Path, code: str) -> Path:
     if d.exists() and not d.is_dir():
         raise ValueError(f"{d} exists and is not a directory")
     target = d / "app.py"
-    if target.exists():
-        raise ValueError(f"{target} already exists; nothing was overwritten")
     try:
-        d.mkdir(parents=True, exist_ok=True)
-        with target.open("x", encoding="utf-8") as f:
-            f.write(code)
-    except FileExistsError:
-        raise ValueError(f"{target} already exists; nothing was overwritten") from None
+        create_files(d, {"app.py": code})  # the project writer: no clobber, no links
+    except ValidationError as err:
+        raise ValueError(str(err)) from None
     except OSError as err:
         raise ValueError(f"cannot write {target}: {err.strerror or err}") from None
     return target

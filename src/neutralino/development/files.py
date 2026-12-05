@@ -170,39 +170,72 @@ class WriteReport:
 
 
 def write_files(
-    dest: Path, files: dict[str, str | bytes], force: bool, merge: frozenset[str] = frozenset()
+    dest: Path,
+    files: dict[str, str | bytes],
+    force: bool,
+    merge: frozenset[str] = frozenset(),
+    *,
+    strict: bool = False,
 ) -> WriteReport:
     """Write files without clobbering: existing different files are reported
     as conflicts (with a diff) unless ``force``. ``merge`` names files whose
     content already includes the existing file's (``init --uv``'s
     ``.gitignore``): they replace it.
 
-    Every target is checked before anything is written: a symlink or junction
-    (dangling or not), a symlinked parent folder or a non-regular file is
-    refused even with ``force``. Each write is atomic (see ``safe_write``)."""
+    Two phases: every target is checked and every existing file read and
+    compared first, then the writes happen. A symlink or junction (dangling
+    or not), a symlinked parent folder or a non-regular file is refused even
+    with ``force``, before anything is written. ``strict``: when any file
+    conflicts, nothing is written at all (the report lists the conflicts).
+    Each write is atomic (see ``safe_write``); a set of files is not (a crash
+    between two writes leaves the first written); the project engine adds a
+    journal for that (``neutralino.development.project``)."""
     report = WriteReport()
     existing = {rel: check_target(dest, PurePosixPath(rel)) for rel in sorted(files)}
+    writes: list[tuple[str, bytes, bool]] = []
     for rel, content in sorted(files.items()):
-        target = dest / rel
         data = content.encode() if isinstance(content, str) else content
         if existing[rel] is not None:
-            old = read_regular(target)
+            old = read_regular(dest / rel)
             if old == data:
                 report.unchanged.append(rel)
                 continue
             if not force and rel not in merge:
-                diff = "".join(
-                    difflib.unified_diff(
-                        old.decode("utf-8", "replace").splitlines(keepends=True),
-                        data.decode("utf-8", "replace").splitlines(keepends=True),
-                        f"{rel} (existing)",
-                        f"{rel} (template)",
-                    )
-                )
-                report.conflicts[rel] = diff
+                report.conflicts[rel] = unified_diff(old, data, rel)
                 continue
             report.overwritten.append(rel)
         else:
             report.created.append(rel)
-        safe_write(dest, PurePosixPath(rel), data, replace=existing[rel] is not None)
+        writes.append((rel, data, existing[rel] is not None))
+    if strict and report.conflicts:
+        report.created.clear()
+        report.overwritten.clear()
+        return report
+    for rel, data, replace in writes:
+        safe_write(dest, PurePosixPath(rel), data, replace=replace)
     return report
+
+
+def create_files(dest: Path, files: dict[str, str | bytes]) -> WriteReport:
+    """Create new files below ``dest`` (made if missing); refuses, writing
+    nothing, when any of them exists already (``ValidationError``)."""
+    dest.mkdir(parents=True, exist_ok=True)
+    taken = [rel for rel in sorted(files) if check_target(dest, PurePosixPath(rel)) is not None]
+    if taken:
+        raise ValidationError(
+            f"{dest / taken[0]} already exists; nothing was overwritten"
+            + (f" ({len(taken) - 1} more)" if len(taken) > 1 else "")
+        )
+    return write_files(dest, files, force=False, strict=True)
+
+
+def unified_diff(old: bytes, new: bytes, rel: str, new_label: str = "template") -> str:
+    """A text diff of ``rel`` from its existing bytes to the bytes to write."""
+    return "".join(
+        difflib.unified_diff(
+            old.decode("utf-8", "replace").splitlines(keepends=True),
+            new.decode("utf-8", "replace").splitlines(keepends=True),
+            f"{rel} (existing)",
+            f"{rel} ({new_label})",
+        )
+    )

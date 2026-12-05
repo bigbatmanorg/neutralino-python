@@ -338,3 +338,16 @@ def test_run_exported_script_keeps_the_users_directory(tmp_path: Path) -> None:
     proc = runner.start_script("x#export", script)
     assert proc.args == [sys.executable, str(script)] and proc.wait(30) == 0
     assert runner.stop("x#export") == 0 and script.is_file()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="symlinks need privileges on Windows")
+def test_export_never_follows_a_link_at_app_py(tmp_path: Path) -> None:
+    """The export goes through the project writer (A-F01-01): a dangling
+    app.py link is refused instead of creating its target."""
+    out = tmp_path / "out"
+    out.mkdir()
+    victim = tmp_path / "victim.py"
+    (out / "app.py").symlink_to(victim)
+    with pytest.raises(ValueError, match="symlink"):
+        mod.export_example(out, "print('x')\n")
+    assert not victim.exists()
