@@ -43,11 +43,14 @@ REPO = Path(__file__).resolve().parents[1]
 
 @pytest.fixture(scope="session", autouse=True)
 def _private_icon_cache(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
-    """Generated default icons go to a test directory, never the user's cache
-    (applications started in this process; subprocesses get a test HOME)."""
+    """Nothing a test starts writes to the user's cache: generated icons of
+    applications in this process go to a test directory, and every process
+    (this one and its subprocesses) gets a private package cache through
+    NEUTRALINO_PYTHON_CACHE. Tests that need another cache set their own."""
     cache = tmp_path_factory.mktemp("icon-cache")
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr("neutralino.application.icon_cache_dir", lambda: cache)
+        mp.setenv("NEUTRALINO_PYTHON_CACHE", str(tmp_path_factory.mktemp("package-cache")))
         yield
 
 
