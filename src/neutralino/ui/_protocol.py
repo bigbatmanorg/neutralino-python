@@ -47,6 +47,9 @@ M_TERMINAL_STREAM: Final = "ui_internal.terminal_stream"
 M_TERMINAL_ACK: Final = "ui_internal.terminal_ack"
 M_TERMINAL_INPUT: Final = "ui_internal.terminal_input"
 M_TERMINAL_RESIZE: Final = "ui_internal.terminal_resize"
+# Streaming text and log viewer, wire v1 (reports/final-cycle/F02C/DESIGN.md)
+M_TEXT_STREAM: Final = "ui_internal.text_stream"
+M_LOG_QUERY: Final = "ui_internal.log_query"
 
 PAGE_TO_PYTHON: Final = (
     M_HELLO,
@@ -59,6 +62,8 @@ PAGE_TO_PYTHON: Final = (
     M_TERMINAL_ACK,
     M_TERMINAL_INPUT,
     M_TERMINAL_RESIZE,
+    M_TEXT_STREAM,
+    M_LOG_QUERY,
 )
 PYTHON_TO_PAGE: Final = (M_PATCH, M_COMMAND)
 

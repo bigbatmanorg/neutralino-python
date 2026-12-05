@@ -89,7 +89,7 @@ def routes() -> list[tuple[str, str]]:
 
 async def test_every_route_opens_without_errors(sandbox: native.Sandbox, runtime_bin: Path) -> None:
     all_routes = routes()
-    assert len(all_routes) == 1 + 8 + 449 + 9  # home, groups, frozen rows, additions
+    assert len(all_routes) == 1 + 8 + 449 + 12  # home, groups, frozen rows, additions
     async with explorer(sandbox, runtime_bin, "explorer routes") as (ex, w):
         s = w.session
         for route, title in all_routes:

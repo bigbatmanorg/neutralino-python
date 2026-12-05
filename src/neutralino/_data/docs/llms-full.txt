@@ -4398,6 +4398,26 @@ Twelve-month overview marking days with events; clicking a day reports it.
 - props: `timezone`, `date`, `events`, `locale` (en/en-gb/cs/sk/de/fr/es/it/pt/pt-br/pl/nl/sv/da/nb/fi/hu/ro/ru/uk/tr/el/ja/ko/zh-cn), `radius`, `mode` (default/static), `with_header`, `recurrence_expansion_limit`, `first_day_of_week`, `weekend_days`, `with_week_numbers`, `with_outside_days`, `with_weekend_days`, `highlight_today`, `month_label_format`
 - events: `on_range_change`, `on_day_click`
 
+## streaming
+
+### ui.LogViewer
+
+A rolling log of structured records (time, level, source, message) with level and source filters, text search and a follow switch. Retention is lossy by design and says so: past max_records or max_bytes the oldest records are dropped and the toolbar shows how many. Only the visible rows are in the page; they are fetched from Python as the user scrolls. Use Terminal or StreamingText for output that must not lose anything.
+
+- props: `height`, `max_records`, `max_bytes`, `follow`, `show_time`, `show_source`
+
+### ui.StreamingMarkdown
+
+Markdown that grows while it is produced, such as a chat answer. Same stream rules as StreamingText. While streaming, finished blocks are rendered once and only the unfinished tail is parsed again; after finish() the result is exactly what Markdown shows for the same text, with the same sanitising (no scripts, frames, forms or event handlers; links limited to http(s), mailto and #fragments and opened in the system browser).
+
+- props: `height`, `max_chars`, `typography`, `follow`, `copyable`
+
+### ui.StreamingText
+
+Plain text that grows while it is produced (a model response, a build transcript). Python's append() adds text in order and never drops any: past max_chars nothing is appended, the stream is shown as failed and append() raises StreamLimitError. finish() and fail() end the stream; reset() replaces the text. The page receives only the new text, at most about 30 updates per second, resumes after a reload, and follows new text only while the user is at the bottom.
+
+- props: `height`, `max_chars`, `wrap`, `monospace`, `follow`, `copyable`
+
 ## terminal
 
 ### ui.Terminal

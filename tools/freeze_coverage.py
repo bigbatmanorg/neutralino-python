@@ -138,6 +138,9 @@ SEED_ONLY = {
     "HtmlFile": "P05",
     "CustomComponent": "P05",
     "Terminal": "F02A",
+    "StreamingText": "F02C",
+    "StreamingMarkdown": "F02C",
+    "LogViewer": "F02C",
 }
 
 TARGET_RE = re.compile(

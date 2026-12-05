@@ -11283,6 +11283,58 @@
    ],
    "slots": []
   },
+  "LogViewer": {
+   "children": false,
+   "description": "A rolling log of structured records (time, level, source, message) with level and source filters, text search and a follow switch. Retention is lossy by design and says so: past max_records or max_bytes the oldest records are dropped and the toolbar shows how many. Only the visible rows are in the page; they are fetched from Python as the user scrolls. Use Terminal or StreamingText for output that must not lose anything.",
+   "events": [],
+   "examples": [
+    {
+     "props": {
+      "height": 240,
+      "max_records": 1000
+     }
+    }
+   ],
+   "family": "streaming",
+   "name": "LogViewer",
+   "props": [
+    {
+     "doc": "Height (CSS length or px; default 400).",
+     "kind": "size",
+     "name": "height"
+    },
+    {
+     "doc": "Most records kept; older ones are dropped and counted (default 10,000).",
+     "kind": "integer",
+     "name": "max_records",
+     "wire": "maxRecords"
+    },
+    {
+     "doc": "Most bytes of messages kept; older records are dropped and counted (default 16 MiB).",
+     "kind": "integer",
+     "name": "max_bytes",
+     "wire": "maxBytes"
+    },
+    {
+     "doc": "Keep the newest record in view while the user is at the bottom (default True).",
+     "kind": "boolean",
+     "name": "follow"
+    },
+    {
+     "doc": "Show the time column (default True).",
+     "kind": "boolean",
+     "name": "show_time",
+     "wire": "showTime"
+    },
+    {
+     "doc": "Show the source column and filter (default True).",
+     "kind": "boolean",
+     "name": "show_source",
+     "wire": "showSource"
+    }
+   ],
+   "slots": []
+  },
   "Mark": {
    "children": true,
    "description": "Marked (highlighted) text.",
@@ -19853,6 +19905,98 @@
     "progress_icon"
    ]
   },
+  "StreamingMarkdown": {
+   "children": false,
+   "description": "Markdown that grows while it is produced, such as a chat answer. Same stream rules as StreamingText. While streaming, finished blocks are rendered once and only the unfinished tail is parsed again; after finish() the result is exactly what Markdown shows for the same text, with the same sanitising (no scripts, frames, forms or event handlers; links limited to http(s), mailto and #fragments and opened in the system browser).",
+   "events": [],
+   "examples": [
+    {
+     "props": {
+      "height": 200
+     }
+    }
+   ],
+   "family": "streaming",
+   "name": "StreamingMarkdown",
+   "props": [
+    {
+     "doc": "Height (CSS length or px); default: grows with the content.",
+     "kind": "size",
+     "name": "height"
+    },
+    {
+     "doc": "Most characters (code points) of Markdown source (default 1,000,000).",
+     "kind": "integer",
+     "name": "max_chars",
+     "wire": "maxChars"
+    },
+    {
+     "doc": "Apply Typography styles to the rendered HTML (default True).",
+     "kind": "boolean",
+     "name": "typography"
+    },
+    {
+     "doc": "Scroll with new content while the user is at the bottom (default True).",
+     "kind": "boolean",
+     "name": "follow"
+    },
+    {
+     "doc": "Show a button that copies the Markdown source (default True).",
+     "kind": "boolean",
+     "name": "copyable"
+    }
+   ],
+   "slots": []
+  },
+  "StreamingText": {
+   "children": false,
+   "description": "Plain text that grows while it is produced (a model response, a build transcript). Python's append() adds text in order and never drops any: past max_chars nothing is appended, the stream is shown as failed and append() raises StreamLimitError. finish() and fail() end the stream; reset() replaces the text. The page receives only the new text, at most about 30 updates per second, resumes after a reload, and follows new text only while the user is at the bottom.",
+   "events": [],
+   "examples": [
+    {
+     "props": {
+      "height": 160,
+      "monospace": true
+     }
+    }
+   ],
+   "family": "streaming",
+   "name": "StreamingText",
+   "props": [
+    {
+     "doc": "Height (CSS length or px); default: grows with the text.",
+     "kind": "size",
+     "name": "height"
+    },
+    {
+     "doc": "Most characters (code points) the text may hold (default 1,000,000).",
+     "kind": "integer",
+     "name": "max_chars",
+     "wire": "maxChars"
+    },
+    {
+     "doc": "Wrap long lines (default True).",
+     "kind": "boolean",
+     "name": "wrap"
+    },
+    {
+     "doc": "Use a monospace font (default False).",
+     "kind": "boolean",
+     "name": "monospace"
+    },
+    {
+     "doc": "Scroll with new text while the user is at the bottom (default True).",
+     "kind": "boolean",
+     "name": "follow"
+    },
+    {
+     "doc": "Show a copy button (default True).",
+     "kind": "boolean",
+     "name": "copyable"
+    }
+   ],
+   "slots": []
+  },
   "SunburstChart": {
    "children": false,
    "description": "Sunburst of a nested name/value tree.",
@@ -24385,7 +24529,7 @@
    "slots": []
   }
  },
- "count": 458,
+ "count": 461,
  "entries": [
   {
    "block": null,
@@ -47657,6 +47801,27 @@
    "block": null,
    "classification": "python-component",
    "components": [
+    "LogViewer"
+   ],
+   "disposition": "implemented",
+   "evidence": [],
+   "example": null,
+   "group": "additions",
+   "id": "additions.components.log-viewer",
+   "implementation_phase": "F02C",
+   "limitations": [],
+   "public_api": [
+    "ui.LogViewer"
+   ],
+   "related": [],
+   "subcategory": "components",
+   "tests": [],
+   "title": "LogViewer"
+  },
+  {
+   "block": null,
+   "classification": "python-component",
+   "components": [
     "MarkdownEditor"
    ],
    "disposition": "implemented",
@@ -47694,6 +47859,48 @@
    "subcategory": "components",
    "tests": [],
    "title": "SearchInput"
+  },
+  {
+   "block": null,
+   "classification": "python-component",
+   "components": [
+    "StreamingMarkdown"
+   ],
+   "disposition": "implemented",
+   "evidence": [],
+   "example": null,
+   "group": "additions",
+   "id": "additions.components.streaming-markdown",
+   "implementation_phase": "F02C",
+   "limitations": [],
+   "public_api": [
+    "ui.StreamingMarkdown"
+   ],
+   "related": [],
+   "subcategory": "components",
+   "tests": [],
+   "title": "StreamingMarkdown"
+  },
+  {
+   "block": null,
+   "classification": "python-component",
+   "components": [
+    "StreamingText"
+   ],
+   "disposition": "implemented",
+   "evidence": [],
+   "example": null,
+   "group": "additions",
+   "id": "additions.components.streaming-text",
+   "implementation_phase": "F02C",
+   "limitations": [],
+   "public_api": [
+    "ui.StreamingText"
+   ],
+   "related": [],
+   "subcategory": "components",
+   "tests": [],
+   "title": "StreamingText"
   },
   {
    "block": null,
@@ -47851,7 +48058,7 @@
    "title": "Workspace applications"
   },
   {
-   "count": 9,
+   "count": 12,
    "id": "additions",
    "title": "Additions"
   }
@@ -48304,6 +48511,7 @@
    "component": "LoadingOverlay",
    "package": "@mantine/core"
   },
+  "LogViewer": null,
   "Mark": {
    "component": "Mark",
    "package": "@mantine/core",
@@ -48620,6 +48828,8 @@
    "package": "@mantine/core"
   },
   "StepperStep": null,
+  "StreamingMarkdown": null,
+  "StreamingText": null,
   "SunburstChart": {
    "component": "SunburstChart",
    "package": "@mantine/charts"

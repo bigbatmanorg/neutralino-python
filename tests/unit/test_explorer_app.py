@@ -42,7 +42,7 @@ def test_all_routes_build_and_retention_is_bounded() -> None:
     w = app.main_window
     routes = ["/", *(f"/group/{g['id']}" for g in CAT["groups"])]
     routes += [mod.entry_route(e["id"]) for e in CAT["entries"]]
-    assert len(routes) == 1 + 8 + 449 + 9  # home, groups, frozen rows, additions
+    assert len(routes) == 1 + 8 + 449 + 12  # home, groups, frozen rows, additions
     for route in [*routes, *routes[:10]]:  # revisits refill emptied pages
         ex.show(w, route)
         assert w.route == route and ex.pages[route]["title"] is not None

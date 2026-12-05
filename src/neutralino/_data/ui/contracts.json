@@ -15123,6 +15123,77 @@
    ]
   },
   {
+   "base": "Component",
+   "children": false,
+   "description": "A rolling log of structured records (time, level, source, message) with level and source filters, text search and a follow switch. Retention is lossy by design and says so: past max_records or max_bytes the oldest records are dropped and the toolbar shows how many. Only the visible rows are in the page; they are fetched from Python as the user scrolls. Use Terminal or StreamingText for output that must not lose anything.",
+   "events": [],
+   "examples": [
+    {
+     "props": {
+      "height": 240,
+      "max_records": 1000
+     }
+    }
+   ],
+   "family": "streaming",
+   "name": "LogViewer",
+   "positional": [],
+   "props": [
+    {
+     "doc": "Height (CSS length or px; default 400).",
+     "kind": "size",
+     "name": "height",
+     "nullable": false,
+     "wire": "height"
+    },
+    {
+     "doc": "Most records kept; older ones are dropped and counted (default 10,000).",
+     "kind": "integer",
+     "max": 1000000,
+     "min": 100,
+     "name": "max_records",
+     "nullable": false,
+     "wire": "maxRecords"
+    },
+    {
+     "doc": "Most bytes of messages kept; older records are dropped and counted (default 16 MiB).",
+     "kind": "integer",
+     "max": 268435456,
+     "min": 65536,
+     "name": "max_bytes",
+     "nullable": false,
+     "wire": "maxBytes"
+    },
+    {
+     "doc": "Keep the newest record in view while the user is at the bottom (default True).",
+     "kind": "boolean",
+     "name": "follow",
+     "nullable": false,
+     "wire": "follow"
+    },
+    {
+     "doc": "Show the time column (default True).",
+     "kind": "boolean",
+     "name": "show_time",
+     "nullable": false,
+     "wire": "showTime"
+    },
+    {
+     "doc": "Show the source column and filter (default True).",
+     "kind": "boolean",
+     "name": "show_source",
+     "nullable": false,
+     "wire": "showSource"
+    }
+   ],
+   "renderer": {
+    "adapter": "log_viewer"
+   },
+   "since": "0.2.0",
+   "slots": [],
+   "sources": []
+  },
+  {
    "base": "Container",
    "children": true,
    "description": "Marked (highlighted) text.",
@@ -26840,6 +26911,136 @@
    "sources": [
     "core.navigation.stepper"
    ]
+  },
+  {
+   "base": "Component",
+   "children": false,
+   "description": "Markdown that grows while it is produced, such as a chat answer. Same stream rules as StreamingText. While streaming, finished blocks are rendered once and only the unfinished tail is parsed again; after finish() the result is exactly what Markdown shows for the same text, with the same sanitising (no scripts, frames, forms or event handlers; links limited to http(s), mailto and #fragments and opened in the system browser).",
+   "events": [],
+   "examples": [
+    {
+     "props": {
+      "height": 200
+     }
+    }
+   ],
+   "family": "streaming",
+   "name": "StreamingMarkdown",
+   "positional": [],
+   "props": [
+    {
+     "doc": "Height (CSS length or px); default: grows with the content.",
+     "kind": "size",
+     "name": "height",
+     "nullable": false,
+     "wire": "height"
+    },
+    {
+     "doc": "Most characters (code points) of Markdown source (default 1,000,000).",
+     "kind": "integer",
+     "max": 16000000,
+     "min": 1,
+     "name": "max_chars",
+     "nullable": false,
+     "wire": "maxChars"
+    },
+    {
+     "doc": "Apply Typography styles to the rendered HTML (default True).",
+     "kind": "boolean",
+     "name": "typography",
+     "nullable": false,
+     "wire": "typography"
+    },
+    {
+     "doc": "Scroll with new content while the user is at the bottom (default True).",
+     "kind": "boolean",
+     "name": "follow",
+     "nullable": false,
+     "wire": "follow"
+    },
+    {
+     "doc": "Show a button that copies the Markdown source (default True).",
+     "kind": "boolean",
+     "name": "copyable",
+     "nullable": false,
+     "wire": "copyable"
+    }
+   ],
+   "renderer": {
+    "adapter": "streaming_markdown"
+   },
+   "since": "0.2.0",
+   "slots": [],
+   "sources": []
+  },
+  {
+   "base": "Component",
+   "children": false,
+   "description": "Plain text that grows while it is produced (a model response, a build transcript). Python's append() adds text in order and never drops any: past max_chars nothing is appended, the stream is shown as failed and append() raises StreamLimitError. finish() and fail() end the stream; reset() replaces the text. The page receives only the new text, at most about 30 updates per second, resumes after a reload, and follows new text only while the user is at the bottom.",
+   "events": [],
+   "examples": [
+    {
+     "props": {
+      "height": 160,
+      "monospace": true
+     }
+    }
+   ],
+   "family": "streaming",
+   "name": "StreamingText",
+   "positional": [],
+   "props": [
+    {
+     "doc": "Height (CSS length or px); default: grows with the text.",
+     "kind": "size",
+     "name": "height",
+     "nullable": false,
+     "wire": "height"
+    },
+    {
+     "doc": "Most characters (code points) the text may hold (default 1,000,000).",
+     "kind": "integer",
+     "max": 16000000,
+     "min": 1,
+     "name": "max_chars",
+     "nullable": false,
+     "wire": "maxChars"
+    },
+    {
+     "doc": "Wrap long lines (default True).",
+     "kind": "boolean",
+     "name": "wrap",
+     "nullable": false,
+     "wire": "wrap"
+    },
+    {
+     "doc": "Use a monospace font (default False).",
+     "kind": "boolean",
+     "name": "monospace",
+     "nullable": false,
+     "wire": "monospace"
+    },
+    {
+     "doc": "Scroll with new text while the user is at the bottom (default True).",
+     "kind": "boolean",
+     "name": "follow",
+     "nullable": false,
+     "wire": "follow"
+    },
+    {
+     "doc": "Show a copy button (default True).",
+     "kind": "boolean",
+     "name": "copyable",
+     "nullable": false,
+     "wire": "copyable"
+    }
+   ],
+   "renderer": {
+    "adapter": "streaming_text"
+   },
+   "since": "0.2.0",
+   "slots": [],
+   "sources": []
   },
   {
    "base": "ChartComponent",

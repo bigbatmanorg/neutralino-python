@@ -9273,6 +9273,47 @@
   "slots": []
  },
  {
+  "children": false,
+  "description": "A rolling log of structured records (time, level, source, message) with level and source filters, text search and a follow switch. Retention is lossy by design and says so: past max_records or max_bytes the oldest records are dropped and the toolbar shows how many. Only the visible rows are in the page; they are fetched from Python as the user scrolls. Use Terminal or StreamingText for output that must not lose anything.",
+  "events": [],
+  "family": "streaming",
+  "name": "LogViewer",
+  "props": [
+   {
+    "kind": "size",
+    "name": "height",
+    "nullable": false
+   },
+   {
+    "kind": "integer",
+    "name": "max_records",
+    "nullable": false
+   },
+   {
+    "kind": "integer",
+    "name": "max_bytes",
+    "nullable": false
+   },
+   {
+    "kind": "boolean",
+    "name": "follow",
+    "nullable": false
+   },
+   {
+    "kind": "boolean",
+    "name": "show_time",
+    "nullable": false
+   },
+   {
+    "kind": "boolean",
+    "name": "show_source",
+    "nullable": false
+   }
+  ],
+  "since": "0.2.0",
+  "slots": []
+ },
+ {
   "children": true,
   "description": "Marked (highlighted) text.",
   "events": [],
@@ -16439,6 +16480,83 @@
    "completed_icon",
    "progress_icon"
   ]
+ },
+ {
+  "children": false,
+  "description": "Markdown that grows while it is produced, such as a chat answer. Same stream rules as StreamingText. While streaming, finished blocks are rendered once and only the unfinished tail is parsed again; after finish() the result is exactly what Markdown shows for the same text, with the same sanitising (no scripts, frames, forms or event handlers; links limited to http(s), mailto and #fragments and opened in the system browser).",
+  "events": [],
+  "family": "streaming",
+  "name": "StreamingMarkdown",
+  "props": [
+   {
+    "kind": "size",
+    "name": "height",
+    "nullable": false
+   },
+   {
+    "kind": "integer",
+    "name": "max_chars",
+    "nullable": false
+   },
+   {
+    "kind": "boolean",
+    "name": "typography",
+    "nullable": false
+   },
+   {
+    "kind": "boolean",
+    "name": "follow",
+    "nullable": false
+   },
+   {
+    "kind": "boolean",
+    "name": "copyable",
+    "nullable": false
+   }
+  ],
+  "since": "0.2.0",
+  "slots": []
+ },
+ {
+  "children": false,
+  "description": "Plain text that grows while it is produced (a model response, a build transcript). Python's append() adds text in order and never drops any: past max_chars nothing is appended, the stream is shown as failed and append() raises StreamLimitError. finish() and fail() end the stream; reset() replaces the text. The page receives only the new text, at most about 30 updates per second, resumes after a reload, and follows new text only while the user is at the bottom.",
+  "events": [],
+  "family": "streaming",
+  "name": "StreamingText",
+  "props": [
+   {
+    "kind": "size",
+    "name": "height",
+    "nullable": false
+   },
+   {
+    "kind": "integer",
+    "name": "max_chars",
+    "nullable": false
+   },
+   {
+    "kind": "boolean",
+    "name": "wrap",
+    "nullable": false
+   },
+   {
+    "kind": "boolean",
+    "name": "monospace",
+    "nullable": false
+   },
+   {
+    "kind": "boolean",
+    "name": "follow",
+    "nullable": false
+   },
+   {
+    "kind": "boolean",
+    "name": "copyable",
+    "nullable": false
+   }
+  ],
+  "since": "0.2.0",
+  "slots": []
  },
  {
   "children": false,

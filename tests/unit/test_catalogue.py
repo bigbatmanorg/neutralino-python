@@ -51,6 +51,9 @@ def test_additions_cover_every_contract_and_rowless_block(
         "additions.components.markdown-editor",
         "additions.components.search-input",
         "additions.components.terminal",
+        "additions.components.streaming-text",
+        "additions.components.streaming-markdown",
+        "additions.components.log-viewer",
         "additions.blocks.empty-state",
         "additions.blocks.filter-panel",
         "additions.blocks.process-output",
@@ -60,6 +63,8 @@ def test_additions_cover_every_contract_and_rowless_block(
     assert {c["name"] for c in contracts} == set(cat["components"])  # every contract shown
     term = added["additions.components.terminal"]
     assert term["components"] == ["Terminal"] and term["implementation_phase"] == "F02A"
+    for name in ("streaming-text", "streaming-markdown", "log-viewer"):
+        assert added[f"additions.components.{name}"]["implementation_phase"] == "F02C"
     panel = added["additions.blocks.terminal-panel"]
     assert panel["block"] == {"name": "TerminalPanel", "variant": None}
     assert panel["public_api"] == ["ui.blocks.TerminalPanel"]

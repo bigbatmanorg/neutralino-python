@@ -157,6 +157,7 @@ __all__ = [
     "ListItem",
     "Loader",
     "LoadingOverlay",
+    "LogViewer",
     "Mark",
     "Markdown",
     "MarkdownEditor",
@@ -239,6 +240,8 @@ __all__ = [
     "Stack",
     "Stepper",
     "StepperStep",
+    "StreamingMarkdown",
+    "StreamingText",
     "SunburstChart",
     "Switch",
     "SwitchGroup",
@@ -14275,6 +14278,72 @@ class LoadingOverlay(Component):
         )
 
 
+class LogViewer(Component):
+    """A rolling log of structured records (time, level, source, message) with level and source filters, text search and a follow switch. Retention is lossy by design and says so: past max_records or max_bytes the oldest records are dropped and the toolbar shows how many. Only the visible rows are in the page; they are fetched from Python as the user scrolls. Use Terminal or StreamingText for output that must not lose anything."""
+
+    TYPE: ClassVar[str] = "LogViewer"
+    PROPS: ClassVar[Mapping[str, PropSpec]] = {
+        "height": PropSpec("height", "height", "size"),
+        "max_records": PropSpec(
+            "max_records", "maxRecords", "integer", minimum=100, maximum=1000000
+        ),
+        "max_bytes": PropSpec("max_bytes", "maxBytes", "integer", minimum=65536, maximum=268435456),
+        "follow": PropSpec("follow", "follow", "boolean"),
+        "show_time": PropSpec("show_time", "showTime", "boolean"),
+        "show_source": PropSpec("show_source", "showSource", "boolean"),
+    }
+    EVENTS: ClassVar[Mapping[str, EventSpec]] = {}
+    SLOTS: ClassVar[tuple[str, ...]] = ()
+    CHILDREN: ClassVar[bool] = False
+
+    height: Prop[str | float | Unset] = Prop("height")
+    """Height (CSS length or px; default 400)."""
+    max_records: Prop[int | Unset] = Prop("max_records")
+    """Most records kept; older ones are dropped and counted (default 10,000)."""
+    max_bytes: Prop[int | Unset] = Prop("max_bytes")
+    """Most bytes of messages kept; older records are dropped and counted (default 16 MiB)."""
+    follow: Prop[bool | Unset] = Prop("follow")
+    """Keep the newest record in view while the user is at the bottom (default True)."""
+    show_time: Prop[bool | Unset] = Prop("show_time")
+    """Show the time column (default True)."""
+    show_source: Prop[bool | Unset] = Prop("show_source")
+    """Show the source column and filter (default True)."""
+
+    def __init__(
+        self,
+        *,
+        height: str | float | Unset = UNSET,
+        max_records: int | Unset = UNSET,
+        max_bytes: int | Unset = UNSET,
+        follow: bool | Unset = UNSET,
+        show_time: bool | Unset = UNSET,
+        show_source: bool | Unset = UNSET,
+        visible: bool | Unset = UNSET,
+        classes: str | Sequence[str] | Unset = UNSET,
+        styles: Mapping[str, str | int | float] | Unset = UNSET,
+        aria_label: str | Unset = UNSET,
+        visible_from: Breakpoint | Unset = UNSET,
+        hidden_from: Breakpoint | Unset = UNSET,
+    ) -> None:
+        super().__init__(
+            props={
+                "height": height,
+                "max_records": max_records,
+                "max_bytes": max_bytes,
+                "follow": follow,
+                "show_time": show_time,
+                "show_source": show_source,
+            },
+            handlers={},
+            visible=visible,
+            classes=classes,
+            styles=styles,
+            aria_label=aria_label,
+            visible_from=visible_from,
+            hidden_from=hidden_from,
+        )
+
+
 class Mark(_ContainerBase):
     """Marked (highlighted) text.
 
@@ -24912,6 +24981,129 @@ class StepperStep(_ContainerBase):
             slots={"icon": icon, "completed_icon": completed_icon, "progress_icon": progress_icon},
             handlers={},
             children=children,
+            visible=visible,
+            classes=classes,
+            styles=styles,
+            aria_label=aria_label,
+            visible_from=visible_from,
+            hidden_from=hidden_from,
+        )
+
+
+class StreamingMarkdown(Component):
+    """Markdown that grows while it is produced, such as a chat answer. Same stream rules as StreamingText. While streaming, finished blocks are rendered once and only the unfinished tail is parsed again; after finish() the result is exactly what Markdown shows for the same text, with the same sanitising (no scripts, frames, forms or event handlers; links limited to http(s), mailto and #fragments and opened in the system browser)."""
+
+    TYPE: ClassVar[str] = "StreamingMarkdown"
+    PROPS: ClassVar[Mapping[str, PropSpec]] = {
+        "height": PropSpec("height", "height", "size"),
+        "max_chars": PropSpec("max_chars", "maxChars", "integer", minimum=1, maximum=16000000),
+        "typography": PropSpec("typography", "typography", "boolean"),
+        "follow": PropSpec("follow", "follow", "boolean"),
+        "copyable": PropSpec("copyable", "copyable", "boolean"),
+    }
+    EVENTS: ClassVar[Mapping[str, EventSpec]] = {}
+    SLOTS: ClassVar[tuple[str, ...]] = ()
+    CHILDREN: ClassVar[bool] = False
+
+    height: Prop[str | float | Unset] = Prop("height")
+    """Height (CSS length or px); default: grows with the content."""
+    max_chars: Prop[int | Unset] = Prop("max_chars")
+    """Most characters (code points) of Markdown source (default 1,000,000)."""
+    typography: Prop[bool | Unset] = Prop("typography")
+    """Apply Typography styles to the rendered HTML (default True)."""
+    follow: Prop[bool | Unset] = Prop("follow")
+    """Scroll with new content while the user is at the bottom (default True)."""
+    copyable: Prop[bool | Unset] = Prop("copyable")
+    """Show a button that copies the Markdown source (default True)."""
+
+    def __init__(
+        self,
+        *,
+        height: str | float | Unset = UNSET,
+        max_chars: int | Unset = UNSET,
+        typography: bool | Unset = UNSET,
+        follow: bool | Unset = UNSET,
+        copyable: bool | Unset = UNSET,
+        visible: bool | Unset = UNSET,
+        classes: str | Sequence[str] | Unset = UNSET,
+        styles: Mapping[str, str | int | float] | Unset = UNSET,
+        aria_label: str | Unset = UNSET,
+        visible_from: Breakpoint | Unset = UNSET,
+        hidden_from: Breakpoint | Unset = UNSET,
+    ) -> None:
+        super().__init__(
+            props={
+                "height": height,
+                "max_chars": max_chars,
+                "typography": typography,
+                "follow": follow,
+                "copyable": copyable,
+            },
+            handlers={},
+            visible=visible,
+            classes=classes,
+            styles=styles,
+            aria_label=aria_label,
+            visible_from=visible_from,
+            hidden_from=hidden_from,
+        )
+
+
+class StreamingText(Component):
+    """Plain text that grows while it is produced (a model response, a build transcript). Python's append() adds text in order and never drops any: past max_chars nothing is appended, the stream is shown as failed and append() raises StreamLimitError. finish() and fail() end the stream; reset() replaces the text. The page receives only the new text, at most about 30 updates per second, resumes after a reload, and follows new text only while the user is at the bottom."""
+
+    TYPE: ClassVar[str] = "StreamingText"
+    PROPS: ClassVar[Mapping[str, PropSpec]] = {
+        "height": PropSpec("height", "height", "size"),
+        "max_chars": PropSpec("max_chars", "maxChars", "integer", minimum=1, maximum=16000000),
+        "wrap": PropSpec("wrap", "wrap", "boolean"),
+        "monospace": PropSpec("monospace", "monospace", "boolean"),
+        "follow": PropSpec("follow", "follow", "boolean"),
+        "copyable": PropSpec("copyable", "copyable", "boolean"),
+    }
+    EVENTS: ClassVar[Mapping[str, EventSpec]] = {}
+    SLOTS: ClassVar[tuple[str, ...]] = ()
+    CHILDREN: ClassVar[bool] = False
+
+    height: Prop[str | float | Unset] = Prop("height")
+    """Height (CSS length or px); default: grows with the text."""
+    max_chars: Prop[int | Unset] = Prop("max_chars")
+    """Most characters (code points) the text may hold (default 1,000,000)."""
+    wrap: Prop[bool | Unset] = Prop("wrap")
+    """Wrap long lines (default True)."""
+    monospace: Prop[bool | Unset] = Prop("monospace")
+    """Use a monospace font (default False)."""
+    follow: Prop[bool | Unset] = Prop("follow")
+    """Scroll with new text while the user is at the bottom (default True)."""
+    copyable: Prop[bool | Unset] = Prop("copyable")
+    """Show a copy button (default True)."""
+
+    def __init__(
+        self,
+        *,
+        height: str | float | Unset = UNSET,
+        max_chars: int | Unset = UNSET,
+        wrap: bool | Unset = UNSET,
+        monospace: bool | Unset = UNSET,
+        follow: bool | Unset = UNSET,
+        copyable: bool | Unset = UNSET,
+        visible: bool | Unset = UNSET,
+        classes: str | Sequence[str] | Unset = UNSET,
+        styles: Mapping[str, str | int | float] | Unset = UNSET,
+        aria_label: str | Unset = UNSET,
+        visible_from: Breakpoint | Unset = UNSET,
+        hidden_from: Breakpoint | Unset = UNSET,
+    ) -> None:
+        super().__init__(
+            props={
+                "height": height,
+                "max_chars": max_chars,
+                "wrap": wrap,
+                "monospace": monospace,
+                "follow": follow,
+                "copyable": copyable,
+            },
+            handlers={},
             visible=visible,
             classes=classes,
             styles=styles,

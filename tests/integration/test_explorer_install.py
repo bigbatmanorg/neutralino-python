@@ -207,7 +207,7 @@ def test_installed_explorer_all_routes_and_cli_offline(
         ).stdout
     )
     assert info["entry"].startswith(str(venv)) and str(REPO) not in info["entry"]
-    assert info["count"] == 449 + 9 and len(set(info["ids"])) == 449 + 9  # rows + additions
+    assert info["count"] == 449 + 12 and len(set(info["ids"])) == 449 + 12  # rows + additions
     assert info["referenced"] == info["sources"] and info["sources"]
     assert str(REPO) not in info["text"] and "/home/" not in info["text"]
 
@@ -235,7 +235,7 @@ def test_installed_explorer_all_routes_and_cli_offline(
     assert code == 0, log[-3000:]
     assert data["module"].startswith(str(venv))
     assert data["failures"] == [] and data["errors"] == [], data
-    assert data["visited"] == 1 + 8 + 449 + 9
+    assert data["visited"] == 1 + 8 + 449 + 12
 
     # 3. `neutralino explorer` starts offline and shows its window; Ctrl-C stops it
     assert _x11_windows(sandbox, TITLE) == []

@@ -7175,6 +7175,43 @@ export const CONTRACTS: ContractEntry[] = [
   "value": null
  },
  {
+  "children": false,
+  "events": {},
+  "name": "LogViewer",
+  "payloads": {},
+  "props": {
+   "follow": {
+    "kind": "boolean",
+    "py": "follow"
+   },
+   "height": {
+    "kind": "size",
+    "py": "height"
+   },
+   "maxBytes": {
+    "kind": "integer",
+    "py": "max_bytes"
+   },
+   "maxRecords": {
+    "kind": "integer",
+    "py": "max_records"
+   },
+   "showSource": {
+    "kind": "boolean",
+    "py": "show_source"
+   },
+   "showTime": {
+    "kind": "boolean",
+    "py": "show_time"
+   }
+  },
+  "renderer": {
+   "adapter": "log_viewer"
+  },
+  "slots": [],
+  "value": null
+ },
+ {
   "children": true,
   "events": {},
   "name": "Mark",
@@ -12926,6 +12963,76 @@ export const CONTRACTS: ContractEntry[] = [
    "completed_icon",
    "progress_icon"
   ],
+  "value": null
+ },
+ {
+  "children": false,
+  "events": {},
+  "name": "StreamingMarkdown",
+  "payloads": {},
+  "props": {
+   "copyable": {
+    "kind": "boolean",
+    "py": "copyable"
+   },
+   "follow": {
+    "kind": "boolean",
+    "py": "follow"
+   },
+   "height": {
+    "kind": "size",
+    "py": "height"
+   },
+   "maxChars": {
+    "kind": "integer",
+    "py": "max_chars"
+   },
+   "typography": {
+    "kind": "boolean",
+    "py": "typography"
+   }
+  },
+  "renderer": {
+   "adapter": "streaming_markdown"
+  },
+  "slots": [],
+  "value": null
+ },
+ {
+  "children": false,
+  "events": {},
+  "name": "StreamingText",
+  "payloads": {},
+  "props": {
+   "copyable": {
+    "kind": "boolean",
+    "py": "copyable"
+   },
+   "follow": {
+    "kind": "boolean",
+    "py": "follow"
+   },
+   "height": {
+    "kind": "size",
+    "py": "height"
+   },
+   "maxChars": {
+    "kind": "integer",
+    "py": "max_chars"
+   },
+   "monospace": {
+    "kind": "boolean",
+    "py": "monospace"
+   },
+   "wrap": {
+    "kind": "boolean",
+    "py": "wrap"
+   }
+  },
+  "renderer": {
+   "adapter": "streaming_text"
+  },
+  "slots": [],
   "value": null
  },
  {

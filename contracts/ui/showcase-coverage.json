@@ -29768,7 +29768,10 @@
    "Html": "P05",
    "HtmlFile": "P05",
    "CustomComponent": "P05",
-   "Terminal": "F02A"
+   "Terminal": "F02A",
+   "StreamingText": "F02C",
+   "StreamingMarkdown": "F02C",
+   "LogViewer": "F02C"
   },
   "note": "disposition 'frozen' = scope and names decided, not implemented; P03-P06 close each row with public_api, example, tests and evidence."
  }

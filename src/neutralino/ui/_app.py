@@ -79,6 +79,7 @@ from ._protocol import (
     M_TERMINAL_INPUT,
     M_TERMINAL_RESIZE,
     M_TERMINAL_STREAM,
+    M_TEXT_STREAM,
     PROTOCOL_VERSION,
     ROUTE_RE,
     UiLimits,
@@ -96,6 +97,9 @@ log = logging.getLogger("neutralino.ui")
 TERMINAL_HEARTBEAT = 10.0
 """Seconds without terminal output before a ``{"hb": true}`` item (the RPC
 layer ends a stream after ``stream_idle_timeout``, 30 s, without an item)."""
+TEXT_INTERVAL = 1 / 30
+"""Pause after a streaming-text item that caught up with the text: the page
+gets at most about 30 updates per second, each with everything appended."""
 
 __all__ = ["Application", "AsyncApplication", "PageHandle", "UiCore", "Window"]
 
@@ -193,6 +197,7 @@ class UiCore:
         ):
             self._unregister.append(reg.register(name, fn))
         self._unregister.append(reg.register(M_TERMINAL_STREAM, self._terminal_stream, stream=True))
+        self._unregister.append(reg.register(M_TEXT_STREAM, self._text_stream, stream=True))
 
     # ---------------------------------------------- terminal (F02A wire v1)
     def _terminal(self, ctx: RpcContext, generation: int, id: str) -> TerminalRuntime:
@@ -253,6 +258,44 @@ class UiCore:
             await asyncio.to_thread(term._handle_resize, cols, rows)  # pyright: ignore[reportPrivateUsage]
         except ValidationError as err:
             raise RpcError("INVALID_PARAMS", str(err)) from None
+
+    # ------------------------------------ streaming text (F02C wire v1)
+    async def _text_stream(
+        self, ctx: RpcContext, generation: int, id: str, epoch: int, **params: Any
+    ) -> AsyncIterator[dict[str, Any]]:
+        """New text from code-point offset ``from``; see TextLog.next_item.
+        Caught up, it waits TEXT_INTERVAL before the next item, so several
+        appends travel together (about 30 items per second at most)."""
+        from .components._streaming import StreamingTextRuntime  # no import cycle at load
+
+        start = params.get("from", 0)
+        if isinstance(start, bool) or not isinstance(start, int) or start < 0:
+            raise RpcError("INVALID_PARAMS", "from must be an offset >= 0")
+        session = self._session_for(ctx, generation)
+        with TREE_LOCK:
+            comp = session.nodes.get(id)
+        if not isinstance(comp, StreamingTextRuntime):
+            raise RpcError("INVALID_PARAMS", "unknown streaming text")
+        log = comp._log  # pyright: ignore[reportPrivateUsage]
+        if epoch == log.epoch and start > log.length:
+            raise RpcError("INVALID_PARAMS", "from is beyond the text")
+        position = start
+        while True:
+            item, position = await asyncio.to_thread(
+                log.next_item, epoch, position, TERMINAL_HEARTBEAT
+            )
+            if item is None:
+                if log.closed:
+                    return
+                yield {"hb": True}
+                continue
+            if "reset" in item:
+                epoch = int(item["epoch"])
+            yield item
+            if "finish" in item:
+                return
+            if "t" in item and position >= log.length:
+                await asyncio.sleep(TEXT_INTERVAL)
 
     def _session_for(self, ctx: RpcContext, generation: Any) -> WindowSession:
         endpoint = ctx._endpoint  # pyright: ignore[reportPrivateUsage]
