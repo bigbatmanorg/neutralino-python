@@ -256,7 +256,7 @@ def app_metadata(start: str | os.PathLike[str] | None = None) -> AppMetadata:
     ``start``, and, when that folder is a package (the ``init --uv``
     layout), in its parent. This works the same in a source checkout,
     under ``uv run`` and in portable and managed builds."""
-    from ._scaffold import find_app_toml, load_app_toml
+    from ._appconfig import find_app_toml, load_app_toml
 
     origin = Path(start).resolve() if start is not None else _caller_dir()
     found = find_app_toml(origin)

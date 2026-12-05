@@ -1,6 +1,6 @@
 """The portable build's ``run.bat`` under the real ``cmd.exe`` (Windows only).
 
-``run.bat`` is fixed text (``devtools._LAUNCHER_BAT``); here it starts a stand-in
+``run.bat`` is fixed text (``development.packaging._LAUNCHER_BAT``); here it starts a stand-in
 ``boot.py`` that records which interpreter ran it, its arguments and then exits
 with a chosen status. Python installed by uv, winget or the Microsoft Store has
 no ``py`` launcher, so ``run.bat`` must also work with ``%PYTHON%`` or a plain
@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from neutralino.devtools import _LAUNCHER_BAT
+from neutralino.development.packaging import _LAUNCHER_BAT
 
 pytestmark = pytest.mark.skipif(os.name != "nt", reason="cmd.exe launcher")
 

@@ -38,7 +38,7 @@ from dataclasses import dataclass
 from importlib import resources
 from pathlib import Path
 
-from .. import devtools
+from ..development import packaging
 from ..errors import ValidationError
 from .config import AppConfig, load_config
 from .manifest import PLATFORMS, Asset, Manifest, current_platform
@@ -227,7 +227,7 @@ def build_release(
     with tempfile.TemporaryDirectory(prefix="neutralino-release-") as tmp:
         build = Path(tmp) / "build"
         if mode == "managed":
-            from .._managed import build_managed
+            from ..development.managed import build_managed
 
             build_managed(
                 project,
@@ -241,7 +241,7 @@ def build_release(
                 runtime_path=runtime_path,
             )
         else:
-            devtools.build(
+            packaging.build(
                 project,
                 entry=config.app.entry,
                 out=build,

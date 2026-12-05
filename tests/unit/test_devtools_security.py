@@ -17,6 +17,7 @@ from typing import Any
 import pytest
 
 from neutralino import devtools
+from neutralino.development import files, packaging
 from neutralino.devtools import build, export_frontend, scaffold
 from neutralino.errors import RuntimeIntegrityError, ValidationError
 from tests.support import native, sdk_bundle_bytes
@@ -255,8 +256,8 @@ def test_reparse_points_count_as_links_without_following_them(
         st_mode = real.st_mode
         st_file_attributes = 0x400  # FILE_ATTRIBUTE_REPARSE_POINT
 
-    assert devtools._is_link(FakeStat(), p) is True  # pyright: ignore[reportPrivateUsage, reportArgumentType]
-    assert devtools._is_link(real, p) is False  # pyright: ignore[reportPrivateUsage]
+    assert files.is_link(FakeStat(), p) is True  # pyright: ignore[reportPrivateUsage, reportArgumentType]
+    assert files.is_link(real, p) is False  # pyright: ignore[reportPrivateUsage]
 
 
 @pytest.mark.skipif(os.name != "nt", reason="NTFS junctions exist on Windows only")
@@ -507,13 +508,13 @@ def test_cli_vendor_flag_is_repeatable(monkeypatch: pytest.MonkeyPatch) -> None:
         seen.update(kw)
         return devtools.BuildResult(Path("x"), 0, {})
 
-    monkeypatch.setattr(devtools, "build", fake_build)
+    monkeypatch.setattr(packaging, "build", fake_build)
     assert cli.main(["build", "--vendor", "iniconfig", "--vendor", "attrs"]) == 0
     assert seen["vendor"] == ["iniconfig", "attrs"]
 
 
 # ===================================================================== A22
-LOCK_NEU = devtools.LOCK["build_tools"]["neu"]
+LOCK_NEU = packaging.LOCK["build_tools"]["neu"]
 
 
 def _sri(data: bytes) -> str:
@@ -581,9 +582,9 @@ def _calls(log: Path) -> list[list[str]]:
 
 
 def _trust_fake_tarball(monkeypatch: pytest.MonkeyPatch) -> None:
-    lock = json.loads(json.dumps(devtools.LOCK))
+    lock = json.loads(json.dumps(packaging.LOCK))
     lock["build_tools"]["neu"]["integrity"] = _sri(b"fake neu tarball")
-    monkeypatch.setattr(devtools, "LOCK", lock)
+    monkeypatch.setattr(packaging, "LOCK", lock)
 
 
 def test_bundle_stops_on_an_integrity_mismatch(

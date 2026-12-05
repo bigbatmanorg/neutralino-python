@@ -36,12 +36,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import devtools
-from ._icon import project_icon
-from ._markers import evaluate_marker, linux_environment
-from ._scaffold import AppConfig, load_app_toml
-from .errors import UnsupportedError, ValidationError
-from .updates._layout import DESKTOP_MARKER, LAUNCHER_MARKER, MANAGED_NAMES, MENU_ICON
+from .._appconfig import AppConfig, load_app_toml
+from .._icon import project_icon
+from .._markers import evaluate_marker, linux_environment
+from ..errors import UnsupportedError, ValidationError
+from ..updates._layout import DESKTOP_MARKER, LAUNCHER_MARKER, MANAGED_NAMES, MENU_ICON
+from . import packaging
+from .files import relative_inside
+from .templates import slugify
 
 __all__ = [
     "ManagedResult",
@@ -61,7 +63,7 @@ _REQ_RE = re.compile(
     r"(?P<rest>.*)"
 )
 _PY_RE = re.compile(r"3\.(\d{1,2})")
-# Vendored into every build (devtools._SDK_DISTRIBUTIONS), never installed from a lock.
+# Vendored into every build (packaging._SDK_DISTRIBUTIONS), never installed from a lock.
 _VENDORED = frozenset({"neutralino-python", "websockets"})
 
 
@@ -477,9 +479,7 @@ def _requirements_path(
     if given is not None:
         path = Path(given)
     elif "requirements" in cfg.package:
-        rel = devtools._relative_inside(  # pyright: ignore[reportPrivateUsage]
-            "[package].requirements", cfg.package["requirements"]
-        )
+        rel = relative_inside("[package].requirements", cfg.package["requirements"])
         path = project.joinpath(*rel.parts)
     else:
         path = project / "requirements.txt"
@@ -590,7 +590,7 @@ def build_managed(
                 wheel_source="--wheelhouse" if wheelhouse is not None else "pip download",
             )
 
-        result = devtools.build(
+        result = packaging.build(
             project,
             entry=entry or cfg.entry,
             out=out,
@@ -600,7 +600,7 @@ def build_managed(
             vendor=vendor,
             extra_modules=modules,
             extend=extend,
-            out_name=f"{devtools.slugify(project.name)}-managed",
+            out_name=f"{slugify(project.name)}-managed",
         )
     return ManagedResult(result.out, result.files, len(chosen), result.manifest, notes)
 

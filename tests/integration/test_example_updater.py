@@ -184,7 +184,7 @@ def test_wheel_release_licenses(installed: tuple[Path, Path, Path]) -> None:  # 
     installed wheel: the project's own licence, no two names differing only in case."""
     _root, venv, _bindir = installed
     probe = (
-        "import json; from neutralino.devtools import _license_files; "
+        "import json; from neutralino.development.packaging import _license_files; "
         "print(json.dumps(_license_files('neutralino-python')))"
     )
     r = subprocess.run([str(venv / "bin" / "python"), "-c", probe], capture_output=True,

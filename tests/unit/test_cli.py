@@ -695,7 +695,7 @@ def test_failed_build_keeps_the_previous_build(
     pinned_rt: Path,
 ) -> None:
     """TOOLING-4: a failed build leaves the previous build intact and no half-built dir."""
-    from neutralino import devtools
+    from neutralino.development import packaging
 
     monkeypatch.setenv("NEUTRALINO_RUNTIME", str(pinned_rt))
     proj = _mini_project(tmp_path)
@@ -722,7 +722,7 @@ def test_failed_build_keeps_the_previous_build(
             raise exc
 
         with monkeypatch.context() as m:
-            m.setattr(devtools, "_vendor_packages", boom)
+            m.setattr(packaging, "_vendor_packages", boom)
             code, msg = run(capsys, "build", "--project", str(proj), "--out", str(out))
         assert code == expected, msg
         assert _tree(out) == before
@@ -778,6 +778,7 @@ def test_frontend_cmd_does_not_swallow_later_options(
 ) -> None:
     """TOOLING-9."""
     from neutralino import devtools
+    from neutralino.development import packaging
 
     seen: dict[str, object] = {}
 
@@ -786,7 +787,7 @@ def test_frontend_cmd_does_not_swallow_later_options(
         seen.update(kw)
         return devtools.BuildResult(tmp_path / "o", 0, {})
 
-    monkeypatch.setattr(devtools, "build", fake_build)
+    monkeypatch.setattr(packaging, "build", fake_build)
     out = tmp_path / "x"
     argv = ["build", "--frontend-cmd", "npm", "run", "build", "--out", str(out), "--bundle"]
     assert cli.main([*argv, "--offline"]) == 0
@@ -816,10 +817,11 @@ def test_doctor_json_on_an_unsupported_platform(
     capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """TOOLING-10c: still JSON, with the error, and a non-zero exit."""
-    from neutralino import devtools, runtime
+    from neutralino import runtime
+    from neutralino.development import doctor
 
     monkeypatch.setattr(runtime, "platform_key", lambda: "linux-riscv64")
-    monkeypatch.setattr(devtools, "platform_key", lambda: "linux-riscv64")
+    monkeypatch.setattr(doctor, "platform_key", lambda: "linux-riscv64")
     monkeypatch.delenv("NEUTRALINO_RUNTIME", raising=False)
     code, out = run(capsys, "doctor", "--json")
     data = json.loads(out)
@@ -934,7 +936,7 @@ def test_package_metadata_claims_only_what_is_tested() -> None:
 def test_doctor_reports_the_app_icon(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Spec 24 D7: doctor --project names the icon the app starts with, and
     an unusable declared icon is a validation failure with a fix."""
-    from neutralino.devtools import _icon_check  # pyright: ignore[reportPrivateUsage]
+    from neutralino.development.doctor import _icon_check  # pyright: ignore[reportPrivateUsage]
 
     assert _icon_check(tmp_path) is None  # no app here: no icon line
     app = tmp_path / "app"

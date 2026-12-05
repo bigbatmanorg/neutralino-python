@@ -19,7 +19,9 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from neutralino import _managed, cli, devtools
+from neutralino import cli
+from neutralino.development import managed as _managed
+from neutralino.development import packaging
 from neutralino.errors import RuntimeIntegrityError, UnsupportedError, ValidationError
 from tests.support import native
 
@@ -255,7 +257,7 @@ def test_managed_build_honours_package_exclude(
     ],
 )
 def test_package_exclude_is_validated(value: str, needle: str) -> None:
-    from neutralino._scaffold import load_app_toml_text
+    from neutralino._appconfig import load_app_toml_text
 
     text = f'[app]\nid = "a.b"\nname = "A"\nversion = "1.0.0"\n[package]\nexclude = {value}\n'
     with pytest.raises(ValidationError, match=needle):
@@ -265,7 +267,7 @@ def test_package_exclude_is_validated(value: str, needle: str) -> None:
 def test_package_exclude_never_drops_the_entry_point(
     tmp_path: Path, pinned: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from neutralino._scaffold import load_app_toml_text
+    from neutralino._appconfig import load_app_toml_text
 
     text = '[app]\nid = "a.b"\nname = "A"\nversion = "1.0.0"\nentry = "src/main.py"\n'
     for pattern in ("src", "src/*", "*.py"):
@@ -292,14 +294,14 @@ def test_modified_vendored_renderer_fails_the_build(tmp_path: Path) -> None:
 
     pkg = tmp_path / "neutralino"
     shutil.copytree(renderer_dir(), pkg / "_data" / "renderer")
-    assert devtools._verify_vendored_renderer(pkg) is not None
+    assert packaging._verify_vendored_renderer(pkg) is not None
     victim = pkg / "_data" / "renderer" / "neutralino.js"
     victim.write_text("tampered")
     with pytest.raises(RuntimeIntegrityError):
-        devtools._verify_vendored_renderer(pkg)
+        packaging._verify_vendored_renderer(pkg)
     victim.unlink()
     with pytest.raises(RuntimeIntegrityError):
-        devtools._verify_vendored_renderer(pkg)
+        packaging._verify_vendored_renderer(pkg)
 
 
 # --------------------------------------------------------------- managed: CLI
@@ -916,11 +918,11 @@ def test_download_without_network_is_an_environment_error(tmp_path: Path, pinned
 def test_bundle_build_packs_the_icon_unless_the_config_names_one(tmp_path: Path) -> None:
     """Spec 24 D2/I7 (the packing step of --bundle; the real neu run and the
     window are covered by tests/integration/test_tooling_native.py)."""
+    from neutralino._appconfig import load_app_toml_text
     from neutralino._icon import generate_icon, pad_png, png_size, scale_icon
-    from neutralino._scaffold import load_app_toml_text
     from tests.support.images import make_png
 
-    pack = devtools._pack_icon  # pyright: ignore[reportPrivateUsage]
+    pack = packaging._pack_icon  # pyright: ignore[reportPrivateUsage]
     staging = tmp_path / "staging"
     cfg = {"applicationId": "org.example.core", "cli": {"resourcesPath": "/www/"}}
     packed: dict[str, object] = {**cfg, "modes": {"window": {"title": "Core App"}}}
@@ -943,7 +945,7 @@ def test_bundle_build_packs_the_icon_unless_the_config_names_one(tmp_path: Path)
     pack(tmp_path, staging, packed, [], toml)
     assert packed["modes"] == {"window": {"icon": "/www/mine.png"}} and not staging.exists()
     # A frontend file with the packed name is never overwritten.
-    taken = devtools._Source(  # pyright: ignore[reportPrivateUsage]
+    taken = packaging._Source(  # pyright: ignore[reportPrivateUsage]
         PurePosixPath("www/app-icon.png"), tmp_path / "logo.png", os.lstat(tmp_path)
     )
     with pytest.raises(ValidationError, match=r"www/app-icon\.png exists in the frontend"):

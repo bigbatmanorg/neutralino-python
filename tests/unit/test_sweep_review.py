@@ -11,9 +11,9 @@ from pathlib import Path
 import pytest
 
 from neutralino import cli
+from neutralino._appconfig import load_app_toml
 from neutralino._icon import decode_png, resolve_app_icon
 from neutralino._markers import evaluate_marker, linux_environment
-from neutralino._scaffold import load_app_toml
 from neutralino.errors import ValidationError
 from tests.support.images import make_png, png_chunk
 
@@ -126,7 +126,7 @@ def test_the_runtime_symlink_needs_an_explicit_app_id(tmp_path: Path) -> None:
 def test_doctor_icon_order_and_unrelated_app_toml_errors(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from neutralino.devtools import _icon_check  # pyright: ignore[reportPrivateUsage]
+    from neutralino.development.doctor import _icon_check  # pyright: ignore[reportPrivateUsage]
 
     (tmp_path / "app.toml").write_text(APP + 'icon = "a.png"\n')
     (tmp_path / "a.png").write_bytes(make_png(256))
@@ -186,7 +186,7 @@ def test_an_undecided_marker_is_still_refused() -> None:
 
 # 9: uv.lock is the requirements source only for a uv project.
 def test_uv_lock_without_pyproject_is_not_a_requirements_source(tmp_path: Path) -> None:
-    from neutralino._managed import _requirements_path  # pyright: ignore[reportPrivateUsage]
+    from neutralino.development.managed import _requirements_path  # pyright: ignore[reportPrivateUsage]
 
     (tmp_path / "app.toml").write_text(APP)
     (tmp_path / "uv.lock").write_text("version = 1\n")

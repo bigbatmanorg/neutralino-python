@@ -17,7 +17,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from . import __version__, devtools, runtime
+from . import __version__, runtime
+from .development import doctor as _doctor
+from .development import packaging as _packaging
+from .development import processes as _processes
+from .development import templates as _templates
+from .development.files import WriteReport
 from .errors import RuntimeIntegrityError, UnsupportedError, ValidationError
 
 __all__ = ["main"]
@@ -25,7 +30,7 @@ __all__ = ["main"]
 EXIT_OK, EXIT_FAILED, EXIT_USAGE, EXIT_VALIDATION, EXIT_ENVIRONMENT = 0, 1, 2, 3, 4
 
 
-def _print_report(report: devtools.WriteReport, dest: Path) -> int:
+def _print_report(report: WriteReport, dest: Path) -> int:
     for rel in report.created:
         print(f"created   {dest / rel}")
     for rel in report.overwritten:
@@ -41,11 +46,9 @@ def _print_report(report: devtools.WriteReport, dest: Path) -> int:
 def cmd_init(a: argparse.Namespace) -> int:
     dest = Path(a.path)
     if a.template is None:  # the original scaffold, unchanged
-        report = devtools.scaffold(dest, name=a.name, force=a.force)
+        report = _templates.scaffold(dest, name=a.name, force=a.force)
     else:
-        from . import _scaffold
-
-        report = _scaffold.scaffold_template(
+        report = _templates.scaffold_template(
             dest,
             a.template,
             name=a.name,
@@ -113,7 +116,7 @@ def _json_out(data: Any) -> None:
 
 
 def cmd_components_list(a: argparse.Namespace) -> int:
-    from . import _catalog
+    from .development import catalogue as _catalog
 
     rows = _catalog.list_components()
     if a.json:
@@ -126,7 +129,7 @@ def cmd_components_list(a: argparse.Namespace) -> int:
 
 
 def cmd_components_describe(a: argparse.Namespace) -> int:
-    from . import _catalog
+    from .development import catalogue as _catalog
 
     contract = _catalog.describe_component(a.name)
     if a.json:
@@ -149,7 +152,7 @@ def _print_entries(entries: list[Any], as_json: bool, empty: str) -> int:
 
 
 def cmd_examples_list(a: argparse.Namespace) -> int:
-    from . import _catalog
+    from .development import catalogue as _catalog
 
     return _print_entries(
         _catalog.list_examples(), a.json, "no examples are installed in this package"
@@ -157,37 +160,37 @@ def cmd_examples_list(a: argparse.Namespace) -> int:
 
 
 def cmd_examples_export(a: argparse.Namespace) -> int:
-    from . import _catalog
+    from .development import catalogue as _catalog
 
     dest = Path(a.dest)
     return _print_report(_catalog.export_example(a.name, dest, force=a.force), dest)
 
 
 def cmd_skills_list(a: argparse.Namespace) -> int:
-    from . import _catalog
+    from .development import catalogue as _catalog
 
     return _print_entries(_catalog.list_skills(), a.json, "no skills are installed in this package")
 
 
 def cmd_skills_export(a: argparse.Namespace) -> int:
-    from . import _catalog
+    from .development import catalogue as _catalog
 
     dest = Path(a.dest)
     return _print_report(_catalog.export_skills(dest, force=a.force, names=a.skill), dest)
 
 
 def cmd_docs_export(a: argparse.Namespace) -> int:
-    from . import _catalog
+    from .development import catalogue as _catalog
 
     dest = Path(a.dest)
     return _print_report(_catalog.export_docs(dest, force=a.force), dest)
 
 
 def cmd_explorer(a: argparse.Namespace) -> int:
-    from . import _catalog
+    from .development import catalogue as _catalog
 
     entry = _catalog.explorer_entry()
-    status = devtools.run_app([sys.executable, str(entry)], entry.parent)
+    status = _processes.run_app([sys.executable, str(entry)], entry.parent)
     if status != 0:
         print(f"error: the Explorer exited with status {status}", file=sys.stderr)
         return EXIT_FAILED
@@ -221,7 +224,7 @@ def cmd_runtime_path(a: argparse.Namespace) -> int:
 
 
 def cmd_doctor(a: argparse.Namespace) -> int:
-    result = devtools.doctor(
+    result = _doctor.doctor(
         config_path=Path(a.config) if a.config else None,
         smoke=a.smoke,
         project=Path(a.project).resolve(),
@@ -251,9 +254,9 @@ def cmd_run(a: argparse.Namespace) -> int:
         print(f"error: entry point {entry} not found (use --app)", file=sys.stderr)
         return EXIT_VALIDATION
     if a.watch:
-        w = devtools.Watcher(project, a.app, frontend=a.frontend, debounce=a.debounce / 1000)
+        w = _processes.Watcher(project, a.app, frontend=a.frontend, debounce=a.debounce / 1000)
         return w.run()
-    status = devtools.run_app([sys.executable, a.app], project)
+    status = _processes.run_app([sys.executable, a.app], project)
     if status != 0:
         print(f"error: the app exited with status {status}", file=sys.stderr)
         return EXIT_FAILED
@@ -262,7 +265,7 @@ def cmd_run(a: argparse.Namespace) -> int:
 
 def cmd_build(a: argparse.Namespace) -> int:
     if a.mode == "managed":
-        from . import _managed
+        from .development import managed as _managed
 
         managed = _managed.build_managed(
             Path(a.project),
@@ -281,7 +284,7 @@ def cmd_build(a: argparse.Namespace) -> int:
         print(f"built {managed.out} ({managed.files} files, {managed.wheels} wheels)")
         print(f"install with: {managed.out / 'install.sh'}")
         return EXIT_OK
-    result = devtools.build(
+    result = _packaging.build(
         Path(a.project),
         entry=a.app or "app.py",
         out=Path(a.out) if a.out else None,
@@ -391,7 +394,7 @@ def _milliseconds(text: str) -> int:
 def cmd_frontend_export(a: argparse.Namespace) -> int:
     dest = Path(a.dest)
     return _print_report(
-        devtools.export_frontend(dest, include_client=a.with_client, force=a.force), dest
+        _templates.export_frontend(dest, include_client=a.with_client, force=a.force), dest
     )
 
 

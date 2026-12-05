@@ -274,7 +274,7 @@
       "title": "Portable vendoring excludes compiled dependencies",
       "severity": "medium",
       "status": "fixed",
-      "source": "src/neutralino/devtools.py",
+      "source": "src/neutralino/development/packaging.py",
       "mitigation_or_action": "Portable mode preserved (pure Python; compiled distributions refused with an actionable error); managed mode added: `neutralino build --mode managed` ships a wheelhouse and installs a venv offline (36bb9cd, ad788f0). Real-runtime test installs and runs an app with NumPy offline; re-run 2026-12-04 passed.",
       "review_trigger": "change to neutralino build packaging",
       "target_phase": "P07",

@@ -11,7 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from neutralino import _catalog, _scaffold, cli
+from neutralino import _appconfig, cli
+from neutralino.development import catalogue as _catalog
+from neutralino.development import templates as _templates
 
 NODE_FILES = (
     "package.json",
@@ -54,7 +56,7 @@ def test_each_template_writes_a_valid_app_toml_and_compiles(
         **({} if template == "vanilla" else {"icon": "icon.png"}),
     }
     assert "updates" not in meta
-    assert _scaffold.load_app_toml(dest / "app.toml").id == "org.example.dmoapp"
+    assert _appconfig.load_app_toml(dest / "app.toml").id == "org.example.dmoapp"
     for py in dest.rglob("*.py"):
         ast.parse(py.read_text(), str(py))
     names = files_of(dest)
@@ -87,7 +89,7 @@ def test_each_template_writes_a_valid_app_toml_and_compiles(
                 pinned = root["dependencies"].get(dep) or root["devDependencies"].get(dep)
                 assert version == pinned, (dep, version, pinned)
         assert (dest / "components" / "widget.mjs").read_bytes() == (
-            Path(_scaffold.__file__).parent / "templates/react/components/widget.mjs"
+            Path(_appconfig.__file__).parent / "templates/react/components/widget.mjs"
         ).read_bytes()
         assert (
             "registerReactComponent('react-counter'"
@@ -225,8 +227,8 @@ def test_template_never_clobbers_or_follows_links(
 
 
 def test_app_toml_loader_rejects_unknown_and_bad_values(tmp_path: Path) -> None:
-    good = _scaffold.render_app_toml(app_id="a.b", name="A", updates_repo="o/r")
-    assert _scaffold.load_app_toml_text(good).updates["repository"] == "o/r"
+    good = _templates.render_app_toml(app_id="a.b", name="A", updates_repo="o/r")
+    assert _appconfig.load_app_toml_text(good).updates["repository"] == "o/r"
     for bad in (
         good + "\n[extra]\nx = 1\n",
         good.replace('entry = "app.py"', 'entry = "app.py"\nicon = "x"'),
@@ -238,7 +240,7 @@ def test_app_toml_loader_rejects_unknown_and_bad_values(tmp_path: Path) -> None:
         "[package]\nrequirements = 'r.txt'\n",
     ):
         with pytest.raises(Exception) as ei:
-            _scaffold.load_app_toml_text(bad)
+            _appconfig.load_app_toml_text(bad)
         assert type(ei.value).__name__ == "ValidationError", bad
 
 
@@ -447,7 +449,7 @@ def test_every_template_ships_its_generated_icon(
     if template in ("python-ui", "hybrid", "react"):
         data = (dest / "icon.png").read_bytes()
         assert data.startswith(PNG_SIGNATURE) and png_size(data) == (DEFAULT_SIZE, DEFAULT_SIZE)
-        assert _scaffold.load_app_toml(dest / "app.toml").icon == "icon.png"
+        assert _appconfig.load_app_toml(dest / "app.toml").icon == "icon.png"
         return
     data = (dest / "frontend" / "icon.png").read_bytes()
     assert png_size(data) == (WINDOW_ICON_SIZE, WINDOW_ICON_SIZE)

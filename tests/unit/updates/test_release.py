@@ -140,7 +140,7 @@ def test_installer_and_managed_uninstaller_share_the_managed_names(tmp_path: Pat
     """One list (``_layout.MANAGED_NAMES``) and one pair of ownership markers
     drive both uninstallers: ``install.sh --uninstall`` delegates to the
     installed ``launcher.py`` (``_layout.uninstall``), it removes nothing itself."""
-    from neutralino import _managed
+    from neutralino.development import managed as _managed
     from neutralino.updates._layout import DESKTOP_MARKER, LAUNCHER_MARKER, MANAGED_NAMES
 
     project = make_project(tmp_path / "p", "1.0.0", "https://example.org/x/manifest.json")

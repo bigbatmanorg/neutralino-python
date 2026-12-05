@@ -17,7 +17,8 @@ from importlib import resources as importlib_resources
 from pathlib import Path
 from typing import Any, cast
 
-from .errors import UnsupportedError, ValidationError
+from ..errors import UnsupportedError, ValidationError
+from .files import write_files
 
 __all__ = [
     "data_dir",
@@ -90,7 +91,7 @@ def _python_keywords(c: Mapping[str, Any]) -> list[str]:
     arguments: ``on_<event>`` handlers, ``sync``, ``validator``, ``styles`` ..."""
     import inspect
 
-    from . import ui
+    from .. import ui
 
     cls = getattr(ui, str(c.get("name")), None)
     if cls is None:
@@ -242,7 +243,6 @@ def _collect_tree(root: Path, prefix: str = "") -> dict[str, bytes]:
 
 
 def export_example(name: str, dest: Path, *, force: bool = False) -> Any:
-    from .devtools import _write_files  # pyright: ignore[reportPrivateUsage]
 
     found = {e.name: e for e in list_examples()}
     if name not in found:
@@ -250,11 +250,10 @@ def export_example(name: str, dest: Path, *, force: bool = False) -> Any:
         raise ValidationError(f"unknown example {name!r} (available: {names})")
     files = _collect_tree(found[name].path)
     dest.mkdir(parents=True, exist_ok=True)
-    return _write_files(dest.resolve(), cast("dict[str, str | bytes]", files), force)
+    return write_files(dest.resolve(), cast("dict[str, str | bytes]", files), force)
 
 
 def export_skills(dest: Path, *, force: bool = False, names: list[str] | None = None) -> Any:
-    from .devtools import _write_files  # pyright: ignore[reportPrivateUsage]
 
     skills = {e.name: e for e in list_skills()}
     wanted = names or sorted(skills)
@@ -268,19 +267,18 @@ def export_skills(dest: Path, *, force: bool = False, names: list[str] | None = 
     for n in wanted:
         files.update(_collect_tree(skills[n].path, prefix=f"{n}/"))
     dest.mkdir(parents=True, exist_ok=True)
-    return _write_files(dest.resolve(), cast("dict[str, str | bytes]", files), force)
+    return write_files(dest.resolve(), cast("dict[str, str | bytes]", files), force)
 
 
 def export_docs(dest: Path, *, force: bool = False) -> Any:
     """Copy the offline docs (``llms.txt``, guides, reference, manifests)."""
-    from .devtools import _write_files  # pyright: ignore[reportPrivateUsage]
 
     root = data_dir() / "docs"
     if not (root / "llms.txt").is_file():
         raise UnsupportedError(f"the offline docs are not installed in this package ({root})")
     files = _collect_tree(root)
     dest.mkdir(parents=True, exist_ok=True)
-    return _write_files(dest.resolve(), cast("dict[str, str | bytes]", files), force)
+    return write_files(dest.resolve(), cast("dict[str, str | bytes]", files), force)
 
 
 # ------------------------------------------------------------------ explorer

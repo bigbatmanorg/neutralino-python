@@ -11,7 +11,8 @@ from pathlib import Path
 import pytest
 
 from neutralino import __version__, app_metadata, cli
-from neutralino._scaffold import find_app_toml, load_app_toml, scaffold_template
+from neutralino._appconfig import find_app_toml, load_app_toml
+from neutralino.development.templates import scaffold_template
 from neutralino.errors import ValidationError
 
 

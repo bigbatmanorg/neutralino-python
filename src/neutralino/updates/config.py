@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Literal, cast
 
-from .. import _scaffold
+from .. import _appconfig
 from ..errors import ValidationError
 from .errors import ConfigError, UnsafeUrlError
 
@@ -119,15 +119,15 @@ def parse_config(text: str, *, source: str = "app.toml", path: Path | None = Non
     """Validate ``app.toml`` text into an :class:`AppConfig`.
 
     Structure, unknown keys and value types are checked by the shared loader
-    (``neutralino._scaffold.load_app_toml_text``, also used by ``init`` and the
+    (``neutralino._appconfig.load_app_toml_text``, also used by ``init`` and the
     managed packager); this adds the update-specific rules (choices, ranges,
     provider/repository/url consistency, URL policy, relative paths).
     With ``path``, a ``pyproject.toml`` next to it supplies the version and
     Python range that ``app.toml`` leaves out (spec 23 D2).
     """
     try:
-        pyproject = _scaffold.read_pyproject(path.parent) if path is not None else None
-        base = _scaffold.load_app_toml_text(text, source=source, pyproject=pyproject)
+        pyproject = _appconfig.read_pyproject(path.parent) if path is not None else None
+        base = _appconfig.load_app_toml_text(text, source=source, pyproject=pyproject)
     except ValidationError as e:
         if isinstance(e, ConfigError):
             raise
@@ -198,7 +198,7 @@ def _parse_updates(u: Mapping[str, Any]) -> UpdatesConfig:
         github_url = _github_url(u)
         repository = _str("updates", u, "repository")
         try:
-            _scaffold.validate_repository(repository)
+            _appconfig.validate_repository(repository)
         except ValidationError:
             raise _err('[updates] repository must be "owner/name"') from None
     else:

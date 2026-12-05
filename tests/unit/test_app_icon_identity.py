@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from neutralino._appconfig import load_app_toml_text
 from neutralino._icon import (
     RUNTIME_MIN_BYTES,
     WINDOW_ICON_SIZE,
@@ -22,7 +23,6 @@ from neutralino._icon import (
     resolve_app_icon,
     scale_icon,
 )
-from neutralino._scaffold import load_app_toml_text
 from neutralino.config import CONFIG_FILE
 from neutralino.errors import ValidationError
 from neutralino.runtime import RuntimeInfo

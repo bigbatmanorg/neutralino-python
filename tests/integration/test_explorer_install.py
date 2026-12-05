@@ -46,7 +46,7 @@ TITLE = "neutralino-python Explorer"
 
 INSPECT = textwrap.dedent("""
     import json
-    from neutralino import _catalog
+    from neutralino.development import catalogue as _catalog
     entry = _catalog.explorer_entry()
     root = entry.parent
     cat = json.loads((root / "catalogue.json").read_text("utf-8"))
@@ -64,7 +64,8 @@ SMOKE = textwrap.dedent('''
     import asyncio, importlib.util, json, os, sys
     from pathlib import Path
 
-    from neutralino import _catalog, ui
+    from neutralino import ui
+    from neutralino.development import catalogue as _catalog
 
     HERE = Path(__file__).resolve().parent
     result = {"ok": False, "visited": 0, "failures": [], "errors": []}

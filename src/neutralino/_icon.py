@@ -33,7 +33,7 @@ from typing import TYPE_CHECKING
 from .errors import ValidationError
 
 if TYPE_CHECKING:
-    from ._scaffold import AppConfig
+    from ._appconfig import AppConfig
 
 __all__ = [
     "APP_ICON_MAX",
@@ -686,7 +686,7 @@ def resolve_app_icon(
         if not p.is_absolute() and not p.exists() and origin is not None:
             p = origin / p
         return window_icon(check_app_icon(p), cache)
-    from ._scaffold import declared_icon, find_app_toml
+    from ._appconfig import declared_icon, find_app_toml
 
     name = None
     toml = find_app_toml(origin)
