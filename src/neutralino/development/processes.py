@@ -38,6 +38,38 @@ def _spawn_app(
     )
 
 
+spawn = _spawn_app
+_SIGKILL: signal.Signals = getattr(signal, "SIGKILL", signal.SIGTERM)  # Windows has no SIGKILL
+
+
+def _signal_group(proc: subprocess.Popen[bytes], sig: signal.Signals) -> None:
+    with contextlib.suppress(OSError):
+        if hasattr(os, "killpg"):
+            os.killpg(proc.pid, sig)
+        elif sig == signal.SIGTERM:
+            proc.terminate()
+        else:
+            proc.kill()
+
+
+def stop_group(proc: subprocess.Popen[bytes], grace: float = 5.0) -> int:
+    """Stop a process started by ``spawn`` and its process group: SIGTERM,
+    then SIGKILL after ``grace`` seconds, then SIGKILL to what is left of the
+    group (e.g. the runtime it started). Returns the exit status. On Windows
+    only the process itself is reached (no process groups there)."""
+    if proc.poll() is None:
+        _signal_group(proc, signal.SIGTERM)
+        try:
+            proc.wait(grace)
+        except subprocess.TimeoutExpired:
+            _signal_group(proc, _SIGKILL)
+            proc.wait()
+    if hasattr(os, "killpg"):
+        with contextlib.suppress(OSError):
+            os.killpg(proc.pid, _SIGKILL)
+    return proc.returncode
+
+
 def _interrupt(proc: subprocess.Popen[bytes]) -> None:
     """Ask the app to shut down as on Ctrl-C (KeyboardInterrupt in Python)."""
     with contextlib.suppress(OSError):

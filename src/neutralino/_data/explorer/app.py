@@ -27,10 +27,8 @@ import asyncio
 import contextlib
 import importlib.util
 import json
-import os
 import re
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
@@ -41,6 +39,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from neutralino import ui
+from neutralino.development import processes
 from neutralino.development.catalogue import (
     SIZES,
     TEXT_KINDS,
@@ -149,12 +148,7 @@ class Runner:
         """Run ``script`` as its own process (an exported example: its
         directory belongs to the user and is kept when it stops)."""
         self.stop(key)
-        proc = subprocess.Popen(
-            [sys.executable, str(script)],
-            cwd=script.parent,
-            stdin=subprocess.DEVNULL,
-            start_new_session=True,
-        )
+        proc = processes.spawn([sys.executable, str(script)], script.parent, None)
         self.procs[key] = proc
         return proc
 
@@ -165,19 +159,7 @@ class Runner:
     def stop(self, entry_id: str, grace: float = 5.0) -> int | None:
         """Stop the example (its whole process group) and remove its copy."""
         proc = self.procs.pop(entry_id, None)
-        code: int | None = None
-        if proc is not None:
-            if proc.poll() is None:
-                self._signal(proc, signal.SIGTERM)
-                try:
-                    proc.wait(grace)
-                except subprocess.TimeoutExpired:
-                    self._signal(proc, signal.SIGKILL)
-                    proc.wait()
-            code = proc.returncode
-            if hasattr(os, "killpg"):  # leftovers of the group (e.g. its runtime)
-                with contextlib.suppress(OSError):
-                    os.killpg(proc.pid, signal.SIGKILL)
+        code = processes.stop_group(proc, grace) if proc is not None else None
         work = self._dirs.pop(entry_id, None)
         if work is not None:
             shutil.rmtree(work, ignore_errors=True)
@@ -186,16 +168,6 @@ class Runner:
     def stop_all(self) -> None:
         for entry_id in list(self.procs):
             self.stop(entry_id)
-
-    @staticmethod
-    def _signal(proc: subprocess.Popen[bytes], sig: signal.Signals) -> None:
-        with contextlib.suppress(OSError):
-            if hasattr(os, "killpg"):
-                os.killpg(proc.pid, sig)
-            elif sig == signal.SIGTERM:
-                proc.terminate()
-            else:
-                proc.kill()
 
 
 # ----------------------------------------------------------------------- UI
