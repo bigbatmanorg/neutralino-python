@@ -307,8 +307,18 @@ def scaffold(dest: Path, *, name: str | None = None, force: bool = False) -> Wri
             files[rel] = path.read_bytes()
     for fname, text in _companion_files().items():
         files[f"frontend/{fname}"] = text
+    files["frontend/icon.png"] = legacy_icon(app_id, title)
     dest.mkdir(parents=True, exist_ok=True)
     return _write_files(dest, files, force)
+
+
+def legacy_icon(app_id: str, title: str) -> bytes:
+    """The icon of the original scaffold, named by its config
+    (``modes.window.icon``): the generated default at window size, padded
+    for the runtime (spec 24 D7, I4, I8)."""
+    from ._icon import WINDOW_ICON_SIZE, generate_icon, pad_png
+
+    return pad_png(generate_icon(app_id, title, WINDOW_ICON_SIZE))
 
 
 def _escape_for(suffix: str, text: str) -> str:
@@ -354,8 +364,50 @@ def _linux_webview() -> dict[str, Any]:
     )
 
 
-def doctor(*, config_path: Path | None = None, smoke: bool = False) -> dict[str, Any]:
-    """Inspect the environment. Never modifies the host. No secrets in output."""
+def _icon_check(project: Path) -> dict[str, Any] | None:
+    """The icon the app in ``project`` starts with (spec 24 D7): declared in
+    app.toml, named by neutralino.config.json, or the generated default."""
+    from ._icon import check_app_icon, png_size
+    from ._scaffold import load_app_toml
+
+    toml = project / "app.toml"
+    config = project / config_mod.CONFIG_FILE
+    if toml.is_file():
+        try:
+            cfg = load_app_toml(toml)
+            if cfg.icon:
+                path = project.joinpath(*cfg.icon.split("/"))
+                w, h = png_size(check_app_icon(path))
+                return _check(True, "icon", f"{path} ({w} x {h}, [app].icon of app.toml)")
+        except ValidationError as e:
+            fix = "a square PNG of 256 to 1024 pixels; 512 x 512 is a good size"
+            return _check(False, "icon", str(e), fix)
+    if config.is_file():
+        try:
+            modes = config_mod.load_config(config).get("modes")
+        except (OSError, ValidationError) as e:
+            return _check(False, "icon", f"{config}: {e}")
+        window = cast("dict[str, Any]", modes).get("window") if isinstance(modes, dict) else None
+        named = cast("dict[str, Any]", window).get("icon") if isinstance(window, dict) else None
+        if isinstance(named, str) and named:
+            path = project.joinpath(*named.strip("/").split("/"))
+            return _check(
+                path.is_file(),
+                "icon",
+                f"{path} (modes.window.icon of {config.name})"
+                + ("" if path.is_file() else ": missing"),
+                f"put the PNG at {path} or fix modes.window.icon",
+            )
+    if toml.is_file():
+        return _check(True, "icon", "the generated default (no [app].icon in app.toml)")
+    return None
+
+
+def doctor(
+    *, config_path: Path | None = None, smoke: bool = False, project: Path | None = None
+) -> dict[str, Any]:
+    """Inspect the environment. Never modifies the host. No secrets in output.
+    ``project``: also report the app's icon (an app.toml or config there)."""
     checks: list[dict[str, Any]] = []
     checks.append(
         _check(
@@ -471,6 +523,8 @@ def doctor(*, config_path: Path | None = None, smoke: bool = False) -> dict[str,
             )
         except (OSError, ValidationError) as e:
             checks.append(_check(False, "config", str(e)))
+    if project is not None and (icon := _icon_check(project)) is not None:
+        checks.append(icon)
     if smoke and runtime_path is not None:
         checks.append(_smoke(runtime_path))
     failed = [f"{c['check']}: {c['detail']}" for c in checks if c["status"] == "fail"]

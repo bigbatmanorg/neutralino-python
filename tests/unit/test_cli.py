@@ -928,3 +928,34 @@ def test_package_metadata_claims_only_what_is_tested() -> None:
         if c.startswith("Programming Language :: Python :: 3.")
     }
     assert versions == {"3.11", "3.13"}  # the CI matrix
+
+
+def test_doctor_reports_the_app_icon(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Spec 24 D7: doctor --project names the icon the app starts with, and
+    an unusable declared icon is a validation failure with a fix."""
+    from neutralino.devtools import _icon_check  # pyright: ignore[reportPrivateUsage]
+
+    assert _icon_check(tmp_path) is None  # no app here: no icon line
+    app = tmp_path / "app"
+    assert cli.main(["init", str(app), "--template", "python-ui", "--name", "Doc"]) == 0
+    capsys.readouterr()
+    code, out = run(capsys, "doctor", "--json", "--project", str(app))
+    icon = [c for c in json.loads(out)["checks"] if c["check"] == "icon"]
+    assert icon[0]["status"] == "ok" and "512 x 512, [app].icon" in icon[0]["detail"]
+    assert code in (cli.EXIT_OK, cli.EXIT_ENVIRONMENT)
+
+    (app / "icon.png").write_bytes(b"not a png")
+    code, out = run(capsys, "doctor", "--project", str(app))
+    assert code == cli.EXIT_VALIDATION and "[FAIL] icon:" in out
+    assert "512 x 512 is a good size" in out
+
+    toml = (app / "app.toml").read_text("utf-8").replace('icon = "icon.png"\n', "")
+    (app / "app.toml").write_text(toml, "utf-8")
+    assert "generated default" in str(_icon_check(app))
+
+    legacy = tmp_path / "legacy"
+    assert cli.main(["init", str(legacy), "--name", "Old"]) == 0
+    assert _icon_check(legacy)["status"] == "ok"  # type: ignore[index]
+    (legacy / "frontend" / "icon.png").unlink()
+    missing = _icon_check(legacy)
+    assert missing is not None and missing["status"] == "fail" and "missing" in missing["detail"]

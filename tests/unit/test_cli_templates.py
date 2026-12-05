@@ -51,6 +51,7 @@ def test_each_template_writes_a_valid_app_toml_and_compiles(
         "name": "Démo App",
         "version": "0.1.0",
         "entry": "app.py",
+        **({} if template == "vanilla" else {"icon": "icon.png"}),
     }
     assert "updates" not in meta
     assert _scaffold.load_app_toml(dest / "app.toml").id == "org.example.dmoapp"
@@ -67,7 +68,14 @@ def test_each_template_writes_a_valid_app_toml_and_compiles(
     if template in ("python-ui", "vanilla", "hybrid"):
         assert not any(Path(n).name in NODE_FILES for n in names), names
     if template == "python-ui":
-        assert names == {".gitignore", "README.md", "app.py", "app.toml", "requirements.txt"}
+        assert names == {
+            ".gitignore",
+            "README.md",
+            "app.py",
+            "app.toml",
+            "icon.png",
+            "requirements.txt",
+        }
     if template == "hybrid":
         assert {"components/counter.mjs", "styles.css"} <= names
         assert "add_js_module" in (dest / "app.py").read_text()
@@ -415,3 +423,34 @@ def test_doctor_reports_ui_renderer_integrity(
     code, out = run(capsys, "doctor", "--json")
     check = next(c for c in json.loads(out)["checks"] if c["check"] == "ui-renderer")
     assert check["status"] == "fail" and "missing" in check["detail"]
+
+
+@pytest.mark.parametrize("template", ["python-ui", "hybrid", "react", "vanilla", None])
+def test_every_template_ships_its_generated_icon(
+    template: str | None, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Spec 24 D7: a new project has a real icon, named where its runtime reads it."""
+    from neutralino._icon import (
+        DEFAULT_SIZE,
+        PNG_SIGNATURE,
+        RUNTIME_MIN_BYTES,
+        WINDOW_ICON_SIZE,
+        png_size,
+    )
+
+    dest = tmp_path / "app"
+    argv = ["init", str(dest), "--name", "Icon App"]
+    if template:
+        argv += ["--template", template]
+    code, out = run(capsys, *argv)
+    assert code == 0, out
+    if template in ("python-ui", "hybrid", "react"):
+        data = (dest / "icon.png").read_bytes()
+        assert data.startswith(PNG_SIGNATURE) and png_size(data) == (DEFAULT_SIZE, DEFAULT_SIZE)
+        assert _scaffold.load_app_toml(dest / "app.toml").icon == "icon.png"
+        return
+    data = (dest / "frontend" / "icon.png").read_bytes()
+    assert png_size(data) == (WINDOW_ICON_SIZE, WINDOW_ICON_SIZE)
+    assert len(data) >= RUNTIME_MIN_BYTES
+    config = json.loads((dest / "neutralino.config.json").read_text("utf-8"))
+    assert config["modes"]["window"]["icon"] == "/frontend/icon.png"

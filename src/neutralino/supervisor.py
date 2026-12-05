@@ -502,11 +502,10 @@ class RuntimeProcess:
 
     def _stage_icon(self, root: Path) -> None:
         """Write the window icon into the instance root and point the
-        instance config at it, unless the config names an icon already."""
+        instance config at it (the application decided which icon, including
+        one its config named: that path is not in the instance root)."""
         modes = self.config.get("modes")
         window = cast("dict[str, Any]", modes).get("window") if isinstance(modes, dict) else None
-        if isinstance(window, dict) and cast("dict[str, Any]", window).get("icon"):
-            return
         assert self.icon is not None
         icons = root / "icons"
         icons.mkdir(mode=0o700, exist_ok=True)

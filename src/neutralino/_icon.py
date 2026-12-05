@@ -40,6 +40,7 @@ __all__ = [
     "APP_ICON_MIN",
     "GENERATOR_VERSION",
     "ICON_MAX_BYTES",
+    "PNG_SIGNATURE",
     "RUNTIME_MIN_BYTES",
     "WINDOW_ICON_SIZE",
     "check_app_icon",

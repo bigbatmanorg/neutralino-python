@@ -103,6 +103,7 @@ def render_app_toml(
     updates_repo: str | None = None,
     package: bool = True,
     uv: bool = False,
+    icon: str | None = None,
 ) -> str:
     """``app.toml`` of a new project. ``uv``: no version and no ``[package]``
     (``pyproject.toml`` holds the version and Python range, and the managed
@@ -119,6 +120,7 @@ def render_app_toml(
         f"name = {_toml_str(name)}",
         *([] if uv else [f"version = {_toml_str(version)}"]),
         f"entry = {_toml_str(entry)}",
+        *([f"icon = {_toml_str(icon)}"] if icon else []),
     ]
     if updates_repo is not None:
         lines += [
@@ -215,14 +217,22 @@ def scaffold_template(
             else:
                 files[rel] = path.read_bytes()
     if template == "vanilla":
+        from .devtools import legacy_icon
+
         for fname, text in _companion_files().items():
             files[f"frontend/{fname}"] = text
+        files["frontend/icon.png"] = legacy_icon(app_id, title)  # named by its config
+    else:
+        from ._icon import DEFAULT_SIZE, generate_icon
+
+        files["icon.png"] = generate_icon(app_id, title, DEFAULT_SIZE)
     files["app.toml"] = render_app_toml(
         app_id=app_id,
         name=title,
         updates_repo=updates_repo,
         package=template != "vanilla",
         uv=uv,
+        icon=None if template == "vanilla" else "icon.png",
     )
     merge: frozenset[str] = frozenset()
     if uv:
@@ -321,7 +331,7 @@ def _uv_layout(
     pkg = package_name(slug)
     out: dict[str, str | bytes] = {}
     for rel, content in files.items():
-        if rel in ("app.toml", ".gitignore"):
+        if rel in ("app.toml", ".gitignore", "icon.png"):
             out[rel] = content
         elif rel == "requirements.txt" or rel == "README.md":
             continue  # uv.lock pins the dependencies; the README is rewritten

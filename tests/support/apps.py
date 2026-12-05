@@ -158,18 +158,39 @@ def x11_icon_sizes(text: str) -> list[tuple[int, int]]:
     return sizes
 
 
-async def wait_x11_icon(display: str, title: str, timeout: float = 5.0) -> list[tuple[int, int]]:
+def x11_icon_center_pixel(text: str) -> int | None:
+    """The ARGB cardinal at the centre of the first image of ``xprop -f
+    _NET_WM_ICON 32c`` output (None when there is no image)."""
+    sizes = x11_icon_sizes(text)
+    if not sizes:
+        return None
+    w, h = sizes[0]
+    values = [int(v) for v in re.findall(r"\d+", text.partition("=")[2])]
+    return values[2 + (h // 2) * w + w // 2]
+
+
+async def wait_x11_icon(
+    display: str,
+    title: str,
+    timeout: float = 5.0,
+    want: list[tuple[int, int]] | None = None,
+) -> list[tuple[int, int]]:
     """Icon sizes of the toplevel named ``title`` once _NET_WM_ICON is set,
-    or [] when it is not set within ``timeout`` seconds."""
+    or [] when it is not set within ``timeout`` seconds. With ``want``, wait
+    until the sizes are exactly that (an icon changed after the window
+    started with another one) and return the last sizes seen."""
     loop = asyncio.get_running_loop()
     deadline = loop.time() + timeout
+    seen: list[tuple[int, int]] = []
     while True:
         for wid in await asyncio.to_thread(x11_window_ids, display, title):
             prop = await asyncio.to_thread(x11_icon_property, display, wid)
             if sizes := x11_icon_sizes(prop):
-                return sizes
+                if want is None or sizes == want:
+                    return sizes
+                seen = sizes
         if loop.time() > deadline:
-            return []
+            return seen
         await asyncio.sleep(0.05)
 
 

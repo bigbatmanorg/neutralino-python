@@ -250,6 +250,13 @@ def test_bundle_build_runs_the_verified_neu_and_the_built_app(
         pytest.skip("BLOCKED: npm/npx not installed (needed at build time for --bundle)")
     proj = tmp_path / "proj"
     assert not scaffold(proj, name="Bundled").conflicts
+    # A config that names no icon (as before 0.2.0): the build packs the app's
+    # icon itself. (The new scaffold names its frontend/icon.png, which the
+    # bundle carries like any frontend file.)
+    config_file = proj / "neutralino.config.json"
+    config = json.loads(config_file.read_text("utf-8"))
+    del config["modes"]["window"]["icon"]
+    config_file.write_text(json.dumps(config), "utf-8")
     (proj / "app.py").write_text(BUILT_APP)
     (proj / "frontend" / "index.html").write_text(BUILT_PAGE)
     (proj / "frontend" / ".env").write_text("SECRET=1")

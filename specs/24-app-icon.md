@@ -67,8 +67,11 @@ automatic update (see D6).
   directory), `None` (default: use `[app].icon` of an `app.toml` next to the entry
   script, else the generated default of D3), or `False` (no icon: today's
   behaviour).
-- A `modes.window.icon` that the user's own `neutralino.config.json` sets wins;
-  the SDK then adds nothing.
+- A `modes.window.icon` that the user's own `neutralino.config.json` sets wins.
+  As built (M4): the SDK reads that file from the project (the config's folder,
+  then the resources folder) and stages it like any other icon, because the SDK
+  serves the resources under `/app/` and the runtime cannot open the config's
+  path itself.
 - Accepted file: PNG only, square, 256 to 1024 px, at most 4 MiB, checked from the
   signature and `IHDR` without decoding. The error names the file, the found
   size or type, and the requirement. (`set_icon` keeps its wider format list.)
@@ -187,7 +190,7 @@ reports the effective icon (declared, generated or none) and its problems
 | M1 | Icon checks and staging with padding (D1 file rules, D2 workaround), `set_icon` fix test-first, generator (D3) with golden-hash tests | A 158-byte PNG via `set_icon` sets `_NET_WM_ICON` on Xvfb (failing test first); generator deterministic; timing measured; issue register entry for I4 |
 | M2 | `icon=` on both Application classes, `[app].icon`, startup flag for main and managed windows, runtime fallback with cache, `argv[0]` symlink (D4) | Real-runtime tests on a private display: `_NET_WM_ICON` present and `WM_CLASS` = app id for main and secondary windows, for declared, generated and `icon=False`; `restricted` profile works. **Done 2026-12-05** (`tests/ui/test_app_icon_native.py`, `tests/unit/test_app_icon_identity.py`); I8 found and handled by the 256 px window icon |
 | M3 | Builds and managed install (D2 bundle, D5) | Portable, `--bundle` and managed builds show the icon; installed `.desktop` has `Icon=` and `StartupWMClass=`, file exists, uninstall removes it; refusal paths tested. **Done 2026-12-05**: `--bundle` window icon read on Xvfb from a real offline `neu` build (`tests/integration/test_tooling_native.py`); managed install, `--no-desktop`, reinstall, uninstall, generated default and refused icon in `tests/unit/test_build_packaging.py`. Portable builds ship `app.toml` and the declared file in `app/` and resolve them at start like a source checkout (the template screenshots of M4 cover a built app) |
-| M4 | Templates and doctor (D7) | Fresh `init` of every template shows its icon in a screenshot read on X11 and Wayland (lab), Windows window/taskbar on the lab; doctor output tested |
+| M4 | Templates and doctor (D7) | Fresh `init` of every template shows its icon in a screenshot read on X11 and Wayland (lab), Windows window/taskbar on the lab; doctor output tested **Done 2026-12-05 for Linux X11**: `tests/ui/test_template_icon_native.py` (python-ui from source and from the portable build, the original scaffold through `modes.window.icon`; the window's centre pixel is the project's own file; mutations of the expected colour and of the config line fail it); `tests/unit/test_cli_templates.py`, `tests/unit/test_cli.py` (doctor). Lab (Debian 13): all five templates started under kwin_x11 + plasmashell with WM_CLASS = app id, doctor reported both icon kinds. Owner check on the KDE Plasma desktop: the python-ui demo shows the icon with `GDK_BACKEND=x11` (XWayland) and none as a native Wayland client from source (expected: GTK 3 has no Wayland window-icon protocol; the dock reads the `.desktop` entry, which only the managed install writes, D5). Windows window/taskbar: not run (owner chose one local demo instead) |
 | M5 | Docs and skills | `docs/packaging.md`, `docs/desktop-helpers.md`, `docs/cli.md`, the packaging skill and `docs/manual-checklist.md` MC-ICON updated; generated `_data` copies pass `--check` |
 
 ## 7. Not verified yet

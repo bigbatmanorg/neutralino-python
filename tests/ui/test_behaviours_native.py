@@ -247,7 +247,8 @@ async def test_set_icon_with_a_small_png_sets_the_window_icon(
     try:
         w = await app.wait_for_window()
         await w.set_icon(icon)
-        assert await wait_x11_icon(sandbox.display, "IconSmall") == [(1, 1)]
+        # The window starts with the app's 256 px icon; wait for the change.
+        assert await wait_x11_icon(sandbox.display, "IconSmall", want=[(1, 1)]) == [(1, 1)]
     finally:
         await app.shutdown()
 

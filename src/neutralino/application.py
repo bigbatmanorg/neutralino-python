@@ -24,7 +24,14 @@ from types import TracebackType
 from typing import TYPE_CHECKING, Any, TypeVar, cast, overload
 
 from . import config as config_mod
-from ._icon import check_icon_option, icon_cache_dir, resolve_app_icon
+from ._icon import (
+    ICON_MAX_BYTES,
+    PNG_SIGNATURE,
+    check_icon_option,
+    icon_cache_dir,
+    resolve_app_icon,
+    window_icon,
+)
 from ._platform import announce_reload_ready, is_windows
 from .bundle import read_bundle_config
 from .client import AsyncClient
@@ -431,14 +438,17 @@ class AsyncApplication(Exposer):
 
     def _resolve_icon(self, cfg: Mapping[str, Any]) -> bytes | None:
         """The window icon for this application's runtimes (spec 24 D1-D3):
-        none with ``icon=False``, in bundle mode (the bundled config decides)
-        or when the config or window options name one already."""
+        none with ``icon=False`` or in bundle mode (the bundled config
+        decides). An icon the config names (``modes.window.icon``, the stock
+        Neutralino way) is a path in the project, which the instance root
+        does not have: its file is read here and staged like any other."""
         if self._icon_arg is False or self.bundle_mode:
             return None
         modes = cfg.get("modes")
         window = cast("dict[str, Any]", modes).get("window") if isinstance(modes, dict) else None
-        if isinstance(window, dict) and cast("dict[str, Any]", window).get("icon"):
-            return None
+        named = cast("dict[str, Any]", window).get("icon") if isinstance(window, dict) else None
+        if isinstance(named, str) and named:
+            return self._config_icon(named)
         return resolve_app_icon(
             self._icon_arg,
             origin=self._origin,
@@ -446,6 +456,34 @@ class AsyncApplication(Exposer):
             title=self._title,
             cache=icon_cache_dir(),
         )
+
+    def _config_icon(self, named: str) -> bytes | None:
+        """The bytes of ``modes.window.icon``: the path as the runtime reads it
+        from the app folder (the config's folder), else under the resources
+        folder when it starts with ``cli.resourcesPath``; None when neither
+        exists (the config entry is then passed on unchanged)."""
+        rel = named.strip("/")
+        places: list[Path] = []
+        if isinstance(self._config_arg, (str, os.PathLike)):
+            path = Path(self._config_arg)
+            if not path.is_absolute() and not path.exists() and self._origin is not None:
+                path = self._origin / path
+            places.append(path.resolve().parent / rel)
+        if self._origin is not None:
+            places.append(self._origin / rel)
+        cli = (self.base_config or {}).get("cli")
+        res = cast("dict[str, Any]", cli).get("resourcesPath") if isinstance(cli, dict) else None
+        if self.resources is not None and isinstance(res, str) and res.strip("/"):
+            prefix = res.strip("/") + "/"
+            if rel.startswith(prefix):
+                places.append(self.resources / rel[len(prefix) :])
+        for place in places:
+            if place.is_file() and place.stat().st_size <= ICON_MAX_BYTES:
+                data = place.read_bytes()
+                return (
+                    window_icon(data, icon_cache_dir()) if data.startswith(PNG_SIGNATURE) else data
+                )
+        return None
 
     def _default_application_id(self) -> str:
         """Stable per project, different between projects (independent audit A17)."""

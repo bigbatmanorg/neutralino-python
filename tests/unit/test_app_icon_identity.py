@@ -17,6 +17,7 @@ from neutralino._icon import (
     check_icon_option,
     default_icon,
     generate_icon,
+    pad_png,
     png_size,
     resolve_app_icon,
     scale_icon,
@@ -191,7 +192,11 @@ async def test_runtime_gets_the_padded_icon_and_the_program_name(fake_runtime: R
 
 
 @posix_only
-async def test_a_configured_icon_wins_and_no_icon_means_no_file(fake_runtime: RuntimeInfo) -> None:
+async def test_the_given_icon_replaces_a_configured_one_and_none_stages_nothing(
+    fake_runtime: RuntimeInfo,
+) -> None:
+    """The application decides the icon (a configured one included, read from
+    the project by Application._config_icon); the process only stages it."""
     p = RuntimeProcess(
         fake_runtime,
         {"modes": {"window": {"icon": "/resources/mine.png"}}},
@@ -202,8 +207,8 @@ async def test_a_configured_icon_wins_and_no_icon_means_no_file(fake_runtime: Ru
     q = RuntimeProcess(fake_runtime, {}, extension_id="org.test.ext2", resources=None)
     try:
         root, cfg, argv0 = await _started(p)
-        assert cfg["modes"] == {"window": {"icon": "/resources/mine.png"}}
-        assert not (root / "icons").exists()
+        assert cfg["modes"] == {"window": {"icon": "/icons/app.png"}}
+        assert (root / "icons" / "app.png").read_bytes() == pad_png(make_png(1))
         assert argv0 == str(fake_runtime.path)  # no program_name: the binary's own name
         root2, cfg2, _ = await _started(q)
         assert "modes" not in cfg2 and not (root2 / "icons").exists()
@@ -240,3 +245,39 @@ async def test_unsafe_program_names_keep_the_binary_name(
         assert not (root / "bin").exists()
     finally:
         await p.stop()
+
+
+# ------------------------------------------ an icon named by the app's config
+def test_a_config_icon_is_read_from_the_project(tmp_path: Path) -> None:
+    """modes.window.icon (the stock Neutralino way, the legacy template) names
+    a project path; the instance root has the resources at /app/, so the
+    application reads the file and stages it (scaled when large)."""
+    from neutralino import AsyncApplication
+
+    fe = tmp_path / "frontend"
+    fe.mkdir()
+    (fe / "index.html").write_text("<p>x</p>")
+    big = make_png(512)
+    (fe / "icon.png").write_bytes(big)
+    cfg = {
+        "applicationId": "org.example.cfgicon",
+        "cli": {"resourcesPath": "/frontend/"},
+        "modes": {"window": {"icon": "/frontend/icon.png"}},
+    }
+    (tmp_path / "neutralino.config.json").write_text(json.dumps(cfg))
+    app = AsyncApplication(resources=fe, config=tmp_path / "neutralino.config.json")
+    app.resources = fe
+    app.base_config = cfg
+    got = app._resolve_icon(cfg)  # pyright: ignore[reportPrivateUsage]
+    assert got is not None and png_size(got) == (256, 256)
+    # Through the resources folder when the config is not a file.
+    app2 = AsyncApplication(resources=fe, config=cfg)
+    app2.resources = fe
+    app2.base_config = cfg
+    assert app2._resolve_icon(cfg) == got  # pyright: ignore[reportPrivateUsage]
+    # A path that exists nowhere: the config entry is passed on unchanged.
+    missing = {**cfg, "modes": {"window": {"icon": "/frontend/none.png"}}}
+    assert app2._resolve_icon(missing) is None  # pyright: ignore[reportPrivateUsage]
+    # icon=False still means none.
+    app3 = AsyncApplication(resources=fe, config=cfg, icon=False)
+    assert app3._resolve_icon(cfg) is None  # pyright: ignore[reportPrivateUsage]

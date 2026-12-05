@@ -221,7 +221,11 @@ def cmd_runtime_path(a: argparse.Namespace) -> int:
 
 
 def cmd_doctor(a: argparse.Namespace) -> int:
-    result = devtools.doctor(config_path=Path(a.config) if a.config else None, smoke=a.smoke)
+    result = devtools.doctor(
+        config_path=Path(a.config) if a.config else None,
+        smoke=a.smoke,
+        project=Path(a.project).resolve(),
+    )
     if a.json:
         print(json.dumps(result, indent=2))
     else:
@@ -235,8 +239,8 @@ def cmd_doctor(a: argparse.Namespace) -> int:
             print(f"[{mark}] {c['check']}: {c['detail']}")
             if c["status"] != "ok" and c["fix"]:
                 print(f"        fix: {c['fix']}")
-    if any(c["check"] == "config" and c["status"] == "fail" for c in result["checks"]):
-        return EXIT_VALIDATION  # the given --config is invalid input
+    if any(c["check"] in ("config", "icon") and c["status"] == "fail" for c in result["checks"]):
+        return EXIT_VALIDATION  # the given --config or the app's icon is invalid input
     return EXIT_OK if result["ok"] else EXIT_ENVIRONMENT
 
 
@@ -482,6 +486,11 @@ def build_parser() -> argparse.ArgumentParser:
     d = sub.add_parser("doctor", help="check runtime, webview, display, tools, config")
     d.add_argument("--json", action="store_true")
     d.add_argument("--config", help="validate this neutralino.config.json")
+    d.add_argument(
+        "--project",
+        default=".",
+        help="report the icon of the app in this folder (default: the current folder)",
+    )
     d.add_argument(
         "--smoke",
         action="store_true",
