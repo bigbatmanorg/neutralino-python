@@ -483,6 +483,45 @@ def test_async_generator_latest_wins_writes_only_the_newest_call(generated: Path
     assert output.get_prop("text") == "new 2"
 
 
+def test_a_terminal_in_a_design_starts_no_process(generated: Path) -> None:
+    """F02A: a design can place a Terminal, but the generated code never starts a
+    shell or imports the process API; attaching a session is user code."""
+    doc = example()
+    doc["pages"][0]["root"]["children"].append(
+        {"id": "console", "type": "Terminal", "props": {"height": 240, "read_only": True}}
+    )
+    assert design.errors(design.validate_design(doc)) == []
+    emitted = emit_project(doc, package="demo_app")
+    banned = {"subprocess", "pty", "winpty", "os", "neutralino.process", "process"}
+    for rel, data in files(emitted).items():
+        if not rel.endswith(".py"):
+            continue
+        text = data.decode()
+        tree = ast.parse(text)
+        modules = {
+            name
+            for n in ast.walk(tree)
+            for name in (
+                [a.name for a in n.names]
+                if isinstance(n, ast.Import)
+                else [n.module or "", *(a.name for a in n.names)]
+                if isinstance(n, ast.ImportFrom)
+                else []
+            )
+        }
+        assert not modules & banned, f"{rel} imports {sorted(modules & banned)}"
+        for word in ("TerminalSession", "ProcessSession", "attach_session", "Popen"):
+            assert word not in text, f"{rel} mentions {word}"
+    write(emitted, generated)
+    page = importlib.import_module("demo_app.ui.main")
+    with ui.detached():
+        root = page.build()
+    console = root.children[-1]
+    assert isinstance(console, ui.Terminal)
+    assert console.get_prop("height") == 240 and console.get_prop("read_only") is True
+    assert console.status == "detached"
+
+
 def test_rich_pages_build_with_slots_state_events_and_windows(generated: Path) -> None:
     write(emit_project(rich(), package="demo_app"), generated)
     home = importlib.import_module("demo_app.ui.home")
