@@ -7,6 +7,7 @@ nothing is fetched. Exports use the scaffold's no-clobber, no-link policy.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -362,6 +363,70 @@ def coerce(prop: dict[str, Any], raw: Any) -> Any:
         raise ValueError(
             f"invalid JSON: {err.msg} (line {err.lineno}, column {err.colno})"
         ) from None
+
+
+# ------------------------------------------------------------ knowledge index
+@dataclass(frozen=True)
+class Resource:
+    """One packaged knowledge file: a skill file, an offline doc or an
+    example file, named by a stable URI (``skill://<skill>/<path>``,
+    ``neutralino://docs/<path>``, ``neutralino://examples/<example>/<path>``)."""
+
+    uri: str
+    kind: str  # "skill" | "doc" | "example"
+    name: str  # skill or example name ("docs" for docs)
+    rel: str  # path inside the skill, example or docs tree
+    size: int
+    sha256: str
+
+
+def _resources() -> dict[str, tuple[Resource, bytes]]:
+    found: dict[str, tuple[Resource, bytes]] = {}
+
+    def add(kind: str, name: str, prefix: str, tree: dict[str, bytes]) -> None:
+        for rel, data in tree.items():
+            r = Resource(
+                f"{prefix}{rel}", kind, name, rel, len(data), hashlib.sha256(data).hexdigest()
+            )
+            found[r.uri] = (r, data)
+
+    for e in list_skills():
+        add("skill", e.name, f"skill://{e.name}/", _collect_tree(e.path))
+    docs = data_dir() / "docs"
+    if docs.is_dir():
+        add("doc", "docs", "neutralino://docs/", _collect_tree(docs))
+    for e in list_examples():
+        add("example", e.name, f"neutralino://examples/{e.name}/", _collect_tree(e.path))
+    return dict(sorted(found.items()))
+
+
+def knowledge_index() -> list[Resource]:
+    """Every packaged skill, doc and example file, sorted by URI. The same
+    bytes back ``skills export``, ``docs export``, ``examples export``, the
+    Explorer and the MCP resources."""
+    return [r for r, _ in _resources().values()]
+
+
+def knowledge_manifest() -> dict[str, Any]:
+    """The index as JSON-ready data, with the SDK version it belongs to."""
+    from .. import __version__
+
+    return {
+        "sdk_version": __version__,
+        "resources": [
+            {"uri": r.uri, "kind": r.kind, "name": r.name, "size": r.size, "sha256": r.sha256}
+            for r in knowledge_index()
+        ],
+    }
+
+
+def read_resource(uri: str) -> bytes:
+    """The bytes of an indexed URI; anything else (another scheme, ``..``,
+    an unknown skill) is refused with ``ValidationError``."""
+    hit = _resources().get(uri)
+    if hit is None:
+        raise ValidationError(f"no packaged resource is named {uri!r}")
+    return hit[1]
 
 
 # ------------------------------------------------------------------ explorer
