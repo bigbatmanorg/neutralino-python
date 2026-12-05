@@ -20,7 +20,7 @@ import pytest
 
 from neutralino import cli
 from neutralino._icon import pad_png
-from neutralino.devtools import build
+from neutralino.devtools import build, scaffold
 from tests.support import native
 from tests.support.apps import (
     x11_icon_center_pixel,
@@ -94,12 +94,13 @@ def test_python_ui_template_icon_from_source_and_portable_build(
 ) -> None:
     proj = tmp_path / "icon-app"
     assert cli.main(["init", str(proj), "--template", "python-ui", "--name", "Icon App"]) == 0
-    (proj / "icon.png").write_bytes(make_png(512, rgba=GREEN))  # the user's own artwork
+    icon = proj / "icon_app" / "assets" / "icon.png"
+    icon.write_bytes(make_png(512, rgba=GREEN))  # the user's own artwork
     env = _env(sandbox, runtime_bin)
     _shows_icon([sys.executable, "app.py"], proj, env, sandbox.display, "Icon App")
 
     out = build(proj, runtime_path=runtime_bin).out
-    assert (out / "app" / "icon.png").read_bytes() == (proj / "icon.png").read_bytes()
+    assert (out / "app" / "icon_app" / "assets" / "icon.png").read_bytes() == icon.read_bytes()
     _shows_icon(["sh", str(out / "run.sh")], tmp_path, env, sandbox.display, "Icon App")
 
 
@@ -107,7 +108,7 @@ def test_original_scaffold_icon_through_the_config(
     sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
 ) -> None:
     proj = tmp_path / "legacy"
-    assert cli.main(["init", str(proj), "--name", "Legacy Icon"]) == 0
+    scaffold(proj, name="Legacy Icon")  # the original scaffold (devtools.scaffold)
     (proj / "frontend" / "icon.png").write_bytes(pad_png(make_png(256, rgba=GREEN)))
     _shows_icon(
         [sys.executable, "app.py"], proj, _env(sandbox, runtime_bin), sandbox.display, "Legacy Icon"

@@ -1,9 +1,9 @@
 """__NAME__: a neutralino-python UI application (pure Python, no Node).
 
-Run:     python app.py               (or: neutralino run)
-Build:   neutralino build                  portable directory (needs Python 3.11+)
-         neutralino build --mode managed   installer with an app-specific venv
-Config:  app.toml (application id, name, version, optional updates/package)
+Run:     uv run __SLUG__              (or: uv run neutralino run --watch)
+Build:   uv run neutralino build                  portable directory (needs Python 3.11+)
+         uv run neutralino build --mode managed   installer with an app-specific venv
+Config:  app.toml (application id, name, icon, optional updates); pyproject.toml (version)
 """
 
 from __future__ import annotations
@@ -33,5 +33,10 @@ def home() -> None:
         ui.Button("Greet", on_click=greet)
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Start the app: the console script, python -m and the root app.py call this."""
     app.run()
+
+
+if __name__ == "__main__":
+    main()

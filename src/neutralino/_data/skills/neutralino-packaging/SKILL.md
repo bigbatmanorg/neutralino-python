@@ -22,8 +22,9 @@ NumPy, DuckDB or any compiled wheel, a menu entry, updates -> managed.
 ## Commands
 
 ```bash
-neutralino init myapp --template python-ui --name "My App" --app-id org.example.myapp
-neutralino init myapp --template python-ui --uv          # also a uv package: uv sync, uv run myapp
+neutralino init myapp --name "My App" --app-id org.example.myapp   # uv package (python-ui)
+cd myapp && uv sync && uv run myapp                      # console script; uv run pytest; uv build
+neutralino generate --project .                          # after editing app.toml: refresh the package copy
 neutralino doctor                                        # before building: runtime, webview, renderer, icon
 neutralino build                                         # portable -> dist/<slug>/
 dist/myapp/run.sh                                        # PYTHON=python3.12 to choose the interpreter
@@ -43,7 +44,7 @@ id = "org.example.inventory"
 name = "Inventory"
 version = "1.2.0"          # SemVer 2.0.0; omit it when pyproject.toml [project].version has it
 entry = "app.py"
-icon = "icon.png"          # square PNG, 256-1024 px; init writes a generated one
+icon = "myapp/assets/icon.png"  # square PNG, 256-1024 px; init writes a generated one
 
 [package]                  # managed mode
 requirements = "requirements.txt"

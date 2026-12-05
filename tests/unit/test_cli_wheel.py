@@ -86,7 +86,8 @@ def test_fresh_wheel_offline_cli(tmp_path: Path) -> None:
         assert r.returncode == 0, r.stderr
         meta = tomllib.loads((dest / "app.toml").read_text())
         assert meta["app"]["name"] == "Wheel App é"
-    assert (root / "app react é" / "components" / "widget.mjs").is_file()
+    assert (root / "app react é" / "wheel_app_e" / "components" / "widget.mjs").is_file()
+    assert (root / "app react é" / "wheel_app_e" / "_app_metadata.json").is_file()
     r = cli("components", "list", "--json")
     assert r.returncode == 0 and "Button" in {c["name"] for c in json.loads(r.stdout)}
     r = cli("components", "describe", "TextInput", "--json")

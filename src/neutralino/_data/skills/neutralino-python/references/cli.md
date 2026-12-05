@@ -15,11 +15,11 @@ Installed with the package (`neutralino`, or `python -m neutralino.cli`). Offlin
 ## Scaffold and discover
 
 ```text
-neutralino init [PATH] [--name NAME] [--force] [--template {python-ui,hybrid,vanilla,react}] [--app-id ID] [--updates github --repo OWNER/NAME]
+neutralino init [PATH] [--name NAME] [--force] [--template {python-ui,hybrid,vanilla,react}] [--feature {tests,agents,none}]... [--app-id ID] [--updates github --repo OWNER/NAME]
 ```
 
 ```bash
-neutralino init myapp --template python-ui --name "My App"
+neutralino init myapp --name "My App"        # a uv package; --template vanilla for an HTML/JS frontend
 neutralino components list --json
 neutralino components describe Button
 neutralino examples list --json
@@ -34,6 +34,11 @@ neutralino frontend export src/bridge --with-client
 - Writes are atomic. A symlink among the targets is refused even with `--force`.
 - `examples export`, `skills export` and `docs export` use the same no-overwrite rules; an unknown name is exit 3.
 - `components describe` prints props, events, slots and examples of one component contract.
+
+```bash
+neutralino generate --project . --dry-run --json   # the plan; without --dry-run it refreshes <pkg>/_app_metadata.json
+neutralino validate --project . --json             # exit 3 with diagnostics when app.toml and the copy differ
+```
 
 ## Run and diagnose
 

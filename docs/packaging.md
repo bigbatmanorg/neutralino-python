@@ -14,7 +14,7 @@ executable or a signed installer.
 
 ## `app.toml`
 
-Written by `neutralino init --template ...`; read by `neutralino build` and by
+Written by `neutralino init`; read by `neutralino build` and by
 `neutralino.updates`. Unknown sections or keys are errors.
 
 ```toml
@@ -23,7 +23,7 @@ id = "org.example.inventory"   # [A-Za-z0-9][A-Za-z0-9_.]{0,127}, same rule as u
 name = "Inventory"
 version = "1.2.0"               # SemVer 2.0.0; may be left out next to a pyproject.toml
 entry = "app.py"                # relative to the project
-icon = "icon.png"               # optional; square PNG, 256-1024 px, relative to app.toml
+icon = "my_app/assets/icon.png" # optional; square PNG, 256-1024 px, relative to app.toml
 
 [updates]                       # optional; only with init --updates github --repo owner/name
 enabled = true
@@ -49,7 +49,12 @@ When a `pyproject.toml` with a `[project]` table sits next to `app.toml`,
 values differ, loading fails with an error that names both files. In code,
 `neutralino.app_metadata()` returns the id, name and version of the app
 (looked up next to the calling code, or above it when the code is in a
-package).
+package). An app installed from its wheel has no `app.toml`: its package
+carries `_app_metadata.json` (id, name, distribution name, icon path relative
+to the package), generated from `app.toml` by `neutralino init` and refreshed
+by `neutralino generate --project DIR`, and the version is the installed
+distribution's. When both are present they must agree, or `app_metadata()`
+fails with the command that fixes it.
 
 ## Application icon
 
@@ -64,8 +69,8 @@ Every window starts with the app's icon, with no native permission needed:
    the app id and name; cached under `$XDG_CACHE_HOME/neutralino-python/icons`).
 
 `icon=False` turns all of this off (the 0.1.0 behaviour).
-`neutralino init` writes the generated icon as `icon.png` so it can be
-replaced. Declared icons are PNG only, square, 256 to 1024 pixels, at most
+`neutralino init` writes the generated icon as `<pkg>/assets/icon.png` (inside
+the package, so the wheel ships it) so it can be replaced. Declared icons are PNG only, square, 256 to 1024 pixels, at most
 4 MiB, in a folder that builds ship (not hidden, `dist/`, `build/`, `venv/`
 ...); `neutralino doctor --project DIR` shows which icon an app uses and why
 one is refused. The window gets at most 256 pixels (larger files are scaled
@@ -84,10 +89,13 @@ and Wayland app id, so the desktop can match it to the app's menu entry.
 
 ## uv projects
 
-`neutralino init my-app --template python-ui --uv` (also `hybrid`, `react`)
-writes one project that is both a uv package and a neutralino app: the code is
-in `my_app/app.py` (`main()`), `app.py` is a two-line shim and stays the
-entry, and `pyproject.toml` holds the version and Python range.
+`neutralino init my-app` (templates `python-ui`, `hybrid`, `react`) writes one
+project that is both a uv package and a neutralino app: the code is in
+`my_app/app.py` (`main()`), `app.py` is a two-line shim and stays the entry,
+`pyproject.toml` holds the version and Python range, and `.python-version`
+pins the CPython that uv uses (3.13, a tested version; without it uv picks the
+newest Python it finds). `UV_NO_CONFIG=1` also makes uv ignore
+`.python-version` (observed with uv 0.13.10).
 
 ```sh
 cd my-app
@@ -98,7 +106,13 @@ uv run neutralino run --watch             # dev loop
 uv run neutralino build                   # portable
 uv run neutralino build --mode managed    # requirements from uv.lock
 uv run neutralino release ...             # version from pyproject.toml
+uv run pytest                             # the starter tests
+uv build                                  # the app's wheel: installs and runs anywhere
 ```
+
+The wheel carries the package with `_app_metadata.json` and `assets/`; installed
+next to `neutralino-python` in any environment, its console script starts the
+app from any working directory (`tests/e2e/test_uv_project_e2e.py`).
 
 With `uv.lock` and `pyproject.toml` next to `app.toml` and no requirements
 file configured, the

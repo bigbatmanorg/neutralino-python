@@ -45,20 +45,17 @@ def _print_report(report: WriteReport, dest: Path) -> int:
 
 def cmd_init(a: argparse.Namespace) -> int:
     dest = Path(a.path)
-    if a.template is None:  # the original scaffold, unchanged
-        report = _templates.scaffold(dest, name=a.name, force=a.force)
-    else:
-        report = _templates.scaffold_template(
-            dest,
-            a.template,
-            name=a.name,
-            app_id=a.app_id,
-            updates_repo=a.repo if a.updates else None,
-            force=a.force,
-            uv=a.uv,
-        )
+    report = _templates.scaffold_template(
+        dest,
+        a.template,
+        name=a.name,
+        app_id=a.app_id,
+        updates_repo=a.repo if a.updates else None,
+        force=a.force,
+        features=None if a.feature is None else [f for f in a.feature if f != "none"],
+    )
     code = _print_report(report, dest)
-    if code == EXIT_OK and a.uv:
+    if code == EXIT_OK and a.template != "vanilla":
         print(
             f"\nNext: cd {dest} && uv sync && uv run neutralino runtime install "
             "&& uv run neutralino run"
@@ -68,13 +65,72 @@ def cmd_init(a: argparse.Namespace) -> int:
     return code
 
 
+def _print_plan(plan: Any, as_json: bool, written: list[str] | None) -> None:
+    data = plan.as_dict()
+    if written is not None:
+        data["written"] = written
+    if as_json:
+        print(json.dumps(data, indent=2, ensure_ascii=False))
+        return
+    for e in data["entries"]:
+        print(f"{e['operation']:<10}{plan.root / e['path']} ({e['owner']})")
+    for d in data["diagnostics"]:
+        print(f"{d['severity']}: {d['path']}: {d['message']}", file=sys.stderr)
+
+
+def cmd_generate(a: argparse.Namespace) -> int:
+    from .development import generator
+
+    plan = generator.plan_project(Path(a.project))
+    written = None
+    if plan.ok and not a.dry_run:
+        written = generator.apply_project(plan)
+    _print_plan(plan, a.json, written)
+    return EXIT_OK if plan.ok else EXIT_VALIDATION
+
+
+def cmd_validate(a: argparse.Namespace) -> int:
+    from .development import generator
+
+    plan = generator.plan_project(Path(a.project))
+    stale = [
+        e.path for e, op in zip(plan.entries, plan.operations, strict=True) if op != "unchanged"
+    ]
+    diagnostics = list(plan.diagnostics) + [
+        generator.Diagnostic(
+            "error",
+            path,
+            f"out of date with app.toml; run `neutralino generate --project {a.project}`",
+        )
+        for path in stale
+    ]
+    ok = not any(d.severity == "error" for d in diagnostics)
+    if a.json:
+        print(
+            json.dumps(
+                {
+                    "project": str(plan.root),
+                    "ok": ok,
+                    "diagnostics": [d.as_dict() for d in diagnostics],
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+    else:
+        for d in diagnostics:
+            print(f"{d.severity}: {d.path}: {d.message}", file=sys.stderr)
+        print(f"{'valid' if ok else 'invalid'}: {plan.root}")
+    return EXIT_OK if ok else EXIT_VALIDATION
+
+
 def _check_init_options(p: argparse.ArgumentParser, a: argparse.Namespace) -> None:
     if a.command != "init":
         return
-    if a.uv and a.template not in ("python-ui", "hybrid", "react"):
+    if a.uv and a.template == "vanilla":
         p.error("--uv needs --template python-ui, hybrid or react")
-    if a.template is None and (a.app_id or a.updates or a.repo):
-        p.error("--app-id, --updates and --repo need --template")
+    if a.feature and a.template == "vanilla":
+        p.error("--feature needs --template python-ui, hybrid or react")
     if a.updates and not a.repo:
         p.error("--updates github needs --repo owner/name")
     if a.repo and not a.updates:
@@ -409,16 +465,26 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = p.add_subparsers(dest="command", required=True)
 
-    s = sub.add_parser("init", help="scaffold a new app (never overwrites without --force)")
+    s = sub.add_parser(
+        "init", help="create a new app as a uv package (never overwrites without --force)"
+    )
     s.add_argument("path", nargs="?", default=".")
     s.add_argument("--name")
     s.add_argument("--force", action="store_true")
     s.add_argument(
         "--template",
         choices=("python-ui", "hybrid", "vanilla", "react"),
-        help="python-ui: pure Python UI; hybrid: + plain-JS component and CSS; vanilla: the "
-        "original HTML/JS scaffold + app.toml; react: + prebuilt React component. Without "
-        "--template: the original scaffold",
+        default="python-ui",
+        help="python-ui (default): pure Python UI; hybrid: + plain-JS component and CSS; "
+        "react: + prebuilt React component (all three are uv packages); vanilla: the "
+        "HTML/JS frontend scaffold + app.toml",
+    )
+    s.add_argument(
+        "--feature",
+        action="append",
+        choices=("agents", "tests", "none"),
+        help="optional parts, repeatable: tests (starter tests, the default), agents "
+        "(AGENTS.md for coding agents); --feature none for neither",
     )
     s.add_argument("--app-id", help="application id for app.toml (default org.example.<name>)")
     s.add_argument(
@@ -428,8 +494,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument(
         "--uv",
         action="store_true",
-        help="also make the project a uv package: pyproject.toml (version and Python range), "
-        "the app in a package with main() and a console script; into an empty folder",
+        help="accepted for compatibility: python-ui, hybrid and react projects are always "
+        "uv packages",
     )
     s.set_defaults(fn=cmd_init)
 
@@ -485,6 +551,21 @@ def build_parser() -> argparse.ArgumentParser:
     rp = rsub.add_parser("path", help="print the runtime binary path")
     rp.add_argument("--version", default=runtime.CORE_VERSION)
     rp.set_defaults(fn=cmd_runtime_path)
+
+    g = sub.add_parser(
+        "generate",
+        help="refresh the generated files of a project (the package copy of app.toml)",
+    )
+    g.add_argument("--project", default=".", help="the project folder (default: .)")
+    g.add_argument("--dry-run", action="store_true", help="show the plan, write nothing")
+    g.add_argument("--json", action="store_true", help="machine-readable plan")
+    g.set_defaults(fn=cmd_generate)
+    v = sub.add_parser(
+        "validate", help="check a project: app.toml, pyproject.toml, generated files"
+    )
+    v.add_argument("--project", default=".", help="the project folder (default: .)")
+    v.add_argument("--json", action="store_true", help="machine-readable diagnostics")
+    v.set_defaults(fn=cmd_validate)
 
     d = sub.add_parser("doctor", help="check runtime, webview, display, tools, config")
     d.add_argument("--json", action="store_true")

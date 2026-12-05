@@ -15,6 +15,7 @@ from neutralino import _appconfig, cli
 from neutralino.development import catalogue as _catalog
 from neutralino.development import templates as _templates
 
+PKG_ICON = "demo_app/assets/icon.png"
 NODE_FILES = (
     "package.json",
     "package-lock.json",
@@ -48,15 +49,15 @@ def test_each_template_writes_a_valid_app_toml_and_compiles(
     code, out = run(capsys, "init", str(dest), "--template", template, "--name", "Démo App")
     assert code == 0, out
     meta = tomllib.loads((dest / "app.toml").read_text(encoding="utf-8"))
-    assert meta["app"] == {
-        "id": "org.example.dmoapp",
-        "name": "Démo App",
-        "version": "0.1.0",
-        "entry": "app.py",
-        **({} if template == "vanilla" else {"icon": "icon.png"}),
-    }
+    # vanilla keeps the original scaffold's slug; packages fold accents (demo-app)
+    app_id = "org.example.dmoapp" if template == "vanilla" else "org.example.demoapp"
+    assert meta["app"] == (
+        {"id": app_id, "name": "Démo App", "version": "0.1.0", "entry": "app.py"}
+        if template == "vanilla"
+        else {"id": app_id, "name": "Démo App", "entry": "app.py", "icon": PKG_ICON}
+    )
     assert "updates" not in meta
-    assert _appconfig.load_app_toml(dest / "app.toml").id == "org.example.dmoapp"
+    assert _appconfig.load_app_toml(dest / "app.toml").id == app_id
     for py in dest.rglob("*.py"):
         ast.parse(py.read_text(), str(py))
     names = files_of(dest)
@@ -64,7 +65,7 @@ def test_each_template_writes_a_valid_app_toml_and_compiles(
     assert not any("__" in (dest / n).read_text("utf-8", "replace") for n in ["app.toml"])
     for n in names:
         text = (dest / n).read_bytes()
-        if n != "components/widget.mjs" and not n.endswith("neutralino.js"):
+        if n != "demo_app/components/widget.mjs" and not n.endswith("neutralino.js"):
             assert b"__NAME__" not in text and b"__TITLE__" not in text, n
             assert b"__APP_ID__" not in text and b"__SLUG__" not in text, n
     if template in ("python-ui", "vanilla", "hybrid"):
@@ -72,15 +73,22 @@ def test_each_template_writes_a_valid_app_toml_and_compiles(
     if template == "python-ui":
         assert names == {
             ".gitignore",
+            ".python-version",
             "README.md",
             "app.py",
             "app.toml",
-            "icon.png",
-            "requirements.txt",
+            "pyproject.toml",
+            "demo_app/__init__.py",
+            "demo_app/__main__.py",
+            "demo_app/_app_metadata.json",
+            "demo_app/app.py",
+            "demo_app/assets/icon.png",
+            "tests/__init__.py",
+            "tests/test_app.py",
         }
     if template == "hybrid":
-        assert {"components/counter.mjs", "styles.css"} <= names
-        assert "add_js_module" in (dest / "app.py").read_text()
+        assert {"demo_app/components/counter.mjs", "demo_app/styles.css"} <= names
+        assert "add_js_module" in (dest / "demo_app" / "app.py").read_text()
     if template == "react":
         pkg = json.loads((dest / "widget" / "package.json").read_text())
         root = json.loads((Path(__file__).parents[2] / "package.json").read_text())
@@ -88,7 +96,7 @@ def test_each_template_writes_a_valid_app_toml_and_compiles(
             for dep, version in pkg[section].items():
                 pinned = root["dependencies"].get(dep) or root["devDependencies"].get(dep)
                 assert version == pinned, (dep, version, pinned)
-        assert (dest / "components" / "widget.mjs").read_bytes() == (
+        assert (dest / "demo_app" / "components" / "widget.mjs").read_bytes() == (
             Path(_appconfig.__file__).parent / "templates/react/components/widget.mjs"
         ).read_bytes()
         assert (
@@ -96,19 +104,41 @@ def test_each_template_writes_a_valid_app_toml_and_compiles(
             in (dest / "widget" / "src" / "Widget.jsx").read_text()
         )
     if template == "vanilla":
+        # the original scaffold (devtools.scaffold, the pre-F02 default) plus app.toml
         legacy = tmp_path / "legacy"
-        assert cli.main(["init", str(legacy), "--name", "Démo App"]) == 0
+        _templates.scaffold(legacy, name="Démo App")
         assert files_of(legacy) | {"app.toml"} == names
         for n in files_of(legacy):
             assert (legacy / n).read_bytes() == (dest / n).read_bytes(), n
 
 
-def test_default_init_is_unchanged_and_writes_no_app_toml(
+def test_default_init_is_a_python_ui_uv_package(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     code, _ = run(capsys, "init", str(tmp_path / "a"), "--name", "A")
-    assert code == 0 and not (tmp_path / "a" / "app.toml").exists()
-    assert (tmp_path / "a" / "frontend" / "python-bridge.mjs").is_file()
+    explicit = tmp_path / "b"
+    assert code == 0
+    assert run(capsys, "init", str(explicit), "--name", "A", "--template", "python-ui")[0] == 0
+    assert files_of(tmp_path / "a") == files_of(explicit)
+    for n in files_of(explicit):
+        assert (tmp_path / "a" / n).read_bytes() == (explicit / n).read_bytes(), n
+    assert (tmp_path / "a" / "pyproject.toml").is_file()
+    assert not (tmp_path / "a" / "frontend").exists()
+
+
+def test_features_are_optional_parts(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    code, _ = run(capsys, "init", str(tmp_path / "n"), "--name", "A", "--feature", "none")
+    assert code == 0
+    names = files_of(tmp_path / "n")
+    assert not any(n.startswith("tests/") for n in names) and "AGENTS.md" not in names
+    assert "dependency-groups" not in (tmp_path / "n" / "pyproject.toml").read_text()
+    code, _ = run(capsys, "init", str(tmp_path / "g"), "--name", "A", "--feature", "agents")
+    assert code == 0
+    names = files_of(tmp_path / "g")
+    assert "AGENTS.md" in names and "tests/test_app.py" not in names
+    assert usage("init", str(tmp_path / "v"), "--template", "vanilla", "--feature", "tests") == (
+        cli.EXIT_USAGE
+    )
 
 
 def test_updates_section_only_with_updates(
@@ -134,7 +164,9 @@ def test_updates_section_only_with_updates(
     assert meta["updates"]["enabled"] is True
     assert meta["updates"]["provider"] == "github"
     assert meta["updates"]["repository"] == "acme/tool"
-    assert meta["package"] == {"requirements": "requirements.txt", "python": ">=3.11"}
+    assert "package" not in meta  # uv.lock and pyproject.toml hold them
+    cfg = _appconfig.load_app_toml(dest / "app.toml")
+    assert cfg.package == {"python": ">=3.11"} and cfg.version == "0.1.0"
 
 
 @pytest.mark.parametrize(
@@ -152,8 +184,9 @@ def test_init_usage_errors(tmp_path: Path, argv: list[str]) -> None:
     assert not (tmp_path / "x").exists()
 
 
-def test_template_options_need_template(tmp_path: Path) -> None:
-    assert usage("init", str(tmp_path / "x"), "--app-id", "a.b") == cli.EXIT_USAGE
+def test_template_options_apply_to_the_default_template(tmp_path: Path) -> None:
+    assert cli.main(["init", str(tmp_path / "x"), "--app-id", "a.b"]) == 0
+    assert _appconfig.load_app_toml(tmp_path / "x" / "app.toml").id == "a.b"
 
 
 @pytest.mark.parametrize(
@@ -201,15 +234,23 @@ def test_template_never_clobbers_or_follows_links(
     dest = tmp_path / "proj"
     assert cli.main(["init", str(dest), "--template", "hybrid"]) == 0
     capsys.readouterr()
-    (dest / "styles.css").write_text("/* mine */\n")
+    (dest / "proj" / "styles.css").write_text("/* mine */\n")
+    # a second init needs --force past the existing pyproject.toml
+    code, out = run(capsys, "init", str(dest), "--template", "hybrid")
+    assert code == cli.EXIT_VALIDATION and "already has a pyproject.toml" in out
+    assert (dest / "proj" / "styles.css").read_text() == "/* mine */\n"
+    (dest / "pyproject.toml").unlink()
     code, out = run(capsys, "init", str(dest), "--template", "hybrid")
     assert code == cli.EXIT_VALIDATION and "conflict" in out
-    assert (dest / "styles.css").read_text() == "/* mine */\n"
+    assert (dest / "proj" / "styles.css").read_text() == "/* mine */\n"
+    # the files without a conflict were written, pyproject.toml among them
+    (dest / "pyproject.toml").unlink()
     code, out = run(capsys, "init", str(dest), "--template", "hybrid", "--force")
     assert code == 0 and "replaced" in out
     # a planted link (to a file outside) is refused even with --force
     outside = tmp_path / "outside.txt"
     outside.write_text("keep")
+    (dest / "pyproject.toml").unlink()
     (dest / "app.py").unlink()
     (dest / "app.py").symlink_to(outside)
     code, out = run(capsys, "init", str(dest), "--template", "hybrid", "--force")
@@ -220,7 +261,7 @@ def test_template_never_clobbers_or_follows_links(
     other.mkdir()
     dest2 = tmp_path / "proj2"
     dest2.mkdir()
-    (dest2 / "components").symlink_to(other, target_is_directory=True)
+    (dest2 / "proj2").symlink_to(other, target_is_directory=True)
     code, out = run(capsys, "init", str(dest2), "--template", "hybrid")
     assert code == cli.EXIT_VALIDATION and "symlink" in out
     assert list(other.iterdir()) == []
@@ -427,7 +468,7 @@ def test_doctor_reports_ui_renderer_integrity(
     assert check["status"] == "fail" and "missing" in check["detail"]
 
 
-@pytest.mark.parametrize("template", ["python-ui", "hybrid", "react", "vanilla", None])
+@pytest.mark.parametrize("template", ["python-ui", "hybrid", "react", "vanilla"])
 def test_every_template_ships_its_generated_icon(
     template: str | None, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -447,9 +488,16 @@ def test_every_template_ships_its_generated_icon(
     code, out = run(capsys, *argv)
     assert code == 0, out
     if template in ("python-ui", "hybrid", "react"):
-        data = (dest / "icon.png").read_bytes()
+        data = (dest / "icon_app" / "assets" / "icon.png").read_bytes()
         assert data.startswith(PNG_SIGNATURE) and png_size(data) == (DEFAULT_SIZE, DEFAULT_SIZE)
-        assert _appconfig.load_app_toml(dest / "app.toml").icon == "icon.png"
+        assert _appconfig.load_app_toml(dest / "app.toml").icon == "icon_app/assets/icon.png"
+        meta = json.loads((dest / "icon_app" / "_app_metadata.json").read_text("utf-8"))
+        assert meta == {
+            "distribution": "icon-app",
+            "icon": "assets/icon.png",
+            "id": "org.example.iconapp",
+            "name": "Icon App",
+        }
         return
     data = (dest / "frontend" / "icon.png").read_bytes()
     assert png_size(data) == (WINDOW_ICON_SIZE, WINDOW_ICON_SIZE)

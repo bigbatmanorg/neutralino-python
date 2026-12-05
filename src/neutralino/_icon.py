@@ -686,7 +686,12 @@ def resolve_app_icon(
         if not p.is_absolute() and not p.exists() and origin is not None:
             p = origin / p
         return window_icon(check_app_icon(p), cache)
-    from ._appconfig import declared_icon, find_app_toml
+    from ._appconfig import (
+        declared_icon,
+        find_app_toml,
+        find_package_metadata,
+        load_package_metadata,
+    )
 
     name = None
     toml = find_app_toml(origin)
@@ -694,6 +699,15 @@ def resolve_app_icon(
         declared, name = declared_icon(toml)
         if declared:
             return window_icon(check_app_icon(toml.parent.joinpath(*declared.split("/"))), cache)
+    else:  # an installed wheel: the package carries its identity (PKG-INIT-UV-001)
+        packaged = find_package_metadata(origin)
+        if packaged is not None:
+            meta = load_package_metadata(packaged)
+            name = meta.name
+            if meta.icon:
+                return window_icon(
+                    check_app_icon(packaged.parent.joinpath(*meta.icon.split("/"))), cache
+                )
     return default_icon(app_id, name or title or app_id, cache)
 
 

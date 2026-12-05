@@ -245,7 +245,8 @@ class AppMetadata:
     name: str
     version: str
     path: Path
-    """The ``app.toml`` they were read from."""
+    """The ``app.toml`` they were read from, or the package's
+    ``_app_metadata.json`` in an installed wheel."""
 
 
 def app_metadata(start: str | os.PathLike[str] | None = None) -> AppMetadata:
@@ -253,21 +254,50 @@ def app_metadata(start: str | os.PathLike[str] | None = None) -> AppMetadata:
     ``pyproject.toml`` next to it, spec 23 D2/D3).
 
     ``app.toml`` is looked up in the folder of the calling file, or of
-    ``start``, and, when that folder is a package (the ``init --uv``
-    layout), in its parent. This works the same in a source checkout,
-    under ``uv run`` and in portable and managed builds."""
-    from ._appconfig import find_app_toml, load_app_toml
+    ``start``, and, when that folder is a package (the uv layout), in its
+    parent. This works the same in a source checkout, under ``uv run`` and in
+    portable and managed builds. An app installed from its wheel has no
+    ``app.toml``: its package carries ``_app_metadata.json`` (generated from
+    ``app.toml``, which must agree with it) and the version is the installed
+    distribution's."""
+    from ._appconfig import (
+        find_app_toml,
+        find_package_metadata,
+        load_app_toml,
+        load_package_metadata,
+        package_metadata_problem,
+    )
 
     origin = Path(start).resolve() if start is not None else _caller_dir()
     found = find_app_toml(origin)
-    if found is None:
-        tried = [] if origin is None else [origin]
-        if origin is not None and (origin / "__init__.py").is_file():
-            tried.append(origin.parent)
-        where = " or ".join(str(t) for t in tried) or "(no calling file)"
-        raise ValidationError(f"no app.toml in {where}; neutralino init writes one")
-    cfg = load_app_toml(found)
-    return AppMetadata(cfg.id, cfg.name, cfg.version, found)
+    packaged = find_package_metadata(origin)
+    if found is not None:
+        cfg = load_app_toml(found)
+        if packaged is not None:
+            problem = package_metadata_problem(load_package_metadata(packaged), cfg, found)
+            if problem:
+                raise ValidationError(problem)
+        return AppMetadata(cfg.id, cfg.name, cfg.version, found)
+    if packaged is not None:
+        meta = load_package_metadata(packaged)
+        return AppMetadata(meta.id, meta.name, _installed_version(meta.distribution), packaged)
+    tried = [] if origin is None else [origin]
+    if origin is not None and (origin / "__init__.py").is_file():
+        tried.append(origin.parent)
+    where = " or ".join(str(t) for t in tried) or "(no calling file)"
+    raise ValidationError(f"no app.toml in {where}; neutralino init writes one")
+
+
+def _installed_version(distribution: str) -> str:
+    from importlib import metadata
+
+    try:
+        return metadata.version(distribution)
+    except metadata.PackageNotFoundError:
+        raise ValidationError(
+            f"the distribution {distribution!r} named in _app_metadata.json is not "
+            "installed; install the app's wheel, or run it from its project (with app.toml)"
+        ) from None
 
 
 def _resolve_resources(

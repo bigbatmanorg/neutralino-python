@@ -1,4 +1,0 @@
-# Third-party dependencies for `neutralino build --mode managed`, pinned with
-# hashes, for example generated with:
-#   uv pip compile requirements.in --generate-hashes -o requirements.txt
-# Leave empty when the app uses only the standard library and neutralino.

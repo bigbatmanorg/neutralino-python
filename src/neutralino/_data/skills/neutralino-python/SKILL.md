@@ -39,16 +39,17 @@ Use an own frontend only when the UI already exists as web code.
 ## 3. Scaffold, run, build
 
 ```bash
-neutralino init myapp --template python-ui --name "My App"
-cd myapp
-neutralino run --watch              # restarts on Python/config change
+neutralino init myapp --name "My App"   # uv package: myapp/app.py with main(), app.toml, tests
+cd myapp && uv sync
+uv run neutralino run --watch       # restarts on Python/config change (or: uv run myapp)
 neutralino build                    # portable directory in dist/
 neutralino build --mode managed     # installer with its own venv (see neutralino-packaging)
 ```
 
 `init` never overwrites a differing file without `--force` (exit 3, unified diff shown).
-Templates: `python-ui`, `hybrid`, `react`, `vanilla`; no `--template` writes the original
-scaffold (`neutralino.Application` + `frontend/`, no `app.toml`).
+Templates: `python-ui` (default), `hybrid`, `react` (uv packages), `vanilla` (HTML/JS
+frontend + `app.toml`). `app.toml` is the source of id/name/icon; `<pkg>/_app_metadata.json` is
+its generated copy for the installed wheel (`neutralino generate --project .` refreshes it).
 
 Discover what ships with the package, offline:
 
@@ -83,7 +84,7 @@ if __name__ == "__main__":
     app.run()
 ```
 
-Source: the `neutralino init --template python-ui` template (its `app.py`). `app.run()` blocks until the window closes or Ctrl-C.
+Source: the `neutralino init` python-ui template (its `<pkg>/app.py`). `app.run()` blocks until the window closes or Ctrl-C.
 
 ## 5. Rules that avoid the common failures
 

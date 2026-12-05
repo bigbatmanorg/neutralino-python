@@ -29,8 +29,8 @@ file dialogs); `neutralino doctor` tells you what is missing.
 pip install neutralino-python          # or: uv add neutralino-python
 neutralino runtime install             # downloads and hash-checks the pinned runtime once
 neutralino doctor                      # checks runtime, webview, display, renderer
-neutralino init my-app --template python-ui --name "My App"
-cd my-app && neutralino run
+neutralino init my-app --name "My App"  # a uv package with main(), app.toml and tests
+cd my-app && uv sync && uv run my-app
 ```
 
 ```python

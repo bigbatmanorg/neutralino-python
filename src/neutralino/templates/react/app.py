@@ -6,9 +6,9 @@ renderer already ships (shared through the page's import map). The compiled
 file is committed, so running and building the app needs no Node.js; only
 changing the widget does (``cd widget && npm install && npm run build``).
 
-Run:     python app.py               (or: neutralino run)
-Build:   neutralino build                  portable directory (needs Python 3.11+)
-         neutralino build --mode managed   installer with an app-specific venv
+Run:     uv run __SLUG__              (or: uv run neutralino run --watch)
+Build:   uv run neutralino build                  portable directory (needs Python 3.11+)
+         uv run neutralino build --mode managed   installer with an app-specific venv
 """
 
 from __future__ import annotations
@@ -44,5 +44,10 @@ def home() -> None:
         )
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Start the app: the console script, python -m and the root app.py call this."""
     app.run()
+
+
+if __name__ == "__main__":
+    main()

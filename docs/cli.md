@@ -26,33 +26,60 @@ the SDK and pinned runtime versions.
 ```
 neutralino init [PATH] [--name NAME] [--force]
                 [--template {python-ui,hybrid,vanilla,react}]
+                [--feature {tests,agents,none}]...
                 [--app-id APP_ID] [--updates github --repo OWNER/NAME] [--uv]
 ```
 
-Scaffolds an app in `PATH` (default `.`; created if missing).
+Creates an app in `PATH` (default `.`; created if missing). `python-ui` (the
+default), `hybrid` and `react` are uv packages with a flat layout (`<pkg>` is
+the name as a Python identifier, `my_app` for "My App"):
 
-* No `--template`: the original scaffold, unchanged (`app.py` with
-  `neutralino.Application`, `neutralino.config.json`, `frontend/` with
-  `index.html`, `app.js`, `styles.css`, `icon.png`, the pinned `neutralino.js`,
-  `python-bridge.mjs` and its `.d.ts`). It writes no `app.toml`; the config
-  names the icon (`modes.window.icon = "/frontend/icon.png"`).
-* `--template python-ui`: a pure Python `neutralino.ui` app — `app.py`,
-  `app.toml`, `icon.png` (512 x 512, generated from the name and id; named by
-  `[app].icon`), `requirements.txt` (empty; for `build --mode managed`),
-  `README.md`, `.gitignore`. No Node files.
-* `--template hybrid`: `python-ui` plus `components/counter.mjs` (a custom
-  component in plain JavaScript, loaded with `app.add_js_module`) and
-  `styles.css` (`app.add_css_file`). No Node files, no build step.
+```
+my-app/
+  pyproject.toml        version, requires-python, dependency, console script, uv_build
+  .python-version       the Python uv uses (3.13, tested)
+  app.toml              application id, name, icon, optional [updates]
+  app.py                entry of `neutralino run` and `neutralino build`; calls main()
+  my_app/__init__.py
+  my_app/__main__.py    python -m my_app
+  my_app/app.py         the app and main() (console script `my-app`)
+  my_app/_app_metadata.json   generated from app.toml; read by the installed wheel
+  my_app/assets/icon.png      512 x 512, generated from the name and id
+  tests/test_app.py     starter tests (feature `tests`, the default)
+  README.md, .gitignore
+```
+
+* `--template python-ui` (default): a pure Python `neutralino.ui` app. No Node
+  files.
+* `--template hybrid`: `python-ui` plus `<pkg>/components/counter.mjs` (a
+  custom component in plain JavaScript, loaded with `app.add_js_module`) and
+  `<pkg>/styles.css` (`app.add_css_file`). No Node files, no build step.
 * `--template react`: `python-ui` plus a React custom component:
   `widget/src/Widget.jsx`, `widget/vite.config.mjs`, `widget/package.json`
   (exact React/Mantine/Vite versions from the repository lock) and the
-  compiled `components/widget.mjs`, which is committed in the template, so
-  running and building need no Node. Node is needed only to change the widget
-  (`cd widget && npm install && npm run build`).
-* `--template vanilla`: the original scaffold plus `app.toml`.
+  compiled `<pkg>/components/widget.mjs`, which is committed in the template,
+  so running and building need no Node. Node is needed only to change the
+  widget (`cd widget && npm install && npm run build`).
+* `--template vanilla`: the HTML/JS frontend scaffold (`app.py` with
+  `neutralino.Application`, `neutralino.config.json`, `frontend/` with
+  `index.html`, `app.js`, `styles.css`, `icon.png`, the pinned `neutralino.js`,
+  `python-bridge.mjs` and its `.d.ts`) plus `app.toml`. Not a package.
 
-Replace the generated `icon.png` with your own artwork (square PNG, 256 to
-1024 pixels; [packaging.md](packaging.md#application-icon)).
+`app.toml` is the source of the desktop identity; `<pkg>/_app_metadata.json` is
+a generated copy (id, name, distribution name, icon path) so that an app
+installed from its wheel, which has no `app.toml`, knows who it is. The
+version comes from `pyproject.toml`, or from the installed distribution.
+`neutralino.app_metadata()` refuses a copy that disagrees with `app.toml`;
+after editing `app.toml`, run `neutralino generate --project PATH`.
+
+Replace the generated `<pkg>/assets/icon.png` with your own artwork (square
+PNG, 256 to 1024 pixels; [packaging.md](packaging.md#application-icon)).
+
+In 0.3.0 and earlier, `init` without `--template` wrote the frontend scaffold without
+`app.toml`, and `--template python-ui|hybrid|react` without `--uv` wrote a flat
+non-package project (`app.py`, `requirements.txt`). Both layouts are retired
+for new projects; existing projects keep building and running as before.
+`neutralino.devtools.scaffold()` still writes the original scaffold.
 
 Options:
 
@@ -65,26 +92,50 @@ Options:
 * `--updates github --repo OWNER/NAME` — also write an `[updates]` section
   (provider `github`, the repository, and the documented defaults). Without
   `--updates` no update section is written and no update code runs.
-* `--uv` — with `python-ui`, `hybrid` or `react` only (exit 2 otherwise):
-  a project that is also a uv package. The app moves into a package
-  (`<pkg>/app.py` with `main()`; `app.py` stays the entry as a two-line shim),
-  `pyproject.toml` (uv_build, a console script named after the folder, the
-  dependency `neutralino-python>=` this version, `requires-python` from the
-  template) holds the version and Python range, so `app.toml` has neither. An
-  existing `.gitignore` gets the missing lines merged in; an existing
-  `pyproject.toml` is refused (exit 3) with the edits to make by hand.
-  Workflow: [packaging.md](packaging.md#uv-projects).
+* `--feature NAME` (repeatable; package templates only, exit 2 with
+  `vanilla`): `tests` (starter tests run by `uv run pytest`, with `pytest` in
+  the `dev` dependency group; the default), `agents` (`AGENTS.md` for coding
+  agents), `none` (neither).
+* `--uv` — accepted for compatibility (exit 2 with `vanilla`); package
+  templates are always uv packages.
+
 * `--force` — replace files that exist and differ.
 
-`--app-id`, `--updates` and `--repo` need `--template` (exit 2); `--updates`
-needs `--repo` and `--repo` needs `--updates` (exit 2). An invalid id, name or
-repository is exit 3.
+An existing `.gitignore` gets the missing lines merged in; an existing
+`pyproject.toml` is refused (exit 3) with the edits to make by hand. Workflow:
+[packaging.md](packaging.md#uv-projects). `--updates` needs `--repo` and
+`--repo` needs `--updates` (exit 2). An invalid id, name or repository is
+exit 3.
 
 Safety (all templates): an existing file with different content is a
 *conflict* — reported with a unified diff and left untouched (exit 3) unless
 `--force`; identical files are reported `unchanged`. A symlink or junction
 among the targets or their parent folders, or a non-regular file, is refused
 even with `--force` (exit 3). Writes are atomic (temp file + rename).
+
+## `neutralino generate` and `neutralino validate`
+
+```
+neutralino generate [--project DIR] [--dry-run] [--json]
+neutralino validate [--project DIR] [--json]
+```
+
+`generate` refreshes the generated files of the project in `DIR` (default
+`.`); for a uv package made by `neutralino init` that is
+`<pkg>/_app_metadata.json`, the copy of `app.toml`'s id, name and icon (and
+`pyproject.toml`'s distribution name) that an installed wheel reads. Planning
+reads only the project; nothing is imported or run, and there is no network.
+Every entry has an operation (`create`, `update`, `unchanged`) and an owner
+(`generated`); only generated files are written, links and non-regular files
+are refused before any write. `--dry-run` shows the plan and writes nothing.
+An `[app].icon` outside the package is a warning: the wheel does not ship it.
+
+`validate` reports the problems `generate` would find (a missing or invalid
+`app.toml` or `pyproject.toml`, a missing package) and generated files that
+are out of date. Exit 0 when valid, 3 otherwise. `--json` prints
+`{"project", "ok", "diagnostics": [{"severity", "path", "message"}]}`;
+`generate --json` prints `{"project", "ok", "entries": [{"path", "owner",
+"sha256", "operation"}], "diagnostics", "written"}`.
 
 ## `neutralino components`
 

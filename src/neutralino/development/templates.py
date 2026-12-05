@@ -7,15 +7,13 @@ import json
 import re
 from importlib import resources as importlib_resources
 from pathlib import Path
-from typing import Any, cast
+from typing import cast
 
 from .._appconfig import (
     PyProject,
     check_name,
     load_app_toml_text,
     toml_str,
-    validate_app_id,
-    validate_repository,
 )
 from ..errors import ValidationError
 from .files import WriteReport, read_regular, write_files
@@ -188,35 +186,12 @@ def render_app_toml(
     return text
 
 
-def scaffold_template(
-    dest: Path,
-    template: str,
-    *,
-    name: str | None = None,
-    app_id: str | None = None,
-    updates_repo: str | None = None,
-    force: bool = False,
-    uv: bool = False,
-) -> Any:
-    """Write ``template`` into ``dest``; returns the ``devtools.WriteReport``.
-
-    ``uv``: the project is also a uv package (spec 23 D1): ``pyproject.toml``
-    (uv_build, flat layout, console script), the app in the package
-    ``<name>/`` with a ``main()``, and ``app.py`` a shim that calls it."""
-    if template not in TEMPLATES:
-        raise ValidationError(f"--template {template!r}: choose one of {', '.join(TEMPLATES)}")
-    if uv and template == "vanilla":
-        raise ValidationError("--uv needs --template python-ui, hybrid or react")
-    dest = dest.resolve()
-    title = check_name(name or dest.name.replace("-", " ").replace("_", " ").title() or "App")
-    slug = slugify(name or dest.name)
-    app_id = validate_app_id(app_id or "org.example." + (re.sub(r"[^a-z0-9]", "", slug) or "app"))
-    if updates_repo is not None:
-        validate_repository(updates_repo)
+def render_layers(template: str, *, title: str, app_id: str, slug: str) -> dict[str, str | bytes]:
+    """The files of ``template``'s layers, placeholders filled in (the free-form
+    name escaped for the file it lands in), ``gitignore.txt`` as ``.gitignore``."""
     plain = {"__APP_ID__": app_id, "__SLUG__": slug}  # [A-Za-z0-9_.-] only
     files: dict[str, str | bytes] = {}
-    layers = _LAYERS.get(template, ("default",))
-    for layer in layers:
+    for layer in _LAYERS.get(template, ("default",)):
         root = _template_dir(layer)
         for path in sorted(root.rglob("*")):
             if path.is_dir() or "__pycache__" in path.parts:
@@ -233,151 +208,64 @@ def scaffold_template(
                 files[rel] = text
             else:
                 files[rel] = path.read_bytes()
+    return files
+
+
+def scaffold_template(
+    dest: Path,
+    template: str,
+    *,
+    name: str | None = None,
+    app_id: str | None = None,
+    updates_repo: str | None = None,
+    force: bool = False,
+    uv: bool = True,
+    features: tuple[str, ...] | list[str] | None = None,
+) -> WriteReport:
+    """Write ``template`` into ``dest``; returns the ``WriteReport``.
+
+    ``python-ui``, ``hybrid`` and ``react`` are uv packages (spec 03): the
+    plan comes from :func:`generator.plan_package`. ``vanilla`` is the HTML/JS
+    frontend scaffold with an ``app.toml``. ``uv`` is accepted for
+    compatibility; package templates are always uv packages."""
+    from .appspec import ApplicationSpec
+    from .generator import as_files, plan_package
+
+    if template not in TEMPLATES:
+        raise ValidationError(f"--template {template!r}: choose one of {', '.join(TEMPLATES)}")
+    del uv
+    dest = dest.resolve()
+    title = check_name(name or dest.name.replace("-", " ").replace("_", " ").title() or "App")
+    spec = ApplicationSpec.create(
+        title,
+        template=template,
+        app_id=app_id,
+        # vanilla keeps the original scaffold's names (it is that scaffold + app.toml);
+        # package projects take the normalized distribution name of the title
+        dist_name=slugify(name or dest.name) if template == "vanilla" else None,
+        updates_repo=updates_repo,
+        features=features,
+    )
     if template == "vanilla":
+        files = render_layers(template, title=title, app_id=spec.app_id, slug=spec.dist_name)
         for fname, text in _companion_files().items():
             files[f"frontend/{fname}"] = text
-        files["frontend/icon.png"] = legacy_icon(app_id, title)  # named by its config
-    else:
-        from .._icon import DEFAULT_SIZE, generate_icon
-
-        files["icon.png"] = generate_icon(app_id, title, DEFAULT_SIZE)
-    files["app.toml"] = render_app_toml(
-        app_id=app_id,
-        name=title,
-        updates_repo=updates_repo,
-        package=template != "vanilla",
-        uv=uv,
-        icon=None if template == "vanilla" else "icon.png",
-    )
+        files["frontend/icon.png"] = legacy_icon(spec.app_id, title)  # named by its config
+        files["app.toml"] = render_app_toml(
+            app_id=spec.app_id, name=title, updates_repo=updates_repo, package=False
+        )
+        dest.mkdir(parents=True, exist_ok=True)
+        return write_files(dest, files, force)
+    if (dest / "pyproject.toml").exists():
+        raise ValidationError(_existing_pyproject_message(dest, spec.dist_name, spec.package))
+    files = as_files(plan_package(spec))
     merge: frozenset[str] = frozenset()
-    if uv:
-        if (dest / "pyproject.toml").exists():
-            raise ValidationError(_existing_pyproject_message(dest, slug))
-        files = _uv_layout(files, slug=slug, title=title, app_id=app_id)
-        gitignore = _merged_gitignore(dest, files[".gitignore"])
-        if gitignore is not None:
-            files[".gitignore"] = gitignore
-            merge = frozenset({".gitignore"})
+    gitignore = _merged_gitignore(dest, cast("bytes", files[".gitignore"]).decode("utf-8"))
+    if gitignore is not None:
+        files[".gitignore"] = gitignore
+        merge = frozenset({".gitignore"})
     dest.mkdir(parents=True, exist_ok=True)
     return write_files(dest, files, force, merge=merge)
-
-
-# ------------------------------------------------------------- init --uv
-_UV_BUILD = "uv_build>=0.13,<0.14"  # what uv 0.13 writes; the layout was verified with it
-_UV_GITIGNORE = ("dist/", "build/", "wheels/", "*.egg-info/", ".venv/", "__pycache__/", "*.py[oc]")
-
-
-def package_name(slug: str) -> str:
-    """The import name of a ``--uv`` project: the slug with ``_``, made a
-    valid identifier that shadows no standard-library module."""
-    import keyword
-    import sys
-
-    name = slug.replace("-", "_")
-    if not name.isidentifier() or keyword.iskeyword(name) or name[0].isdigit():
-        name = f"app_{name}"
-    if name in sys.stdlib_module_names or name in ("neutralino", "websockets"):
-        name = f"{name}_app"
-    return name
-
-
-def _uv_pyproject(slug: str, pkg: str, title: str) -> str:
-    from .. import __version__
-
-    return f"""[project]
-name = "{slug}"
-version = "0.1.0"
-description = {toml_str(title)}
-readme = "README.md"
-requires-python = ">=3.11"
-dependencies = ["neutralino-python>={__version__}"]
-
-[project.scripts]
-{slug} = "{pkg}.app:main"
-
-[build-system]
-requires = ["{_UV_BUILD}"]
-build-backend = "uv_build"
-
-# Flat layout: the package sits next to app.py, the entry point that
-# neutralino run and neutralino build start.
-[tool.uv.build-backend]
-module-name = "{pkg}"
-module-root = ""
-"""
-
-
-def _uv_readme(title: str, slug: str, pkg: str, app_id: str) -> str:
-    return f"""# {title}
-
-A desktop app written in Python with `neutralino.ui`, set up as a uv project.
-
-```sh
-uv sync                                  # the virtual environment and uv.lock
-uv run neutralino runtime install        # once: the pinned Neutralino runtime
-uv run {slug}                    # start the app (or: uv run neutralino run --watch)
-uv run neutralino build                  # portable directory in dist/
-uv run neutralino build --mode managed   # installer; the requirements come from uv.lock
-```
-
-`app.toml` holds the application id (`{app_id}`), the name and the icon
-(`icon.png`, a generated placeholder: replace it with your own square PNG of
-256 to 1024 pixels); `pyproject.toml` holds the version and the Python range.
-The code is in `{pkg}/`; `app.py` is the entry point that `neutralino run` and
-`neutralino build` start.
-"""
-
-
-def _with_main(code: str) -> str:
-    old = 'if __name__ == "__main__":\n    app.run()\n'
-    if code.count(old) != 1:
-        raise AssertionError("template app.py has no app.run() block")  # a packaging bug
-    return code.replace(
-        old,
-        "def main() -> None:\n"
-        '    """Start the app (the console script and app.py call this)."""\n'
-        "    app.run()\n\n\n"
-        'if __name__ == "__main__":\n'
-        "    main()\n",
-    )
-
-
-def _uv_layout(
-    files: dict[str, str | bytes], *, slug: str, title: str, app_id: str
-) -> dict[str, str | bytes]:
-    pkg = package_name(slug)
-    out: dict[str, str | bytes] = {}
-    for rel, content in files.items():
-        if rel in ("app.toml", ".gitignore", "icon.png"):
-            out[rel] = content
-        elif rel == "requirements.txt" or rel == "README.md":
-            continue  # uv.lock pins the dependencies; the README is rewritten
-        elif rel.startswith("widget/"):  # Node sources of the React component
-            if rel == "widget/vite.config.mjs":
-                text = content if isinstance(content, str) else content.decode("utf-8")
-                content = text.replace("../components", f"../{pkg}/components")
-            out[rel] = content
-        elif rel == "app.py":
-            out[f"{pkg}/app.py"] = _with_main(cast("str", content))
-        else:
-            out[f"{pkg}/{rel}"] = content
-    out[".gitignore"] = "".join(
-        f"{line}\n"
-        for line in dict.fromkeys([*cast("str", out[".gitignore"]).splitlines(), *_UV_GITIGNORE])
-        if line
-    )
-    out[f"{pkg}/__init__.py"] = (
-        '"""The application package; app.py next to it is the entry point."""\n'
-    )
-    out["app.py"] = (
-        f'"""Entry point of neutralino run and neutralino build; the app is {pkg}/app.py."""\n\n'
-        f"from {pkg}.app import main\n\n"
-        'if __name__ == "__main__":\n'
-        "    main()\n"
-    )
-    out["pyproject.toml"] = _uv_pyproject(slug, pkg, title)
-    out["README.md"] = _uv_readme(title, slug, pkg, app_id)
-    return out
 
 
 def _merged_gitignore(dest: Path, ours: str | bytes) -> str | None:
@@ -398,17 +286,15 @@ def _merged_gitignore(dest: Path, ours: str | bytes) -> str | None:
     )
 
 
-def _existing_pyproject_message(dest: Path, slug: str) -> str:
-    pkg = package_name(slug)
+def _existing_pyproject_message(dest: Path, slug: str, pkg: str) -> str:
     from .. import __version__
 
     return (
-        f"{dest / 'pyproject.toml'} already has a pyproject.toml; init --uv does not rewrite it. "
-        "Run init --uv into an empty folder, or make these edits yourself and run init "
-        "--template without --uv:\n"
+        f"{dest / 'pyproject.toml'} already has a pyproject.toml; neutralino init does not "
+        "rewrite it. Run init into an empty folder, or make these edits yourself:\n"
         f'  [project] dependencies: add "neutralino-python>={__version__}"\n'
         f'  [project.scripts]: {slug} = "{pkg}.app:main"\n'
         f'  [tool.uv.build-backend]: module-name = "{pkg}", module-root = ""\n'
-        f"  move the template's app.py to {pkg}/app.py with a main() that calls app.run(),\n"
+        f"  put the app in {pkg}/app.py with a main() that calls app.run(),\n"
         f"  and make app.py call {pkg}.app.main()"
     )

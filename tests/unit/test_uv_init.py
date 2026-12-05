@@ -64,8 +64,9 @@ def test_uv_layout(tmp_path: Path, template: str) -> None:
 
 
 def test_uv_needs_a_python_template(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    with pytest.raises(SystemExit):
-        cli.main(["init", str(tmp_path / "a"), "--uv"])
+    # --uv is accepted (and changes nothing) with the default python-ui template
+    assert cli.main(["init", str(tmp_path / "a"), "--uv"]) == 0
+    assert (tmp_path / "a" / "a" / "app.py").is_file()
     with pytest.raises(SystemExit):
         cli.main(["init", str(tmp_path / "b"), "--template", "vanilla", "--uv"])
     assert "--uv needs --template python-ui, hybrid or react" in capsys.readouterr().err

@@ -124,3 +124,41 @@ def test_uv_project_runs_the_same_app_four_ways(
     out = proj / "dist" / "my-app"
     assert (out / "app" / "my_app" / "app.py").is_file()
     _starts_the_app(["sh", str(out / "run.sh")], tmp_path, env, sandbox.display)
+
+    # The generated starter tests pass (PKG-INIT-UV-001: metadata matches app.toml).
+    tests = subprocess.run(
+        [uv, "run", "pytest", "-q"], cwd=proj, env=env, capture_output=True, text=True, timeout=300
+    )
+    assert tests.returncode == 0, tests.stdout[-2000:] + tests.stderr[-2000:]
+
+    # The app's wheel, installed with the SDK's wheel into a fresh venv outside
+    # any checkout, started by its console script from an unrelated directory
+    # (PKG-INIT-UV-001: 0.3.0 failed here with "no app.toml").
+    wheels = tmp_path / "wheels"
+    for source in (proj, REPO):
+        built = subprocess.run(
+            [uv, "build", "--wheel", "--out-dir", str(wheels), str(source)],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=600,
+        )
+        assert built.returncode == 0, built.stderr[-3000:]
+    venv = tmp_path / "installed"
+    for cmd in (
+        [uv, "venv", str(venv), "--python", sys.executable],
+        [
+            uv,
+            "pip",
+            "install",
+            "--python",
+            str(venv / "bin" / "python"),
+            *map(str, wheels.glob("*.whl")),
+        ],
+    ):
+        r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
+        assert r.returncode == 0, r.stderr[-3000:]
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    plain = {k: v for k, v in env.items() if k not in ("PYTHONPATH", "VIRTUAL_ENV")}
+    _starts_the_app([str(venv / "bin" / "my-app")], elsewhere, plain, sandbox.display)

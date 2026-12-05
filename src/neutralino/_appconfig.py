@@ -190,6 +190,88 @@ def find_app_toml(start: Path | None) -> Path | None:
     return None
 
 
+PACKAGE_METADATA = "_app_metadata.json"
+_PACKAGE_METADATA_KEYS = {"id", "name", "distribution", "icon"}
+
+
+@dataclass(frozen=True)
+class PackageMetadata:
+    """``<package>/_app_metadata.json``: the desktop identity an installed
+    wheel carries (it has no ``app.toml``). Generated from ``app.toml``; the
+    version is the installed distribution's (F00 decision, PKG-INIT-UV-001)."""
+
+    path: Path
+    id: str
+    name: str
+    distribution: str
+    icon: str | None
+    """Relative to the package directory, ``/``-separated."""
+
+
+def find_package_metadata(start: Path | None) -> Path | None:
+    """``start/_app_metadata.json`` when ``start`` is a package that has one."""
+    if start is None or not (start / "__init__.py").is_file():
+        return None
+    path = start / PACKAGE_METADATA
+    return path if path.is_file() else None
+
+
+def load_package_metadata(path: Path) -> PackageMetadata:
+    try:
+        data = json.loads(path.read_text("utf-8"))
+    except OSError as e:
+        raise ValidationError(f"{path}: {e.strerror or e}") from None
+    except ValueError as e:
+        raise ValidationError(f"{path}: not valid JSON ({e})") from None
+    if not isinstance(data, dict):
+        raise ValidationError(f"{path}: must be a JSON object")
+    data = cast("dict[str, Any]", data)
+    unknown = sorted(set(data) - _PACKAGE_METADATA_KEYS)
+    if unknown:
+        raise ValidationError(f"{path}: unknown key {unknown[0]!r}")
+    for key in ("id", "name", "distribution"):
+        if not isinstance(data.get(key), str) or not data[key]:
+            raise ValidationError(f"{path}: {key!r} (a string) is required")
+    icon = data.get("icon")
+    if icon is not None and (
+        not isinstance(icon, str)
+        or not icon
+        or icon.startswith("/")
+        or "\\" in icon
+        or ".." in icon.split("/")
+    ):
+        raise ValidationError(f"{path}: 'icon' must be a relative path inside the package")
+    validate_app_id(data["id"])
+    check_name(data["name"])
+    return PackageMetadata(path, data["id"], data["name"], data["distribution"], icon)
+
+
+def packaged_icon(cfg: AppConfig, toml: Path, package_dir: Path) -> str | None:
+    """``[app].icon`` relative to ``package_dir`` when the icon is inside the
+    package (so the wheel ships it), else None."""
+    if not cfg.icon or not package_dir.is_relative_to(toml.parent):
+        return None
+    icon = PurePosixPath(cfg.icon)
+    pkg = PurePosixPath(package_dir.relative_to(toml.parent).as_posix())
+    return icon.relative_to(pkg).as_posix() if under(icon, pkg) and icon != pkg else None
+
+
+def package_metadata_problem(meta: PackageMetadata, cfg: AppConfig, toml: Path) -> str | None:
+    """Why ``meta`` does not match ``app.toml`` (its source), or None."""
+    for what, ours, theirs in (
+        ("id", meta.id, cfg.id),
+        ("name", meta.name, cfg.name),
+        ("icon", meta.icon, packaged_icon(cfg, toml, meta.path.parent)),
+    ):
+        if ours != theirs:
+            return (
+                f"{meta.path} says {what} {ours!r} but {toml} says {theirs!r}; app.toml is "
+                f"the source: run `neutralino generate --project {toml.parent}` to refresh "
+                "the package copy"
+            )
+    return None
+
+
 def _typed(section: str, data: dict[str, Any], schema: dict[str, Any], source: str) -> None:
     for key, value in data.items():
         if key not in schema:

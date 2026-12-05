@@ -22,6 +22,7 @@ import pytest
 from neutralino import cli
 from neutralino.development import managed as _managed
 from neutralino.development import packaging
+from neutralino.development import templates as packaging_templates
 from neutralino.errors import RuntimeIntegrityError, UnsupportedError, ValidationError
 from tests.support import native
 
@@ -77,6 +78,29 @@ def sha(path: Path) -> str:
 
 
 def project(tmp_path: Path, template: str = "python-ui", name: str = "proj") -> Path:
+    """A flat project: ``app.py`` at the root, ``app.toml`` with the version
+    and ``[package]`` (requirements.txt). ``neutralino init`` wrote this
+    layout before F02 and existing projects still build from it; new projects
+    are uv packages (:func:`uv_project`)."""
+    from neutralino._icon import DEFAULT_SIZE, generate_icon
+    from neutralino.development import templates
+    from neutralino.development.files import write_files
+
+    dest = tmp_path / name
+    if template == "vanilla":
+        assert cli.main(["init", str(dest), "--template", template, "--name", "Pack Test"]) == 0
+        return dest
+    app_id = "org.example.packtest"
+    files = templates.render_layers(template, title="Pack Test", app_id=app_id, slug="pack-test")
+    files["app.toml"] = templates.render_app_toml(app_id=app_id, name="Pack Test", icon="icon.png")
+    files["icon.png"] = generate_icon(app_id, "Pack Test", DEFAULT_SIZE)
+    files["requirements.txt"] = "# no third-party dependencies\n"
+    dest.mkdir()
+    assert not write_files(dest, files, False).conflicts
+    return dest
+
+
+def uv_project(tmp_path: Path, template: str = "python-ui", name: str = "proj") -> Path:
     dest = tmp_path / name
     assert cli.main(["init", str(dest), "--template", template, "--name", "Pack Test"]) == 0
     return dest
@@ -143,6 +167,49 @@ def test_portable_build_of_each_template(
     if template == "react":
         assert "components/widget.mjs" in shipped
         assert not any("node_modules" in s for s in shipped)
+    verify_checksums(dist)
+
+
+@pytest.mark.parametrize("template", ["python-ui", "hybrid", "react"])
+@pytest.mark.parametrize("mode", ["portable", "managed"])
+def test_build_of_a_uv_package_project(
+    template: str, mode: str, tmp_path: Path, pinned: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``neutralino init`` projects (uv packages) build in both modes, with the
+    version from pyproject.toml, the package's metadata and its icon."""
+    proj = uv_project(tmp_path, template)
+    if template == "react":
+        (proj / "widget" / "node_modules" / "react").mkdir(parents=True)
+        (proj / "widget" / "node_modules" / "react" / "index.js").write_text("x")
+    code, out = run(capsys, "build", "--project", str(proj), "--mode", mode)
+    assert code == 0, out
+    dist = proj / "dist" / ("proj" if mode == "portable" else "proj-managed")
+    manifest = json.loads((dist / "manifest.json").read_text())
+    assert manifest["app"] == {
+        "id": "org.example.packtest",
+        "name": "Pack Test",
+        "version": "0.1.0",
+        "entry": "app.py",
+        **({"icon": "icon.png"} if mode == "managed" else {}),
+    }
+    shipped = {p.relative_to(dist / "app").as_posix() for p in (dist / "app").rglob("*")}
+    assert {
+        "app.py",
+        "app.toml",
+        "pyproject.toml",
+        "pack_test/app.py",
+        "pack_test/_app_metadata.json",
+        "pack_test/assets/icon.png",
+    } <= shipped
+    if template == "hybrid":
+        assert {"pack_test/components/counter.mjs", "pack_test/styles.css"} <= shipped
+    if template == "react":
+        assert "pack_test/components/widget.mjs" in shipped
+        assert not any("node_modules" in s for s in shipped)
+    if mode == "managed":
+        assert (dist / "icon.png").read_bytes() == (
+            proj / "pack_test" / "assets" / "icon.png"
+        ).read_bytes()
     verify_checksums(dist)
 
 
@@ -326,7 +393,7 @@ def test_managed_needs_app_toml(
     tmp_path: Path, pinned: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     proj = tmp_path / "legacy"
-    assert cli.main(["init", str(proj)]) == 0
+    packaging_templates.scaffold(proj)  # the original scaffold: no app.toml
     code, out = run(capsys, "build", "--project", str(proj), "--mode", "managed")
     assert code == cli.EXIT_VALIDATION and "app.toml" in out
 

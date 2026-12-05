@@ -22,7 +22,7 @@ def run(capsys: pytest.CaptureFixture[str], *argv: str) -> tuple[int, str]:
 
 def test_init_scaffold_and_no_clobber(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     dest = tmp_path / "my-app"
-    code, out = run(capsys, "init", str(dest), "--name", "My App")
+    code, out = run(capsys, "init", str(dest), "--name", "My App", "--template", "vanilla")
     assert code == 0 and "created" in out
     for rel in (
         "app.py",
@@ -43,13 +43,15 @@ def test_init_scaffold_and_no_clobber(tmp_path: Path, capsys: pytest.CaptureFixt
     assert "__TITLE__" not in (dest / "frontend" / "index.html").read_text()
     compile((dest / "app.py").read_text(), "app.py", "exec")
     # re-running is a no-op; a user change is never overwritten without --force
-    code, out = run(capsys, "init", str(dest), "--name", "My App")
+    code, out = run(capsys, "init", str(dest), "--name", "My App", "--template", "vanilla")
     assert code == 0 and "unchanged" in out
     (dest / "app.py").write_text("# mine\n")
-    code, out = run(capsys, "init", str(dest), "--name", "My App")
+    code, out = run(capsys, "init", str(dest), "--name", "My App", "--template", "vanilla")
     assert code == cli.EXIT_VALIDATION and "conflict" in out and "+++" in out
     assert (dest / "app.py").read_text() == "# mine\n"
-    code, out = run(capsys, "init", str(dest), "--name", "My App", "--force")
+    code, out = run(
+        capsys, "init", str(dest), "--name", "My App", "--template", "vanilla", "--force"
+    )
     assert code == 0 and "replaced" in out and "Application" in (dest / "app.py").read_text()
 
 
@@ -116,7 +118,7 @@ def test_build_layout(
     rt.chmod(0o700)
     monkeypatch.setenv("NEUTRALINO_RUNTIME", str(rt))
     proj = tmp_path / "proj"
-    assert cli.main(["init", str(proj), "--name", "Demo"]) == 0
+    assert cli.main(["init", str(proj), "--name", "Demo", "--template", "vanilla"]) == 0
     (proj / "dist").mkdir()
     (proj / "dist" / "junk.txt").write_text("ignored")
     code, out = run(capsys, "build", "--project", str(proj))
@@ -178,7 +180,7 @@ def test_build_never_deletes_foreign_directories(
     rt.chmod(0o700)
     monkeypatch.setenv("NEUTRALINO_RUNTIME", str(rt))
     proj = tmp_path / "proj"
-    assert cli.main(["init", str(proj)]) == 0
+    assert cli.main(["init", str(proj), "--template", "vanilla"]) == 0
     pwa = tmp_path / "pwa"
     pwa.mkdir()
     (pwa / "manifest.json").write_text('{"name": "my pwa"}')
@@ -947,17 +949,17 @@ def test_doctor_reports_the_app_icon(tmp_path: Path, capsys: pytest.CaptureFixtu
     assert icon[0]["status"] == "ok" and "512 x 512, [app].icon" in icon[0]["detail"]
     assert code in (cli.EXIT_OK, cli.EXIT_ENVIRONMENT)
 
-    (app / "icon.png").write_bytes(b"not a png")
+    (app / "doc" / "assets" / "icon.png").write_bytes(b"not a png")
     code, out = run(capsys, "doctor", "--project", str(app))
     assert code == cli.EXIT_VALIDATION and "[FAIL] icon:" in out
     assert "512 x 512 is a good size" in out
 
-    toml = (app / "app.toml").read_text("utf-8").replace('icon = "icon.png"\n', "")
+    toml = (app / "app.toml").read_text("utf-8").replace('icon = "doc/assets/icon.png"\n', "")
     (app / "app.toml").write_text(toml, "utf-8")
     assert "generated default" in str(_icon_check(app))
 
     legacy = tmp_path / "legacy"
-    assert cli.main(["init", str(legacy), "--name", "Old"]) == 0
+    assert cli.main(["init", str(legacy), "--name", "Old", "--template", "vanilla"]) == 0
     assert _icon_check(legacy)["status"] == "ok"  # type: ignore[index]
     (legacy / "frontend" / "icon.png").unlink()
     missing = _icon_check(legacy)

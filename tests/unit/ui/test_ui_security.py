@@ -205,7 +205,7 @@ def test_ui_templates_use_the_restricted_profile(template: str, tmp_path: Path) 
 
     dest = tmp_path / template
     assert cli.main(["init", str(dest), "--template", template, "--name", "Sec App"]) == 0
-    tree = ast.parse((dest / "app.py").read_text("utf-8"))
+    tree = ast.parse((dest / "sec_app" / "app.py").read_text("utf-8"))
     calls = [
         n
         for n in ast.walk(tree)

@@ -1,24 +1,24 @@
 # Templates and configuration
 
 ```text
-neutralino init [PATH] [--name NAME] [--force] [--template {python-ui,hybrid,vanilla,react}] [--app-id ID] [--updates github --repo OWNER/NAME] [--uv]
+neutralino init [PATH] [--name NAME] [--force] [--template {python-ui,hybrid,vanilla,react}] [--feature {tests,agents,none}]... [--app-id ID] [--updates github --repo OWNER/NAME] [--uv]
 ```
 
 | Template | Writes | Node |
 |---|---|---|
-| none | original scaffold: `app.py` (`neutralino.Application`), `neutralino.config.json`, `frontend/` (`index.html`, `app.js`, `styles.css`, `icon.png` (named by `modes.window.icon`), pinned `neutralino.js`, `python-bridge.mjs` + `.d.ts`); no `app.toml` | no |
-| `python-ui` | `app.py` (`profile="restricted"`), `app.toml` (with `icon = "icon.png"`), `icon.png` (generated 512 px), empty `requirements.txt`, `README.md`, `.gitignore` | no |
-| `hybrid` | `python-ui` plus `components/counter.mjs` (plain JS custom component via `add_js_module`) and `styles.css` (`add_css_file`) | no |
-| `react` | `python-ui` plus `widget/` (React/Mantine/Vite source, versions pinned from the repository lock) and the compiled `components/widget.mjs`, committed | only to change the widget (Node 20.19+ or 22.12+, as Vite 8 requires: `cd widget && npm install && npm run build`) |
-| `vanilla` | the original scaffold plus `app.toml` | no |
+| `python-ui` (default) | uv package, flat layout: `pyproject.toml` (uv_build, console script, `neutralino-python>=` dependency, version, `requires-python`), `.python-version` (3.13), `app.toml` (id, name, `entry = "app.py"`, `icon = "<pkg>/assets/icon.png"`), `app.py` (shim calling `<pkg>.app.main()`), `<pkg>/app.py` (`profile="restricted"`, `main()`), `<pkg>/__main__.py`, `<pkg>/_app_metadata.json` (generated from `app.toml`), `<pkg>/assets/icon.png` (generated 512 px), `README.md`, `.gitignore` | no |
+| `hybrid` | `python-ui` plus `<pkg>/components/counter.mjs` (plain JS custom component via `add_js_module`) and `<pkg>/styles.css` (`add_css_file`) | no |
+| `react` | `python-ui` plus `widget/` (React/Mantine/Vite source, versions pinned from the repository lock) and the compiled `<pkg>/components/widget.mjs`, committed | only to change the widget (Node 20.19+ or 22.12+, as Vite 8 requires: `cd widget && npm install && npm run build`) |
+| `vanilla` | the HTML/JS frontend scaffold: `app.py` (`neutralino.Application`), `neutralino.config.json`, `frontend/` (`index.html`, `app.js`, `styles.css`, `icon.png` named by `modes.window.icon`, pinned `neutralino.js`, `python-bridge.mjs` + `.d.ts`), plus `app.toml` | no |
 
-`--uv` (python-ui, hybrid, react): the code moves to `<pkg>/app.py` with `main()`, `app.py` becomes a shim,
-`pyproject.toml` (uv_build, console script, `neutralino-python>=` dependency) holds version and Python range;
-an existing `pyproject.toml` is refused (exit 3) with the edits to make.
+Features (package templates): `tests` (default; `tests/test_app.py`, `pytest` in the `dev` group),
+`agents` (`AGENTS.md`), `none`. `--uv` is accepted and changes nothing. An existing `pyproject.toml` is
+refused (exit 3) with the edits to make. An installed wheel has no `app.toml`: `app_metadata()` and the
+window icon read `<pkg>/_app_metadata.json` and the version from the installed distribution.
 
 - `--name`: 1-200 characters, no control characters; default is the folder name in title case; escaped for
   each file type (TOML, JSON, Python, JS string, HTML text).
-- `--app-id`, `--updates`, `--repo` need `--template` (exit 2); `--updates` and `--repo` need each other. An
+- `--updates` and `--repo` need each other (exit 2). An
   invalid id, name or repository is exit 3. Without `--updates` no update section is written and no update
   code runs.
 - Safety: an existing file with different content is a conflict (unified diff, exit 3) unless `--force`;

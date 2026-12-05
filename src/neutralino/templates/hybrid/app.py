@@ -4,9 +4,9 @@ The page is built in Python; ``components/counter.mjs`` adds one widget
 written in plain JavaScript (no framework, no build step, no Node) and
 ``styles.css`` styles both.
 
-Run:     python app.py               (or: neutralino run)
-Build:   neutralino build                  portable directory (needs Python 3.11+)
-         neutralino build --mode managed   installer with an app-specific venv
+Run:     uv run __SLUG__              (or: uv run neutralino run --watch)
+Build:   uv run neutralino build                  portable directory (needs Python 3.11+)
+         uv run neutralino build --mode managed   installer with an app-specific venv
 """
 
 from __future__ import annotations
@@ -41,5 +41,10 @@ def home() -> None:
         ui.CustomComponent("plain-counter", props={"label": "Clicks"}, on_event=clicked)
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Start the app: the console script, python -m and the root app.py call this."""
     app.run()
+
+
+if __name__ == "__main__":
+    main()

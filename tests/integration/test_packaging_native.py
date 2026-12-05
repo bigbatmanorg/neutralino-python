@@ -29,6 +29,7 @@ from typing import Any
 import pytest
 
 from neutralino import cli
+from neutralino.development.templates import render_app_toml
 from neutralino.devtools import build
 from tests.support import native
 from tests.ui.support import DRIVER
@@ -37,15 +38,15 @@ pytestmark = [pytest.mark.native, pytest.mark.e2e]
 UNSHARE = shutil.which("unshare") or "unshare"
 
 SMOKE_ENTRY = textwrap.dedent('''
-    """Test entry shipped next to the unchanged template app.py: imports it,
-    adds the test page driver, drives the page and writes a JSON result."""
+    """Test entry shipped next to the unchanged template package: imports its
+    app module, adds the test page driver, drives the page and writes a JSON result."""
     import json, os, time
     from pathlib import Path
 
-    import app as template
+    import native_smoke.app as template
     from neutralino import ui
 
-    HERE = Path(__file__).resolve().parent
+    HERE = Path(template.__file__).resolve().parent  # the app's directory: its package
     MODE = os.environ["SMOKE_MODE"]
     result = {"ok": False, "mode": MODE}
     app = template.app
@@ -182,7 +183,7 @@ def test_template_portable_build_renders_without_node_or_network(
     proj = tmp_path / f"{template} app"
     assert cli.main(["init", str(proj), "--template", template, "--name", "Native Smoke ✓"]) == 0
     (proj / "smoke_entry.py").write_text(SMOKE_ENTRY)
-    shutil.copyfile(DRIVER, proj / "driver.mjs")
+    shutil.copyfile(DRIVER, proj / "native_smoke" / "driver.mjs")
     out = build(proj, entry="smoke_entry.py", runtime_path=runtime_bin).out
     manifest = json.loads((out / "manifest.json").read_text())
     assert manifest["ui"]["files"] >= 10 and manifest["app"]["name"] == "Native Smoke ✓"
@@ -313,7 +314,11 @@ def test_managed_numpy_install_offline_and_run(
     digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
     version = wheel.name.split("-")[1]
     proj = tmp_path / "numpy app"
-    assert cli.main(["init", str(proj), "--template", "python-ui", "--name", "NumPy Demo"]) == 0
+    # a flat project (app.py at the root, [package] requirements.txt)
+    proj.mkdir()
+    (proj / "app.toml").write_text(
+        render_app_toml(app_id="org.example.numpydemo", name="NumPy Demo"), "utf-8"
+    )
     (proj / "app.py").write_text(NUMPY_APP)
     shutil.copyfile(DRIVER, proj / "driver.mjs")
     (proj / "requirements.txt").write_text(f"numpy=={version} --hash=sha256:{digest}\n")
