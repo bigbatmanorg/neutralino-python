@@ -441,6 +441,17 @@ async def test_cards_tiles_empty_state_and_filter_panel(
 
 
 # ---------------------------------------------------------------------- tables
+async def add_form_shown(s: WindowSession, table: blocks.UsersTable) -> bool:
+    """The page's store holds the add modal Python opened: title and empty fields."""
+    assert table.edit_modal is not None
+    if await drive(s, "propOf", id=table.edit_modal.id, prop="title") != "Add user":
+        return False
+    for name in ("name", "email"):
+        if await drive(s, "propOf", id=table.fields[name].id, prop="value") != "":
+            return False
+    return True
+
+
 def people(n: int) -> list[dict[str, Any]]:
     return [
         {
@@ -547,6 +558,11 @@ async def test_users_table_and_table_block_variants(
         )
         # add: modal with a role Select, then the new row is counted
         await drive(s, "click", id=table.add_button.id)  # type: ignore[union-attr]
+        # The edit modal may still be closing, its fields still in the DOM: wait
+        # until the page holds the empty add form Python sent. Typed before that,
+        # an edit carries the old value revision and is dropped as stale
+        # (VERIFY-CI-002).
+        await until(lambda: add_form_shown(s, table))
         await drive(s, "waitExists", id=table.fields["name"].id)
         await typed(s, table.fields["name"], "Newcomer")
         await typed(s, table.fields["email"], "newcomer@example.org")
