@@ -38,6 +38,7 @@ from typing import Any
 
 from . import devtools
 from ._icon import project_icon
+from ._markers import evaluate_marker, linux_environment
 from ._scaffold import AppConfig, load_app_toml
 from .errors import UnsupportedError, ValidationError
 from .updates._layout import DESKTOP_MARKER, LAUNCHER_MARKER, MANAGED_NAMES, MENU_ICON
@@ -60,6 +61,8 @@ _REQ_RE = re.compile(
     r"(?P<rest>.*)"
 )
 _PY_RE = re.compile(r"3\.(\d{1,2})")
+# Vendored into every build (devtools._SDK_DISTRIBUTIONS), never installed from a lock.
+_VENDORED = frozenset({"neutralino-python", "websockets"})
 
 
 def canonical(name: str) -> str:
@@ -74,12 +77,17 @@ class Requirement:
     line: str  # the requirement as written (normalised whitespace)
 
 
-def parse_requirements(text: str, source: str = "requirements") -> list[Requirement]:
+def parse_requirements(
+    text: str, source: str = "requirements", target: Target | None = None
+) -> list[Requirement]:
     """Pinned ``name==version --hash=sha256:...`` lines only.
 
     Refused: options (``-r``, ``-e``, ``--index-url``, ...), URLs and paths,
-    ranges, environment markers and lines without a sha256 hash: the bundle
-    must say exactly which file is installed, and nothing is resolved later.
+    ranges and lines without a sha256 hash: the bundle must say exactly which
+    file is installed, and nothing is resolved later. Environment markers
+    (``uv export`` writes them) are evaluated for ``target`` and a line whose
+    marker is false is left out (spec 23 D4); without a target they are
+    refused.
     """
     logical: list[str] = []
     buf = ""
@@ -111,10 +119,17 @@ def parse_requirements(text: str, source: str = "requirements") -> list[Requirem
             )
         rest = m.group("rest")
         if ";" in rest:
-            raise ValidationError(
-                f"{where}: environment markers are not supported; export the lock for the "
-                "target platform and Python version"
-            )
+            if target is None:
+                raise ValidationError(
+                    f"{where}: environment markers are not supported; export the lock for the "
+                    "target platform and Python version"
+                )
+            rest, _, marker = rest.partition(";")
+            rest += " " + " ".join(f"--hash=sha256:{h}" for h in _HASH_RE.findall(marker))
+            marker = _HASH_RE.sub("", marker)
+            env = linux_environment(target.python, target.machine)
+            if not evaluate_marker(marker, env, where):
+                continue
         hashes = frozenset(h.lower() for h in _HASH_RE.findall(rest))
         leftover = _HASH_RE.sub("", rest).strip()
         if leftover:
@@ -418,9 +433,45 @@ class ManagedResult:
     files: int
     wheels: int
     manifest: dict[str, Any] = field(default_factory=dict[str, Any])
+    notes: list[str] = field(default_factory=list[str])
+    """What the build decided for the user (requirements source, dropped lines)."""
 
 
-def _requirements_path(project: Path, cfg: AppConfig, given: str | None) -> Path | None:
+def _uv_export(project: Path, dest: Path) -> Path:
+    """``uv export`` of the project's ``uv.lock`` (no resolution, no network:
+    ``--frozen``), the requirements of a uv project (spec 23 D4)."""
+    uv = shutil.which("uv")
+    if uv is None:
+        raise UnsupportedError(
+            f"{project / 'uv.lock'} is the requirements source of this project, but uv is not "
+            "on PATH; install uv, or name a requirements file with --requirements or "
+            "[package].requirements"
+        )
+    out = dest / "uv-export.txt"
+    cmd = [uv, "export", "--frozen", "--format", "requirements-txt", "--no-dev"]
+    cmd += ["--no-emit-project", "--no-header", "--quiet", "--output-file", str(out)]
+    r = subprocess.run(
+        cmd, cwd=project, capture_output=True, encoding="utf-8", errors="replace", check=False
+    )
+    if r.returncode != 0 or not out.is_file():
+        tail = (r.stderr or r.stdout).strip()[-600:]
+        raise ValidationError(f"uv export failed (exit {r.returncode}): {tail}")
+    return out
+
+
+def _requirements_path(
+    project: Path, cfg: AppConfig, given: str | None, scratch: Path, notes: list[str]
+) -> Path | None:
+    """The requirements of a managed build: ``given``, ``[package].requirements``,
+    ``requirements.txt``, else ``uv export`` of ``uv.lock``; None for none."""
+    if (
+        given is None
+        and "requirements" not in cfg.package
+        and not (project / "requirements.txt").exists()
+        and (project / "uv.lock").is_file()
+    ):
+        notes.append("requirements: uv.lock (uv export --frozen --no-dev --no-emit-project)")
+        return _uv_export(project, scratch)
     if given is not None:
         path = Path(given)
     elif "requirements" in cfg.package:
@@ -459,9 +510,33 @@ def build_managed(
         )
     cfg = load_app_toml(project / "app.toml")
     target = make_target(python_version, platforms)
-    req_path = _requirements_path(project, cfg, requirements)
-    reqs = parse_requirements(req_path.read_text("utf-8"), str(req_path)) if req_path else []
+    notes: list[str] = []
     with tempfile.TemporaryDirectory(prefix="neutralino-wheels-") as tmp:
+        scratch = Path(tmp) / "requirements"
+        scratch.mkdir()
+        req_path = _requirements_path(project, cfg, requirements, scratch, notes)
+        reqs = (
+            parse_requirements(req_path.read_text("utf-8"), str(req_path), target)
+            if req_path
+            else []
+        )
+        # The SDK is vendored into every build (spec 23 M0): a locked copy would
+        # be a second, unused install in the venv with a misleading version.
+        sdk = [r for r in reqs if r.name in _VENDORED]
+        if sdk:
+            reqs = [r for r in reqs if r.name not in _VENDORED]
+            names = ", ".join(f"{r.name}=={r.version}" for r in sdk)
+            notes.append(f"left out {names}: the build vendors the SDK it runs with")
+        if req_path is not None:
+            # What pip downloads: the lines that apply to the target, markers gone.
+            req_path = scratch / "target.txt"
+            req_path.write_text(
+                "".join(
+                    f"{r.line} {' '.join(f'--hash=sha256:{h}' for h in sorted(r.hashes))}\n"
+                    for r in reqs
+                ),
+                encoding="utf-8",
+            )
         source = wheelhouse.resolve() if wheelhouse is not None else Path(tmp)
         if reqs and wheelhouse is None and req_path is not None:
             download_wheels(req_path, source, target)
@@ -525,7 +600,7 @@ def build_managed(
             extend=extend,
             out_name=f"{devtools.slugify(project.name)}-managed",
         )
-    return ManagedResult(result.out, result.files, len(chosen), result.manifest)
+    return ManagedResult(result.out, result.files, len(chosen), result.manifest, notes)
 
 
 # ----------------------------------------------------- generated (fixed) text

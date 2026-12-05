@@ -18,6 +18,7 @@ import signal
 import sys
 import threading
 from collections.abc import AsyncIterator, Callable, Coroutine, Iterator, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
 from typing import TYPE_CHECKING, Any, TypeVar, cast, overload
@@ -225,6 +226,39 @@ def _caller_dir() -> Path | None:
             return Path(fname).resolve().parent
         frame = frame.f_back
     return None
+
+
+@dataclass(frozen=True)
+class AppMetadata:
+    """The application's id, name and version (:func:`app_metadata`)."""
+
+    id: str
+    name: str
+    version: str
+    path: Path
+    """The ``app.toml`` they were read from."""
+
+
+def app_metadata(start: str | os.PathLike[str] | None = None) -> AppMetadata:
+    """Id, name and version of the calling app, from its ``app.toml`` (and the
+    ``pyproject.toml`` next to it, spec 23 D2/D3).
+
+    ``app.toml`` is looked up in the folder of the calling file, or of
+    ``start``, and, when that folder is a package (the ``init --uv``
+    layout), in its parent. This works the same in a source checkout,
+    under ``uv run`` and in portable and managed builds."""
+    from ._scaffold import find_app_toml, load_app_toml
+
+    origin = Path(start).resolve() if start is not None else _caller_dir()
+    found = find_app_toml(origin)
+    if found is None:
+        tried = [] if origin is None else [origin]
+        if origin is not None and (origin / "__init__.py").is_file():
+            tried.append(origin.parent)
+        where = " or ".join(str(t) for t in tried) or "(no calling file)"
+        raise ValidationError(f"no app.toml in {where}; neutralino init writes one")
+    cfg = load_app_toml(found)
+    return AppMetadata(cfg.id, cfg.name, cfg.version, found)
 
 
 def _resolve_resources(

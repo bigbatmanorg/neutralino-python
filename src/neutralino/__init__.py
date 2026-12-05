@@ -17,7 +17,14 @@ running runtime uses :class:`AsyncClient` / :class:`Client`.
 
 from __future__ import annotations
 
-from .application import Application, AppState, AsyncApplication, Frontend
+from .application import (
+    Application,
+    AppMetadata,
+    AppState,
+    AsyncApplication,
+    Frontend,
+    app_metadata,
+)
 from .client import AsyncClient
 from .errors import (
     CallCancelledError,
@@ -50,6 +57,7 @@ __all__ = [
     "CORE_VERSION",
     "RPC_EVENT",
     "UNSET",
+    "AppMetadata",
     "AppState",
     "Application",
     "AsyncApplication",
@@ -85,4 +93,5 @@ __all__ = [
     "UnsupportedError",
     "ValidationError",
     "__version__",
+    "app_metadata",
 ]

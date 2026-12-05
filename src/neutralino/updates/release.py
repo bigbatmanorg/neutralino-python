@@ -71,9 +71,10 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def _set_version(app_toml: Path, version: str) -> None:
-    """Rewrite ``[app] version`` (only that line) and re-validate."""
-    text = app_toml.read_text(encoding="utf-8")
+def _rewrite_version(path: Path, table: str, version: str) -> bool:
+    """Rewrite the ``version`` line of ``[table]`` in ``path`` (only that
+    line); False when there is none."""
+    text = path.read_text(encoding="utf-8")
     out: list[str] = []
     section = ""
     done = False
@@ -81,13 +82,27 @@ def _set_version(app_toml: Path, version: str) -> None:
         stripped = line.strip()
         if stripped.startswith("[") and not stripped.startswith("[["):
             section = stripped.strip("[] \t\r\n")
-        if section == "app" and not done and re.match(r"\s*version\s*=", line):
+        if section == table and not done and re.match(r"\s*version\s*=", line):
             line = f'version = "{version}"\n'
             done = True
         out.append(line)
-    if not done:
-        raise ValidationError("app.toml has no [app] version line to set")
-    app_toml.write_text("".join(out), encoding="utf-8")
+    if done:
+        path.write_text("".join(out), encoding="utf-8")
+    return done
+
+
+def _set_version(app_toml: Path, version: str) -> None:
+    """Set the version of the built copy and re-validate: ``[app] version``
+    of ``app.toml``, else ``[project] version`` of the ``pyproject.toml``
+    next to it (spec 23 D2)."""
+    pyproject = app_toml.parent / "pyproject.toml"
+    if not _rewrite_version(app_toml, "app", version) and not (
+        pyproject.is_file() and _rewrite_version(pyproject, "project", version)
+    ):
+        raise ValidationError(
+            "app.toml has no [app] version line to set (and no pyproject.toml "
+            "[project] version next to it)"
+        )
     if load_config(app_toml).app.version != version:
         raise ValidationError("could not set the version in app.toml")
 

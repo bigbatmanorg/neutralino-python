@@ -679,11 +679,11 @@ def resolve_app_icon(
         if not p.is_absolute() and not p.exists() and origin is not None:
             p = origin / p
         return window_icon(check_app_icon(p), cache)
-    name = None
-    toml = origin / "app.toml" if origin is not None else None
-    if toml is not None and toml.is_file():
-        from ._scaffold import load_app_toml
+    from ._scaffold import find_app_toml, load_app_toml
 
+    name = None
+    toml = find_app_toml(origin)
+    if toml is not None:
         meta = load_app_toml(toml)
         if meta.icon:
             return window_icon(check_app_icon(toml.parent / meta.icon), cache)

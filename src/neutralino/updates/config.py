@@ -122,9 +122,12 @@ def parse_config(text: str, *, source: str = "app.toml", path: Path | None = Non
     (``neutralino._scaffold.load_app_toml_text``, also used by ``init`` and the
     managed packager); this adds the update-specific rules (choices, ranges,
     provider/repository/url consistency, URL policy, relative paths).
+    With ``path``, a ``pyproject.toml`` next to it supplies the version and
+    Python range that ``app.toml`` leaves out (spec 23 D2).
     """
     try:
-        base = _scaffold.load_app_toml_text(text, source=source)
+        pyproject = _scaffold.read_pyproject(path.parent) if path is not None else None
+        base = _scaffold.load_app_toml_text(text, source=source, pyproject=pyproject)
     except ValidationError as e:
         if isinstance(e, ConfigError):
             raise

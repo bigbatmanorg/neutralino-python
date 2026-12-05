@@ -117,6 +117,33 @@ def make_project(dest: Path, version: str, manifest_url: str, behaviour: str = "
     return dest
 
 
+def make_uv_project(dest: Path, version: str, manifest_url: str, behaviour: str = "good") -> Path:
+    """The same app in the ``init --uv`` layout (spec 23 D1/D2): the version
+    is only in ``pyproject.toml``; the code is in the package ``upde2e``,
+    started through the ``app.py`` shim; ``app.toml`` is found above it."""
+    make_project(dest, version, manifest_url, behaviour)
+    toml = app_toml(version, manifest_url).replace(f'version = "{version}"\n', "", 1)
+    (dest / "app.toml").write_text(toml)
+    (dest / "pyproject.toml").write_text(
+        f'[project]\nname = "upde2e"\nversion = "{version}"\nrequires-python = ">=3.11"\n'
+    )
+    pkg = dest / "upde2e"
+    pkg.mkdir()
+    (pkg / "__init__.py").write_text("")
+    code = (dest / "app.py").read_text()
+    code = code.replace(
+        "HERE = Path(__file__).resolve().parent", "HERE = Path(__file__).resolve().parent.parent"
+    )
+    code = code.replace('resources="frontend"', 'resources=HERE / "frontend"')
+    code = code.replace('if __name__ == "__main__":\n    app.run()', "def main():\n    app.run()")
+    assert "def main():" in code and 'HERE / "frontend"' in code
+    (pkg / "app.py").write_text(code)
+    (dest / "app.py").write_text(
+        'from upde2e.app import main\n\nif __name__ == "__main__":\n    main()\n'
+    )
+    return dest
+
+
 # --------------------------------------------------------------- managed + NumPy
 MANAGED_APP_ID = "org.neutralinopython.managedupdatese2e"
 

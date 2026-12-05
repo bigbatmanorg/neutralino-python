@@ -948,3 +948,96 @@ def test_bundle_build_packs_the_icon_unless_the_config_names_one(tmp_path: Path)
     )
     with pytest.raises(ValidationError, match=r"www/app-icon\.png exists in the frontend"):
         pack(tmp_path, staging, {**cfg}, [taken], toml)
+
+
+# ------------------------------------------------- uv projects (spec 23 M3)
+FAKE_UV = """#!{python}
+import json, os, shutil, sys
+args = sys.argv[1:]
+with open(os.environ["FAKE_UV_LOG"], "a") as f:
+    f.write(json.dumps({{"args": args, "cwd": os.getcwd()}}) + "\\n")
+if os.environ.get("FAKE_UV_FAIL"):
+    sys.stderr.write("error: the lockfile at uv.lock needs to be updated\\n")
+    sys.exit(2)
+shutil.copyfile(os.environ["FAKE_UV_EXPORT"], args[args.index("--output-file") + 1])
+"""
+
+
+def test_managed_build_of_a_uv_project_reads_uv_lock(
+    tmp_path: Path,
+    pinned: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """init --uv, then build --mode managed: the requirements are uv's export of
+    uv.lock, markers evaluated for the target (the forked fakepkg lines keep
+    only the Linux one), the vendored SDK left out with a note."""
+    from tests.unit.test_markers import FIXTURES
+
+    proj = tmp_path / "my-app"
+    assert cli.main(["init", str(proj), "--template", "python-ui", "--uv", "--name", "My App"]) == 0
+    (proj / "uv.lock").write_text("version = 1\n")  # read by the stand-in uv only
+    (proj / "my_app" / "extra.py").write_text("import fakepkg\n")
+    house = tmp_path / "house"
+    wheel = make_wheel(house, tag="py3-none-any")
+    export = tmp_path / "export.txt"
+    export.write_text(
+        (FIXTURES / "python-ui-export.txt").read_text()
+        + f"fakepkg==1.0 ; sys_platform == 'linux' \\\n    --hash=sha256:{sha(wheel)}\n"
+        + f"fakepkg==2.0 ; sys_platform == 'win32' \\\n    --hash=sha256:{'1' * 64}\n"
+    )
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    (bindir / "uv").write_text(FAKE_UV.format(python=sys.executable))
+    (bindir / "uv").chmod(0o755)
+    log = tmp_path / "uv.log"
+    monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setenv("FAKE_UV_LOG", str(log))
+    monkeypatch.setenv("FAKE_UV_EXPORT", str(export))
+    base = ["build", "--project", str(proj), "--mode", "managed", "--wheelhouse", str(house)]
+    code, out = run(capsys, *base)
+    assert code == 0, out
+    (call,) = [json.loads(line) for line in log.read_text().splitlines()]
+    assert call["cwd"] == str(proj) and call["args"][:2] == ["export", "--frozen"]
+    assert {"--no-dev", "--no-emit-project", "requirements-txt"} <= set(call["args"])
+    assert "note: requirements: uv.lock" in out
+    assert "note: left out neutralino-python==0.1.0, websockets==17.4" in out
+    dist = proj / "dist" / "my-app-managed"
+    manifest = json.loads((dist / "manifest.json").read_text())
+    assert [w["name"] for w in manifest["wheels"]] == ["fakepkg"]
+    assert manifest["app"]["version"] == "0.1.0"  # from pyproject.toml
+    assert (dist / "requirements.lock.txt").read_text() == (
+        f"fakepkg==1.0 --hash=sha256:{sha(wheel)}\n"
+    )
+    assert (dist / "app" / "my_app" / "app.py").is_file() and (dist / "app" / "app.py").is_file()
+    verify_checksums(dist)
+    # a stale lock (uv export fails) and no uv at all are reported clearly
+    monkeypatch.setenv("FAKE_UV_FAIL", "1")
+    code, out = run(capsys, *base)
+    assert code == cli.EXIT_VALIDATION and "uv export failed (exit 2)" in out
+    assert "needs to be updated" in out
+    monkeypatch.setenv("PATH", "/nonexistent")
+    code, out = run(capsys, *base)
+    assert code != 0 and "uv is not on PATH" in out
+
+
+def test_requirements_markers_are_evaluated_for_the_target() -> None:
+    from tests.unit.test_markers import FIXTURES
+
+    x86 = _managed.make_target("3.11", ["manylinux_2_17_x86_64"])
+    arm = _managed.make_target("3.13", ["manylinux_2_17_aarch64"])
+    for name in ("python-ui-export.txt", "hybrid-export.txt", "react-export.txt"):
+        text = (FIXTURES / name).read_text()
+        with pytest.raises(ValidationError, match="environment markers are not supported"):
+            _managed.parse_requirements(text, name)
+        got = _managed.parse_requirements(text, name, x86)
+        assert sorted(r.name for r in got) == ["neutralino-python", "websockets"]
+    h = "a" * 64
+    forked = (
+        f"numpy==2.4.6 ; python_full_version < '3.12' --hash=sha256:{h}\n"
+        f"numpy==2.5.5 ; python_full_version >= '3.12' --hash=sha256:{h}\n"
+    )
+    assert [r.version for r in _managed.parse_requirements(forked, "f", x86)] == ["2.4.6"]
+    assert [r.version for r in _managed.parse_requirements(forked, "f", arm)] == ["2.5.5"]
+    with pytest.raises(ValidationError, match="'platform_release' is not supported"):
+        _managed.parse_requirements(f"x==1 ; platform_release == '6' --hash=sha256:{h}\n", "f", x86)

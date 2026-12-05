@@ -231,9 +231,13 @@ class WriteReport:
     overwritten: list[str] = field(default_factory=list[str])
 
 
-def _write_files(dest: Path, files: dict[str, str | bytes], force: bool) -> WriteReport:
+def _write_files(
+    dest: Path, files: dict[str, str | bytes], force: bool, merge: frozenset[str] = frozenset()
+) -> WriteReport:
     """Write files without clobbering: existing different files are reported
-    as conflicts (with a diff) unless ``force``.
+    as conflicts (with a diff) unless ``force``. ``merge`` names files whose
+    content already includes the existing file's (``init --uv``'s
+    ``.gitignore``): they replace it.
 
     Every target is checked before anything is written: a symlink or junction
     (dangling or not), a symlinked parent folder or a non-regular file is
@@ -248,7 +252,7 @@ def _write_files(dest: Path, files: dict[str, str | bytes], force: bool) -> Writ
             if old == data:
                 report.unchanged.append(rel)
                 continue
-            if not force:
+            if not force and rel not in merge:
                 diff = "".join(
                     difflib.unified_diff(
                         old.decode("utf-8", "replace").splitlines(keepends=True),

@@ -52,9 +52,15 @@ def cmd_init(a: argparse.Namespace) -> int:
             app_id=a.app_id,
             updates_repo=a.repo if a.updates else None,
             force=a.force,
+            uv=a.uv,
         )
     code = _print_report(report, dest)
-    if code == EXIT_OK:
+    if code == EXIT_OK and a.uv:
+        print(
+            f"\nNext: cd {dest} && uv sync && uv run neutralino runtime install "
+            "&& uv run neutralino run"
+        )
+    elif code == EXIT_OK:
         print(f"\nNext: cd {dest} && neutralino runtime install && neutralino run")
     return code
 
@@ -62,6 +68,8 @@ def cmd_init(a: argparse.Namespace) -> int:
 def _check_init_options(p: argparse.ArgumentParser, a: argparse.Namespace) -> None:
     if a.command != "init":
         return
+    if a.uv and a.template not in ("python-ui", "hybrid", "react"):
+        p.error("--uv needs --template python-ui, hybrid or react")
     if a.template is None and (a.app_id or a.updates or a.repo):
         p.error("--app-id, --updates and --repo need --template")
     if a.updates and not a.repo:
@@ -264,6 +272,8 @@ def cmd_build(a: argparse.Namespace) -> int:
             python_version=a.python_version,
             platforms=a.platform,
         )
+        for note in managed.notes:
+            print(f"note: {note}")
         print(f"built {managed.out} ({managed.files} files, {managed.wheels} wheels)")
         print(f"install with: {managed.out / 'install.sh'}")
         return EXIT_OK
@@ -408,6 +418,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--updates", choices=("github",), help="write an [updates] section (needs --repo)"
     )
     s.add_argument("--repo", metavar="OWNER/NAME", help="GitHub repository for --updates")
+    s.add_argument(
+        "--uv",
+        action="store_true",
+        help="also make the project a uv package: pyproject.toml (version and Python range), "
+        "the app in a package with main() and a console script; into an empty folder",
+    )
     s.set_defaults(fn=cmd_init)
 
     c = sub.add_parser("components", help="the UI component contracts shipped in this package")

@@ -26,7 +26,7 @@ from neutralino.updates._layout import Layout
 from neutralino.updates.release import ReleaseResult, build_release
 from tests.support import native
 from tests.support.release_server import FakeServer
-from tests.support.update_apps import APP_ID, make_project
+from tests.support.update_apps import APP_ID, make_project, make_uv_project
 
 pytestmark = [pytest.mark.e2e]
 
@@ -218,22 +218,24 @@ def test_private_install_without_gh_fails_clearly(tmp_path: Path, runtime: Path)
 class Releases:
     """Builds versions of the E2E app and serves the latest from a local server."""
 
-    def __init__(self, tmp: Path, runtime: Path, server: FakeServer) -> None:
+    def __init__(self, tmp: Path, runtime: Path, server: FakeServer, layout: str) -> None:
         self.tmp, self.runtime, self.server = tmp, runtime, server
         self.manifest_url = f"{server.url}/rel/manifest.json"
+        self.make = make_uv_project if layout == "uv" else make_project
 
     def build(self, version: str, behaviour: str = "good") -> ReleaseResult:
-        project = make_project(self.tmp / f"src-{version}", version, self.manifest_url, behaviour)
+        project = self.make(self.tmp / f"src-{version}", version, self.manifest_url, behaviour)
         return build_release(project, self.tmp / f"out-{version}", runtime_path=self.runtime)
 
     def serve(self, release: ReleaseResult) -> None:
         publish(self.server, release)
 
 
-@pytest.fixture
-def releases(tmp_path: Path, runtime: Path) -> Iterator[Releases]:
+# "uv": the init --uv layout, versions only in pyproject.toml (spec 23 M4).
+@pytest.fixture(params=["plain", "uv"])
+def releases(tmp_path: Path, runtime: Path, request: pytest.FixtureRequest) -> Iterator[Releases]:
     with FakeServer("release") as server:
-        yield Releases(tmp_path, runtime, server)
+        yield Releases(tmp_path, runtime, server, request.param)
 
 
 def launch(wrapper: Path, env: dict[str, str], timeout: float = 120) -> int:
