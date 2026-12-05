@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.0 (2026-12-05)
+
+Packaging sweep (specs 23 and 24). Verified on Linux x86_64 against Neutralinojs 6.11.0.
+
+- **App icon by default.** Every window starts with the app's icon: the config's
+  `modes.window.icon`, `icon=` of `ui.Application`/`neutralino.Application`, `[app].icon` of
+  `app.toml`, or a generated tile (name initial, colour from the app id). `icon=False` keeps
+  the 0.1.0 behaviour. Windows report the app id as X11 `WM_CLASS` and Wayland app id.
+  `init` writes `icon.png` for every template; `--bundle` and managed builds ship it; the
+  managed install adds `Icon=` and `StartupWMClass=` to the menu entry. Native Wayland shows
+  only the menu entry's icon (GTK 3 limit).
+- **`set_icon` fixes.** Small PNGs (under 4096 bytes) now set the icon on Linux; small
+  JPEG/ICO/BMP/GIF files are refused with a message instead of silently ignored.
+- **uv projects.** `neutralino init --template python-ui --uv` (also `hybrid`, `react`) writes
+  one project that is a uv package and a neutralino app (`uv run <name>`). Version and Python
+  range may live only in `pyproject.toml`; `neutralino.app_metadata()` reads them.
+- **Managed builds from `uv.lock`.** Environment markers in requirements are evaluated for the
+  target; with a `uv.lock` and no requirements file the build runs `uv export --frozen` itself.
+- `neutralino doctor --project DIR` reports the app's icon.
+
 ## 0.1.0 (2026-12-04)
 
 First stable release on PyPI: `pip install neutralino-python`. Verified on Linux x86_64

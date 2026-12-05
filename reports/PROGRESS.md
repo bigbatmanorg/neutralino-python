@@ -326,3 +326,13 @@ Next: P01 transport.
   - the bundle test fails without the packing step (mutation);
   - on the working tree: 4219 passed, 3 skipped; serial: 6 passed, 1 xpassed.
 - **Not verified:** a real Plasma or GNOME dock and menu (lab, M4); Windows.
+
+## Packaging sweep, spec 24 M4–M5, spec 23 M5, release 0.2.0 (2026-12-05)
+- **Done:**
+  - spec 24 M4 (commit `0ae67e5`): every template writes its icon (`icon.png` + `[app].icon`, or `frontend/icon.png` + `modes.window.icon` for the original scaffold); a config-named icon is read from the project and staged (the SDK serves resources under `/app/`); `doctor --project`.
+  - M5 of both specs: `docs/packaging.md` (icon and uv sections, markers), `docs/cli.md`, `docs/desktop-helpers.md`, `docs/ui.md`, MC-ICON, template READMEs, the packaging skill; generated copies refreshed.
+  - version 0.2.0, CHANGELOG.
+- **Evidence:** `tests/ui/test_template_icon_native.py` reads the window's centre pixel (the project's own file) from source, from a portable build and through the config; mutations fail it. Lab (Debian 13, kwin_x11 + plasmashell): all five templates started with WM_CLASS = app id. Owner check on KDE Plasma: icon shown with `GDK_BACKEND=x11`, none as a native Wayland client from source (expected, documented).
+- **Changed tests:** the bundle test removes the scaffold's config icon so it still covers packing; the small-PNG `set_icon` test waits for the 1x1 icon (the window now starts with a 256 px icon, so the first icon seen raced).
+- **Independent review** (fresh-context subagent, diff `788dee3..HEAD`): 4 important, 5 minor findings, all fixed test-first in `10706ba` (`tests/unit/test_sweep_review.py`, 21 tests, each failing before its fix): start must not depend on a valid app.toml; icon in an excluded folder; config icon that cannot be staged; release with the version in both files; argv[0] name without an app id; doctor order and blame; decoder inflate limit; three-valued markers; stray `uv.lock`.
+- **Not verified:** Windows window and taskbar; macOS; a Wayland dock with a managed install's menu entry; `--bundle` of the new scaffold with its config-named icon on a real window.
