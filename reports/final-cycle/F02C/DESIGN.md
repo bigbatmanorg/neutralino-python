@@ -79,8 +79,11 @@ Two new internal methods, page → Python, addressed like the terminal ones
 
 **`ui_internal.log_query {generation, id, start, count, levels, sources, search}`**
 → `{"total": matching, "dropped": d, "first_seq": s, "rows": [records]}` with
-`count ≤ 500`. New records are announced through the normal prop patch (`queue_set` of
-`{"rev": n, "count": c, "dropped": d}`, merged, so at most one per flush); the page
+`count ≤ 500`; `start` is an index into the matching records, oldest first; `levels` and
+`sources` are lists (empty: all), `search` a string (empty: all). New records are
+announced through the normal prop patch: the internal prop `logState` =
+`{"rev": n, "count": c, "dropped": d}` (`queue_set`, merged, so at most one per flush;
+also in the tree snapshot, so a reloaded page has it); the page
 re-queries the visible window (and the tail when following), at most every 100 ms.
 
 `docs/ui.md` (protocol section) records both methods; `contracts` carry them as adapters.
