@@ -2,10 +2,10 @@
 
 - Baseline commit / source hash: `c6ae4bd` (0.3.0 plus release evidence). The supplied archive
   is byte-identical to this tree (1402 files).
-- Current branch / commit: `main` at `c6ae4bd`. Recovery point: local branch
-  `recovery/0.3.0-baseline` (not pushed). F00 work is uncommitted, under `reports/final-cycle/`.
+- Current branch / commit: `main`; last verified revision `3404953` (F01 gate). Recovery
+  point: local branch `recovery/0.3.0-baseline` (not pushed).
 - Owner F00 approval reference: 2026-12-05, in the chat session: "I agree with everything". Approves F00, all proposed decisions and Q1-Q5 (httpx2 as the single HTTP stack, `state.json` split, overlay lint fix, Windows desktop scripts on a dedicated VM before release, start F01).
-- Current phase / task IDs: F00 passed (F00-01 to F00-07). Next: F01.
+- Current phase / task IDs: F00 and F01 passed. Now: F02 (F02-01 to F02-06).
 - Scope changes (owner approval required): none. Approved dependency choice: httpx2 2.18.0 instead of httpx (Q1).
 
 ## Phase record
@@ -19,6 +19,10 @@
 | F00-05 | passed | `F00/prototypes/streaming/` | `F00/streaming.md`, `F00/logs/*streaming*` | A-F00-05 |
 | F00-06 | passed (beta extension blocked, allowed) | `F00/prototypes/mcp_project/` | `F00/mcp-transactions.md`, `F00/logs/*tx*`, `F00/logs/*mcp*` | A-F00-06 |
 | F00-07 | passed (owner approved 2026-12-05) | none | `F00/DECISION.md` | A-F00-07 |
+| F01-01 | passed | `src/neutralino/development/files.py`, `_data/explorer/app.py` | `F01/README.md`, `tests/unit/test_development_files.py` | A-F01-01 |
+| F01-02 | passed | `src/neutralino/development/catalogue.py` | `F01/README.md`, `tests/unit/test_explorer_app.py` | A-F01-02 |
+| F01-03 | passed | `src/neutralino/development/`, `src/neutralino/_appconfig.py` | `F01/import-graph-*.json`, `tests/unit/test_development_boundary.py` | A-F01-03 |
+| F01-04 | passed | `development/catalogue.py` (knowledge index) | `tests/unit/test_knowledge_index.py` | A-F01-04 |
 
 Acceptance IDs are copied from `final-cycle/tasks.json`. The working copy with statuses is
 `reports/final-cycle/tasks.json`.
@@ -70,3 +74,16 @@ None in F00.
 F00: all technical gates GO (`F00/DECISION.md` section 1). **Owner approved on 2026-12-05.**
 The handoff overlay lint was fixed (Q3): `final-cycle/tools/check_handoff.py` and
 `final-cycle/fixtures/example-user-function.py` reformatted, no behaviour change.
+
+## F01 — internal consolidation (2026-12-05)
+
+Commits `857069e`, `7eaf366`, `4238695`, `f80e4aa`, `a3052ce`, `ad2967c`, `3404953`; details and
+the deletion ledger in `F01/README.md`.
+
+| Check | OS / Python | Command | Result |
+|---|---|---|---|
+| Full gate | Debian 13 x86_64, 3.13.5, WebKitGTK (Xvfb) | `nice -n 10 sh tools/check_all.sh` at `3404953` | EXIT 0; 4342 passed, 9 skipped; serial 6 passed, 1 xfailed (UPS-THREAD-001); 6 min 31 s (`F01/logs/full-gate.log`) |
+| First gate attempt | same | same at `ad2967c` | failed at `ruff format --check` (one test file); fixed in `3404953` |
+
+Not verified in F01: Windows (CI after push; lab later). Risks from `F00/DECISION.md` section 6
+are entered into `maintenance/issues.json` with the F02 work that owns them.

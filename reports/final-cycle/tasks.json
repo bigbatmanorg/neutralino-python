@@ -147,52 +147,70 @@
       "depends_on": [
         "F00"
       ],
-      "status": "pending",
+      "status": "passed",
       "owner_approval_required": false,
       "tasks": [
         {
           "id": "F01-01",
           "title": "Shared paths and file writer",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/04-project-engine.md",
           "requirement": "Migrate scaffold, export, generator to validated path/file service; preflight conflicts and atomic individual writes; test existing behavior and new strict mode.",
           "acceptance_ids": [
             "A-F01-01"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F01/README.md#a-f01-01--shared-paths-and-writer",
+            "tests/unit/test_development_files.py",
+            "reports/final-cycle/F01/logs/full-gate.log"
+          ]
         },
         {
           "id": "F01-02",
           "title": "Canonical catalogue and validation",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/01-baseline-audit.md",
           "requirement": "Unify _catalog, Explorer, schema construction and property validation; retain canonical contract source, example and JS export.",
           "acceptance_ids": [
             "A-F01-02"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F01/README.md#a-f01-02--catalogue",
+            "tests/unit/test_explorer_app.py",
+            "reports/final-cycle/F01/logs/full-gate.log"
+          ]
         },
         {
           "id": "F01-03",
           "title": "Development services split",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/02-architecture.md",
           "requirement": "Extract coherent config, lifecycle, generation and packaging modules; remove obsolete duplicate logic after migration; preserve native/RPC/UI behavior.",
           "acceptance_ids": [
             "A-F01-03"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F01/README.md#a-f01-03--development-services-split",
+            "reports/final-cycle/F01/import-graph-before.json",
+            "reports/final-cycle/F01/import-graph-after.json",
+            "tests/unit/test_development_boundary.py",
+            "reports/final-cycle/F01/logs/full-gate.log"
+          ]
         },
         {
           "id": "F01-04",
           "title": "Knowledge sources and generated copies",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/09-mcp-skills.md",
           "requirement": "Canonical skills/docs/templates/examples and build generators; no manual packaged copy edits.",
           "acceptance_ids": [
             "A-F01-04"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F01/README.md#a-f01-04--knowledge-sources",
+            "tests/unit/test_knowledge_index.py",
+            "reports/final-cycle/F01/logs/full-gate.log"
+          ]
         }
       ]
     },
@@ -202,7 +220,7 @@
       "depends_on": [
         "F01"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "owner_approval_required": false,
       "tasks": [
         {

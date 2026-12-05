@@ -619,6 +619,132 @@
         "reports/windows-desktop/tray_menu.py",
         "reports/windows-desktop/README.md"
       ]
+    },
+    {
+      "id": "PKG-INIT-UV-001",
+      "title": "An app made with init --uv fails when installed from its wheel",
+      "severity": "high",
+      "status": "blocked",
+      "source": "F00-03 probe, 2026-12-05",
+      "mitigation_or_action": "0.3.0: the wheel of an `init --uv` project has no app.toml and no icon; installed, app_metadata() raises 'no app.toml in .../site-packages/<pkg>'. Fix (approved F00 decision): package-local _app_metadata.json and assets/ read with importlib.resources, version from the installed distribution. Owned by F02-06; regression test first.",
+      "review_trigger": "F02-06 lands the fix and its regression test",
+      "target_phase": "F02",
+      "last_verified": "2026-12-05",
+      "acceptance_reason": null,
+      "evidence": [
+        "reports/final-cycle/F00/logs/pkg-init-uv-installed-wheel.log",
+        "reports/final-cycle/F00/DECISION.md"
+      ]
+    },
+    {
+      "id": "TERM-CONPTY-001",
+      "title": "ConPTY host lifetime, Job race, byte transparency and cancel_io",
+      "severity": "medium",
+      "status": "blocked",
+      "source": "F00-04 Windows terminal probe, 2026-12-05",
+      "mitigation_or_action": "Observed in the pywinpty 3.1.2 prototype: the ConPTY host can outlive a killed owner, assigning the child to a Job object can race with its first children, ConPTY output is not byte-transparent (it re-renders), and cancel_io behaviour depends on the pywinpty version. Each needs a test in the F02A Windows terminal work before the terminal ships on Windows.",
+      "review_trigger": "F02A-03 Windows ConPTY implementation",
+      "target_phase": "F02A",
+      "last_verified": "2026-12-05",
+      "acceptance_reason": null,
+      "evidence": [
+        "reports/final-cycle/F00/DECISION.md"
+      ]
+    },
+    {
+      "id": "WIN-PROC-001",
+      "title": "Windows launchers hide the app process from Popen",
+      "severity": "medium",
+      "status": "blocked",
+      "source": "F00-03 Windows probe, 2026-12-05",
+      "mitigation_or_action": "On Windows, Popen.terminate() on a console-script .exe or a venv python.exe stops only the launcher; the app keeps running. Run/stop in the Explorer, Designer and terminal must own the whole process tree with a Job object (kill on close).",
+      "review_trigger": "F02A-01 process ownership",
+      "target_phase": "F02A",
+      "last_verified": "2026-12-05",
+      "acceptance_reason": null,
+      "evidence": [
+        "reports/final-cycle/F00/DECISION.md"
+      ]
+    },
+    {
+      "id": "STREAM-001",
+      "title": "Compressed SSE bodies, proxy and TLS streaming not tested",
+      "severity": "low",
+      "status": "blocked",
+      "source": "F00-05 streaming probe, 2026-12-05",
+      "mitigation_or_action": "The httpx2 + own decoder prototype passed the decoder, mutation and client suites on Linux and Windows over plain HTTP. gzip/deflate-encoded event streams, HTTP proxies and TLS were not exercised. F02B adds fixtures for them or documents the limit.",
+      "review_trigger": "F02B streaming client",
+      "target_phase": "F02B",
+      "last_verified": "2026-12-05",
+      "acceptance_reason": null,
+      "evidence": [
+        "reports/final-cycle/F00/logs/streaming-client-tests-httpx2.log",
+        "reports/final-cycle/F00/DECISION.md"
+      ]
+    },
+    {
+      "id": "MCP-SKILLS-001",
+      "title": "Beta MCP Skills extension depends on an unreleased mcp",
+      "severity": "low",
+      "status": "blocked",
+      "source": "F00-06 MCP probe, 2026-12-05",
+      "mitigation_or_action": "No released mcp package (2.3.x) contains the Skills extension. Decision: the supported path is the fallback (skill resources plus list_skills/get_skill tools), verified on Linux and Windows; the extension is opt-in on protocol 2026-07-28 only and is not claimed until a released mcp ships it.",
+      "review_trigger": "an mcp release with the Skills extension, or F08",
+      "target_phase": "F08",
+      "last_verified": "2026-12-05",
+      "acceptance_reason": null,
+      "evidence": [
+        "reports/final-cycle/F00/logs/mcp-skills-ext-grep.log",
+        "reports/final-cycle/F00/logs/mcp-client-linux.log",
+        "reports/final-cycle/F00/DECISION.md"
+      ]
+    },
+    {
+      "id": "UPS-DPI-001",
+      "title": "WebView2 at non-100 % scaling sizes windows in physical pixels",
+      "severity": "low",
+      "status": "accepted-risk",
+      "source": "F00-02 Windows renderer probe, 2026-12-05",
+      "mitigation_or_action": "Impact: at 150 % scaling a 1000x720 window gives a 652x443 CSS viewport, so layouts sized for the requested window look cramped. Upstream runtime behaviour; Designer previews state sizes in CSS pixels.",
+      "review_trigger": "next upstream core release; re-run the F00 renderer probe on Windows at 150 %",
+      "target_phase": "next-release",
+      "last_verified": "2026-12-05",
+      "acceptance_reason": "Stock runtime behaviour; changing it needs a runtime fork, which the owner has not approved. Impact is visual only and documented.",
+      "evidence": [
+        "reports/final-cycle/F00/DECISION.md"
+      ]
+    },
+    {
+      "id": "VERIFY-HARNESS-001",
+      "title": "Native test harness picked the Linux runtime on Windows",
+      "severity": "low",
+      "status": "fixed",
+      "source": "F00-01 Windows baseline, 2026-12-05",
+      "mitigation_or_action": "tests/support/native.py looked only for the Linux runtime binary, so Windows runs with .upstream present failed. It now picks the host's pinned runtime member.",
+      "review_trigger": "a new runtime platform in maintenance/upstream.json",
+      "target_phase": "F01",
+      "last_verified": "2026-12-05",
+      "acceptance_reason": null,
+      "evidence": [
+        "commit 857069e",
+        "tests/unit/test_native_harness.py::test_binary_member_follows_the_host_platform",
+        "reports/final-cycle/F00/logs/windows-baseline-unit-with-runtime.log"
+      ]
+    },
+    {
+      "id": "PLAT-WIN11-001",
+      "title": "Windows 11 not covered in the final cycle yet",
+      "severity": "medium",
+      "status": "blocked",
+      "source": "F00 platform record, 2026-12-05",
+      "mitigation_or_action": "The lab Windows VM used so far is Server 2022; 0.3.0 Windows 11 evidence came from another machine. Desktop scripts (clipboard, dialogs, tray) must run on a dedicated Windows 11 VM cloned from the template before release (owner decision Q4), never in the owner's session.",
+      "review_trigger": "a dedicated Windows 11 VM with an interactive logon",
+      "target_phase": "F09",
+      "last_verified": "2026-12-05",
+      "acceptance_reason": null,
+      "evidence": [
+        "reports/final-cycle/F00/DECISION.md"
+      ]
     }
   ]
 }

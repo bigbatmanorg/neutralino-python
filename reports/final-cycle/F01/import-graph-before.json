@@ -1,0 +1,928 @@
+{
+ "modules": 89,
+ "module_level_cycles": [],
+ "runtime_modules_importing_development": {
+  "neutralino._icon": [
+   "neutralino._scaffold"
+  ],
+  "neutralino.application": [
+   "neutralino._scaffold"
+  ],
+  "neutralino.updates.config": [
+   "neutralino._scaffold"
+  ],
+  "neutralino.updates.release": [
+   "neutralino.devtools",
+   "neutralino._managed"
+  ]
+ },
+ "graph": {
+  "neutralino": {
+   "module_level": [
+    "neutralino.application",
+    "neutralino.client",
+    "neutralino.errors",
+    "neutralino.events",
+    "neutralino.extension",
+    "neutralino.rpc",
+    "neutralino.runtime",
+    "neutralino.sync_client",
+    "neutralino.types",
+    "neutralino.windows"
+   ],
+   "function_level": []
+  },
+  "neutralino._catalog": {
+   "module_level": [
+    "neutralino.errors"
+   ],
+   "function_level": [
+    "neutralino.devtools",
+    "neutralino.ui"
+   ]
+  },
+  "neutralino._icon": {
+   "module_level": [
+    "neutralino.errors"
+   ],
+   "function_level": [
+    "neutralino._platform",
+    "neutralino._scaffold"
+   ]
+  },
+  "neutralino._managed": {
+   "module_level": [
+    "neutralino._icon",
+    "neutralino._markers",
+    "neutralino._scaffold",
+    "neutralino.devtools",
+    "neutralino.errors",
+    "neutralino.updates._layout"
+   ],
+   "function_level": []
+  },
+  "neutralino._markers": {
+   "module_level": [
+    "neutralino.errors"
+   ],
+   "function_level": []
+  },
+  "neutralino._paths": {
+   "module_level": [
+    "neutralino.errors"
+   ],
+   "function_level": []
+  },
+  "neutralino._platform": {
+   "module_level": [],
+   "function_level": []
+  },
+  "neutralino._scaffold": {
+   "module_level": [
+    "neutralino.errors"
+   ],
+   "function_level": [
+    "neutralino.__version__",
+    "neutralino._icon",
+    "neutralino.devtools",
+    "neutralino.ui._desktop"
+   ]
+  },
+  "neutralino.api._base": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.types"
+   ],
+   "function_level": [
+    "neutralino.events"
+   ]
+  },
+  "neutralino.api._custom": {
+   "module_level": [
+    "neutralino.api._base",
+    "neutralino.api._dec",
+    "neutralino.api._enc",
+    "neutralino.api.types",
+    "neutralino.bundle",
+    "neutralino.errors",
+    "neutralino.protocol",
+    "neutralino.types"
+   ],
+   "function_level": [
+    "neutralino.config"
+   ]
+  },
+  "neutralino.api._dec": {
+   "module_level": [
+    "neutralino.errors"
+   ],
+   "function_level": []
+  },
+  "neutralino.api._enc": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.protocol"
+   ],
+   "function_level": []
+  },
+  "neutralino.api.app": {
+   "module_level": [
+    "neutralino.api._custom",
+    "neutralino.api._enc",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.api.clipboard": {
+   "module_level": [
+    "neutralino.api._custom",
+    "neutralino.api._enc",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.api.computer": {
+   "module_level": [
+    "neutralino.api._custom",
+    "neutralino.api._enc",
+    "neutralino.api.types",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.api.custom": {
+   "module_level": [
+    "neutralino.api._custom",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.api.debug": {
+   "module_level": [
+    "neutralino.api._custom",
+    "neutralino.api._enc",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.api.extensions": {
+   "module_level": [
+    "neutralino.api._custom",
+    "neutralino.api._enc",
+    "neutralino.api.types",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.api.filesystem": {
+   "module_level": [
+    "neutralino.api._custom",
+    "neutralino.api._dec",
+    "neutralino.api._enc",
+    "neutralino.api.types",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.api.net": {
+   "module_level": [
+    "neutralino.api._custom"
+   ],
+   "function_level": []
+  },
+  "neutralino.api.os": {
+   "module_level": [
+    "neutralino.api._custom",
+    "neutralino.api._enc",
+    "neutralino.api.types",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.api.resources": {
+   "module_level": [
+    "neutralino.api._custom",
+    "neutralino.api._dec",
+    "neutralino.api._enc",
+    "neutralino.api.types",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.api.server": {
+   "module_level": [
+    "neutralino.api._custom",
+    "neutralino.api._enc",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.api.storage": {
+   "module_level": [
+    "neutralino.api._custom",
+    "neutralino.api._enc",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.api.types": {
+   "module_level": [
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.api.updater": {
+   "module_level": [
+    "neutralino.api._custom"
+   ],
+   "function_level": []
+  },
+  "neutralino.api.window": {
+   "module_level": [
+    "neutralino.api._custom",
+    "neutralino.api._enc",
+    "neutralino.api.types",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.application": {
+   "module_level": [
+    "neutralino._icon",
+    "neutralino._platform",
+    "neutralino.bundle",
+    "neutralino.client",
+    "neutralino.config",
+    "neutralino.errors",
+    "neutralino.execution",
+    "neutralino.rpc",
+    "neutralino.runtime",
+    "neutralino.supervisor",
+    "neutralino.types"
+   ],
+   "function_level": [
+    "neutralino._scaffold",
+    "neutralino.api.app",
+    "neutralino.api.clipboard",
+    "neutralino.api.computer",
+    "neutralino.api.custom",
+    "neutralino.api.debug",
+    "neutralino.api.extensions",
+    "neutralino.api.filesystem",
+    "neutralino.api.net",
+    "neutralino.api.os",
+    "neutralino.api.resources",
+    "neutralino.api.server",
+    "neutralino.api.storage",
+    "neutralino.api.updater",
+    "neutralino.api.window",
+    "neutralino.events",
+    "neutralino.sync_client",
+    "neutralino.windows"
+   ]
+  },
+  "neutralino.bundle": {
+   "module_level": [
+    "neutralino.errors"
+   ],
+   "function_level": [
+    "neutralino.config"
+   ]
+  },
+  "neutralino.cli": {
+   "module_level": [
+    "neutralino.__version__",
+    "neutralino.devtools",
+    "neutralino.errors",
+    "neutralino.runtime"
+   ],
+   "function_level": [
+    "neutralino._catalog",
+    "neutralino._managed",
+    "neutralino._scaffold",
+    "neutralino.updates",
+    "neutralino.updates._layout",
+    "neutralino.updates.release"
+   ]
+  },
+  "neutralino.client": {
+   "module_level": [
+    "neutralino.api.app",
+    "neutralino.api.clipboard",
+    "neutralino.api.computer",
+    "neutralino.api.custom",
+    "neutralino.api.debug",
+    "neutralino.api.extensions",
+    "neutralino.api.filesystem",
+    "neutralino.api.net",
+    "neutralino.api.os",
+    "neutralino.api.resources",
+    "neutralino.api.server",
+    "neutralino.api.storage",
+    "neutralino.api.updater",
+    "neutralino.api.window",
+    "neutralino.errors",
+    "neutralino.events",
+    "neutralino.protocol",
+    "neutralino.transport",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.config": {
+   "module_level": [
+    "neutralino.errors"
+   ],
+   "function_level": []
+  },
+  "neutralino.devtools": {
+   "module_level": [
+    "neutralino._platform",
+    "neutralino._scaffold",
+    "neutralino.bundle",
+    "neutralino.config",
+    "neutralino.errors",
+    "neutralino.runtime"
+   ],
+   "function_level": [
+    "neutralino",
+    "neutralino.__version__",
+    "neutralino._icon",
+    "neutralino.application",
+    "neutralino.ui._assets"
+   ]
+  },
+  "neutralino.errors": {
+   "module_level": [],
+   "function_level": []
+  },
+  "neutralino.events": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.execution",
+    "neutralino.protocol",
+    "neutralino.types"
+   ],
+   "function_level": [
+    "neutralino.client"
+   ]
+  },
+  "neutralino.execution": {
+   "module_level": [],
+   "function_level": [
+    "neutralino.rpc"
+   ]
+  },
+  "neutralino.extension": {
+   "module_level": [
+    "neutralino.application",
+    "neutralino.client",
+    "neutralino.errors",
+    "neutralino.execution",
+    "neutralino.protocol",
+    "neutralino.rpc",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.protocol": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.rpc": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.events",
+    "neutralino.execution",
+    "neutralino.protocol"
+   ],
+   "function_level": [
+    "neutralino.client"
+   ]
+  },
+  "neutralino.runtime": {
+   "module_level": [
+    "neutralino._platform",
+    "neutralino.errors"
+   ],
+   "function_level": []
+  },
+  "neutralino.supervisor": {
+   "module_level": [
+    "neutralino._icon",
+    "neutralino._platform",
+    "neutralino.config",
+    "neutralino.errors",
+    "neutralino.protocol",
+    "neutralino.runtime",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.sync_client": {
+   "module_level": [
+    "neutralino.api.app",
+    "neutralino.api.clipboard",
+    "neutralino.api.computer",
+    "neutralino.api.custom",
+    "neutralino.api.debug",
+    "neutralino.api.extensions",
+    "neutralino.api.filesystem",
+    "neutralino.api.net",
+    "neutralino.api.os",
+    "neutralino.api.resources",
+    "neutralino.api.server",
+    "neutralino.api.storage",
+    "neutralino.api.updater",
+    "neutralino.api.window",
+    "neutralino.client",
+    "neutralino.errors",
+    "neutralino.events",
+    "neutralino.transport",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.transport": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.protocol",
+    "neutralino.types"
+   ],
+   "function_level": []
+  },
+  "neutralino.types": {
+   "module_level": [],
+   "function_level": []
+  },
+  "neutralino.ui": {
+   "module_level": [
+    "neutralino.ui._app",
+    "neutralino.ui._bases",
+    "neutralino.ui._behaviours",
+    "neutralino.ui._component",
+    "neutralino.ui._dates",
+    "neutralino.ui._desktop",
+    "neutralino.ui._events",
+    "neutralino.ui._filters",
+    "neutralino.ui._protocol",
+    "neutralino.ui._schedule",
+    "neutralino.ui._security",
+    "neutralino.ui._session",
+    "neutralino.ui._state",
+    "neutralino.ui._tables",
+    "neutralino.ui._theme",
+    "neutralino.ui.blocks",
+    "neutralino.ui.components",
+    "neutralino.ui.schema",
+    "neutralino.ui.validators"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui._app": {
+   "module_level": [
+    "neutralino.api.storage",
+    "neutralino.application",
+    "neutralino.config",
+    "neutralino.errors",
+    "neutralino.events",
+    "neutralino.rpc",
+    "neutralino.sync_client",
+    "neutralino.types",
+    "neutralino.ui._assets",
+    "neutralino.ui._bases",
+    "neutralino.ui._behaviours",
+    "neutralino.ui._component",
+    "neutralino.ui._desktop",
+    "neutralino.ui._events",
+    "neutralino.ui._protocol",
+    "neutralino.ui._security",
+    "neutralino.ui._session",
+    "neutralino.ui._theme"
+   ],
+   "function_level": [
+    "neutralino.execution"
+   ]
+  },
+  "neutralino.ui._assets": {
+   "module_level": [
+    "neutralino._platform",
+    "neutralino.errors"
+   ],
+   "function_level": [
+    "neutralino.updates._layout"
+   ]
+  },
+  "neutralino.ui._bases": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.types",
+    "neutralino.ui._charts",
+    "neutralino.ui._component",
+    "neutralino.ui._events",
+    "neutralino.ui._protocol",
+    "neutralino.ui.validators"
+   ],
+   "function_level": [
+    "neutralino.ui._behaviours",
+    "neutralino.ui._forms",
+    "neutralino.ui._session",
+    "neutralino.ui._tables",
+    "neutralino.ui.schema"
+   ]
+  },
+  "neutralino.ui._behaviours": {
+   "module_level": [
+    "neutralino._icon",
+    "neutralino.errors",
+    "neutralino.types",
+    "neutralino.ui._component",
+    "neutralino.ui._protocol"
+   ],
+   "function_level": [
+    "neutralino.ui._session",
+    "neutralino.ui.components"
+   ]
+  },
+  "neutralino.ui._charts": {
+   "module_level": [
+    "neutralino.errors"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui._component": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.types",
+    "neutralino.ui._protocol"
+   ],
+   "function_level": [
+    "neutralino.ui._events",
+    "neutralino.ui._session"
+   ]
+  },
+  "neutralino.ui._dates": {
+   "module_level": [
+    "neutralino.errors"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui._desktop": {
+   "module_level": [
+    "neutralino._paths",
+    "neutralino.config",
+    "neutralino.errors"
+   ],
+   "function_level": [
+    "neutralino.api.types",
+    "neutralino.application"
+   ]
+  },
+  "neutralino.ui._events": {
+   "module_level": [],
+   "function_level": [
+    "neutralino.ui._behaviours",
+    "neutralino.ui._component",
+    "neutralino.ui._schedule",
+    "neutralino.ui._session",
+    "neutralino.ui.components._extensions"
+   ]
+  },
+  "neutralino.ui._filters": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.types",
+    "neutralino.ui._component",
+    "neutralino.ui._events",
+    "neutralino.ui.components",
+    "neutralino.ui.components._types"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui._forms": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.types",
+    "neutralino.ui._component",
+    "neutralino.ui.validators"
+   ],
+   "function_level": [
+    "neutralino.ui._bases",
+    "neutralino.ui._session"
+   ]
+  },
+  "neutralino.ui._protocol": {
+   "module_level": [
+    "neutralino.errors"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui._schedule": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.types",
+    "neutralino.ui._dates",
+    "neutralino.ui._protocol"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui._security": {
+   "module_level": [
+    "neutralino.config",
+    "neutralino.errors",
+    "neutralino.ui._desktop"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui._session": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.protocol",
+    "neutralino.ui._bases",
+    "neutralino.ui._component",
+    "neutralino.ui._protocol"
+   ],
+   "function_level": [
+    "neutralino.rpc",
+    "neutralino.ui._app",
+    "neutralino.ui._behaviours",
+    "neutralino.ui._events",
+    "neutralino.ui._theme",
+    "neutralino.ui.components"
+   ]
+  },
+  "neutralino.ui._state": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.ui._component"
+   ],
+   "function_level": [
+    "neutralino.ui._bases",
+    "neutralino.ui._behaviours",
+    "neutralino.ui._desktop"
+   ]
+  },
+  "neutralino.ui._tables": {
+   "module_level": [
+    "neutralino.errors"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui._theme": {
+   "module_level": [
+    "neutralino.errors"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui.blocks": {
+   "module_level": [
+    "neutralino.ui.blocks._data",
+    "neutralino.ui.blocks._interactive",
+    "neutralino.ui.blocks._layout"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui.blocks._data": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.types",
+    "neutralino.ui._bases",
+    "neutralino.ui._component",
+    "neutralino.ui._events",
+    "neutralino.ui._filters",
+    "neutralino.ui._tables",
+    "neutralino.ui.components"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui.blocks._interactive": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.types",
+    "neutralino.ui._component",
+    "neutralino.ui._events",
+    "neutralino.ui.components",
+    "neutralino.ui.components._extensions"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui.blocks._layout": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.types",
+    "neutralino.ui._component",
+    "neutralino.ui._events",
+    "neutralino.ui.components",
+    "neutralino.ui.components._types"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui.components": {
+   "module_level": [
+    "neutralino.ui.components._dates",
+    "neutralino.ui.components._editors",
+    "neutralino.ui.components._extensions",
+    "neutralino.ui.components._extras",
+    "neutralino.ui.components._generated",
+    "neutralino.ui.components._types"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui.components._dates": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.types",
+    "neutralino.ui._component",
+    "neutralino.ui._dates",
+    "neutralino.ui._events",
+    "neutralino.ui._schedule",
+    "neutralino.ui.components._generated"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui.components._editors": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.ui._component",
+    "neutralino.ui.components._generated"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui.components._extensions": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.ui._behaviours",
+    "neutralino.ui._component",
+    "neutralino.ui._events",
+    "neutralino.ui.components._generated"
+   ],
+   "function_level": [
+    "neutralino.ui._session"
+   ]
+  },
+  "neutralino.ui.components._extras": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.types",
+    "neutralino.ui._component",
+    "neutralino.ui._events",
+    "neutralino.ui._forms",
+    "neutralino.ui._theme",
+    "neutralino.ui.components._generated"
+   ],
+   "function_level": [
+    "neutralino.ui._assets",
+    "neutralino.ui._session"
+   ]
+  },
+  "neutralino.ui.components._generated": {
+   "module_level": [
+    "neutralino.types",
+    "neutralino.ui._bases",
+    "neutralino.ui._component",
+    "neutralino.ui._events",
+    "neutralino.ui._schedule",
+    "neutralino.ui.components._types"
+   ],
+   "function_level": []
+  },
+  "neutralino.ui.components._types": {
+   "module_level": [],
+   "function_level": []
+  },
+  "neutralino.ui.schema": {
+   "module_level": [
+    "neutralino.errors",
+    "neutralino.types",
+    "neutralino.ui._component",
+    "neutralino.ui._events",
+    "neutralino.ui._protocol"
+   ],
+   "function_level": [
+    "neutralino.ui._bases",
+    "neutralino.ui.components",
+    "neutralino.ui.validators"
+   ]
+  },
+  "neutralino.ui.validators": {
+   "module_level": [
+    "neutralino.errors"
+   ],
+   "function_level": []
+  },
+  "neutralino.updates": {
+   "module_level": [
+    "neutralino.updates.archive",
+    "neutralino.updates.config",
+    "neutralino.updates.errors",
+    "neutralino.updates.manager",
+    "neutralino.updates.manifest",
+    "neutralino.updates.semver",
+    "neutralino.updates.sources"
+   ],
+   "function_level": []
+  },
+  "neutralino.updates._http": {
+   "module_level": [
+    "neutralino.updates.errors"
+   ],
+   "function_level": []
+  },
+  "neutralino.updates._layout": {
+   "module_level": [],
+   "function_level": []
+  },
+  "neutralino.updates.archive": {
+   "module_level": [
+    "neutralino.updates.errors"
+   ],
+   "function_level": []
+  },
+  "neutralino.updates.config": {
+   "module_level": [
+    "neutralino._scaffold",
+    "neutralino.errors",
+    "neutralino.updates.errors"
+   ],
+   "function_level": [
+    "neutralino.updates._http"
+   ]
+  },
+  "neutralino.updates.errors": {
+   "module_level": [
+    "neutralino.errors"
+   ],
+   "function_level": []
+  },
+  "neutralino.updates.launcher": {
+   "module_level": [
+    "neutralino.updates._layout"
+   ],
+   "function_level": []
+  },
+  "neutralino.updates.manager": {
+   "module_level": [
+    "neutralino._paths",
+    "neutralino.updates._http",
+    "neutralino.updates._layout",
+    "neutralino.updates.archive",
+    "neutralino.updates.config",
+    "neutralino.updates.errors",
+    "neutralino.updates.manifest",
+    "neutralino.updates.semver",
+    "neutralino.updates.sources"
+   ],
+   "function_level": []
+  },
+  "neutralino.updates.manifest": {
+   "module_level": [
+    "neutralino.updates.errors",
+    "neutralino.updates.semver"
+   ],
+   "function_level": []
+  },
+  "neutralino.updates.release": {
+   "module_level": [
+    "neutralino.devtools",
+    "neutralino.errors",
+    "neutralino.updates.config",
+    "neutralino.updates.manifest",
+    "neutralino.updates.semver"
+   ],
+   "function_level": [
+    "neutralino._managed",
+    "neutralino.updates._http"
+   ]
+  },
+  "neutralino.updates.semver": {
+   "module_level": [],
+   "function_level": []
+  },
+  "neutralino.updates.sources": {
+   "module_level": [
+    "neutralino.updates._http",
+    "neutralino.updates.errors",
+    "neutralino.updates.manifest",
+    "neutralino.updates.semver"
+   ],
+   "function_level": []
+  },
+  "neutralino.windows": {
+   "module_level": [
+    "neutralino.client",
+    "neutralino.errors",
+    "neutralino.rpc",
+    "neutralino.supervisor"
+   ],
+   "function_level": [
+    "neutralino.api.window",
+    "neutralino.application",
+    "neutralino.events",
+    "neutralino.sync_client"
+   ]
+  }
+ }
+}
