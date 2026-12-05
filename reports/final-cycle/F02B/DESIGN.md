@@ -31,11 +31,25 @@ F00 evidence: `../F00/DECISION.md` (F00-05), `../F00/streaming.md`, prototypes i
 
 ```python
 from neutralino.streaming import (
-    SSEClient, SyncSSEClient, ReconnectPolicy, StreamLimits, SSEEvent,
-    SSEDecoder, NDJSONDecoder, TextDecoder, BytesChunker, relay_events,
-    StreamError, StreamStatusError, StreamContentTypeError, StreamProtocolError,
-    StreamFrameTooLarge, StreamTimeoutError, StreamTransportError,
-    StreamCancelledError, ReconnectExhausted,
+    SSEClient,
+    SyncSSEClient,
+    ReconnectPolicy,
+    StreamLimits,
+    SSEEvent,
+    SSEDecoder,
+    NDJSONDecoder,
+    TextDecoder,
+    BytesChunker,
+    relay_events,
+    StreamError,
+    StreamStatusError,
+    StreamContentTypeError,
+    StreamProtocolError,
+    StreamFrameTooLarge,
+    StreamTimeoutError,
+    StreamTransportError,
+    StreamCancelledError,
+    ReconnectExhausted,
 )
 ```
 
