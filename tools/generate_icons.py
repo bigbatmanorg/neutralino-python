@@ -98,7 +98,7 @@ def main() -> int:
         return 1 if drift else 0
     for p in drift:
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(outputs[p], "utf-8")
+        p.write_text(outputs[p], "utf-8", newline="\n")
     print(f"icon registry: {len(names)} icons" + ("" if drift else " (no changes)"))
     return 0
 

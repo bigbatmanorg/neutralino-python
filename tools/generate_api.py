@@ -349,7 +349,7 @@ def main() -> int:
             tmp_paths = []
             for path, text in rendered.items():
                 t = Path(td) / path.name
-                t.write_text(text, encoding="utf-8")
+                t.write_text(text, encoding="utf-8", newline="\n")
                 tmp_paths.append(t)
             format_files(tmp_paths)
             drift = [
@@ -364,7 +364,7 @@ def main() -> int:
         return 0
     API.mkdir(parents=True, exist_ok=True)
     for path, text in rendered.items():
-        path.write_text(text, encoding="utf-8")
+        path.write_text(text, encoding="utf-8", newline="\n")
     format_files(list(rendered))
     print(f"wrote {len(rendered)} files")
     return 0

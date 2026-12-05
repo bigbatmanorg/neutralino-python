@@ -237,10 +237,10 @@ def main() -> int:
         report["node_absent"] = "NO_NODE" in node_check.stdout and "NO_NPM" in node_check.stdout
         appdir = tmp / "my app ✓"
         appdir.mkdir()
-        (appdir / "app.py").write_text(APP, encoding="utf-8")
+        (appdir / "app.py").write_text(APP, encoding="utf-8", newline="\n")
         shutil.copyfile(DRIVER, appdir / "driver.mjs")
         (appdir / "app.css").write_text(
-            ".consumer-text { color: rgb(0, 128, 0); }\n", encoding="utf-8"
+            ".consumer-text { color: rgb(0, 128, 0); }\n", encoding="utf-8", newline="\n"
         )
         r, w = os.pipe()
         xvfb = subprocess.Popen(
@@ -290,7 +290,9 @@ def main() -> int:
             xvfb.wait(5)
         rep = REPO / a.report
         rep.parent.mkdir(parents=True, exist_ok=True)
-        rep.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        rep.write_text(
+            json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+        )
         if not a.keep:
             shutil.rmtree(tmp, ignore_errors=True)
     print(

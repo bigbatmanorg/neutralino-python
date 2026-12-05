@@ -46,7 +46,7 @@ def main() -> int:
     if a.check:
         print(f"out of date: {OUT.relative_to(REPO)} (run tools/emoji_data.py)", file=sys.stderr)
         return 1
-    OUT.write_text(text, "utf-8")
+    OUT.write_text(text, "utf-8", newline="\n")
     print(f"wrote {OUT.relative_to(REPO)} ({len(text.encode())} bytes)")
     return 0
 

@@ -197,7 +197,7 @@ def main() -> int:
         return 1
     doc = build(INV, MANUAL, json.loads(RESULTS.read_text(encoding="utf-8")))
     unknown = doc["unknown_cover_ids"]
-    OUT.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    OUT.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(doc["totals"], indent=1))
     if unknown:
         print("unknown covers ids: " + ", ".join(unknown), file=sys.stderr)

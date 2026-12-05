@@ -559,7 +559,7 @@ def main() -> int:
             drift.append(path)
             if not args.check:
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text, "utf-8")
+                path.write_text(text, "utf-8", newline="\n")
     if args.check and drift:
         for p in drift:
             print(f"out of date: {p.relative_to(REPO)}", file=sys.stderr)

@@ -291,7 +291,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if not a.check:
         for p, s in outs.items():
-            p.write_text(s, encoding="utf-8")
+            p.write_text(s, encoding="utf-8", newline="\n")
     c = Counter(e["classification"] for e in cov["entries"])
     t = Counter(x["treatment"].split(":")[0] for x in exports)
     print(f"coverage frozen: {len(cov['entries'])} rows {dict(sorted(c.items()))}")

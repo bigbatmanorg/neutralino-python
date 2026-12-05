@@ -50,7 +50,9 @@ async def exit_trial(
             (root / "resources" / "index.html").write_text(
                 "<!doctype html><script src='/neutralino.js'></script><script>"
                 "Neutralino.init();Neutralino.events.on('ready',()=>{"
-                f"setTimeout(()=>Neutralino.app.exit({code}),1500)}});</script>"
+                f"setTimeout(()=>Neutralino.app.exit({code}),1500)}});</script>",
+                encoding="utf-8",
+                newline="\n",
             )
         app.start(child_env(display))
         try:
@@ -156,7 +158,7 @@ async def main() -> None:
         merged.update(out)
         out.clear()
         out.update(merged)
-    target.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    target.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(out, indent=2))
 
 

@@ -117,7 +117,9 @@ def write_shared(dest: Path) -> dict[str, str]:
         if has_default:
             lines.append("export default m.default ?? m;")
         lines.append("export const { " + ", ".join(names) + " } = m;")
-        (dest / "shared" / fname).write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (dest / "shared" / fname).write_text(
+            "\n".join(lines) + "\n", encoding="utf-8", newline="\n"
+        )
         imports[spec] = f"./shared/{fname}"
     return imports
 
@@ -132,7 +134,7 @@ def inject_importmap(index: Path, imports: dict[str, str]) -> None:
     html = html.replace(marker, tag + "\n  " + marker, 1)
     assert "script-src 'self';" in html, "unexpected CSP in index.html"
     html = html.replace("script-src 'self';", f"script-src 'self' 'sha256-{digest}';", 1)
-    index.write_text(html, encoding="utf-8")
+    index.write_text(html, encoding="utf-8", newline="\n")
 
 
 class LicenceError(Exception):
@@ -272,6 +274,7 @@ def install_licences(build_dir: Path, dest: Path) -> list[dict[str, object]]:
         json.dumps({"schema_version": 1, "allowed": sorted(ALLOWED), "packages": entries}, indent=1)
         + "\n",
         encoding="utf-8",
+        newline="\n",
     )
     return entries
 
@@ -378,7 +381,7 @@ def build(dest: Path = DEST, build_dir: Path = BUILD) -> int:
         "total_bytes": size,
     }
     (dest / "manifest.json").write_text(
-        json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8"
+        json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
     )
     print(
         f"renderer staged: {len(files)} files, {size / 1e6:.2f} MB, build {digest[:16]}, "

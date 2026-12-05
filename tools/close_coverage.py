@@ -370,7 +370,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"GAP {rid}: {'; '.join(g)}")
     print(f"phases {sorted(phases)}: closable {closed}, gaps {len(gaps)}")
     if a.write:
-        COVERAGE.write_text(json.dumps(cov, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        COVERAGE.write_text(
+            json.dumps(cov, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+        )
     return 0
 
 

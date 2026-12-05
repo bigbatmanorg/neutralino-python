@@ -473,7 +473,7 @@ def main() -> int:
         "acceptance_tests": acceptance,
     }
     (REPO / "reports" / "traceability.json").write_text(
-        json.dumps(trace, indent=1) + "\n", encoding="utf-8"
+        json.dumps(trace, indent=1) + "\n", encoding="utf-8", newline="\n"
     )
 
     cats = Counter((r["category"], r["outcome"]) for r in RUN["results"])
@@ -502,7 +502,7 @@ def main() -> int:
             "results": [(r["nodeid"], r["outcome"]) for r in wayland["results"]],
         }
     (REPO / "reports" / "test-results" / "summary.json").write_text(
-        json.dumps(summary, indent=1) + "\n", encoding="utf-8"
+        json.dumps(summary, indent=1) + "\n", encoding="utf-8", newline="\n"
     )
 
     webkit = RUN.get("webkitgtk") or (
@@ -598,7 +598,7 @@ def main() -> int:
         ],
     }
     (REPO / "reports" / "platform-matrix.json").write_text(
-        json.dumps(matrix, indent=1) + "\n", encoding="utf-8"
+        json.dumps(matrix, indent=1) + "\n", encoding="utf-8", newline="\n"
     )
 
     lines = [
@@ -621,7 +621,9 @@ def main() -> int:
         ]
         lines += [f"{i}. {s}" for i, s in enumerate(item["steps"], 1)]
         lines += ["", f"Expected: {item['expected']}", ""]
-    (REPO / "docs" / "manual-checklist.md").write_text("\n".join(lines), encoding="utf-8")
+    (REPO / "docs" / "manual-checklist.md").write_text(
+        "\n".join(lines), encoding="utf-8", newline="\n"
+    )
     print(json.dumps({k: v["status"] for k, v in reqs.items()}, indent=1))
     print(json.dumps({k: v["status"] for k, v in acceptance.items()}, indent=1))
     return 0

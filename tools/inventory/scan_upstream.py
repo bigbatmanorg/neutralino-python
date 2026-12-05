@@ -490,7 +490,7 @@ def main() -> int:
             return 1
         print("upstream scan matches")
         return 0
-    out.write_text(text, encoding="utf-8")
+    out.write_text(text, encoding="utf-8", newline="\n")
     r = data["routes"]
     print(
         f"routes={len([x for x in r if not x.get('commented_out')])} "

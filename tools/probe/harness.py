@@ -91,6 +91,7 @@ def _opener_stubs() -> Path:
             f.write_text(
                 "#!/bin/sh\n# probe stub: never open the developer's browser\nexit 0\n",
                 encoding="utf-8",
+                newline="\n",
             )
             f.chmod(0o700)
         atexit.register(shutil.rmtree, d, True)
@@ -124,12 +125,14 @@ class App:
     def write(self) -> None:
         (self.root / "resources").mkdir(parents=True, exist_ok=True)
         (self.root / "neutralino.config.json").write_text(
-            json.dumps(self.config, indent=2), encoding="utf-8"
+            json.dumps(self.config, indent=2), encoding="utf-8", newline="\n"
         )
         (self.root / "resources" / "index.html").write_text(
             "<!doctype html><html><head><meta charset='utf-8'><title>probe</title>"
             "<script src='/neutralino.js'></script></head><body>probe"
-            "<script>Neutralino.init();</script></body></html>"
+            "<script>Neutralino.init();</script></body></html>",
+            encoding="utf-8",
+            newline="\n",
         )
         shutil.copy(CLIENT_JS, self.root / "resources" / "neutralino.js")
         shutil.copy(BINARY, self.root / "neutralino-linux_x64")

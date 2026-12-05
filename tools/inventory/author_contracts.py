@@ -29,7 +29,7 @@ def emit(path: Path, text: str) -> None:
             DRIFT.append(path.relative_to(REPO).as_posix())
         return
     path.parent.mkdir(exist_ok=True)
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def write(name: str, doc: Any) -> None:

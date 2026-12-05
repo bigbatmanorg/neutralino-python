@@ -246,7 +246,7 @@ def write_sums(out: Path) -> None:
         f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n"
         for p in sorted([*out.glob("*.whl"), *out.glob("*.tar.gz")])
     ]
-    (out / "SHA256SUMS").write_text("".join(lines), encoding="utf-8")
+    (out / "SHA256SUMS").write_text("".join(lines), encoding="utf-8", newline="\n")
     sys.stdout.write("".join(lines))
 
 

@@ -542,7 +542,9 @@ async def scenario_stdin_bootstrap(display: str) -> None:
             "        'parsed': json.loads(raw), 'argv': sys.argv,\n"
             "        'cwd': os.getcwd(), 'env_has_NL_TOKEN': 'NL_TOKEN' in os.environ,\n"
             "        'stdin_eof_after_read': sys.stdin.read() == ''}\n"
-            f"open({str(dump)!r}, 'w').write(json.dumps(info))\n"
+            f"open({str(dump)!r}, 'w').write(json.dumps(info))\n",
+            encoding="utf-8",
+            newline="\n",
         )
         cfg = base_config(defaultMode=HEADLESS_MODE, exportAuthInfo=False)
         cfg["modes"] = {}
@@ -606,7 +608,9 @@ async def scenario_path_semantics(display: str) -> None:
         proc.wait(5)
         # --path and --config-file pointing outside
         with temp_root() as inst:
-            (inst / "neutralino.config.json").write_text(json.dumps(cfg), encoding="utf-8")
+            (inst / "neutralino.config.json").write_text(
+                json.dumps(cfg), encoding="utf-8", newline="\n"
+            )
             proc = subprocess.Popen(
                 [str(root / "neutralino-linux_x64"), f"--path={inst}", "--load-dir-res"],
                 cwd=cwd,
@@ -655,10 +659,10 @@ async def main() -> None:
         await scenario_sigterm_close(x.display)
     for name, value in fixtures.items():
         (OUT / f"{name}.json").write_text(
-            json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
         )
     (REPO / "reports" / "p00-probe-results.json").write_text(
-        json.dumps(results, indent=2, ensure_ascii=False) + "\n"
+        json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
     )
     print(json.dumps(results, indent=2, ensure_ascii=False))
 
