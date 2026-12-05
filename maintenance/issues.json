@@ -590,12 +590,14 @@
       "severity": "medium",
       "status": "fixed",
       "source": "Windows 11 desktop check, 2026-12-05",
-      "mitigation_or_action": "The portable build's run.bat called only `py -3`; Python installed by uv, winget or the Microsoft Store has no py launcher, so the build could not start there. Fix (621ff3b): %PYTHON% if set, else py -3, else python on PATH (like run.sh with $PYTHON/python3), and the app's exit status is returned. A portable build from `neutralino init --template python-ui` then ran through run.bat with only python on PATH. Remaining impact: none known.",
+      "mitigation_or_action": "The portable build's run.bat called only `py -3`; Python installed by uv, winget or the Microsoft Store has no py launcher, so the build could not start there. Fix (621ff3b): %PYTHON% if set, else py -3, else python on PATH (like run.sh with $PYTHON/python3), and the app's exit status is returned; a PYTHON value with its own quotes works (cfd1182, found on CI windows-2022 with Python 3.11). A portable build from `neutralino init --template python-ui` then ran through run.bat with only python on PATH. Remaining impact: none known.",
       "review_trigger": "any change to the build launchers",
       "target_phase": "next-release",
       "last_verified": "2026-12-05",
       "evidence": [
         "commit 621ff3b",
+        "commit cfd1182",
+        "tests/unit/test_run_bat_windows.py::test_run_bat_accepts_a_quoted_PYTHON",
         "tests/unit/test_run_bat_windows.py::test_run_bat_falls_back_to_python_without_the_py_launcher",
         "tests/unit/test_run_bat_windows.py::test_run_bat_uses_PYTHON_when_set",
         "reports/windows-desktop/portable_run_bat.py"

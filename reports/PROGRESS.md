@@ -420,3 +420,9 @@ verified; the managed install on Windows stays out of scope.
   docs, skills, register (PLAT-002) and `maintenance/compatibility.json` updated.
 - **Not verified:** Windows 10; the native UI suite on Windows (its harness is Linux/Xvfb);
   managed install on Windows (not available).
+- **CI run 47546572004 on `3592895`:** 11 of 12 jobs passed; `unit (windows-2022, 3.11)`
+  failed 1 test (3778 passed): `test_run_bat_accepts_a_quoted_PYTHON` — a quoted PYTHON
+  reached the 3.11 venv launcher as `""path""`, which ran python.exe as the script (the local
+  3.13 venv hid it). Fixed in `cfd1182` (run.bat strips quotes from PYTHON); reproduced and
+  verified locally on 3.11 and 3.13, and a rebuilt portable app started through a quoted
+  PYTHON. Not tagged on the red run.
