@@ -15,6 +15,7 @@ from typing import Any
 import pytest
 
 from neutralino import ui
+from neutralino.development import catalogue
 
 REPO = Path(__file__).resolve().parents[2]
 EXPLORER = REPO / "src" / "neutralino" / "_data" / "explorer"
@@ -54,8 +55,8 @@ def test_all_routes_build_and_retention_is_bounded() -> None:
 def test_preview_code_builds_the_preview_tree(name: str) -> None:
     for example in CAT["components"][name]["examples"]:
         spec = {"type": name, **example}
-        code = mod._python_from_example(spec)
-        built = mod._component_from_example(spec)
+        code = catalogue.python_from_example(spec)
+        built = catalogue.component_from_example(spec)
         ns: dict[str, Any] = {"ui": ui}
         with ui.detached(), ui.Stack() as holder:
             exec(compile(code, f"<{name}>", "exec"), ns)  # code generated from our own contract
@@ -110,24 +111,24 @@ def _entry_page(eid: str) -> tuple[Any, dict[str, Any]]:
 def test_coerce_maps_control_values_to_contract_kinds() -> None:
     from neutralino.types import UNSET
 
-    assert mod.coerce({"kind": "boolean"}, True) is True
+    assert catalogue.coerce({"kind": "boolean"}, True) is True
     with pytest.raises(ValueError, match="true or false"):
-        mod.coerce({"kind": "boolean"}, "yes")
+        catalogue.coerce({"kind": "boolean"}, "yes")
     enum = {"kind": "enum", "values": ["left", "right"]}
-    assert mod.coerce(enum, "left") == "left"
+    assert catalogue.coerce(enum, "left") == "left"
     with pytest.raises(ValueError, match="'middle' is not one of: left, right"):
-        mod.coerce(enum, "middle")
+        catalogue.coerce(enum, "middle")
     assert (
-        mod.coerce({"kind": "integer"}, 3.0) == 3 and mod.coerce({"kind": "integer"}, "") is UNSET
+        catalogue.coerce({"kind": "integer"}, 3.0) == 3 and catalogue.coerce({"kind": "integer"}, "") is UNSET
     )
     with pytest.raises(ValueError, match="whole number"):
-        mod.coerce({"kind": "integer"}, 2.5)
-    assert mod.coerce({"kind": "number"}, "2.5") == 2.5
-    assert mod.coerce({"kind": "size"}, "lg") == "lg" and mod.coerce({"kind": "string"}, None) == ""
-    assert mod.coerce({"kind": "json"}, '{"a": [1]}') == {"a": [1]}
-    assert mod.coerce({"kind": "records"}, "  ") is UNSET
+        catalogue.coerce({"kind": "integer"}, 2.5)
+    assert catalogue.coerce({"kind": "number"}, "2.5") == 2.5
+    assert catalogue.coerce({"kind": "size"}, "lg") == "lg" and catalogue.coerce({"kind": "string"}, None) == ""
+    assert catalogue.coerce({"kind": "json"}, '{"a": [1]}') == {"a": [1]}
+    assert catalogue.coerce({"kind": "records"}, "  ") is UNSET
     with pytest.raises(ValueError, match=r"invalid JSON: .*line 1, column"):
-        mod.coerce({"kind": "json"}, "{nope")
+        catalogue.coerce({"kind": "json"}, "{nope")
 
 
 def test_editor_sets_props_on_the_real_preview_and_reset_restores_them() -> None:

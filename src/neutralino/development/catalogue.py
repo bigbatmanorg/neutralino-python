@@ -15,10 +15,14 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from importlib import resources as importlib_resources
 from pathlib import Path
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from ..errors import UnsupportedError, ValidationError
+from ..types import UNSET
 from .files import write_files
+
+if TYPE_CHECKING:
+    from .. import ui
 
 __all__ = [
     "data_dir",
@@ -279,6 +283,85 @@ def export_docs(dest: Path, *, force: bool = False) -> Any:
     files = _collect_tree(root)
     dest.mkdir(parents=True, exist_ok=True)
     return write_files(dest.resolve(), cast("dict[str, str | bytes]", files), force)
+
+
+# ---------------------------------------------- contract examples and values
+def python_from_example(spec: dict[str, Any], indent: str = "", inline: bool = False) -> str:
+    """Python that builds a contract example (the same tree as the preview);
+    ``inline``: one expression (slot content), children passed as ``children=``."""
+    args = [f"{k}={v!r}" for k, v in spec.get("props", {}).items()]
+    for slot, kids in cast("dict[str, list[Any]]", spec.get("slots", {})).items():
+        built = [python_from_example(k, inline=True) for k in kids]
+        args.append(f"{slot}={built[0] if len(built) == 1 else '[' + ', '.join(built) + ']'}")
+    kids = cast("list[dict[str, Any]]", spec.get("children", []))
+    if inline and kids:
+        inner = ", ".join(python_from_example(k, inline=True) for k in kids)
+        args.append(f"children=[{inner}]")
+    call = f"ui.{spec['type']}({', '.join(args)})"
+    if not kids or inline:
+        return indent + call
+    body = "\n".join(python_from_example(k, indent + "    ") for k in kids)
+    return f"{indent}with {call}:\n{body}"
+
+
+def component_from_example(spec: dict[str, Any]) -> ui.Component:
+    """A detached component from a contract example ({type, props, slots, children})."""
+    from .. import ui
+
+    cls = getattr(ui, spec["type"])
+    kw: dict[str, Any] = dict(spec.get("props", {}))
+    for slot, kids in cast("dict[str, list[Any]]", spec.get("slots", {})).items():
+        built = [component_from_example(k) for k in kids]
+        kw[slot] = built if len(built) != 1 else built[0]
+    with ui.detached():
+        comp = cast("ui.Component", cls(**kw))
+    for k in spec.get("children", []):
+        cast("Any", comp).add(component_from_example(k))
+    return comp
+
+
+SIZES = ["xs", "sm", "md", "lg", "xl"]
+TEXT_KINDS = {"string", "color", "url", "icon"}
+
+
+def coerce(prop: dict[str, Any], raw: Any) -> Any:
+    """The value an editor control's ``raw`` value means for contract ``prop``;
+    ``UNSET`` for an emptied number/JSON field (the component's default).
+    Raises ``ValueError`` with a message for the control."""
+    kind = prop["kind"]
+    if kind == "boolean":
+        if not isinstance(raw, bool):
+            raise ValueError("expected true or false")
+        return raw
+    if kind == "enum":
+        if raw not in prop.get("values", []):
+            raise ValueError(f"{raw!r} is not one of: " + ", ".join(prop.get("values", [])))
+        return raw
+    if kind in ("integer", "number"):
+        if raw is None or raw == "":
+            return UNSET
+        try:
+            num = float(raw) if isinstance(raw, str) else raw
+        except ValueError:
+            raise ValueError("expected a number") from None
+        if isinstance(num, bool) or not isinstance(num, (int, float)):
+            raise ValueError("expected a number")
+        if kind == "integer":
+            if num != int(num):
+                raise ValueError("expected a whole number")
+            return int(num)
+        return num
+    if kind == "size" or kind in TEXT_KINDS:
+        return "" if raw is None else str(raw)
+    text = "" if raw is None else str(raw)
+    if not text.strip():
+        return UNSET
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as err:
+        raise ValueError(
+            f"invalid JSON: {err.msg} (line {err.lineno}, column {err.colno})"
+        ) from None
 
 
 # ------------------------------------------------------------------ explorer
