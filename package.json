@@ -8,7 +8,9 @@
   },
   "scripts": {
     "build:renderer": "vite build --config vite.renderer.config.ts",
-    "typecheck:renderer": "tsc --noEmit -p tsconfig.renderer.json"
+    "typecheck:renderer": "tsc --noEmit -p tsconfig.renderer.json",
+    "build:designer": "vite build --config vite.designer.config.ts",
+    "typecheck:designer": "tsc --noEmit -p tsconfig.designer.json"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",

@@ -1,0 +1,68 @@
+// Store ops that preview a command batch on the canvas before Python answers.
+// Design props are Python names; the canvas store holds wire names (catalogue
+// `wire`). A preview is approximate (no SDK coercion or defaults): the wire tree
+// Python returns replaces it.
+import type { Op, Props, WireNode } from '../../renderer/src/runtime/store.ts';
+import type { CatalogueEntry, Command, DesignNode, JsonObject } from './types.ts';
+
+export type Catalogue = Map<string, CatalogueEntry>;
+
+export function wireProps(cat: Catalogue, type: string, props: JsonObject): Props {
+  const entry = cat.get(type);
+  const out: Props = {};
+  for (const [k, v] of Object.entries(props)) {
+    const p = entry?.props.find((x) => x.name === k);
+    out[p?.wire ?? k] = v;
+  }
+  return out;
+}
+
+export function wireNode(cat: Catalogue, n: DesignNode): WireNode {
+  const slots: Record<string, WireNode[]> = {};
+  if (n.children?.length) slots.children = n.children.map((c) => wireNode(cat, c));
+  for (const [k, v] of Object.entries(n.slots ?? {})) slots[k] = v.map((c) => wireNode(cat, c));
+  return { id: n.id, type: n.type, props: wireProps(cat, n.type, n.props ?? {}), slots, events: [] };
+}
+
+/** Ops for the commands of `page`; `typeOf` gives the type of a node already on the canvas. */
+export function previewOps(cat: Catalogue, page: string, commands: Command[], typeOf: (id: string) => string | undefined): Op[] {
+  const ops: Op[] = [];
+  for (const c of commands) {
+    if (c.page !== undefined && c.page !== page) continue;
+    switch (c.op) {
+      case 'insert_node':
+        ops.push({ op: 'insert', parent: c.parent, slot: c.slot, index: c.index, node: wireNode(cat, c.node as unknown as DesignNode) });
+        break;
+      case 'move_node':
+        ops.push({ op: 'move', id: c.node, parent: c.parent, slot: c.slot, index: c.index });
+        break;
+      case 'remove_node':
+        ops.push({ op: 'remove', id: c.node });
+        break;
+      case 'update_props': {
+        const type = typeOf(String(c.node));
+        if (type) ops.push({ op: 'set', id: c.node, props: wireProps(cat, type, c.props as JsonObject) });
+        break;
+      }
+      case 'unset_props': {
+        const type = typeOf(String(c.node));
+        if (!type) break;
+        const names = Object.keys(wireProps(cat, type, Object.fromEntries(((c.properties as string[]) ?? []).map((k) => [k, null]))));
+        ops.push({ op: 'set', id: c.node, props: { __unset: names } });
+        break;
+      }
+    }
+  }
+  return ops;
+}
+
+/** Design-time overlay policy (F00 DECISION): overlays that act on the whole
+ * document (scroll lock, focus trap and return) are rendered without them. */
+const OVERLAYS = new Set(['Modal', 'Drawer', 'Popover', 'Menu', 'HoverCard', 'Tooltip', 'ComboboxPopover', 'EmojiPickerPopover']);
+export function designPolicy(n: WireNode): WireNode {
+  const props = { ...(n.props ?? {}) };
+  if (OVERLAYS.has(n.type)) Object.assign(props, { lockScroll: false, trapFocus: false, returnFocus: false });
+  const slots: Record<string, WireNode[]> = {};
+  for (const [k, v] of Object.entries(n.slots ?? {})) slots[k] = v.map(designPolicy);
+  return { ...n, props, slots };
+}

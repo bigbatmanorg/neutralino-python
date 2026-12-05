@@ -1,0 +1,220 @@
+// A Designer canvas: the stock renderer adapters in their own React root with a
+// scoped MantineProvider (CSS variables, colour scheme and typography on the
+// frame, not the document), their own portal layer and notifications store, and
+// a selection overlay found by `data-ui-id`. Ported from the F00 prototype.
+import { useSyncExternalStore } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { MantineProvider, type MantineColorSchemeManager } from '@mantine/core';
+import { Notifications, createNotificationsStore, showNotification } from '@mantine/notifications';
+import { Store, type Op, type Props, type WireNode } from '@renderer/runtime/store';
+import { buildTheme } from '@renderer/runtime/theme';
+import { NodeView, SessionCtx } from '@renderer/runtime/node';
+import type { NotifyArgs } from '@renderer/runtime/host';
+import { DesignerSession, type Mode } from './session.ts';
+import { designPolicy } from './optimistic.ts';
+import type { SimLog } from './simlog.ts';
+
+const memoryScheme = (s: 'light' | 'dark'): MantineColorSchemeManager => ({
+  get: () => s,
+  set: () => {},
+  subscribe: () => {},
+  unsubscribe: () => {},
+  clear: () => {},
+});
+
+/** Input the canvas swallows in design mode (capture phase, before React). */
+const BLOCKED = ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerup', 'keydown', 'keyup', 'keypress', 'input', 'change', 'submit', 'focusin', 'contextmenu', 'wheel', 'touchstart'];
+
+let counter = 0;
+
+export class Canvas {
+  readonly name: string;
+  readonly frame: HTMLDivElement;
+  readonly content: HTMLDivElement;
+  readonly portals: HTMLDivElement;
+  readonly overlay: HTMLDivElement;
+  private sel: HTMLDivElement;
+  private hover: HTMLDivElement;
+  readonly store = new Store();
+  readonly session: DesignerSession;
+  private notifStore = createNotificationsStore();
+  private root: Root | null = null;
+  private scheme: 'light' | 'dark' = 'light';
+  private schemeListeners = new Set<() => void>();
+  selected: string | null = null;
+  /** Called with the node id picked on the canvas in design mode (null: none). */
+  onPick: (id: string | null) => void = () => {};
+  private offs: (() => void)[] = [];
+
+  constructor(host: HTMLElement, log: SimLog) {
+    this.name = `c${++counter}`;
+    const mk = (cls: string, parent: HTMLElement) => {
+      const d = document.createElement('div');
+      d.className = cls;
+      parent.appendChild(d);
+      return d;
+    };
+    this.frame = mk('dz-frame', host);
+    this.frame.dataset.canvas = this.name;
+    this.frame.dataset.testid = 'canvas';
+    this.content = mk('dz-content', this.frame);
+    this.portals = mk('dz-portals', this.frame);
+    this.overlay = mk('dz-overlay', this.frame);
+    this.hover = mk('dz-hover', this.overlay);
+    this.sel = mk('dz-sel', this.overlay);
+    this.sel.dataset.testid = 'selection';
+    this.session = new DesignerSession(this.store, () => this.frame, log);
+    this.session.notify = (a: NotifyArgs) => showNotification({ ...a, autoClose: false }, this.notifStore);
+    this.installInteraction();
+  }
+
+  get mode(): Mode {
+    return this.session.mode;
+  }
+
+  set mode(m: Mode) {
+    this.session.mode = m;
+    this.frame.dataset.mode = m;
+    this.place(this.hover, null);
+  }
+
+  setScheme(s: 'light' | 'dark') {
+    if (s === this.scheme) return;
+    this.scheme = s;
+    for (const fn of [...this.schemeListeners]) fn();
+  }
+
+  /** Show `wire` (design policy applied). Keeps the React root across loads. */
+  load(wire: WireNode, route: string, theme: Props) {
+    this.store.load(designPolicy(wire), route, theme);
+    if (!this.root) this.mount();
+    requestAnimationFrame(() => this.select(this.selected));
+  }
+
+  clear() {
+    this.store.load({ id: '__empty', type: 'Page', props: {}, slots: {} }, '/', {});
+    this.select(null);
+  }
+
+  /** Optimistic preview; an op that does not apply is skipped (reconcile fixes it). */
+  preview(ops: Op[]) {
+    for (const op of ops)
+      try {
+        this.store.apply([op]);
+      } catch {
+        // the canvas waits for Python's wire tree
+      }
+    requestAnimationFrame(() => this.select(this.selected));
+  }
+
+  private mount() {
+    this.root = createRoot(this.content);
+    const self = this;
+    function CanvasRoot() {
+      const rootId = useSyncExternalStore((cb) => self.store.subscribeRoot(cb), () => self.store.rootId);
+      const t = useSyncExternalStore((cb) => self.store.subscribeRoot(cb), () => self.store.theme);
+      const scheme = useSyncExternalStore(
+        (cb) => {
+          self.schemeListeners.add(cb);
+          return () => void self.schemeListeners.delete(cb);
+        },
+        () => self.scheme,
+      );
+      const base = buildTheme(t);
+      const theme = { ...base, components: { ...(base.components ?? {}), Portal: { defaultProps: { target: self.portals } } } };
+      return (
+        <MantineProvider
+          theme={theme}
+          cssVariablesSelector={`[data-canvas="${self.name}"]`}
+          getRootElement={() => self.frame}
+          forceColorScheme={scheme}
+          colorSchemeManager={memoryScheme(scheme)}
+        >
+          <Notifications store={self.notifStore} portalProps={{ target: self.portals }} position="top-right" />
+          <SessionCtx.Provider value={self.session}>{rootId && <NodeView id={rootId} />}</SessionCtx.Provider>
+        </MantineProvider>
+      );
+    }
+    this.root.render(<CanvasRoot />);
+  }
+
+  dispose() {
+    for (const off of this.offs.splice(0)) off();
+    this.root?.unmount();
+    this.root = null;
+    this.frame.remove();
+  }
+
+  /** Canvas-scoped node lookup (ids repeat across canvases by design). */
+  el(id: string): HTMLElement | null {
+    return this.frame.querySelector(`[data-ui-id="${CSS.escape(id)}"]`);
+  }
+
+  private local(el: Element) {
+    const f = this.frame.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    return { x: r.left - f.left, y: r.top - f.top, w: r.width, h: r.height };
+  }
+
+  private place(box: HTMLDivElement, el: Element | null) {
+    if (!el) {
+      box.style.display = 'none';
+      return;
+    }
+    const r = this.local(el);
+    Object.assign(box.style, { display: 'block', left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
+  }
+
+  private hit(target: EventTarget | null): string | null {
+    const el = (target as Element | null)?.closest?.('[data-ui-id]');
+    if (!el || !this.frame.contains(el)) return null;
+    const id = el.getAttribute('data-ui-id');
+    return id && this.store.get(id) ? id : null;
+  }
+
+  select(id: string | null) {
+    this.selected = id && this.store.get(id) ? id : null;
+    this.place(this.sel, this.selected ? this.el(this.selected) : null);
+  }
+
+  private installInteraction() {
+    const on = (t: EventTarget, type: string, fn: (e: Event) => void, capture = true) => {
+      t.addEventListener(type, fn, capture);
+      this.offs.push(() => t.removeEventListener(type, fn, capture));
+    };
+    const block = (e: Event) => {
+      if (this.session.mode !== 'design') return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    for (const t of BLOCKED) on(this.frame, t, block);
+    on(this.frame, 'pointerdown', (e) => {
+      if (this.session.mode !== 'design') return;
+      e.preventDefault();
+      e.stopPropagation();
+      const id = this.hit(e.target);
+      this.select(id);
+      this.onPick(id);
+    });
+    // Mantine's outside-click handlers listen on the document: remember where
+    // the latest press was, so a close caused by a press elsewhere is dropped.
+    on(document, 'pointerdown', (e) => {
+      this.session.outsidePointer = !this.frame.contains(e.target as Node);
+    });
+    let pending = false;
+    on(this.frame, 'pointermove', (e) => {
+      if (this.session.mode !== 'design' || pending) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        const id = this.hit(e.target);
+        this.place(this.hover, id ? this.el(id) : null);
+        pending = false;
+      });
+    });
+    on(this.frame, 'pointerleave', () => this.place(this.hover, null));
+    const ro = new ResizeObserver(() => this.select(this.selected));
+    ro.observe(this.content);
+    this.offs.push(() => ro.disconnect());
+    on(this.content, 'scroll', () => this.select(this.selected));
+  }
+}

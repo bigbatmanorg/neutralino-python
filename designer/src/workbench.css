@@ -1,0 +1,48 @@
+html, body, #root { height: 100%; margin: 0; }
+.dz-app { display: flex; flex-direction: column; height: 100vh; }
+.dz-toolbar { padding: 6px 8px; border-bottom: 1px solid var(--mantine-color-gray-3); flex: none; }
+.dz-main { display: grid; grid-template-columns: 220px 1fr 300px; flex: 1; min-height: 0; }
+.dz-pane { display: flex; flex-direction: column; min-height: 0; padding: 6px; box-sizing: border-box; }
+.dz-scroll { flex: 1; min-height: 0; }
+.dz-title { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+.dz-palette { border-right: 1px solid var(--mantine-color-gray-3); gap: 6px; }
+.dz-family { font-size: 11px; text-transform: uppercase; color: var(--mantine-color-dimmed); margin: 8px 0 2px; }
+.dz-palette-item { display: block; width: 100%; text-align: left; font: inherit; font-size: 12px; padding: 3px 6px; margin: 1px 0;
+  border: 1px solid transparent; border-radius: 4px; background: none; cursor: grab; }
+.dz-palette-item:hover, .dz-palette-item:focus-visible { background: var(--mantine-color-blue-0); border-color: var(--mantine-color-blue-2); outline: none; }
+.dz-middle { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.dz-center { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px; gap: 6px; background: var(--mantine-color-gray-1); }
+.dz-canvas-wrap { position: relative; flex: 1; min-height: 0; border: 1px dashed var(--mantine-color-gray-5); }
+.dz-canvas-wrap.is-over { border-color: var(--mantine-color-blue-6); }
+.dz-canvas-host { position: absolute; inset: 0; }
+.dz-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--mantine-color-dimmed); pointer-events: none; }
+.dz-wire-error { position: absolute; left: 8px; right: 8px; bottom: 8px; max-height: 40%; overflow: auto; margin: 0; padding: 6px;
+  background: var(--mantine-color-red-0); color: var(--mantine-color-red-9); font-size: 11px; z-index: 200000; }
+.dz-bottom { display: grid; grid-template-columns: 1fr 340px; height: 200px; flex: none; border-top: 1px solid var(--mantine-color-gray-3); }
+.dz-log-entry { font-family: var(--mantine-font-family-monospace); font-size: 11px; white-space: pre-wrap; word-break: break-all; }
+.dz-run { border-left: 1px solid var(--mantine-color-gray-3); overflow: auto; }
+.dz-run-log { font-size: 10px; max-height: 80px; overflow: auto; margin: 4px 0; }
+.dz-right { display: grid; grid-template-rows: 40% 60%; border-left: 1px solid var(--mantine-color-gray-3); min-height: 0; }
+.dz-outline { border-bottom: 1px solid var(--mantine-color-gray-3); }
+.dz-outline-list { list-style: none; margin: 0; padding: 0; font-size: 12px; }
+.dz-outline-item { padding: 2px 6px; margin: 1px 0; border-radius: 4px; cursor: grab; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dz-outline-item.is-selected { background: var(--mantine-color-blue-1); }
+.dz-outline-item.is-over { outline: 1px dashed var(--mantine-color-blue-6); }
+.dz-outline-item:focus-visible { outline: 2px solid var(--mantine-color-blue-6); }
+.dz-prop { margin-bottom: 6px; }
+
+/* Canvas frame: the containing block of its fixed overlays (transform +
+   contain), and Mantine's body typography and background from the canvas's
+   own CSS variables, which the global body rules do not reach (F00 finding 2). */
+.dz-frame { position: absolute; inset: 0; overflow: hidden; transform: translateZ(0); contain: layout paint;
+  font-family: var(--mantine-font-family); font-size: var(--mantine-font-size-md);
+  line-height: var(--mantine-line-height); color: var(--mantine-color-text);
+  background-color: var(--mantine-color-body); -webkit-font-smoothing: var(--mantine-webkit-font-smoothing); }
+.dz-content { position: absolute; inset: 0; overflow: auto; }
+.dz-portals { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.dz-portals > * { pointer-events: auto; }
+.dz-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 100000; }
+.dz-hover, .dz-sel { position: absolute; display: none; box-sizing: border-box; }
+.dz-hover { outline: 1px dashed #339af0; }
+.dz-sel { outline: 2px solid #f03e3e; }
+.dz-frame[data-mode="design"] .dz-content { cursor: default; }

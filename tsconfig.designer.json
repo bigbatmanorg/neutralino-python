@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.renderer.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@bridge": ["./src/neutralino/frontend/python-bridge.d.ts"],
+      "@renderer/*": ["./renderer/src/*"]
+    }
+  },
+  "include": ["designer/src", "renderer/src", "vite.designer.config.ts", "tests/frontend/designer_*.test.ts"]
+}
