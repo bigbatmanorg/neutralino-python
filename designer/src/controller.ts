@@ -173,8 +173,9 @@ export class Controller {
   setMode(m: Mode) {
     this.mode = m;
     if (this.canvas) this.canvas.mode = m;
+    // Each mode starts from Python's tree: values typed while simulating are dropped.
+    this.showCanvas();
     if (m === 'simulate') this.canvas?.select(null);
-    else this.canvas?.select(this.selected);
     this.changed();
   }
 

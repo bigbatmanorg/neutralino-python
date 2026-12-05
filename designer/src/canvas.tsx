@@ -11,7 +11,11 @@ import { buildTheme } from '@renderer/runtime/theme';
 import { NodeView, SessionCtx } from '@renderer/runtime/node';
 import type { NotifyArgs } from '@renderer/runtime/host';
 import { DesignerSession, type Mode } from './session.ts';
-import { designPolicy } from './optimistic.ts';
+import { designPolicy, withContractEvents } from './optimistic.ts';
+import { CONTRACTS } from '@renderer/generated/contracts';
+
+const EVENTS = new Map(CONTRACTS.map((c) => [c.name, Object.keys(c.events)]));
+const contractEvents = (type: string) => EVENTS.get(type) ?? [];
 import type { SimLog } from './simlog.ts';
 
 const memoryScheme = (s: 'light' | 'dark'): MantineColorSchemeManager => ({
@@ -40,7 +44,8 @@ export class Canvas {
   private notifStore = createNotificationsStore();
   private root: Root | null = null;
   private scheme: 'light' | 'dark' = 'light';
-  private schemeListeners = new Set<() => void>();
+  private viewListeners = new Set<() => void>();
+  private epoch = 0;
   selected: string | null = null;
   /** Called with the node id picked on the canvas in design mode (null: none). */
   onPick: (id: string | null) => void = () => {};
@@ -72,7 +77,13 @@ export class Canvas {
     return this.session.mode;
   }
 
+  /** A mode switch remounts the tree: adapters keep values typed while
+   * simulating in their own React state, which a store reload does not reset. */
   set mode(m: Mode) {
+    if (m !== this.session.mode) {
+      this.epoch++;
+      for (const fn of [...this.viewListeners]) fn();
+    }
     this.session.mode = m;
     this.frame.dataset.mode = m;
     this.place(this.hover, null);
@@ -81,12 +92,16 @@ export class Canvas {
   setScheme(s: 'light' | 'dark') {
     if (s === this.scheme) return;
     this.scheme = s;
-    for (const fn of [...this.schemeListeners]) fn();
+    for (const fn of [...this.viewListeners]) fn();
   }
 
-  /** Show `wire` (design policy applied). Keeps the React root across loads. */
+  /** Show `wire` (design policy applied; in simulate mode every contract event
+   * is active). Local drafts from a simulate session are dropped: the canvas
+   * shows exactly Python's tree. Keeps the React root across loads. */
   load(wire: WireNode, route: string, theme: Props) {
-    this.store.load(designPolicy(wire), route, theme);
+    const shown = designPolicy(wire);
+    this.store.drafts.clear();
+    this.store.load(this.session.mode === 'simulate' ? withContractEvents(shown, contractEvents) : shown, route, theme);
     if (!this.root) this.mount();
     requestAnimationFrame(() => this.select(this.selected));
   }
@@ -113,13 +128,14 @@ export class Canvas {
     function CanvasRoot() {
       const rootId = useSyncExternalStore((cb) => self.store.subscribeRoot(cb), () => self.store.rootId);
       const t = useSyncExternalStore((cb) => self.store.subscribeRoot(cb), () => self.store.theme);
-      const scheme = useSyncExternalStore(
+      const view = useSyncExternalStore(
         (cb) => {
-          self.schemeListeners.add(cb);
-          return () => void self.schemeListeners.delete(cb);
+          self.viewListeners.add(cb);
+          return () => void self.viewListeners.delete(cb);
         },
-        () => self.scheme,
+        () => `${self.scheme}|${self.epoch}`,
       );
+      const [scheme, epoch] = view.split('|') as ['light' | 'dark', string];
       const base = buildTheme(t);
       const theme = { ...base, components: { ...(base.components ?? {}), Portal: { defaultProps: { target: self.portals } } } };
       return (
@@ -131,7 +147,7 @@ export class Canvas {
           colorSchemeManager={memoryScheme(scheme)}
         >
           <Notifications store={self.notifStore} portalProps={{ target: self.portals }} position="top-right" />
-          <SessionCtx.Provider value={self.session}>{rootId && <NodeView id={rootId} />}</SessionCtx.Provider>
+          <SessionCtx.Provider value={self.session}>{rootId && <NodeView key={epoch} id={rootId} />}</SessionCtx.Provider>
         </MantineProvider>
       );
     }

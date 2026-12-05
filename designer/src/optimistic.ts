@@ -56,6 +56,16 @@ export function previewOps(cat: Catalogue, page: string, commands: Command[], ty
   return ops;
 }
 
+/** Simulate-mode policy: every event the component's contract declares is
+ * active, so interactions are logged even where the design has no handler yet
+ * (the wire lists only events with a Python handler). */
+export function withContractEvents(n: WireNode, eventsOf: (type: string) => string[]): WireNode {
+  const events = [...new Set([...(n.events ?? []), ...eventsOf(n.type)])].sort();
+  const slots: Record<string, WireNode[]> = {};
+  for (const [k, v] of Object.entries(n.slots ?? {})) slots[k] = v.map((c) => withContractEvents(c, eventsOf));
+  return { ...n, events, slots };
+}
+
 /** Design-time overlay policy (F00 DECISION): overlays that act on the whole
  * document (scroll lock, focus trap and return) are rendered without them. */
 const OVERLAYS = new Set(['Modal', 'Drawer', 'Popover', 'Menu', 'HoverCard', 'Tooltip', 'ComboboxPopover', 'EmojiPickerPopover']);

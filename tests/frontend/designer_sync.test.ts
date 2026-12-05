@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EditSync, type SyncEvent, type SyncRpc } from '../../designer/src/sync.ts';
 import { applyLocal, insertTarget, moveTarget, outlineRows, freshId } from '../../designer/src/doc.ts';
-import { previewOps } from '../../designer/src/optimistic.ts';
+import { designPolicy, previewOps, withContractEvents } from '../../designer/src/optimistic.ts';
+import type { WireNode } from '../../renderer/src/runtime/store.ts';
 import type { CatalogueEntry, Command, DesignDoc, DesignerState, EditResult } from '../../designer/src/types.ts';
 
 const doc0 = (): DesignDoc => ({
@@ -192,6 +193,21 @@ test('drop targets: insert into containers or after a leaf; moves reject self an
   assert.equal(moveTarget(root, 'a', 'a', takes), null);
   assert.equal(moveTarget(root, 'root', 'a', takes), null);
   assert.equal(freshId(root, 'Button'), 'button1');
+});
+
+test('canvas policies: overlays lose document-wide behaviour; simulate activates contract events', () => {
+  const wire: WireNode = {
+    id: 'root', type: 'Page', props: {}, slots: { children: [
+      { id: 'm', type: 'Modal', props: { opened: true }, slots: {} },
+      { id: 'b', type: 'Button', props: {}, events: ['focus'] },
+    ] },
+  };
+  const d = designPolicy(wire);
+  assert.deepEqual(d.slots!.children[0].props, { opened: true, lockScroll: false, trapFocus: false, returnFocus: false });
+  assert.deepEqual(wire.slots!.children[0].props, { opened: true }, 'input untouched');
+  const s = withContractEvents(wire, (t) => (t === 'Button' ? ['click'] : []));
+  assert.deepEqual(s.slots!.children[1].events, ['click', 'focus']);
+  assert.deepEqual(s.slots!.children[0].events, []);
 });
 
 test('preview ops map design prop names to wire names', () => {
