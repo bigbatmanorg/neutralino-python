@@ -16,6 +16,7 @@ from .._appconfig import (
     toml_str,
 )
 from ..errors import ValidationError
+from .appspec import TEMPLATES
 from .files import WriteReport, read_regular, write_files
 
 _PKG = importlib_resources.files("neutralino")
@@ -114,12 +115,12 @@ def export_frontend(
 
 
 # ------------------------------------------------------------- templates
-TEMPLATES = ("python-ui", "hybrid", "vanilla", "react")
 # template -> directories layered in order (a later layer replaces a file of an earlier one)
 _LAYERS: dict[str, tuple[str, ...]] = {
     "python-ui": ("python-ui",),
     "hybrid": ("python-ui", "hybrid"),
     "react": ("python-ui", "react"),
+    "designer": ("python-ui", "designer"),
 }
 # Copied byte for byte (compiled or vendored output, never templated).
 _VERBATIM = frozenset({"components/widget.mjs", "frontend/neutralino.js"})
@@ -229,6 +230,8 @@ def scaffold_template(
     frontend scaffold with an ``app.toml``. ``uv`` is accepted for
     compatibility; package templates are always uv packages."""
     from .appspec import ApplicationSpec
+    from .design import new_design
+    from .design_project import DesignProject, is_design_project
     from .generator import as_files, plan_package
 
     if template not in TEMPLATES:
@@ -258,6 +261,8 @@ def scaffold_template(
         return write_files(dest, files, force)
     if (dest / "pyproject.toml").exists():
         raise ValidationError(_existing_pyproject_message(dest, spec.dist_name, spec.package))
+    if template == "designer" and is_design_project(dest):
+        raise ValidationError(f"{dest} already has a design/ folder; nothing was written")
     files = as_files(plan_package(spec))
     merge: frozenset[str] = frozenset()
     gitignore = _merged_gitignore(dest, cast("bytes", files[".gitignore"]).decode("utf-8"))
@@ -265,7 +270,12 @@ def scaffold_template(
         files[".gitignore"] = gitignore
         merge = frozenset({".gitignore"})
     dest.mkdir(parents=True, exist_ok=True)
-    return write_files(dest, files, force, merge=merge)
+    report = write_files(dest, files, force, merge=merge)
+    if template == "designer":
+        # The design, its generated ui/ modules and the function starters: the
+        # first transaction of the project (design/manifest.json, revision 1).
+        DesignProject(dest).create(new_design(title=title))
+    return report
 
 
 def _merged_gitignore(dest: Path, ours: str | bytes) -> str | None:

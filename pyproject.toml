@@ -76,7 +76,7 @@ ignore = ["S101", "S603", "S607", "RUF012", "PTH123", "ASYNC109", "SIM117"]
 
 [tool.pyright]
 include = ["src", "tests", "tools", "examples"]
-exclude = ["**/node_modules", ".upstream", ".claude", "reports/independent-audit", "**/__pycache__", ".venv", "src/neutralino/_data/explorer/sources", "src/neutralino/_data/examples"]
+exclude = ["**/node_modules", ".upstream", ".claude", "reports/independent-audit", "**/__pycache__", ".venv", "src/neutralino/_data/explorer/sources", "src/neutralino/_data/examples", "src/neutralino/templates/designer/app.py"]
 pythonVersion = "3.11"
 typeCheckingMode = "strict"
 reportMissingTypeStubs = false

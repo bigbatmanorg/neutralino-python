@@ -1,7 +1,7 @@
 # Templates and configuration
 
 ```text
-neutralino init [PATH] [--name NAME] [--force] [--template {python-ui,hybrid,vanilla,react}] [--feature {tests,agents,none}]... [--app-id ID] [--updates github --repo OWNER/NAME] [--uv]
+neutralino init [PATH] [--name NAME] [--force] [--template {python-ui,hybrid,vanilla,react,designer}] [--feature {tests,agents,none}]... [--app-id ID] [--updates github --repo OWNER/NAME] [--uv]
 ```
 
 | Template | Writes | Node |

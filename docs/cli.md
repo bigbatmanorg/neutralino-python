@@ -25,7 +25,7 @@ the SDK and pinned runtime versions.
 
 ```
 neutralino init [PATH] [--name NAME] [--force]
-                [--template {python-ui,hybrid,vanilla,react}]
+                [--template {python-ui,hybrid,vanilla,react,designer}]
                 [--feature {tests,agents,none}]...
                 [--app-id APP_ID] [--updates github --repo OWNER/NAME] [--uv]
 ```
@@ -60,6 +60,11 @@ my-app/
   compiled `<pkg>/components/widget.mjs`, which is committed in the template,
   so running and building need no Node. Node is needed only to change the
   widget (`cd widget && npm install && npm run build`).
+* `--template designer`: `python-ui` whose pages are generated from
+  `design/project.json` (see "Designer projects" below): `<pkg>/ui/` is
+  generated and owned by neutralino, `<pkg>/functions/` holds your functions
+  (written once), `<pkg>/app.py` creates the application and calls the
+  generated `register(app)`. The design starts with one empty page.
 * `--template vanilla`: the HTML/JS frontend scaffold (`app.py` with
   `neutralino.Application`, `neutralino.config.json`, `frontend/` with
   `index.html`, `app.js`, `styles.css`, `icon.png`, the pinned `neutralino.js`,

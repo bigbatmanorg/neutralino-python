@@ -562,11 +562,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--force", action="store_true")
     s.add_argument(
         "--template",
-        choices=("python-ui", "hybrid", "vanilla", "react"),
+        choices=("python-ui", "hybrid", "vanilla", "react", "designer"),
         default="python-ui",
         help="python-ui (default): pure Python UI; hybrid: + plain-JS component and CSS; "
-        "react: + prebuilt React component (all three are uv packages); vanilla: the "
-        "HTML/JS frontend scaffold + app.toml",
+        "react: + prebuilt React component; designer: UI generated from design/project.json "
+        "(all four are uv packages); vanilla: the HTML/JS frontend scaffold + app.toml",
     )
     s.add_argument(
         "--feature",

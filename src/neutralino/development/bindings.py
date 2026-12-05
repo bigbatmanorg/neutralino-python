@@ -1,7 +1,7 @@
 """Functions and bindings of a design document (spec 06): validation of the
 descriptors and of every binding against the page's nodes, the contracts'
 events and props, and the function's parameters. Code generation for them is
-in ``generator.py``; there is no runtime interpreter."""
+in ``emitter.py``; there is no runtime interpreter."""
 
 from __future__ import annotations
 

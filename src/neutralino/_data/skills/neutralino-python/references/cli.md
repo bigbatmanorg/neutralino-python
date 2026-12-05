@@ -15,7 +15,7 @@ Installed with the package (`neutralino`, or `python -m neutralino.cli`). Offlin
 ## Scaffold and discover
 
 ```text
-neutralino init [PATH] [--name NAME] [--force] [--template {python-ui,hybrid,vanilla,react}] [--feature {tests,agents,none}]... [--app-id ID] [--updates github --repo OWNER/NAME]
+neutralino init [PATH] [--name NAME] [--force] [--template {python-ui,hybrid,vanilla,react,designer}] [--feature {tests,agents,none}]... [--app-id ID] [--updates github --repo OWNER/NAME]
 ```
 
 ```bash

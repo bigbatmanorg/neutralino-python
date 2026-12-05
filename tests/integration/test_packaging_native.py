@@ -92,7 +92,7 @@ SMOKE_ENTRY = textwrap.dedent('''
         title = find(page, ui.Title)[0]
         text = find(page, ui.Text)[0]
         result["title"] = call("text", id=title.id)
-        if MODE == "python-ui":
+        if MODE in ("python-ui", "designer"):
             name = find(page, ui.TextInput)[0]
             button = find(page, ui.Button)[0]
             call("type", id=name.id, text="Ada")
@@ -182,6 +182,92 @@ def test_template_portable_build_renders_without_node_or_network(
     _offline_ok()
     proj = tmp_path / f"{template} app"
     assert cli.main(["init", str(proj), "--template", template, "--name", "Native Smoke ✓"]) == 0
+    _build_and_drive(proj, template, sandbox, runtime_bin, tmp_path)
+
+
+def test_designer_project_portable_build_runs_its_binding(
+    sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
+) -> None:
+    """A-F02-03: a designer project whose UI is generated from its design (a
+    button bound to the user's function) builds and works in the runtime."""
+    from neutralino.development.design_project import DesignProject
+
+    _offline_ok()
+    proj = tmp_path / "designer app"
+    assert cli.main(["init", str(proj), "--template", "designer", "--name", "Native Smoke ✓"]) == 0
+    dp = DesignProject(proj)
+
+    def node(nid: str, ctype: str, **props: Any) -> dict[str, Any]:
+        return {"id": nid, "type": ctype, "props": props}
+
+    add = [
+        node("heading", "Title", text="Native Smoke ✓", order=2),
+        node("name", "TextInput", label="Your name", value=""),
+        node("greet", "Button", label="Greet"),
+        node("greeting", "Text", text="Type a name and press Greet."),
+    ]
+    commands: list[dict[str, Any]] = [
+        {
+            "op": "insert_node",
+            "page": "main",
+            "parent": "root",
+            "slot": "children",
+            "index": i,
+            "node": n,
+        }
+        for i, n in enumerate(add)
+    ]
+    commands += [
+        {
+            "op": "set_function",
+            "function": {
+                "id": "say_hello",
+                "module": "native_smoke.functions.hello",
+                "callable": "say_hello",
+                "execution": "sync",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "kind": "positional_or_keyword",
+                        "type": "str",
+                        "required": True,
+                    }
+                ],
+                "returns": "str",
+            },
+        },
+        {
+            "op": "set_binding",
+            "binding": {
+                "id": "greet_click",
+                "page": "main",
+                "trigger": {"node": "greet", "event": "click"},
+                "function": "say_hello",
+                "arguments": {"name": {"kind": "component", "node": "name", "property": "value"}},
+                "result": {"node": "greeting", "property": "text"},
+            },
+        },
+    ]
+    request = {
+        "project_id": dp.load()["project_id"],
+        "expected_revision": 1,
+        "transaction_id": "native-smoke",
+        "commands": commands,
+    }
+    assert dp.apply(request)["revision"] == 2
+    starter = proj / "native_smoke" / "functions" / "hello.py"
+    assert "NotImplementedError" in starter.read_text("utf-8")  # the generated stub
+    starter.write_text(  # the user's code
+        "def say_hello(name: str) -> str:\n    return f\"Hello, {name or 'world'}!\"\n"
+    )
+    assert dp.validate() == []
+    _build_and_drive(proj, "designer", sandbox, runtime_bin, tmp_path)
+
+
+def _build_and_drive(
+    proj: Path, mode: str, sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
+) -> None:
+    template = mode
     (proj / "smoke_entry.py").write_text(SMOKE_ENTRY)
     shutil.copyfile(DRIVER, proj / "native_smoke" / "driver.mjs")
     out = build(proj, entry="smoke_entry.py", runtime_path=runtime_bin).out

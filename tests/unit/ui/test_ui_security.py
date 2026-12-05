@@ -197,7 +197,7 @@ def test_staging_refuses_encoded_and_odd_traversal_names(tmp_path: Path, name: s
 
 
 # ------------------------------------------------------------ init templates
-@pytest.mark.parametrize("template", ["python-ui", "hybrid", "react"])
+@pytest.mark.parametrize("template", ["python-ui", "hybrid", "react", "designer"])
 def test_ui_templates_use_the_restricted_profile(template: str, tmp_path: Path) -> None:
     import ast
 

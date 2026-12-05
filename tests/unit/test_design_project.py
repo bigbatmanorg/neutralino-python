@@ -287,3 +287,61 @@ def test_cli_designer_flags_need_a_designer_project(
     assert cli.main(["init", str(dest), "--name", "Plain"]) == 0
     code, _, err = run(capsys, "generate", "--project", str(dest), "--force", "x.py")
     assert code == 2 and "has no design/" in err
+
+
+def test_init_designer_makes_a_valid_runnable_design_project(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import subprocess
+    import sys
+
+    dest = tmp_path / "studio"
+    code, _, err = run(capsys, "init", str(dest), "--name", "Studio", "--template", "designer")
+    assert code == 0, err
+    dp = DesignProject(dest)
+    assert dp.project.manifest()["revision"] == 1 and dp.validate() == []
+    assert (dest / "studio/ui/main.py").is_file()
+    assert (dest / "studio/functions/__init__.py").is_file()
+    assert ".neutralino/" in (dest / ".gitignore").read_text()
+    assert run(capsys, "validate", "--project", str(dest))[0] == 0
+    code, out, _ = run(capsys, "generate", "--project", str(dest), "--json")
+    assert code == 0 and json.loads(out)["design"]["written"] == []
+    # the project's own generated tests import the app module (it builds the app)
+    tests = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"],
+        cwd=dest,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert tests.returncode == 0 and " passed" in tests.stdout, tests.stdout + tests.stderr
+    probe = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import studio.app as m; w = m.app.main_window; w.navigate('/'); "
+            "print([type(c).__name__ for c in w.session.current_page().walk()])",
+        ],
+        cwd=dest,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert probe.returncode == 0 and "'Stack'" in probe.stdout, probe.stderr
+    # The generated project type-checks in strict mode (the repository's own
+    # pyright skips the designer starter: its ui/ exists only in projects).
+    (dest / "pyrightconfig.json").write_text(
+        json.dumps({"include": ["studio"], "typeCheckingMode": "strict", "pythonVersion": "3.11"})
+    )
+    typed = subprocess.run(
+        [sys.executable, "-m", "pyright", "--outputjson"],
+        cwd=dest,
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    summary = json.loads(typed.stdout)["summary"]
+    assert summary["errorCount"] == 0 and summary["filesAnalyzed"] >= 5, typed.stdout[-3000:]
+    (dest / "pyrightconfig.json").unlink()
+    code, _, err = run(capsys, "init", str(dest), "--template", "designer", "--force")
+    assert code != 0 and "pyproject.toml" in err

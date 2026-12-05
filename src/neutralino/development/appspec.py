@@ -25,8 +25,8 @@ __all__ = [
 
 # Templates: "vanilla" is the HTML/JS frontend scaffold (not a Python package);
 # the others are uv packages.
-TEMPLATES = ("python-ui", "hybrid", "react", "vanilla")
-PACKAGE_TEMPLATES = ("python-ui", "hybrid", "react")
+TEMPLATES = ("python-ui", "hybrid", "react", "designer", "vanilla")
+PACKAGE_TEMPLATES = ("python-ui", "hybrid", "react", "designer")
 DEFAULT_TEMPLATE = "python-ui"
 # Optional parts of a package project (generator.FEATURES implements them).
 FEATURES = ("agents", "tests")

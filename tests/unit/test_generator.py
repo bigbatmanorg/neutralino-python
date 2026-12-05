@@ -93,7 +93,7 @@ def test_plan_is_deterministic_sorted_and_owned() -> None:
 
 
 def test_templates_define_main_without_rewriting() -> None:
-    for template in ("python-ui", "hybrid", "react"):
+    for template in ("python-ui", "hybrid", "react", "designer"):
         spec = ApplicationSpec.create("My App", template=template)
         files = generator.as_files(generator.plan_package(spec))
         code = files["my_app/app.py"]
