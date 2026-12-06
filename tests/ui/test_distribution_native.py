@@ -200,7 +200,11 @@ def install(root: Path, *wheels: Path) -> Path:
         check=True,
         capture_output=True,
     )
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("UV_", "VIRTUAL_ENV"))}
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k == "UV_CACHE_DIR" or not k.startswith(("UV_", "VIRTUAL_ENV"))
+    }  # offline: the packages come from the uv cache this session uses (CI sets UV_CACHE_DIR)
     env["PYTHONPATH"] = ""
     r = subprocess.run(
         [UNSHARE, "-rn", uv, "pip", "install", "--quiet", "--offline", "--python",
@@ -259,7 +263,11 @@ async def test_generated_app_wheel_runs_installed_outside_the_checkout(
     designed_project(proj, NAME)
     assert (proj / "design" / "project.json").is_file()
     dist = tmp_path / "app-dist"
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("UV_", "VIRTUAL_ENV"))}
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k == "UV_CACHE_DIR" or not k.startswith(("UV_", "VIRTUAL_ENV"))
+    }  # offline: the packages come from the uv cache this session uses (CI sets UV_CACHE_DIR)
     env.update(UV_OFFLINE="1", UV_NO_CONFIG="1", UV_PYTHON=sys.executable)
     r = subprocess.run(
         [UNSHARE, "-rn", uv, "build", "--wheel", "--out-dir", str(dist), str(proj)],
