@@ -1,8 +1,19 @@
 # Templates and configuration
 
 ```text
-neutralino init [PATH] [--name NAME] [--force] [--template {python-ui,hybrid,vanilla,react,designer}] [--feature {tests,agents,none}]... [--app-id ID] [--updates github --repo OWNER/NAME] [--uv]
+neutralino init [PATH] [--name NAME] [--force] [--template ID] [--feature NAME]... [--app-id ID] [--updates github --repo OWNER/NAME] [--uv]
 ```
+
+`neutralino templates list [--json]` prints every template and feature with its description.
+
+Working app templates (uv packages with `<pkg>/app.py`, `<pkg>/features.py`, sample data and
+their own `tests/test_app.py`): `blank`, `script-gui`, `dashboard`, `crud-sqlite`,
+`file-processor`, `sysadmin`, `api-client` (with a local mock server), `monitoring`,
+`document-editor`, `settings-editor`, `multi-window`, `ai-chat` (local deterministic stub;
+`CHAT_URL`/`CHAT_TOKEN` for a real endpoint) and `terminal-console` (the shell starts only on a
+click). `designer` writes `design/project.json` and the generated `<pkg>/ui/` (see
+neutralino-python `references/projects-designer-testing.md`). The original ids below keep
+their meaning.
 
 | Template | Writes | Node |
 |---|---|---|
@@ -11,8 +22,13 @@ neutralino init [PATH] [--name NAME] [--force] [--template {python-ui,hybrid,van
 | `react` | `python-ui` plus `widget/` (React/Mantine/Vite source, versions pinned from the repository lock) and the compiled `<pkg>/components/widget.mjs`, committed | only to change the widget (Node 20.19+ or 22.12+, as Vite 8 requires: `cd widget && npm install && npm run build`) |
 | `vanilla` | the HTML/JS frontend scaffold: `app.py` (`neutralino.Application`), `neutralino.config.json`, `frontend/` (`index.html`, `app.js`, `styles.css`, `icon.png` named by `modes.window.icon`, pinned `neutralino.js`, `python-bridge.mjs` + `.d.ts`), plus `app.toml` | no |
 
-Features (package templates): `tests` (default; `tests/test_app.py`, `pytest` in the `dev` group),
-`agents` (`AGENTS.md`), `none`. `--uv` is accepted and changes nothing. An existing `pyproject.toml` is
+Features (package templates, `--feature` repeatable): `tests` (default; `tests/test_app.py`,
+`pytest` in the `dev` group), `agents` (`AGENTS.md`), `ci` (a workflow that tests and builds,
+never publishes; needs `tests`), `icons` (a generated tray icon), `logging` (a rotating log
+file), `multi_window` (a second page in its own window), `settings` (a settings page stored
+atomically), `skills` (these skills in `.agents/skills/`), `theme`, `tray` (needs `icons`),
+`updates` (needs `--updates github --repo`); `none` for none. Each file belongs to one
+feature; a conflict is refused before anything is written. `--uv` is accepted and changes nothing. An existing `pyproject.toml` is
 refused (exit 3) with the edits to make. An installed wheel has no `app.toml`: `app_metadata()` and the
 window icon read `<pkg>/_app_metadata.json` and the version from the installed distribution.
 

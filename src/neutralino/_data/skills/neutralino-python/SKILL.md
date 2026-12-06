@@ -32,9 +32,16 @@ Linux needs the WebView libraries (`libwebkit2gtk-4.1-0`, a desktop session). Py
 | Your own HTML/JS/React/Vue/Svelte frontend calling Python | `neutralino.Application(resources=...)` + `python-bridge.mjs` | neutralino-frontend, neutralino-rpc |
 | Python calling the native API (files, window, clipboard, ...) | `app.native.<namespace>` | neutralino-native |
 | The runtime starts your Python program | `neutralino.Extension` | neutralino-rpc |
+| A working app to adapt (dashboard, CRUD, chat, console, ...) | `neutralino templates list`, then `init --template ID` | `references/projects-designer-testing.md` |
+| Pages edited visually, code generated | `--template designer`, `neutralino designer PATH` | `references/projects-designer-testing.md` |
+| A terminal, a child process or a live log | `ui.Terminal`, `neutralino.process` | neutralino-app-patterns `references/terminal-and-processes.md` |
+| Streamed HTTP (SSE, NDJSON) or a growing answer | `neutralino.streaming`, `ui.StreamingMarkdown` | neutralino-app-patterns `references/streaming-and-logs.md` |
+| A coding agent that edits, tests and builds projects | `neutralino mcp --workspace DIR` (extra `[mcp]`) | `docs/mcp.md` |
 
-Default to `python-ui`: it needs no Node, no build step and has a permission profile.
-Use an own frontend only when the UI already exists as web code.
+Default to `python-ui` (or the closest app template): it needs no Node, no build step and
+has a permission profile. Use an own frontend only when the UI already exists as web code.
+Code-managed (you write `ui.*` calls) and designer-managed (`design/project.json`
+generates `<pkg>/ui/`) projects are both normal uv packages.
 
 ## 3. Scaffold, run, build
 
@@ -47,8 +54,9 @@ neutralino build --mode managed     # installer with its own venv (see neutralin
 ```
 
 `init` never overwrites a differing file without `--force` (exit 3, unified diff shown).
-Templates: `python-ui` (default), `hybrid`, `react` (uv packages), `vanilla` (HTML/JS
-frontend + `app.toml`). `app.toml` is the source of id/name/icon; `<pkg>/_app_metadata.json` is
+Templates: `python-ui` (default), `hybrid`, `react`, `designer` (uv packages), `vanilla`
+(HTML/JS frontend + `app.toml`) and the working app templates of `neutralino templates list`;
+`--feature NAME` (repeatable) adds optional parts. `app.toml` is the source of id/name/icon; `<pkg>/_app_metadata.json` is
 its generated copy for the installed wheel (`neutralino generate --project .` refreshes it).
 
 Discover what ships with the package, offline:
@@ -105,6 +113,7 @@ Source: the `neutralino init` python-ui template (its `<pkg>/app.py`). `app.run(
 - [references/cli.md](references/cli.md): every command with options and exit codes.
 - [references/architecture.md](references/architecture.md): the objects (Application, Extension, Client), lifecycle, config rules, limits.
 - [references/platforms-security.md](references/platforms-security.md): platform status, security model, what a profile is and is not.
+- [references/projects-designer-testing.md](references/projects-designer-testing.md): templates and features, code- vs designer-managed projects, testing, run/test/build jobs, MCP.
 
 Next skills: neutralino-ui, neutralino-native, neutralino-frontend, neutralino-rpc,
 neutralino-app-patterns, neutralino-packaging, neutralino-updates, neutralino-maintenance.

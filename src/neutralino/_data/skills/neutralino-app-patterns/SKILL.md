@@ -107,3 +107,8 @@ the provider runs in Python and caps `limit`. After a write call `table.refresh(
 - [references/tables-and-crud.md](references/tables-and-crud.md): provider contract, columns, row actions, edit flow, forms.
 - [references/dashboards-and-background-work.md](references/dashboards-and-background-work.md): stats, charts, live updates, tasks, schedulers, multi-window.
 - [references/storage-and-settings.md](references/storage-and-settings.md): settings file, `State.persist`, native storage, app directories, SQLite.
+- [references/terminal-and-processes.md](references/terminal-and-processes.md): Terminal, TerminalPanel, ProcessOutput, sessions; which one loses nothing.
+- [references/streaming-and-logs.md](references/streaming-and-logs.md): SSE/NDJSON clients, reconnecting, StreamingMarkdown, LogViewer.
+
+Starting from scratch? `neutralino templates list` shows working app templates for most of these
+patterns (dashboard, crud-sqlite, monitoring, ai-chat, terminal-console, ...).

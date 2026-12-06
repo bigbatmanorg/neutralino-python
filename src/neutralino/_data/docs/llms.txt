@@ -11,6 +11,7 @@
 - [Desktop helpers (`neutralino.ui`)](desktop-helpers.md)
 - [neutralino-python guide](guide.md)
 - [Manual GUI checklist](manual-checklist.md)
+- [Coding agents over MCP: `neutralino mcp`](mcp.md)
 - [Packaging and installing apps](packaging.md)
 - [Performance (measured baseline, Linux x86_64)](performance.md)
 - [Platforms](platforms.md)

@@ -15,11 +15,13 @@ Installed with the package (`neutralino`, or `python -m neutralino.cli`). Offlin
 ## Scaffold and discover
 
 ```text
-neutralino init [PATH] [--name NAME] [--force] [--template {python-ui,hybrid,vanilla,react,designer}] [--feature {tests,agents,none}]... [--app-id ID] [--updates github --repo OWNER/NAME]
+neutralino init [PATH] [--name NAME] [--force] [--template ID] [--feature NAME]... [--app-id ID] [--updates github --repo OWNER/NAME] [--uv]
 ```
 
 ```bash
+neutralino templates list                    # template ids and features (--json)
 neutralino init myapp --name "My App"        # a uv package; --template vanilla for an HTML/JS frontend
+neutralino init board --template dashboard --feature settings --feature ci
 neutralino components list --json
 neutralino components describe Button
 neutralino examples list --json
@@ -39,6 +41,27 @@ neutralino frontend export src/bridge --with-client
 neutralino generate --project . --dry-run --json   # the plan; without --dry-run it refreshes <pkg>/_app_metadata.json
 neutralino validate --project . --json             # exit 3 with diagnostics when app.toml and the copy differ
 ```
+
+## Designer projects
+
+```bash
+neutralino init board --template designer    # design/project.json + generated <pkg>/ui/
+neutralino designer board                    # the visual Designer
+neutralino generate --project board          # regenerate ui/; --force FILE / --detach FILE for hand edits
+neutralino adopt --project myapp --dry-run   # read static UI code into a design (never runs it)
+neutralino quickgui tools.py --out filetool  # a designer project with a page per function
+neutralino discover tools.py --json          # function signatures, parsed only
+```
+
+## Agents (MCP)
+
+```bash
+neutralino mcp --workspace ~/projects                               # read-only tools, skills, docs
+neutralino mcp --workspace ~/projects --allow-write --allow-exec    # plus edits and run/test/build jobs
+```
+
+Needs `neutralino-python[mcp]` (exit 4 without it). STDIO only; `--allow-network` lets jobs'
+uv download dependencies, `--skills-extension` adds the beta skills extension. See `docs/mcp.md`.
 
 ## Run and diagnose
 
