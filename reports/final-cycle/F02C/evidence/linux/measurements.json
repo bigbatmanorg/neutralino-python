@@ -1,0 +1,117 @@
+{
+  "markdown_100k": {
+    "characters": 100000,
+    "deltas": 22203,
+    "delta_chars": "1..8",
+    "paced": {
+      "chars_per_s": 25000,
+      "append_s": 3.996,
+      "total_s": 4.356,
+      "text_stream_items": 95,
+      "item_rate_hz": 23.5,
+      "dom_update_callbacks": 81,
+      "dom_update_rate_hz": 19.1,
+      "click_latency_s": [
+        0.163,
+        0.187,
+        0.143,
+        0.143,
+        0.143,
+        0.145,
+        0.199,
+        0.15,
+        0.144,
+        0.142,
+        0.144,
+        0.141
+      ],
+      "idle_click_latency_s": [
+        0.155,
+        0.15,
+        0.147
+      ]
+    },
+    "unpaced": {
+      "append_s": 0.023,
+      "total_s": 0.487,
+      "text_stream_items": 13,
+      "dom_update_callbacks": 2,
+      "dom_update_span_s": 0.198,
+      "dom_update_rate_hz": 5.1
+    },
+    "final_html_equals_markdown": true,
+    "python": "3.13.5"
+  },
+  "text_1mb": {
+    "utf8_bytes": 1000139,
+    "code_points": 617595,
+    "appends": 303,
+    "text_stream_items": 76,
+    "total_s": 0.732,
+    "page_sha256_matches": true,
+    "python": "3.13.5"
+  },
+  "three_concurrent": {
+    "characters_each": [
+      20012,
+      20012,
+      20012
+    ],
+    "text_stream_items": [
+      37,
+      37,
+      37
+    ],
+    "total_s": 1.539,
+    "final_html_equals_markdown": true,
+    "python": "3.13.5"
+  },
+  "sanitizer": {
+    "intermediate_states_checked": 32,
+    "violations": 0,
+    "pwned": null,
+    "python": "3.13.5"
+  },
+  "reload_mid_stream": {
+    "characters": 252000,
+    "python_length_at_reload": 59640,
+    "streams_after_reload": [
+      {
+        "epoch": 0,
+        "from": 0
+      }
+    ],
+    "page_sha256_matches": true,
+    "python": "3.13.5"
+  },
+  "streaming_chat": {
+    "answer_characters": 652,
+    "answer_s": 2.176,
+    "stopped_after_characters": 52,
+    "server_closed_after_stop_s": 0.161,
+    "python": "3.13.5"
+  },
+  "logviewer_100k": {
+    "records_added": 100000,
+    "max_records": 50000,
+    "dropped_text": "50,000 older records dropped",
+    "dropped_text_after_10_more": "50,010 older records dropped",
+    "extend_s": 0.464,
+    "extend_to_page_shown_s": 0.571,
+    "dom_rows": [
+      29,
+      40,
+      39,
+      29
+    ],
+    "scroll_jump_to_rows_loaded_ms": {
+      "middle": 90,
+      "quarter": 92,
+      "end": 81
+    },
+    "error_filter_matches": 12498,
+    "search_matches": 13,
+    "search_after_typing_s": 0.417,
+    "python": "3.13.5"
+  }
+}

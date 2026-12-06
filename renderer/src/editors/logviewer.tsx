@@ -101,6 +101,7 @@ export default function LogViewerAdapter({ node }: AdapterProps) {
   const [error, setError] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const atBottom = useRef(true);
+  const lastTop = useRef(0); // scrollTop after our last snap or the last scroll event
 
   const filter = useMemo(
     () => ({ levels: levels.length === LEVELS.length ? [] : levels, sources: source ? [source] : [], search: searchQ }),
@@ -201,13 +202,23 @@ export default function LogViewerAdapter({ node }: AdapterProps) {
   useLayoutEffect(() => {
     const el = scroller.current;
     if (!el || !following) return;
+    // The user scrolled up since the last snap, and this answer is applied
+    // before that frame's scroll event: stop following instead of undoing it.
+    if (el.scrollTop < lastTop.current - 1 && !nearBottom(el.scrollTop, el.clientHeight, el.scrollHeight)) {
+      atBottom.current = false;
+      lastTop.current = el.scrollTop;
+      setScrollTop(el.scrollTop);
+      return;
+    }
     const top = tailScrollTop(meta.total, ROW_H, el.clientHeight);
     if (Math.abs(el.scrollTop - top) > 1) el.scrollTop = top;
+    lastTop.current = el.scrollTop;
   }, [meta.total, following, cache]);
 
   const onScroll = () => {
     const el = scroller.current;
     if (!el) return;
+    lastTop.current = el.scrollTop;
     atBottom.current = nearBottom(el.scrollTop, el.clientHeight, el.scrollHeight);
     setScrollTop(el.scrollTop);
   };
