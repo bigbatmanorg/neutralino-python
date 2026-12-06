@@ -266,6 +266,23 @@ def test_desktop_payload_is_runtime_only_and_lists_its_exclusions(
     verify_checksums(dist)
 
 
+def test_a_code_managed_design_folder_is_shipped(tmp_path: Path) -> None:
+    """Review F07-F09: a top-level design/ with a project.json was dropped as
+    "design source" even in a code-managed app, where it is the app's data.
+    Only a Designer project (design/project.json and design/manifest.json)
+    loses it."""
+    (tmp_path / "app.py").write_text("print('hi')\n", encoding="utf-8")
+    (tmp_path / "design").mkdir()
+    (tmp_path / "design" / "project.json").write_text('{"floors": 3}\n', encoding="utf-8")
+    sources, excluded = packaging._collect_sources(tmp_path, PurePosixPath("ui"), [])
+    assert "design/project.json" in {s.rel.as_posix() for s in sources}
+    assert "design" not in {e["path"] for e in excluded}
+    (tmp_path / "design" / "manifest.json").write_text("{}\n", encoding="utf-8")
+    sources, excluded = packaging._collect_sources(tmp_path, PurePosixPath("ui"), [])
+    assert not any(s.rel.as_posix().startswith("design/") for s in sources)
+    assert {"path": "design", "reason": "design source"} in excluded
+
+
 @pytest.mark.parametrize(
     "line",
     [

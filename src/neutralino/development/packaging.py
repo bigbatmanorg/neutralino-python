@@ -376,8 +376,12 @@ def _collect_sources(
                 and is_dir
                 and rel == _DESIGN_DIR
                 and (path / "project.json").is_file()
+                and (path / "manifest.json").is_file()
             ):
-                reason = "design source"  # the generated code never reads it at run time
+                # A Designer project's source (the design and the generator's
+                # manifest): the generated code never reads it at run time. A
+                # code-managed app's own design/ folder is shipped.
+                reason = "design source"
             if reason is not None:
                 leave_out(rel, reason)
             elif link:
