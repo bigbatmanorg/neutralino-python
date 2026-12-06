@@ -15,7 +15,8 @@ publishes.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+import json
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -153,7 +154,8 @@ _SETTINGS = """
 
             def save() -> None:
                 value = scheme.value or "system"
-                app.settings.set("color_scheme", value)  # atomic JSON in the config folder
+                # atomic JSON in the config folder
+                app.settings.set("color_scheme", value)
                 app.set_theme(value)
                 saved.text = f"Saved: {value}"
 
@@ -170,7 +172,8 @@ _LOGGING = """
     handler = logging.handlers.RotatingFileHandler(
         log_dir / "app.log", maxBytes=1_000_000, backupCount=3, encoding="utf-8"
     )
-    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+    fmt = "%(asctime)s %(levelname)s %(name)s: %(message)s"
+    handler.setFormatter(logging.Formatter(fmt))
     logging.getLogger().addHandler(handler)
     logging.getLogger().setLevel(logging.INFO)
     logging.getLogger(__name__).info("started; log in %s", log_dir)
@@ -336,23 +339,54 @@ def check_features(spec: ApplicationSpec) -> None:
         )
 
 
+def _q(text: str) -> str:
+    """A double-quoted Python string literal (ruff format's quote style)."""
+    return json.dumps(text, ensure_ascii=False)
+
+
+def _exploded(open_: str, items: Sequence[str], close: str) -> str:
+    """A literal with one item per line and a trailing comma, which ruff
+    format keeps as it is (magic trailing comma)."""
+    if not items:
+        return open_ + close
+    return open_ + "\n" + "".join(f"    {i},\n" for i in items) + close
+
+
+def _import_block(lines: Iterable[str]) -> str:
+    """Import lines in ruff's isort order: ``import x`` before ``from x
+    import``, by module; one ``from`` line per module, names ordered
+    constants, classes, then the rest."""
+    plain = sorted({i.split()[1] for i in lines if i.startswith("import ")})
+    froms: dict[str, set[str]] = {}
+    for i in lines:
+        if i.startswith("from "):
+            module, _, names = i.removeprefix("from ").partition(" import ")
+            froms.setdefault(module, set()).update(n.strip() for n in names.split(","))
+
+    def kind(name: str) -> tuple[int, str]:
+        if name.isupper() and len(name) > 1:
+            return (0, name)
+        return (1 if name[:1].isupper() else 2, name)
+
+    out = [f"import {m}" for m in plain]
+    out += [f"from {m} import {', '.join(sorted(froms[m], key=kind))}" for m in sorted(froms)]
+    return "\n".join(out)
+
+
 def features_module(spec: ApplicationSpec) -> str:
     """``<pkg>/features.py`` for ``spec.features`` (validated)."""
     chosen = [FEATURES[n] for n in sorted(spec.features) if FEATURES[n].runtime]
-    imports = sorted(
-        {
-            "from typing import Any",
-            "from neutralino import ui",
-            *(i for f in chosen for i in f.imports),
-        }
-    )
-    stdlib = [i for i in imports if not i.startswith("from neutralino")]
-    sdk = [i for i in imports if i.startswith("from neutralino")]
+    lines = {
+        "from functools import partial",
+        "from typing import Any",
+        "from neutralino import ui",
+        *(i for f in chosen for i in f.imports),
+    }
+    sdk = {i for i in lines if i.split()[1].partition(".")[0] == "neutralino"}
     routes = sorted({r for f in chosen for r in f.routes})
-    links = [link for f in chosen for link in f.links]
+    links = [f"({_q(label)}, {_q(route)})" for f in chosen for label, route in f.links]
     setup = "".join(f.setup for f in chosen) or "\n    del app\n"
     started = "".join(f.started for f in chosen) or "\n    del app\n"
-    names = ", ".join(repr(f.name) for f in chosen)
     return f'''"""The application's features ({", ".join(f.name for f in chosen) or "none"}).
 
 Written by neutralino init; yours to change. ``app.py`` calls ``setup(app)``
@@ -362,15 +396,15 @@ neutralino-python APIs.
 
 from __future__ import annotations
 
-{chr(10).join(stdlib)}
+{_import_block(lines - sdk)}
 
-{chr(10).join(sdk)}
+{_import_block(sdk)}
 
-FEATURES: tuple[str, ...] = ({names}{"," if len(chosen) == 1 else ""})
+FEATURES: tuple[str, ...] = {_exploded("(", [_q(f.name) for f in chosen], ")")}
 # Native routes the features call, added to the app's allow list.
-NATIVE_ROUTES: list[str] = {routes!r}
+NATIVE_ROUTES: list[str] = {_exploded("[", [_q(r) for r in routes], "]")}
 # (label, route) of the feature pages; "window:/route" opens a new window.
-LINKS: list[tuple[str, str]] = {links!r}
+LINKS: list[tuple[str, str]] = {_exploded("[", links, "]")}
 
 
 def app_options(profile: ui.NativeProfile = "restricted") -> dict[str, Any]:
@@ -399,7 +433,7 @@ def nav() -> None:
         with ui.Group(gap="xs"):
             for label, route in LINKS:
                 ui.Button(
-                    label, variant="light", size="xs", on_click=lambda r=route: go(r)
+                    label, variant="light", size="xs", on_click=partial(go, route)
                 )
 
 

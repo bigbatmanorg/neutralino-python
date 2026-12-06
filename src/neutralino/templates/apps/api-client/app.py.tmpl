@@ -52,7 +52,10 @@ def home() -> None:
             status.text = "Sending..."
             try:
                 out = await asyncio.to_thread(
-                    request, method.value or "GET", url.value.strip(), body.value
+                    request,
+                    method.value or "GET",
+                    (url.value or "").strip(),
+                    body.value or "",
                 )
             except (OSError, ValueError) as e:
                 status.text = f"Failed: {e}"

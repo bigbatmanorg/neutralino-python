@@ -807,7 +807,7 @@ class UserMenu(_Local, Group):
                             left_section=_Icon(a.icon, size=14) if a.icon else None,
                             on_click=partial(_emit, self, "select", ValueEvent, value=a.value),
                         )
-                self.menu = cast("Menu", menu)
+                self.menu = menu
         _hook(self, {"click": on_click, "select": on_select})
 
     @staticmethod
@@ -820,7 +820,7 @@ class UserMenu(_Local, Group):
                     Text(email, size="xs", dimmed=True)
             if chevron:
                 _Icon("chevron-right", size=14)
-        return cast("UnstyledButton", btn)
+        return btn
 
     def _clicked(self) -> None:
         _emit(self, "click", ValueEvent, value=None)
@@ -1401,7 +1401,7 @@ class InputBlock(_Local, Stack):
                 on_focus=self._on_focus,
                 on_blur=self._on_blur,
             )
-        self.tooltip = cast("Tooltip", tip)
+        self.tooltip = tip
 
     def _build_validation(self, p: _Params) -> None:
         self.field = TextInput(
@@ -1445,7 +1445,7 @@ class InputBlock(_Local, Stack):
                         ic = _Icon("x", size=14, color="red")
                         tx = Text(r.label, size="sm", c="red")
                     self._rows.append((ic, tx))
-        self.popover = cast("Popover", pop)
+        self.popover = pop
 
     # ----------------------------------------------------------- state
     @property
@@ -1982,7 +1982,7 @@ class ChoiceCard(_Local, Stack):
                     with wrap:
                         for o in opts:
                             self.cards[o.value] = self._card(o)
-                self.group = cast("CheckboxGroup", grp)
+                self.group = grp
         if on_change is not None:
             self.on("change", on_change)
 
@@ -1998,7 +1998,7 @@ class ChoiceCard(_Local, Stack):
                         Text(o.label, size="sm", fw=500)
                         if o.description:
                             Text(o.description, size="xs", dimmed=True)
-        return cast("CheckboxCard", card)
+        return card
 
     def _pill(self, o: ChoiceOption) -> Button:
         return Button(
@@ -2611,7 +2611,7 @@ class Header(_Local, Paper):
         with UnstyledButton(aria_label=link.label) as b, Group(gap=4, wrap="nowrap"):
             Text(link.label, size="sm", fw=500)
             _Icon("chevron-down", size=14)
-        return cast("UnstyledButton", b)
+        return b
 
     def _dropdown(self, ln: HeaderLink) -> None:
         with Menu(target=self._drop_label(ln), position="bottom-start", trigger="hover"):
@@ -2667,14 +2667,14 @@ class Header(_Local, Paper):
                     Anchor(ln.label, on_click=partial(self._go, ln.value, close=True))
             for a in acts:
                 Button(a.label, variant="default", on_click=partial(self._go, a.value, close=True))
-        self.drawer = cast("Drawer", dr)
+        self.drawer = dr
 
     def _tab_row(self, main: Sequence[HeaderLink]) -> Tabs:
         with Tabs(value=self._active or main[0].value, on_change=self._tab_changed) as tabs:
             with TabsList():
                 for ln in main:
                     TabsTab(value=ln.value, label=ln.label)
-        return cast("Tabs", tabs)
+        return tabs
 
     def _tail(self, user: Mapping[str, Any] | None) -> None:
         if user is not None:

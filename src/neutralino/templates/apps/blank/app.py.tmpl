@@ -40,7 +40,7 @@ def home() -> None:
         out = ui.Text("Type a name and press Greet.")
 
         def greet() -> None:
-            out.text = greeting(name.value)
+            out.text = greeting(name.value or "")
 
         ui.Button("Greet", on_click=greet)
 

@@ -110,13 +110,21 @@ def test_feature_matrix_plans_deterministically_with_one_owner_per_file() -> Non
             if isinstance(node, ast.ImportFrom) and node.module:
                 assert node.module.split(".")[0] in {
                     "__future__",
+                    "functools",
                     "typing",
                     "neutralino",
                     "logging",
                     "pathlib",
                 }, (combo, node.module)
         runtime = [n for n in combo if feat.FEATURES[n].runtime]
-        assert f"FEATURES: tuple[str, ...] = ({', '.join(map(repr, runtime))}" in module
+        declared = next(
+            n.value
+            for n in tree.body
+            if isinstance(n, ast.AnnAssign)
+            and isinstance(n.target, ast.Name)
+            and n.target.id == "FEATURES"
+        )
+        assert declared is not None and ast.literal_eval(declared) == tuple(runtime), combo
         seen += 1
     assert seen > 100
 
@@ -154,7 +162,10 @@ def test_ci_never_publishes_and_updates_never_write_a_token() -> None:
 def test_tray_and_icons_contribute_routes_and_files() -> None:
     files = plan("tray", "icons")
     module = files["sample_app/features.py"].decode("utf-8")
-    assert "NATIVE_ROUTES: list[str] = ['os.setTray']" in module
+    assert 'NATIVE_ROUTES: list[str] = [\n    "os.setTray",\n]' in module
+    assert ast.literal_eval(module.split("NATIVE_ROUTES: list[str] = ")[1].split("\n#")[0]) == [
+        "os.setTray"
+    ]
     assert files["sample_app/assets/tray.png"][:8] == b"\x89PNG\r\n\x1a\n"
     skills = plan("skills")
     assert any(p.startswith(".agents/skills/") and p.endswith("SKILL.md") for p in skills)

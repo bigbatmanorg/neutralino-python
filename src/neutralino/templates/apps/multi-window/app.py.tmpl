@@ -59,7 +59,7 @@ def home() -> None:
             )
 
         def add() -> None:
-            NOTES.add(new_title.value)
+            NOTES.add(new_title.value or "")
             new_title.value = ""
 
         with ui.Group():
@@ -78,7 +78,7 @@ def note_page() -> None:
         note = NOTES.get(note_id)
         ui.Title(note["title"], order=3)
         body = ui.Textarea(value=note["body"], autosize=True, min_rows=6)
-        body.on("change", lambda _e: NOTES.update(note_id, body.value))
+        body.on("change", lambda _e: NOTES.update(note_id, body.value or ""))
 
 
 def main() -> None:

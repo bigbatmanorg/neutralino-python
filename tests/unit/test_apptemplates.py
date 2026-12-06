@@ -134,6 +134,44 @@ def test_text_inputs_start_with_a_string_value(template: str) -> None:
                 assert "value" in keywords, f"{entry.path}:{node.lineno} ui.{node.func.attr}"
 
 
+CODE_FEATURES = ("icons", "logging", "multi_window", "settings", "theme", "tray", "updates")
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("with_features", [False, True], ids=["plain", "features"])
+@pytest.mark.parametrize("template", APP_TEMPLATES)
+def test_generated_template_passes_ruff_format_and_pyright(
+    template: str, with_features: bool, tmp_path: Path
+) -> None:
+    """F10 F3/F4: a generated project is clean under ``ruff check`` (default
+    rules plus import order), ``ruff format --check`` and ``pyright``, with
+    the configuration the generated project has (none: the tools' defaults),
+    with and without every feature that adds code."""
+    dest = tmp_path / "app"
+    argv = ["init", str(dest), "--name", "Sample App", "--template", template]
+    if with_features:
+        for f in CODE_FEATURES:
+            argv += ["--feature", f]
+        argv += ["--repo", "example/sample-app"]
+    assert cli.main(argv) == 0
+    for cmd in (
+        ["ruff", "check", "--no-cache", "--output-format", "concise", "."],
+        ["ruff", "check", "--no-cache", "--output-format", "concise", "--select", "I", "."],
+        ["ruff", "format", "--no-cache", "--diff", "."],
+        ["pyright", "--pythonpath", sys.executable, "."],
+    ):
+        r = subprocess.run(
+            [sys.executable, "-m", *cmd],
+            cwd=dest,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=300,
+            check=False,
+        )
+        assert r.returncode == 0, f"{' '.join(cmd[:2])}:\n{r.stdout[-4000:]}{r.stderr[-2000:]}"
+
+
 @pytest.mark.slow
 @pytest.mark.parametrize("template", APP_TEMPLATES)
 def test_generated_template_passes_lint_and_its_own_tests(template: str, tmp_path: Path) -> None:

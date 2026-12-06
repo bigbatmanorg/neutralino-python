@@ -44,7 +44,7 @@ class Notes:
             self._notes[note_id]["body"] = body
         self._emit(note_id)
 
-    def items(self) -> list[dict[str, object]]:
+    def items(self) -> list[dict[str, int | str]]:
         with self._lock:
             return [{"id": k, **v} for k, v in sorted(self._notes.items())]
 

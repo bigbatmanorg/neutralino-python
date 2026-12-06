@@ -41,9 +41,10 @@ def home() -> None:
         info = ui.Text("")
 
         def changed(_event: object = None) -> None:
-            preview.update(markdown=editor.value)
-            title.text = documents.title_of(editor.value)
-            s = documents.stats(editor.value)
+            text = editor.value or ""
+            preview.update(markdown=text)
+            title.text = documents.title_of(text)
+            s = documents.stats(text)
             where = current["path"] or "not saved"
             info.text = f"{s['words']} words, {s['lines']} lines · {where}"
 
@@ -66,7 +67,7 @@ def home() -> None:
                     return
                 target = Path(chosen)
             try:
-                documents.save(target, editor.value)
+                documents.save(target, editor.value or "")
             except (OSError, ValueError) as e:
                 info.text = f"Not saved: {e}"
                 return

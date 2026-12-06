@@ -8,6 +8,8 @@ filter recomputes cards, chart and table in Python.
 
 from __future__ import annotations
 
+from typing import TypedDict
+
 from neutralino import app_metadata, ui
 
 from . import data, features
@@ -36,7 +38,13 @@ COLUMNS = [
 ]
 
 
-def view(months: int) -> dict[str, object]:
+class View(TypedDict):
+    kpis: dict[str, float]
+    chart: list[dict[str, str | float]]
+    rows: list[data.Row]
+
+
+def view(months: int) -> View:
     rows = data.last_months(ROWS, months)
     return {"kpis": data.kpis(rows), "chart": data.by_month(rows), "rows": rows}
 
@@ -54,9 +62,8 @@ def home() -> None:
             description="last N months",
         )
         k = first["kpis"]
-        assert isinstance(k, dict)
         with ui.SimpleGrid(cols=3):
-            cards = {}
+            cards: dict[str, ui.Title] = {}
             for key, label in (
                 ("revenue", "Revenue"),
                 ("orders", "Orders"),
@@ -76,7 +83,6 @@ def home() -> None:
         def refresh() -> None:
             v = view(int(period.value or "12"))
             totals = v["kpis"]
-            assert isinstance(totals, dict)
             for key, title in cards.items():
                 title.text = str(totals[key])
             chart.update(data=v["chart"])

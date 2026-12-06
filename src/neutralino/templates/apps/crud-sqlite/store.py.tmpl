@@ -99,7 +99,9 @@ class Store:
                 [*args, limit, max(0, int(q.offset))],
             )
             keys = ("id", *FIELDS)
-            rows = [dict(zip(keys, row, strict=True)) for row in cur.fetchall()]
+            rows: list[dict[str, object]] = [
+                dict(zip(keys, row, strict=True)) for row in cur.fetchall()
+            ]
             total = db.execute(
                 f"SELECT COUNT(*) FROM contacts{where}", args
             ).fetchone()[0]

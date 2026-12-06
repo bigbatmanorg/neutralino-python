@@ -51,7 +51,7 @@ def test_rows_for_the_table(tmp_path: Path) -> None:
     assert rows[0]["error"] == "" or "No such file" in str(rows[0]["error"])
     (tmp_path / "out").mkdir()
     rows = main_module.run([src], "upper", tmp_path / "out")
-    assert rows[0]["target"].endswith("a.upper.txt") and rows[0]["error"] == ""
+    assert str(rows[0]["target"]).endswith("a.upper.txt") and rows[0]["error"] == ""
 
 
 def test_home_page_builds() -> None:

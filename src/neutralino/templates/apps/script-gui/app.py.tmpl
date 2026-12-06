@@ -50,7 +50,9 @@ def home() -> None:
         error = ui.Text("", c="red")
 
         def run() -> None:
-            out, err = run_script(text.value, top.value, bool(ignore.checked))
+            out, err = run_script(
+                text.value or "", top.value or None, bool(ignore.checked)
+            )
             output.text, error.text = out, err
 
         ui.Button("Run", on_click=run)

@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import queue
 import threading
+from collections.abc import AsyncIterator, Iterator
 
 from neutralino import app_metadata, ui
 
@@ -28,7 +29,7 @@ app = ui.Application(
 features.setup(app)
 
 
-async def deltas(prompt: str):  # noqa: ANN201 (an async generator of str)
+async def deltas(prompt: str) -> AsyncIterator[str]:
     """Text deltas of the answer: the stub's, or the endpoint's (read in a
     worker thread so the window stays responsive)."""
     target = chat.endpoint()
@@ -50,7 +51,7 @@ async def deltas(prompt: str):  # noqa: ANN201 (an async generator of str)
 
     threading.Thread(target=read, daemon=True).start()
 
-    def received():  # noqa: ANN202
+    def received() -> Iterator[str]:
         while (item := lines.get()) is not None:
             if isinstance(item, BaseException):
                 raise item
@@ -80,7 +81,7 @@ def home() -> None:
             answer.reset()
             status.text = "Answering..."
             try:
-                async for delta in deltas(prompt.value):
+                async for delta in deltas(prompt.value or ""):
                     answer.append(delta)
             except Exception as e:  # noqa: BLE001 (shown on the page)
                 answer.fail(str(e))

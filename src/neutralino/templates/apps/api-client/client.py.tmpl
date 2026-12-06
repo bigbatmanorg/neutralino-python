@@ -69,7 +69,7 @@ class _Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def do_GET(self) -> None:  # noqa: N802 (http.server's name)
+    def do_GET(self) -> None:  # http.server's method name
         if self.path == "/api/health":
             self._send(200, {"ok": True})
         elif self.path == "/api/items":
@@ -82,7 +82,7 @@ class _Handler(BaseHTTPRequestHandler):
         else:
             self._send(404, {"error": "not found"})
 
-    def do_POST(self) -> None:  # noqa: N802
+    def do_POST(self) -> None:
         length = min(int(self.headers.get("Content-Length") or 0), 64 * 1024)
         try:
             value = json.loads(self.rfile.read(length) or b"null")
@@ -91,7 +91,7 @@ class _Handler(BaseHTTPRequestHandler):
             return
         self._send(201, {"received": value})
 
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+    def log_message(self, format: str, *args: Any) -> None:
         pass  # quiet
 
 

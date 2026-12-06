@@ -18,7 +18,7 @@ import re
 import threading
 from collections.abc import Callable, Generator, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, ClassVar, Generic, Literal, TypeVar, cast, overload
+from typing import TYPE_CHECKING, Any, ClassVar, Generic, Literal, Self, TypeVar, cast, overload
 
 from ..errors import ValidationError
 from ..types import UNSET, Unset
@@ -875,7 +875,7 @@ class Container(Component):
     CHILDREN: ClassVar[bool] = True
     _tokens: list[tuple[contextvars.Token[tuple[Container, ...]], contextvars.Token[bool]]]
 
-    def __enter__(self) -> Container:
+    def __enter__(self) -> Self:
         self._check_alive()
         tokens = self.__dict__.setdefault("_tokens", [])
         tokens.append((_build_stack.set((*_build_stack.get(), self)), _DETACHED.set(False)))
