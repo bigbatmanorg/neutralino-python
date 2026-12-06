@@ -18,16 +18,16 @@ import shutil
 import struct
 import subprocess
 import sys
-import tempfile
 import threading
 from pathlib import Path
 from typing import IO, Any
 
 from ..errors import RpcError
 
-__all__ = ["LOG_TAIL", "AppRun", "window_of_group"]
+__all__ = ["LOG_KEEP", "LOG_TAIL", "AppRun", "covering_windows", "window_of_group"]
 
-LOG_TAIL = 8192
+LOG_TAIL = 8192  # what state() returns
+LOG_KEEP = 64 * 1024  # what is kept in memory; nothing is written to disk
 INTERPRETERS = ("uv", "current")
 
 
@@ -40,8 +40,7 @@ class AppRun:
         self.interpreter = interpreter
         self._lock = threading.Lock()
         self._proc: subprocess.Popen[bytes] | None = None
-        self._log: IO[bytes] | None = None
-        self._logdir: tempfile.TemporaryDirectory[str] | None = None
+        self._buf = bytearray()
 
     def argv(self, root: Path) -> list[str]:
         del root
@@ -60,14 +59,31 @@ class AppRun:
             argv = self.argv(root)
             if shutil.which(argv[0]) is None:
                 raise RpcError("NOT_FOUND", f"{argv[0]} is not on PATH")
-            self._close_log()
-            self._logdir = tempfile.TemporaryDirectory(prefix="neutralino-designer-")
-            path = Path(self._logdir.name) / "app.log"
-            self._log = path.open("w+b")
             env = {**os.environ, "PYTHONUNBUFFERED": "1"}
-            proc = spawn_logged(spawn, argv, root, env, self._log)
+            proc = spawn_logged(spawn, argv, root, env)
             self._proc = proc
+            buf = self._buf = bytearray()  # each run its own: an old drain never mixes in
+            if proc.stdout is not None:
+                threading.Thread(
+                    target=self._drain,
+                    args=(proc.stdout, buf),
+                    name="designer-app-log",
+                    daemon=True,
+                ).start()
             return {"pid": proc.pid}
+
+    def _drain(self, pipe: IO[bytes], buf: bytearray) -> None:
+        """Keep only the last ``LOG_KEEP`` bytes of the child's output."""
+        with pipe:
+            while chunk := os.read(pipe.fileno(), 65536):
+                with self._lock:
+                    buf += chunk
+                    if len(buf) > LOG_KEEP:
+                        del buf[: len(buf) - LOG_KEEP]
+
+    def buffered_bytes(self) -> int:
+        with self._lock:
+            return len(self._buf)
 
     def state(self) -> dict[str, Any]:
         with self._lock:
@@ -83,13 +99,7 @@ class AppRun:
             }
 
     def _tail(self) -> str:
-        if self._log is None:
-            return ""
-        with open(self._log.name, "rb") as f:
-            f.seek(0, os.SEEK_END)
-            size = f.tell()
-            f.seek(max(0, size - LOG_TAIL))
-            return f.read().decode("utf-8", "replace")[-LOG_TAIL:]
+        return bytes(self._buf[-LOG_TAIL:]).decode("utf-8", "replace")[-LOG_TAIL:]
 
     def stop(self) -> dict[str, Any]:
         from ..development.processes import stop_group
@@ -98,6 +108,9 @@ class AppRun:
             proc = self._proc
             if proc is None:
                 return {"exit_code": None}
+            if proc.poll() is not None:
+                # Reaped: its pid (and group id) may already belong to someone else.
+                return {"exit_code": proc.returncode}
             code = stop_group(proc, grace=3.0)
             return {"exit_code": code}
 
@@ -118,6 +131,11 @@ class AppRun:
         wid = window_of_group(pgid)
         if wid is None:
             raise RpcError("NOT_FOUND", "the app has no window yet")
+        if covering_windows(wid):
+            raise RpcError(
+                "CONFLICT",
+                "another window covers the app window; bring the app to the front and try again",
+            )
         out = subprocess.run(
             ["import", "-window", wid, "png:-"], capture_output=True, timeout=30, check=False
         )
@@ -131,24 +149,14 @@ class AppRun:
         }
 
     def close(self) -> None:
-        """Stop the child (if any) and remove its log."""
+        """Stop the child (if any)."""
         self.stop()
-        with self._lock:
-            self._close_log()
-
-    def _close_log(self) -> None:
-        if self._log is not None:
-            self._log.close()
-            self._log = None
-        if self._logdir is not None:
-            self._logdir.cleanup()
-            self._logdir = None
 
 
 def spawn_logged(
-    spawn: Any, argv: list[str], cwd: Path, env: dict[str, str], log: IO[bytes]
+    spawn: Any, argv: list[str], cwd: Path, env: dict[str, str]
 ) -> subprocess.Popen[bytes]:
-    """``processes.spawn`` with stdout and stderr into ``log``."""
+    """``processes.spawn`` with stdout and stderr into one pipe."""
     if sys.platform == "win32":  # pragma: no cover - Windows deferred (owner, 2026-12-06)
         return spawn(argv, cwd, env)
     return subprocess.Popen(
@@ -156,8 +164,8 @@ def spawn_logged(
         cwd=cwd,
         env=env,
         stdin=subprocess.DEVNULL,
-        stdout=log,
-        stderr=log,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
         start_new_session=True,
     )
 
@@ -205,6 +213,55 @@ def _descends_from(pid: int, ancestor: int) -> bool:
             return False
         pid = parent
     return False
+
+
+def _stacking() -> list[str]:
+    """Top-level windows from bottom to top."""
+    stacked = _xprop("-root", "_NET_CLIENT_LIST_STACKING")
+    if "#" in stacked:
+        return re.findall(r"0x[0-9a-fA-F]+", stacked.split("#", 1)[1])
+    return _top_windows()  # xwininfo lists the root's children bottom to top
+
+
+def _geometry(wid: str) -> tuple[int, int, int, int] | None:
+    """(x, y, width, height) on the screen of a viewable window, else None."""
+    out = subprocess.run(
+        ["xwininfo", "-id", wid], capture_output=True, text=True, timeout=10, check=False
+    ).stdout
+    if "IsViewable" not in out:
+        return None
+    vals: dict[str, int] = {}
+    for key, name in (
+        ("Absolute upper-left X", "x"),
+        ("Absolute upper-left Y", "y"),
+        ("Width", "w"),
+        ("Height", "h"),
+    ):
+        m = re.search(rf"^\s*{key}:\s*(-?\d+)", out, re.MULTILINE)
+        if m is None:
+            return None
+        vals[name] = int(m.group(1))
+    return vals["x"], vals["y"], vals["w"], vals["h"]
+
+
+def covering_windows(wid: str) -> list[str]:
+    """Viewable windows stacked above ``wid`` that overlap it."""
+    order = _stacking()
+    if wid not in order:
+        return []
+    mine = _geometry(wid)
+    if mine is None:
+        return []
+    x, y, w, h = mine
+    out: list[str] = []
+    for other in order[order.index(wid) + 1 :]:
+        g = _geometry(other)
+        if g is None:
+            continue
+        ox, oy, ow, oh = g
+        if ox < x + w and x < ox + ow and oy < y + h and y < oy + oh:
+            out.append(other)
+    return out
 
 
 def window_of_group(root_pid: int) -> str | None:

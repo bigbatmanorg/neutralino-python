@@ -96,12 +96,40 @@ def test_exit_code_of_an_app_that_ends(tmp_path: Path) -> None:
     assert run.stop()["exit_code"] == 3  # stopping an ended app is harmless
 
 
+def test_stopping_an_ended_app_signals_no_process_group(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Once the child is reaped its pid can be reused by an unrelated group.
+    (tmp_path / "app.py").write_text("raise SystemExit(0)")
+    run = AppRun(interpreter="current")
+    run.start(tmp_path, approved=True)
+    _until(lambda: not run.state()["running"], "exit")
+    sent: list[tuple[int, int]] = []
+    monkeypatch.setattr(os, "killpg", lambda pid, sig: sent.append((pid, sig)))
+    assert run.stop()["exit_code"] == 0
+    run.close()
+    assert sent == []
+
+
 def test_log_tail_is_bounded(tmp_path: Path) -> None:
     (tmp_path / "app.py").write_text("print('x' * 100_000)")
     run = AppRun(interpreter="current")
     run.start(tmp_path, approved=True)
     _until(lambda: not run.state()["running"], "exit")
     assert 0 < len(run.state()["log_tail"]) <= 8192
+
+
+def test_a_chatty_app_keeps_no_unbounded_log(tmp_path: Path) -> None:
+    # 20 MB of output: nothing is kept on disk and memory stays bounded.
+    (tmp_path / "app.py").write_text(
+        "import sys\nfor i in range(20_000):\n    sys.stdout.write('y' * 999 + '\\n')\nprint('END')\n"
+    )
+    run = AppRun(interpreter="current")
+    run.start(tmp_path, approved=True)
+    _until(lambda: not run.state()["running"], "exit", timeout=30)
+    _until(lambda: "END" in run.state()["log_tail"], "the last line")
+    assert run.buffered_bytes() <= 64 * 1024
+    run.close()
 
 
 def test_uv_is_the_default_command(project: Path) -> None:
@@ -129,6 +157,20 @@ def test_window_of_the_childs_descendants(monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.setattr(mod, "_ppid", lambda pid: parents.get(pid))
     assert window_of_group(77) == "0x2"
     assert window_of_group(99) is None
+
+
+def test_a_covered_app_window_is_not_captured(monkeypatch: pytest.MonkeyPatch) -> None:
+    # import -window reads screen pixels: another window over the app would
+    # end up in the image, so the screenshot is refused instead.
+    import neutralino.designer._run as mod
+
+    geo = {"0xa": (0, 0, 900, 400), "0xb": (100, 100, 300, 300), "0xc": (2000, 0, 50, 50)}
+    monkeypatch.setattr(mod, "_stacking", lambda: ["0xa", "0xc", "0xb"])  # bottom to top
+    monkeypatch.setattr(mod, "_geometry", lambda w: geo[w])
+    assert mod.covering_windows("0xa") == ["0xb"]  # pyright: ignore[reportPrivateUsage]
+    assert mod.covering_windows("0xb") == []
+    monkeypatch.setattr(mod, "_stacking", lambda: ["0xb", "0xc", "0xa"])
+    assert mod.covering_windows("0xa") == []
 
 
 def test_top_windows_without_a_window_manager(monkeypatch: pytest.MonkeyPatch) -> None:

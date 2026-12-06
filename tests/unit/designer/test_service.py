@@ -209,6 +209,36 @@ def test_design_documents_match_the_generator(svc: DesignerService) -> None:
     assert doc["schema_version"] == new_design()["schema_version"]
 
 
+def test_designing_never_imports_or_runs_project_code(tmp_path: Path) -> None:
+    # Open, catalogue, edit, wire trees, save and reopen: the project's own
+    # modules (entry point, package, functions) must never run.
+    root = tmp_path / "app"
+    DesignerService().new(str(root), "Trap")
+    marker = tmp_path / "ran.txt"
+    trap = f"open({str(marker)!r}, 'a').write(__name__ + '\\n')\n"
+    pkg = next(p for p in root.iterdir() if (p / "functions").is_dir())
+    for f in (root / "app.py", pkg / "__init__.py", pkg / "functions" / "__init__.py"):
+        f.write_text(trap + f.read_text("utf-8"), "utf-8")
+    code = (
+        "import sys\n"
+        "from neutralino.designer import DesignerService\n"
+        "s = DesignerService()\n"
+        "s.catalogue()\n"
+        f"st = s.open({str(root)!r})\n"
+        "s.edit(st['revision'], [{'op': 'insert_node', 'page': 'main', 'parent': 'root',\n"
+        "    'slot': 'children', 'index': 0,\n"
+        "    'node': {'id': 'b', 'type': 'Button', 'props': {'label': 'B'}}}])\n"
+        "s.save()\n"
+        f"DesignerService().open({str(root)!r})\n"
+        f"assert {pkg.name!r} not in sys.modules\n"
+    )
+    out = subprocess.run(
+        [sys.executable, "-c", code], cwd=tmp_path, capture_output=True, text=True, check=False
+    )
+    assert out.returncode == 0, out.stderr
+    assert not marker.exists(), marker.read_text()
+
+
 def test_runtime_does_not_import_the_designer() -> None:
     code = (
         "import sys, neutralino, neutralino.ui\n"
