@@ -7,6 +7,7 @@
 - [`neutralino` command line](cli.md)
 - [Custom components and local assets (`neutralino.ui`)](custom-components.md)
 - [Custom frontends (vanilla, React, Vue, Svelte, ...)](custom-frontends.md)
+- [Visual Designer and `neutralino adopt`](designer.md)
 - [Desktop helpers (`neutralino.ui`)](desktop-helpers.md)
 - [neutralino-python guide](guide.md)
 - [Manual GUI checklist](manual-checklist.md)
