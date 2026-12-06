@@ -1,7 +1,7 @@
 {
  "settings_diff_data_library_cancel": [
   {
-   "t": 0.584,
+   "t": 0.557,
    "method": "designer_catalogue",
    "params": {},
    "ok": true,
@@ -10,7 +10,7 @@
    }
   },
   {
-   "t": 0.589,
+   "t": 0.558,
    "method": "designer_state",
    "params": {},
    "ok": true,
@@ -18,7 +18,7 @@
     "project": {
      "root": "<project>",
      "name": "Demo",
-     "project_id": "0a6290f9-89b0-49e4-95c0-cbcaaad004dd"
+     "project_id": "fd79612f-3c18-422a-a345-43a1743de766"
     },
     "revision": 2,
     "saved_revision": 2,
@@ -33,7 +33,7 @@
    }
   },
   {
-   "t": 0.863,
+   "t": 0.858,
    "method": "designer_fragments",
    "params": {},
    "ok": true,
@@ -42,7 +42,7 @@
    }
   },
   {
-   "t": 0.864,
+   "t": 0.859,
    "method": "designer_jobs",
    "params": {},
    "ok": true,
@@ -51,7 +51,7 @@
    }
   },
   {
-   "t": 0.864,
+   "t": 0.859,
    "method": "designer_recent",
    "params": {},
    "ok": true,
@@ -67,7 +67,7 @@
    }
   },
   {
-   "t": 1.123,
+   "t": 1.102,
    "method": "designer_project_settings",
    "params": {},
    "ok": true,
@@ -92,7 +92,7 @@
    }
   },
   {
-   "t": 1.778,
+   "t": 1.731,
    "method": "designer_project_settings",
    "params": {
     "changes": {
@@ -121,7 +121,7 @@
    }
   },
   {
-   "t": 1.997,
+   "t": 1.931,
    "method": "designer_plan_diff",
    "params": {},
    "ok": true,
@@ -159,15 +159,15 @@
       "path": "design/project.json",
       "action": "unchanged",
       "owner": "design",
-      "expected_sha256": "51de8e1232761bb9ef35f630f8e902ef5af797100981838fb834affa2ca6a6c6",
-      "actual_sha256": "51de8e1232761bb9ef35f630f8e902ef5af797100981838fb834affa2ca6a6c6"
+      "expected_sha256": "f5cfdfd0f9f587690a74eb226a1067bf3c273c98c4b96a7fa8b9976e14dcd586",
+      "actual_sha256": "f5cfdfd0f9f587690a74eb226a1067bf3c273c98c4b96a7fa8b9976e14dcd586"
      }
     ],
     "diagnostics": []
    }
   },
   {
-   "t": 3.578,
+   "t": 3.446,
    "method": "designer_inspect_data",
    "params": {
     "value": [
@@ -203,7 +203,7 @@
    }
   },
   {
-   "t": 4.039,
+   "t": 3.896,
    "method": "designer_choose_folder",
    "params": {
     "title": "Choose a folder for your fragment library"
@@ -214,7 +214,7 @@
    }
   },
   {
-   "t": 4.085,
+   "t": 3.948,
    "method": "designer_library",
    "params": {
     "path": "<tmp>/library/neutralino-fragments.json"
@@ -226,7 +226,7 @@
    }
   },
   {
-   "t": 4.694,
+   "t": 4.58,
    "method": "designer_library_save",
    "params": {
     "name": "press_button",
@@ -249,7 +249,7 @@
    }
   },
   {
-   "t": 4.741,
+   "t": 4.626,
    "method": "designer_library",
    "params": {
     "path": "<tmp>/library/neutralino-fragments.json"
@@ -267,7 +267,7 @@
    }
   },
   {
-   "t": 4.95,
+   "t": 4.858,
    "method": "designer_library_fragment",
    "params": {
     "name": "press_button",
@@ -288,7 +288,7 @@
    }
   },
   {
-   "t": 5.05,
+   "t": 4.947,
    "method": "designer_edit",
    "params": {
     "base": 2,
@@ -329,7 +329,7 @@
    }
   },
   {
-   "t": 6.508,
+   "t": 6.36,
    "method": "designer_save",
    "params": {},
    "ok": true,
@@ -345,7 +345,7 @@
    }
   },
   {
-   "t": 6.584,
+   "t": 6.438,
    "method": "designer_job_start",
    "params": {
     "approved": true,
@@ -360,16 +360,16 @@
      "<python>",
      "app.py"
     ],
-    "pid": 774961,
+    "pid": 781779,
     "status": "running",
     "exit_code": null,
-    "started": 1796523528.6089373,
+    "started": 1796524022.68235,
     "duration": 0.0,
     "next": 0
    }
   },
   {
-   "t": 6.643,
+   "t": 6.498,
    "method": "designer_job_log",
    "params": {
     "id": "j1",
@@ -385,7 +385,7 @@
    }
   },
   {
-   "t": 7.195,
+   "t": 7.049,
    "method": "designer_job_log",
    "params": {
     "id": "j1",
@@ -401,7 +401,7 @@
    }
   },
   {
-   "t": 7.267,
+   "t": 7.12,
    "method": "designer_job_cancel",
    "params": {
     "id": "j1"
@@ -415,12 +415,1031 @@
      "<python>",
      "app.py"
     ],
-    "pid": 774961,
+    "pid": 781779,
     "status": "cancelled",
     "exit_code": 0,
-    "started": 1796523528.6089373,
-    "duration": 0.745,
+    "started": 1796524022.68235,
+    "duration": 0.741,
     "next": 0
+   }
+  }
+ ],
+ "launcher_template_test_build": [
+  {
+   "t": 0.592,
+   "method": "designer_catalogue",
+   "params": {},
+   "ok": true,
+   "result": {
+    "components": 249
+   }
+  },
+  {
+   "t": 0.593,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": null,
+    "revision": 0,
+    "saved_revision": 0,
+    "dirty": false,
+    "can_undo": false,
+    "can_redo": false,
+    "draft": null,
+    "external": {
+     "changed": false,
+     "disk_revision": null
+    }
+   }
+  },
+  {
+   "t": 1.059,
+   "method": "designer_templates",
+   "params": {},
+   "ok": true,
+   "result": {
+    "templates": [
+     {
+      "id": "blank",
+      "version": 1,
+      "title": "Blank",
+      "description": "An empty window with a title and one button.",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [],
+      "sample_data": "none",
+      "kind": "app"
+     },
+     {
+      "id": "script-gui",
+      "version": 1,
+      "title": "Script GUI",
+      "description": "A Python function with a form for its arguments and an output panel.",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [],
+      "sample_data": "a word-count function",
+      "kind": "app"
+     },
+     {
+      "id": "dashboard",
+      "version": 1,
+      "title": "Dashboard",
+      "description": "KPI cards, a chart and a table from local sample data with a period filter.",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [],
+      "sample_data": "12 months of generated sales figures",
+      "kind": "app"
+     },
+     {
+      "id": "crud-sqlite",
+      "version": 1,
+      "title": "CRUD with SQLite",
+      "description": "Create, edit, search and delete records in a local SQLite file.",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [
+       "filesystem-write: a SQLite file in the app's data folder"
+      ],
+      "sample_data": "five seeded contacts",
+      "kind": "app"
+     },
+     {
+      "id": "file-processor",
+      "version": 1,
+      "title": "File processor",
+      "description": "Pick text files, transform them and write the results next to them.",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [
+       "filesystem-read",
+       "filesystem-write: output files the user chose"
+      ],
+      "sample_data": "two bundled sample files",
+      "kind": "app"
+     },
+     {
+      "id": "sysadmin",
+      "version": 1,
+      "title": "System administration",
+      "description": "A read-only view of this machine: CPU, memory, disks and processes.",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [
+       "system-read: load, memory, disks, process list (read-only)"
+      ],
+      "sample_data": "the running machine (read-only)",
+      "kind": "app"
+     },
+     {
+      "id": "api-client",
+      "version": 1,
+      "title": "API client",
+      "description": "Send requests to an HTTP API and inspect the JSON; a local mock server answers.",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [
+       "network: a local mock server on 127.0.0.1; other URLs only when the user types them"
+      ],
+      "sample_data": "a local mock API with three endpoints",
+      "kind": "app"
+     },
+     {
+      "id": "monitoring",
+      "version": 1,
+      "title": "Monitoring",
+      "description": "Live metrics with thresholds, alerts and a log viewer.",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [
+       "system-read: load and memory"
+      ],
+      "sample_data": "a deterministic metric simulator",
+      "kind": "app"
+     },
+     {
+      "id": "document-editor",
+      "version": 1,
+      "title": "Document editor",
+      "description": "Edit Markdown documents with preview, word count and save to files.",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [
+       "filesystem-write: documents the user saves"
+      ],
+      "sample_data": "a welcome document",
+      "kind": "app"
+     },
+     {
+      "id": "settings-editor",
+      "version": 1,
+      "title": "Settings editor",
+      "description": "A validated settings form stored atomically as JSON.",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [
+       "filesystem-write: settings.json in the app's config folder"
+      ],
+      "sample_data": "default settings",
+      "kind": "app"
+     },
+     {
+      "id": "multi-window",
+      "version": 1,
+      "title": "Multiple windows",
+      "description": "A main window that opens note windows sharing one Python model.",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [],
+      "sample_data": "three notes",
+      "kind": "app"
+     },
+     {
+      "id": "ai-chat",
+      "version": 1,
+      "title": "AI chat",
+      "description": "A streaming chat (SSE). A local deterministic stub answers; set CHAT_URL (and CHAT_TOKEN) to use a real OpenAI-compatible endpoint.",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [
+       "network: only the endpoint in CHAT_URL, when the user sets it"
+      ],
+      "sample_data": "a canned streamed answer",
+      "kind": "app"
+     },
+     {
+      "id": "terminal-console",
+      "version": 1,
+      "title": "Terminal console",
+      "description": "A terminal panel; the shell starts only when the user clicks Start.",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [
+       "process: the user's shell, started on request"
+      ],
+      "sample_data": "none",
+      "kind": "app"
+     },
+     {
+      "id": "python-ui",
+      "version": 1,
+      "title": "Python UI",
+      "description": "Pure Python UI (the original default).",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [],
+      "sample_data": "",
+      "kind": "legacy"
+     },
+     {
+      "id": "hybrid",
+      "version": 1,
+      "title": "Hybrid",
+      "description": "Python UI plus a plain-JS component and CSS.",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [],
+      "sample_data": "",
+      "kind": "legacy"
+     },
+     {
+      "id": "react",
+      "version": 1,
+      "title": "React",
+      "description": "Python UI plus a prebuilt React component.",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [],
+      "sample_data": "",
+      "kind": "legacy"
+     },
+     {
+      "id": "designer",
+      "version": 1,
+      "title": "Designer",
+      "description": "UI generated from design/project.json.",
+      "base": "python-ui",
+      "features": [
+       "tests"
+      ],
+      "capabilities": [],
+      "sample_data": "",
+      "kind": "legacy"
+     },
+     {
+      "id": "vanilla",
+      "version": 1,
+      "title": "Vanilla",
+      "description": "The HTML/JS frontend scaffold with app.toml.",
+      "base": "default",
+      "features": [],
+      "capabilities": [],
+      "sample_data": "",
+      "kind": "legacy"
+     }
+    ],
+    "features": [
+     {
+      "name": "agents",
+      "title": "Agent instructions",
+      "description": "AGENTS.md for coding agents.",
+      "requires": [],
+      "conflicts": [],
+      "runtime": false,
+      "routes": []
+     },
+     {
+      "name": "ci",
+      "title": "GitHub workflow",
+      "description": "Runs the tests and a portable build on push; never publishes.",
+      "requires": [
+       "tests"
+      ],
+      "conflicts": [],
+      "runtime": false,
+      "routes": []
+     },
+     {
+      "name": "icons",
+      "title": "Icons",
+      "description": "A generated tray icon in the package (replace it with yours).",
+      "requires": [],
+      "conflicts": [],
+      "runtime": false,
+      "routes": []
+     },
+     {
+      "name": "logging",
+      "title": "Logging",
+      "description": "A rotating log file in the app's log folder.",
+      "requires": [],
+      "conflicts": [],
+      "runtime": true,
+      "routes": []
+     },
+     {
+      "name": "multi_window",
+      "title": "Multiple windows",
+      "description": "A second page and a button that opens it in its own window.",
+      "requires": [],
+      "conflicts": [],
+      "runtime": true,
+      "routes": []
+     },
+     {
+      "name": "settings",
+      "title": "Settings",
+      "description": "A settings page stored with app.settings (atomic JSON).",
+      "requires": [],
+      "conflicts": [],
+      "runtime": true,
+      "routes": []
+     },
+     {
+      "name": "skills",
+      "title": "Agent skills",
+      "description": "The SDK's portable agent skills in .agents/skills/.",
+      "requires": [],
+      "conflicts": [],
+      "runtime": false,
+      "routes": []
+     },
+     {
+      "name": "tests",
+      "title": "Tests",
+      "description": "Starter tests run by uv run pytest.",
+      "requires": [],
+      "conflicts": [],
+      "runtime": false,
+      "routes": []
+     },
+     {
+      "name": "theme",
+      "title": "Theme",
+      "description": "An application theme set at start (colour scheme, colour, radius).",
+      "requires": [],
+      "conflicts": [],
+      "runtime": true,
+      "routes": []
+     },
+     {
+      "name": "tray",
+      "title": "Tray icon",
+      "description": "A tray icon with a Quit item (needs a desktop that hosts trays).",
+      "requires": [
+       "icons"
+      ],
+      "conflicts": [],
+      "runtime": true,
+      "routes": [
+       "os.setTray"
+      ]
+     },
+     {
+      "name": "updates",
+      "title": "Updates",
+      "description": "Background update checks from the GitHub repository in app.toml.",
+      "requires": [],
+      "conflicts": [],
+      "runtime": true,
+      "routes": []
+     }
+    ]
+   }
+  },
+  {
+   "t": 1.362,
+   "method": "designer_choose_folder",
+   "params": {
+    "title": "Choose an empty folder for the new project"
+   },
+   "ok": true,
+   "result": {
+    "path": "<tmp>/newapp"
+   }
+  },
+  {
+   "t": 1.893,
+   "method": "designer_jobs",
+   "params": {},
+   "ok": true,
+   "result": {
+    "jobs": []
+   }
+  },
+  {
+   "t": 1.893,
+   "method": "designer_recent",
+   "params": {},
+   "ok": true,
+   "result": {
+    "projects": []
+   }
+  },
+  {
+   "t": 2.846,
+   "method": "designer_create",
+   "params": {
+    "dry_run": true,
+    "features": [
+     "tests"
+    ],
+    "name": "newapp",
+    "path": "<tmp>/newapp",
+    "template": "designer"
+   },
+   "ok": true,
+   "result": {
+    "plan": {
+     "path": "<tmp>/newapp",
+     "spec": {
+      "display_name": "newapp",
+      "dist_name": "newapp",
+      "package": "newapp",
+      "app_id": "org.example.newapp",
+      "version": "0.1.0",
+      "template": "designer",
+      "features": [
+       "tests"
+      ],
+      "updates_repo": null,
+      "width": 900,
+      "height": 640,
+      "python_pin": "3.13",
+      "requires_python": ">=3.11"
+     },
+     "files": [
+      {
+       "path": ".gitignore",
+       "owner": "starter",
+       "sha256": "7cb26a08b0cf8b95a80fcc6583062341a1668c13c4ee98fdac036e8623d6335e",
+       "bytes": 75
+      },
+      {
+       "path": ".python-version",
+       "owner": "starter",
+       "sha256": "02e735b3dfe1c32833eb550b7ff8ffa17f5f2bc3fa1e7bae61a8f5a3883ce398",
+       "bytes": 5
+      },
+      {
+       "path": "README.md",
+       "owner": "starter",
+       "sha256": "ac90ba5935e91b9153d22f69caf2766c0ba212257a819aa4423fb424c3ee4c14",
+       "bytes": 1240
+      },
+      {
+       "path": "app.py",
+       "owner": "starter",
+       "sha256": "c6e2d327870099e3f770110838db619e6c5dcd94fd8f066f5d46690ad1ac47c6",
+       "bytes": 152
+      },
+      {
+       "path": "app.toml",
+       "owner": "starter",
+       "sha256": "7bda859a4a358257dab685c3b40e6c1508b71b8a1ae8f0258ac90982bb173034",
+       "bytes": 282
+      },
+      {
+       "path": "newapp/__init__.py",
+       "owner": "starter",
+       "sha256": "35e37d2df7c739da6f0f35349884550cf6a53f668e2a509fcdf40a7112960f9f",
+       "bytes": 31
+      },
+      {
+       "path": "newapp/__main__.py",
+       "owner": "starter",
+       "sha256": "a59ef319092030e48062a6d183a3ca8ca5f2483f650c38fa5f423861dacfd3a7",
+       "bytes": 60
+      },
+      {
+       "path": "newapp/_app_metadata.json",
+       "owner": "generated",
+       "sha256": "173b7666f014d1fd19ae70dbacdb77850a8b7b6144c18b1a8573ca0cc5dfe859",
+       "bytes": 110
+      },
+      {
+       "path": "newapp/app.py",
+       "owner": "starter",
+       "sha256": "7cd0025dae1263636ef42edc4dd6e782de7c01eed1e1fcc7b70576fa4857feba",
+       "bytes": 1170
+      },
+      {
+       "path": "newapp/assets/icon.png",
+       "owner": "starter",
+       "sha256": "7cf6741a8466fc59f56f312e90a96c71bcbb33a5c70cbdb5adbf9d8b6a53a6b0",
+       "bytes": 10043
+      },
+      {
+       "path": "pyproject.toml",
+       "owner": "starter",
+       "sha256": "1d17de303f03c5a45c33f3df17a2a5fef7497eaca2692fbf13ed4fcb5fc353c8",
+       "bytes": 504
+      },
+      {
+       "path": "tests/__init__.py",
+       "owner": "starter",
+       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+       "bytes": 0
+      },
+      {
+       "path": "tests/test_app.py",
+       "owner": "starter",
+       "sha256": "8bf481a6a97eaec125f65e0ee095fd1271d0a50ba69b9fdc49f7196145fc341e",
+       "bytes": 793
+      }
+     ]
+    },
+    "created": false
+   }
+  },
+  {
+   "t": 3.316,
+   "method": "designer_create",
+   "params": {
+    "dry_run": false,
+    "features": [
+     "tests"
+    ],
+    "name": "newapp",
+    "path": "<tmp>/newapp",
+    "template": "designer"
+   },
+   "ok": true,
+   "result": {
+    "plan": {
+     "path": "<tmp>/newapp",
+     "spec": {
+      "display_name": "newapp",
+      "dist_name": "newapp",
+      "package": "newapp",
+      "app_id": "org.example.newapp",
+      "version": "0.1.0",
+      "template": "designer",
+      "features": [
+       "tests"
+      ],
+      "updates_repo": null,
+      "width": 900,
+      "height": 640,
+      "python_pin": "3.13",
+      "requires_python": ">=3.11"
+     },
+     "files": [
+      {
+       "path": ".gitignore",
+       "owner": "starter",
+       "sha256": "7cb26a08b0cf8b95a80fcc6583062341a1668c13c4ee98fdac036e8623d6335e",
+       "bytes": 75
+      },
+      {
+       "path": ".python-version",
+       "owner": "starter",
+       "sha256": "02e735b3dfe1c32833eb550b7ff8ffa17f5f2bc3fa1e7bae61a8f5a3883ce398",
+       "bytes": 5
+      },
+      {
+       "path": "README.md",
+       "owner": "starter",
+       "sha256": "ac90ba5935e91b9153d22f69caf2766c0ba212257a819aa4423fb424c3ee4c14",
+       "bytes": 1240
+      },
+      {
+       "path": "app.py",
+       "owner": "starter",
+       "sha256": "c6e2d327870099e3f770110838db619e6c5dcd94fd8f066f5d46690ad1ac47c6",
+       "bytes": 152
+      },
+      {
+       "path": "app.toml",
+       "owner": "starter",
+       "sha256": "7bda859a4a358257dab685c3b40e6c1508b71b8a1ae8f0258ac90982bb173034",
+       "bytes": 282
+      },
+      {
+       "path": "newapp/__init__.py",
+       "owner": "starter",
+       "sha256": "35e37d2df7c739da6f0f35349884550cf6a53f668e2a509fcdf40a7112960f9f",
+       "bytes": 31
+      },
+      {
+       "path": "newapp/__main__.py",
+       "owner": "starter",
+       "sha256": "a59ef319092030e48062a6d183a3ca8ca5f2483f650c38fa5f423861dacfd3a7",
+       "bytes": 60
+      },
+      {
+       "path": "newapp/_app_metadata.json",
+       "owner": "generated",
+       "sha256": "173b7666f014d1fd19ae70dbacdb77850a8b7b6144c18b1a8573ca0cc5dfe859",
+       "bytes": 110
+      },
+      {
+       "path": "newapp/app.py",
+       "owner": "starter",
+       "sha256": "7cd0025dae1263636ef42edc4dd6e782de7c01eed1e1fcc7b70576fa4857feba",
+       "bytes": 1170
+      },
+      {
+       "path": "newapp/assets/icon.png",
+       "owner": "starter",
+       "sha256": "7cf6741a8466fc59f56f312e90a96c71bcbb33a5c70cbdb5adbf9d8b6a53a6b0",
+       "bytes": 10043
+      },
+      {
+       "path": "pyproject.toml",
+       "owner": "starter",
+       "sha256": "1d17de303f03c5a45c33f3df17a2a5fef7497eaca2692fbf13ed4fcb5fc353c8",
+       "bytes": 504
+      },
+      {
+       "path": "tests/__init__.py",
+       "owner": "starter",
+       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+       "bytes": 0
+      },
+      {
+       "path": "tests/test_app.py",
+       "owner": "starter",
+       "sha256": "8bf481a6a97eaec125f65e0ee095fd1271d0a50ba69b9fdc49f7196145fc341e",
+       "bytes": 793
+      }
+     ]
+    },
+    "created": true,
+    "state": {
+     "project": {
+      "root": "<tmp>/newapp",
+      "name": "newapp",
+      "project_id": "2781fb59-3c36-46f7-8aba-8f3a0ab076c6"
+     },
+     "revision": 1,
+     "saved_revision": 1,
+     "dirty": false,
+     "doc": {
+      "assets": [],
+      "bindings": [],
+      "contract_digest": "8089c2913830a68eac73003b39aef2da82e6cbfd4e1910cc1d22f63aa91653aa",
+      "functions": [],
+      "pages": [
+       {
+        "id": "main",
+        "root": {
+         "id": "root",
+         "props": {
+          "gap": "md",
+          "p": "md"
+         },
+         "type": "Stack"
+        },
+        "route": "/",
+        "title": "newapp"
+       }
+      ],
+      "project_id": "2781fb59-3c36-46f7-8aba-8f3a0ab076c6",
+      "revision": 1,
+      "schema_version": 1,
+      "sdk_version": "0.3.0",
+      "state": {},
+      "theme": {},
+      "windows": [
+       {
+        "id": "main",
+        "pages": [
+         "main"
+        ],
+        "title": "newapp"
+       }
+      ]
+     },
+     "wires": {
+      "main": {
+       "id": "root",
+       "type": "Stack",
+       "props": {
+        "gap": "md",
+        "p": "md"
+       }
+      }
+     },
+     "can_undo": false,
+     "can_redo": false,
+     "draft": null,
+     "external": {
+      "changed": false,
+      "disk_revision": 1
+     }
+    }
+   }
+  },
+  {
+   "t": 3.616,
+   "method": "designer_recent",
+   "params": {},
+   "ok": true,
+   "result": {
+    "projects": [
+     {
+      "path": "<tmp>/newapp",
+      "name": "newapp",
+      "sdk_version": ">=0.3.0",
+      "exists": true
+     }
+    ]
+   }
+  },
+  {
+   "t": 3.616,
+   "method": "designer_fragments",
+   "params": {},
+   "ok": true,
+   "result": {
+    "fragments": []
+   }
+  },
+  {
+   "t": 4.552,
+   "method": "designer_edit",
+   "params": {
+    "base": 1,
+    "commands": [
+     {
+      "index": 0,
+      "node": {
+       "id": "button1",
+       "props": {
+        "label": "Save"
+       },
+       "type": "Button"
+      },
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children"
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 2,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "diagnostics": [],
+    "ids": []
+   }
+  },
+  {
+   "t": 4.7,
+   "method": "designer_save",
+   "params": {},
+   "ok": true,
+   "result": {
+    "revision": 2,
+    "saved_revision": 2,
+    "written": [
+     "design/project.json",
+     "newapp/functions/__init__.py",
+     "newapp/ui/__init__.py",
+     "newapp/ui/main.py"
+    ]
+   }
+  },
+  {
+   "t": 5.6,
+   "method": "designer_job_start",
+   "params": {
+    "approved": true,
+    "kind": "test"
+   },
+   "ok": true,
+   "result": {
+    "id": "j1",
+    "kind": "test",
+    "root": "<tmp>/newapp",
+    "argv": [
+     "<python>",
+     "-m",
+     "pytest",
+     "-q"
+    ],
+    "pid": 781528,
+    "status": "running",
+    "exit_code": null,
+    "started": 1796524012.9518685,
+    "duration": 0.001,
+    "next": 0
+   }
+  },
+  {
+   "t": 5.66,
+   "method": "designer_job_log",
+   "params": {
+    "id": "j1",
+    "since": 0
+   },
+   "ok": true,
+   "result": {
+    "lines": [],
+    "next": 0,
+    "dropped": 0,
+    "status": "running",
+    "exit_code": null
+   }
+  },
+  {
+   "t": 6.218,
+   "method": "designer_job_log",
+   "params": {
+    "id": "j1",
+    "since": 0
+   },
+   "ok": true,
+   "result": {
+    "lines": [
+     {
+      "seq": 0,
+      "stream": "stderr",
+      "text": "<repo>/.venv/lib/python3.13/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset."
+     },
+     {
+      "seq": 1,
+      "stream": "stderr",
+      "text": "The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior."
+     },
+     {
+      "seq": 2,
+      "stream": "stderr",
+      "text": ""
+     },
+     {
+      "seq": 3,
+      "stream": "stderr",
+      "text": "  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))"
+     },
+     {
+      "seq": 4,
+      "stream": "stdout",
+      "text": "..                                                                       [100%]"
+     },
+     {
+      "seq": 5,
+      "stream": "stdout",
+      "text": "2 passed in 0.11s"
+     }
+    ],
+    "next": 6,
+    "dropped": 0,
+    "status": "running",
+    "exit_code": null
+   }
+  },
+  {
+   "t": 6.787,
+   "method": "designer_job_log",
+   "params": {
+    "id": "j1",
+    "since": 6
+   },
+   "ok": true,
+   "result": {
+    "lines": [],
+    "next": 6,
+    "dropped": 0,
+    "status": "succeeded",
+    "exit_code": 0
+   }
+  },
+  {
+   "t": 7.558,
+   "method": "designer_build",
+   "params": {
+    "approved": true
+   },
+   "ok": true,
+   "result": {
+    "id": "j2",
+    "kind": "build",
+    "root": "<tmp>/newapp",
+    "argv": [
+     "<python>",
+     "-m",
+     "neutralino",
+     "build"
+    ],
+    "pid": 781550,
+    "status": "running",
+    "exit_code": null,
+    "started": 1796524014.9104905,
+    "duration": 0.0,
+    "next": 0
+   }
+  },
+  {
+   "t": 7.641,
+   "method": "designer_job_log",
+   "params": {
+    "id": "j2",
+    "since": 0
+   },
+   "ok": true,
+   "result": {
+    "lines": [],
+    "next": 0,
+    "dropped": 0,
+    "status": "running",
+    "exit_code": null
+   }
+  },
+  {
+   "t": 8.197,
+   "method": "designer_job_log",
+   "params": {
+    "id": "j2",
+    "since": 0
+   },
+   "ok": true,
+   "result": {
+    "lines": [
+     {
+      "seq": 0,
+      "stream": "stdout",
+      "text": "built <tmp>/newapp/dist/newapp (896 files)"
+     },
+     {
+      "seq": 1,
+      "stream": "stdout",
+      "text": "run with: <tmp>/newapp/dist/newapp/run.sh"
+     }
+    ],
+    "next": 2,
+    "dropped": 0,
+    "status": "succeeded",
+    "exit_code": 0
+   }
+  },
+  {
+   "t": 8.252,
+   "method": "designer_jobs",
+   "params": {},
+   "ok": true,
+   "result": {
+    "jobs": [
+     {
+      "id": "j1",
+      "kind": "test",
+      "root": "<tmp>/newapp",
+      "argv": [
+       "<python>",
+       "-m",
+       "pytest",
+       "-q"
+      ],
+      "pid": 781528,
+      "status": "succeeded",
+      "exit_code": 0,
+      "started": 1796524012.9518685,
+      "duration": 0.651,
+      "next": 6
+     },
+     {
+      "id": "j2",
+      "kind": "build",
+      "root": "<tmp>/newapp",
+      "argv": [
+       "<python>",
+       "-m",
+       "neutralino",
+       "build"
+      ],
+      "pid": 781550,
+      "status": "succeeded",
+      "exit_code": 0,
+      "started": 1796524014.9104905,
+      "duration": 0.498,
+      "next": 2,
+      "artifacts": [
+       {
+        "path": "<tmp>/newapp/dist/newapp",
+        "sha256": "7a89e3d0944753c7216f256f25a339c87277a8b18dca3eaf31299af75284c11b",
+        "files": 896
+       }
+      ]
+     }
+    ]
    }
   }
  ]

@@ -2248,9 +2248,20 @@ async def test_designer_launcher_template_test_job_and_build(
         assert await d.op("count", selector='[data-testid="artifact"]') == len(artifacts)
         for a in artifacts:
             p = Path(a["path"]) if Path(a["path"]).is_absolute() else dest / a["path"]
-            assert p.is_file(), a
             if p.is_file():
                 assert hashlib.sha256(p.read_bytes()).hexdigest() == a["sha256"]
+            else:  # the portable build is a folder: sha256 of its sorted "path sha256" lines
+                assert p.is_dir(), a
+                files = sorted(f for f in p.rglob("*") if f.is_file() and not f.is_symlink())
+                listing = "".join(
+                    f"{f.relative_to(p).as_posix()} {hashlib.sha256(f.read_bytes()).hexdigest()}\n"
+                    for f in files
+                )
+                assert (len(files), hashlib.sha256(listing.encode()).hexdigest()) == (
+                    a["files"],
+                    a["sha256"],
+                ), a
+                assert (p / "app.py").is_file() or any(p.glob("*/app.py")), sorted(p.iterdir())
         assert not [c for c in d.calls if "publish" in c.name or "release" in c.name]
         assert await d.op("errors") == []
         merge_trace(tmp_path, "launcher_template_test_build", d.trace(), EVIDENCE_F06)
