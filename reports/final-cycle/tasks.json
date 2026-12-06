@@ -750,63 +750,82 @@
       "depends_on": [
         "F05"
       ],
-      "status": "pending",
+      "status": "passed",
       "owner_approval_required": false,
       "tasks": [
         {
           "id": "F06-01",
           "title": "Functional template collection",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/10-productivity.md",
           "requirement": "All specified working templates including AI chat and terminal console via same generator.",
           "acceptance_ids": [
             "A-F06-01"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F06/README.md#acceptance",
+            "tests/unit/test_apptemplates.py",
+            "tests/ui/test_templates_native.py"
+          ]
         },
         {
           "id": "F06-02",
           "title": "Common app features",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/10-productivity.md",
           "requirement": "Settings, theme, tray, logging, self-update, tests, skills, optional release workflow.",
           "acceptance_ids": [
             "A-F06-02"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F06/README.md#acceptance",
+            "tests/unit/test_features.py",
+            "tests/ui/test_templates_native.py"
+          ]
         },
         {
           "id": "F06-03",
           "title": "Development process and diagnostics",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/10-productivity.md",
           "requirement": "Project uv environment, owned run/watch/test/build, logs/cancel/screenshot, external editor.",
           "acceptance_ids": [
             "A-F06-03"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F06/README.md#acceptance",
+            "tests/unit/test_jobs.py",
+            "tests/unit/test_editor_doctor_uv.py"
+          ]
         },
         {
           "id": "F06-04",
           "title": "Workbench productivity",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/10-productivity.md",
           "requirement": "Recent projects, settings, generation diff, distribution wizard, data inspector, reusable fragments and docs.",
           "acceptance_ids": [
             "A-F06-04"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F06/README.md#acceptance",
+            "tests/unit/designer/test_tools.py",
+            "tests/ui/test_designer_native.py"
+          ]
         },
         {
           "id": "F06-05",
           "title": "Explorer final consolidation",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/10-productivity.md",
           "requirement": "Retain existing Explorer UX/capability and export; common service and no duplicate generator.",
           "acceptance_ids": [
             "A-F06-05"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F06/README.md#acceptance",
+            "tests/unit/test_explorer_app.py"
+          ]
         }
       ]
     },

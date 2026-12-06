@@ -213,3 +213,23 @@ Edit-only rule; diffs reviewed); several commits exceed the ~300-line guide (`59
 about 1,500 lines, `2bad288` about 1,300, `65cc32b` about 2,270), each with its tests.
 Moved to F07: a real `uv run` child and an installed-wheel Designer launch (they need an
 installed wheel offline).
+
+## F06 — productivity and diagnostics (2026-12-06)
+
+Evidence in `F06/README.md`. Two workers (Python; page), then an independent review (0
+blockers, 4 important, 9 minor; all fixed by two fix workers except two noted items).
+
+| Check | OS / Python | Command | Result |
+|---|---|---|---|
+| Full gate (before review fixes) | Debian 13 x86_64, 3.13 | `nice -n 10 sh tools/check_all.sh` at `af1850b` | EXIT 0; 5293 passed, 19 skipped; serial 6 passed, 1 xpassed; 7 min 51 s |
+| Touched areas after fixes | same | jobs, features, apptemplates, editor/doctor, designer, explorer, Designer and template native, at `e562abb` | 471 passed |
+| Designer native under load | same, WebKitGTK (Xvfb) | `pytest -n 8 tests/ui/test_designer_native.py`, 3 runs | 15 passed each |
+| GitHub CI | — | not awaited (owner decision 2026-12-06) | Not run before push |
+
+Found by the coordinator: three Designer native tests lost typed text under 8 parallel
+workers (keys sent before WebKit moved the focus), and the screenshot test saw the
+runtime's own window size applied after the test's resize; both races fixed in the test
+harness (`e562abb`), not by retries. The F05 gate log was pushed with local paths; they
+were replaced in `af1850b` (the pushed history keeps the old copy; no force-push).
+Slips: one worker used `sed` once and a heredoc once; the page fixes landed as one commit
+(`f3ba41d`, shared files).
