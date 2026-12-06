@@ -1,0 +1,332 @@
+[
+ {
+  "session": [
+   "--allow-write",
+   "--allow-exec"
+  ],
+  "protocol": "2026-07-28"
+ },
+ {
+  "tool": "get_capabilities",
+  "args": {},
+  "ok": true
+ },
+ {
+  "sdk_version": "0.3.0"
+ },
+ {
+  "tool": "get_skill",
+  "args": {
+   "name": "neutralino-python"
+  },
+  "ok": true
+ },
+ {
+  "entry_skill_chars": 6776
+ },
+ {
+  "tool": "create_project",
+  "args": {
+   "project": "hello",
+   "name": "Hello",
+   "template": "blank"
+  },
+  "ok": true,
+  "kind": "code"
+ },
+ {
+  "tool": "read_project_source",
+  "args": {
+   "project": "hello",
+   "path": "hello/app.py"
+  },
+  "ok": true
+ },
+ {
+  "tool": "write_project_source",
+  "args": {
+   "project": "hello",
+   "path": "hello/app.py",
+   "expected_sha256": "1169af56679d6f699723015f8cd87701716c7ef0e73d18928b89ab4ecb37e7b1"
+  },
+  "ok": true
+ },
+ {
+  "tool": "validate_project",
+  "args": {
+   "project": "hello"
+  },
+  "ok": true,
+  "valid": true
+ },
+ {
+  "tool": "generate_source",
+  "args": {
+   "project": "hello"
+  },
+  "ok": true
+ },
+ {
+  "tool": "create_project",
+  "args": {
+   "project": "board",
+   "name": "Board",
+   "template": "designer"
+  },
+  "ok": true,
+  "kind": "designer"
+ },
+ {
+  "tool": "get_design",
+  "args": {
+   "project": "board"
+  },
+  "ok": true,
+  "revision": 1
+ },
+ {
+  "tool": "apply_commands",
+  "args": {
+   "project": "board",
+   "expected_revision": 1,
+   "commands": [
+    {
+     "op": "update_page",
+     "page": "main",
+     "title": "Agent page"
+    }
+   ]
+  },
+  "ok": true,
+  "revision": 2
+ },
+ {
+  "tool": "validate_project",
+  "args": {
+   "project": "board"
+  },
+  "ok": true,
+  "valid": true
+ },
+ {
+  "tool": "test_application",
+  "args": {
+   "project": "hello"
+  },
+  "ok": true
+ },
+ {
+  "tool": "get_execution_status",
+  "args": {
+   "job_id": "j1"
+  },
+  "ok": true
+ },
+ {
+  "tool": "get_execution_status",
+  "args": {
+   "job_id": "j1"
+  },
+  "ok": true
+ },
+ {
+  "tool": "get_execution_status",
+  "args": {
+   "job_id": "j1"
+  },
+  "ok": true
+ },
+ {
+  "tool": "get_execution_status",
+  "args": {
+   "job_id": "j1"
+  },
+  "ok": true
+ },
+ {
+  "tool": "get_logs",
+  "args": {
+   "job_id": "j1"
+  },
+  "ok": true
+ },
+ {
+  "job": "test_application",
+  "argv": [
+   "uv",
+   "run",
+   "--project",
+   "<scratch>/ws/hello",
+   "pytest",
+   "-q"
+  ],
+  "status": "succeeded",
+  "exit_code": 0,
+  "artifacts": 0,
+  "log_tail": [
+   "         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.",
+   "Installed 8 packages in 84ms",
+   "....                                                                     [100%]",
+   "4 passed in 0.59s"
+  ]
+ },
+ {
+  "tool": "build_application",
+  "args": {
+   "project": "hello"
+  },
+  "ok": true
+ },
+ {
+  "tool": "get_execution_status",
+  "args": {
+   "job_id": "j2"
+  },
+  "ok": true
+ },
+ {
+  "tool": "get_execution_status",
+  "args": {
+   "job_id": "j2"
+  },
+  "ok": true
+ },
+ {
+  "tool": "get_logs",
+  "args": {
+   "job_id": "j2"
+  },
+  "ok": true
+ },
+ {
+  "job": "build_application",
+  "argv": [
+   "uv",
+   "run",
+   "--project",
+   "<scratch>/ws/hello",
+   "neutralino",
+   "build"
+  ],
+  "status": "succeeded",
+  "exit_code": 0,
+  "artifacts": 1,
+  "log_tail": [
+   "built <scratch>/ws/hello/dist/hello (596 files)",
+   "run with: <scratch>/ws/hello/dist/hello/run.sh"
+  ]
+ },
+ {
+  "session": [
+   "--allow-exec",
+   "--interpreter",
+   "current"
+  ],
+  "protocol": "2026-07-28"
+ },
+ {
+  "tool": "get_capabilities",
+  "args": {},
+  "ok": true
+ },
+ {
+  "sdk_version": "0.3.0"
+ },
+ {
+  "tool": "get_skill",
+  "args": {
+   "name": "neutralino-python"
+  },
+  "ok": true
+ },
+ {
+  "entry_skill_chars": 6776
+ },
+ {
+  "tool": "test_application",
+  "args": {
+   "project": "hello"
+  },
+  "ok": true
+ },
+ {
+  "tool": "get_execution_status",
+  "args": {
+   "job_id": "j1"
+  },
+  "ok": true
+ },
+ {
+  "tool": "get_execution_status",
+  "args": {
+   "job_id": "j1"
+  },
+  "ok": true
+ },
+ {
+  "tool": "get_logs",
+  "args": {
+   "job_id": "j1"
+  },
+  "ok": true
+ },
+ {
+  "job": "test_application",
+  "argv": [
+   "<scratch>/venv/bin/python",
+   "-m",
+   "pytest",
+   "-q"
+  ],
+  "status": "failed",
+  "exit_code": 1,
+  "artifacts": 0,
+  "log_tail": [
+   "<scratch>/venv/bin/python: No module named pytest"
+  ]
+ },
+ {
+  "tool": "build_application",
+  "args": {
+   "project": "hello"
+  },
+  "ok": true
+ },
+ {
+  "tool": "get_execution_status",
+  "args": {
+   "job_id": "j2"
+  },
+  "ok": true
+ },
+ {
+  "tool": "get_execution_status",
+  "args": {
+   "job_id": "j2"
+  },
+  "ok": true
+ },
+ {
+  "tool": "get_logs",
+  "args": {
+   "job_id": "j2"
+  },
+  "ok": true
+ },
+ {
+  "job": "build_application",
+  "argv": [
+   "<scratch>/venv/bin/python",
+   "-m",
+   "neutralino",
+   "build"
+  ],
+  "status": "succeeded",
+  "exit_code": 0,
+  "artifacts": 1,
+  "log_tail": [
+   "built <scratch>/ws/hello/dist/hello (396 files)",
+   "run with: <scratch>/ws/hello/dist/hello/run.sh"
+  ]
+ }
+]
