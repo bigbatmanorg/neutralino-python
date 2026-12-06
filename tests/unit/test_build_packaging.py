@@ -228,6 +228,8 @@ DEV_PAYLOAD = (
     "cli.py",
     "__main__.py",
     "devtools.py",
+    # imports neutralino.development (release builds are a development tool)
+    "updates/release.py",
 )
 
 
@@ -290,6 +292,8 @@ def test_a_code_managed_design_folder_is_shipped(tmp_path: Path) -> None:
         "import neutralino.designer.app",
         "from neutralino import devtools",
         "from neutralino.cli import main",
+        "from neutralino.updates.release import build_release",
+        "from neutralino.updates import release",
     ],
 )
 def test_an_app_importing_development_code_is_refused(

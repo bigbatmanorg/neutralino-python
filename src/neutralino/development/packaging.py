@@ -258,9 +258,12 @@ _SDK_DEV_PAYLOAD = (
     "cli.py",
     "__main__.py",
     "devtools.py",
+    "updates/release.py",  # release builds: imports the development package
 )
 _SDK_DEV_MODULES = tuple(
-    "neutralino." + p.removesuffix(".py") for p in _SDK_DEV_PAYLOAD if not p.startswith("_data/")
+    "neutralino." + p.removesuffix(".py").replace("/", ".")
+    for p in _SDK_DEV_PAYLOAD
+    if not p.startswith("_data/")
 )
 
 
