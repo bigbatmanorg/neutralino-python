@@ -52,7 +52,9 @@ def generate(tmp_path: Path, template: str, *features: str) -> Path:
         argv += ["--feature", f]
     assert cli.main(argv) == 0
     with (dest / "pyproject.toml").open("a", encoding="utf-8") as f:
-        f.write(f'\n[tool.uv.sources]\nneutralino-python = {{ path = "{REPO.as_posix()}", editable = true }}\n')
+        f.write(
+            f'\n[tool.uv.sources]\nneutralino-python = {{ path = "{REPO.as_posix()}", editable = true }}\n'
+        )
     return dest
 
 
