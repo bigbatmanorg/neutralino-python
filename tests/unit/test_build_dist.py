@@ -8,6 +8,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -277,8 +278,11 @@ def test_release_build_is_reproducible_and_complete(tmp_path: Path) -> None:
             # --no-prepare: other tests read the staged renderer meanwhile
             [sys.executable, "-I", str(REPO / "tools" / "build_dist.py"), "--no-prepare",
              "--out", str(out)],
-            cwd=REPO, capture_output=True, text=True, encoding="utf-8", timeout=900, check=False,
+            cwd=REPO, env={**os.environ, "UV_OFFLINE": "1"},  # build backend from the uv cache
+            capture_output=True, text=True, encoding="utf-8", timeout=900, check=False,
         )  # fmt: skip
+        if r.returncode != 0 and "offline" in r.stderr.lower():
+            pytest.skip(f"BLOCKED: uv_build not in the uv cache ({r.stderr.strip()[-300:]})")
         assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
         assert "Building wheel from source distribution" in r.stdout + r.stderr
         sums.append((out / "SHA256SUMS").read_text(encoding="utf-8"))
