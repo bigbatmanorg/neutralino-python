@@ -29,6 +29,47 @@ def _check(ok: bool | None, name: str, detail: str, fix: str = "") -> dict[str, 
     return {"check": name, "status": status, "detail": detail, "fix": fix}
 
 
+def uv_check(project: Path | None = None, uv: str | None = None) -> dict[str, Any]:
+    """uv (F06): found, its version and, for a project, ``uv.lock`` and the
+    ``.python-version`` pin. Missing uv is a warning (the CLI works without it;
+    generated projects and Designer jobs use it)."""
+    import subprocess
+
+    exe = uv if uv is not None else shutil.which("uv")
+    fix = "install uv (https://docs.astral.sh/uv/) and put it on PATH"
+    if exe is None:
+        return _check(None, "uv", "not found (generated projects and Designer jobs use it)", fix)
+    try:
+        out = subprocess.run(
+            [exe, "--version"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=20,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return _check(False, "uv", f"{exe} does not run: {e}", fix)
+    if out.returncode != 0:
+        return _check(False, "uv", f"{exe} --version failed: {out.stderr.strip()[:200]}", fix)
+    parts = [out.stdout.strip() or exe]
+    ok: bool | None = True
+    if project is not None and (project / "pyproject.toml").is_file():
+        if (project / "uv.lock").is_file():
+            parts.append("uv.lock present")
+        else:
+            ok = None
+            parts.append("no uv.lock (uv sync writes it)")
+        pin = project / ".python-version"
+        if pin.is_file():
+            parts.append(f"Python pin {pin.read_text('utf-8').strip()}")
+        else:
+            ok = None
+            parts.append("no .python-version (uv picks any Python in the range)")
+    return _check(ok, "uv", "; ".join(parts), "" if ok else "run uv sync in the project")
+
+
 def _terminal_check(system: str | None = None) -> dict[str, Any]:
     """ui.Terminal sessions: the optional [terminal] extra (pywinpty) on Windows,
     the standard library's pty elsewhere. A warning, never a failure."""
@@ -195,6 +236,7 @@ def doctor(
         )
     )
     checks.append(_terminal_check())
+    checks.append(uv_check(project))
     for tool in ("node", "npm"):
         found = shutil.which(tool)
         checks.append(
