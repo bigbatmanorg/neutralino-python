@@ -273,13 +273,14 @@ async def test_property_editor_rpc_log_and_export(
         await drive(s, "blur", id=parts["export_dir"].id)
         await until(lambda: parts["export_dir"].value == str(target), timeout=10)
         await drive(s, "click", id=parts["export"].id)
-        await until(lambda: (target / "app.py").is_file(), timeout=10)
+        # the status line is written once the export has finished (every file)
+        await drive(s, "waitText", id=parts["export_status"].id, text=f"Wrote {target / 'app.py'}")
         module = target / "switch" / "app.py"  # a uv package made by the init planner
+        assert (target / "app.py").is_file()
         assert (target / "pyproject.toml").is_file() and (target / "app.toml").is_file()
         exported = module.read_text("utf-8")
         compile(exported, str(module), "exec")
         assert "label_position='left'" in exported
-        await drive(s, "waitText", id=parts["export_status"].id, text=f"Wrote {target / 'app.py'}")
 
         # invalid JSON: the error is shown next to the control, the preview keeps its data
         parts = await open_route(ex, w, "/entry/core.combobox.select", "Select")
