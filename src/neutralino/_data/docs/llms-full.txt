@@ -24,10 +24,17 @@ the SDK and pinned runtime versions.
 ## `neutralino init`
 
 ```
-neutralino init [PATH] [--name NAME] [--force]
-                [--template {python-ui,hybrid,vanilla,react,designer}]
-                [--feature {tests,agents,none}]...
+neutralino init [PATH] [--name NAME] [--force] [--template ID]
+                [--feature NAME]...
                 [--app-id APP_ID] [--updates github --repo OWNER/NAME] [--uv]
+neutralino templates list [--json]
+```
+
+Example: a working SQLite app with a settings page and CI, then its tests:
+
+```sh
+neutralino init contacts --template crud-sqlite --feature tests --feature settings --feature ci
+cd contacts && uv run pytest
 ```
 
 Creates an app in `PATH` (default `.`; created if missing). `python-ui` (the
@@ -70,6 +77,38 @@ my-app/
   `index.html`, `app.js`, `styles.css`, `icon.png`, the pinned `neutralino.js`,
   `python-bridge.mjs` and its `.d.ts`) plus `app.toml`. Not a package.
 
+### App templates
+
+The app templates are uv packages laid out like `python-ui` that already do
+something. Each has its own `tests/test_app.py` (run offline by `uv run
+pytest`), and the README of the generated project names its sample data and
+capabilities. `neutralino templates list` prints them; `--json` prints
+`{"templates": [{id, kind, version, title, description, base, features,
+capabilities, sample_data}], "features": [{name, title, description,
+requires, conflicts}]}`.
+
+| id | what the app does |
+| --- | --- |
+| `blank` | an empty window with a title and one button |
+| `script-gui` | a Python function with a form for its arguments and an output panel |
+| `dashboard` | KPI cards, a chart and a table from local sample data, with a period filter |
+| `crud-sqlite` | create, edit, search and delete records in a local SQLite file |
+| `file-processor` | pick text files, transform them, write the results next to them |
+| `sysadmin` | a read-only view of this machine: CPU, memory, disks, processes |
+| `api-client` | send HTTP requests and inspect the JSON; a local mock server answers |
+| `monitoring` | live metrics with thresholds, alerts and a log viewer |
+| `document-editor` | Markdown documents with preview, word count and save |
+| `settings-editor` | a validated settings form stored atomically as JSON |
+| `multi-window` | a main window that opens note windows sharing one Python model |
+| `ai-chat` | a streaming chat; a local stub answers unless `CHAT_URL` (and `CHAT_TOKEN`) name an OpenAI-compatible endpoint |
+| `terminal-console` | a terminal panel; the shell starts only when the user clicks Start |
+
+An app template's `<pkg>/app.py` uses the generated `<pkg>/features.py`:
+`features.app_options(profile)` for the application, `features.setup(app)`
+after creating it, `features.nav()` in a page and `features.started(app)`
+after `app.start()`. The module calls public SDK APIs only; it is regenerated
+by `init`, so put your code in `app.py` and the template's own modules.
+
 `app.toml` is the source of the desktop identity; `<pkg>/_app_metadata.json` is
 a generated copy (id, name, distribution name, icon path) so that an app
 installed from its wheel, which has no `app.toml`, knows who it is. The
@@ -98,9 +137,26 @@ Options:
   (provider `github`, the repository, and the documented defaults). Without
   `--updates` no update section is written and no update code runs.
 * `--feature NAME` (repeatable; package templates only, exit 2 with
-  `vanilla`): `tests` (starter tests run by `uv run pytest`, with `pytest` in
-  the `dev` dependency group; the default), `agents` (`AGENTS.md` for coding
-  agents), `none` (neither).
+  `vanilla`; `none` selects no feature; default `tests`):
+  * `tests`: starter tests run by `uv run pytest`, with `pytest` in the `dev`
+    dependency group.
+  * `agents`: `AGENTS.md` for coding agents.
+  * `skills`: the SDK's portable agent skills in `.agents/skills/`.
+  * `ci`: a workflow that runs the tests and a portable build on push; it
+    never publishes. Requires `tests`.
+  * App templates only (they change the running app):
+    * `icons`: a generated tray icon in the package.
+    * `tray`: a tray icon with a Quit item. Requires `icons`.
+    * `logging`: a rotating log file in the app's log folder.
+    * `settings`: a settings page stored with `app.settings`.
+    * `theme`: an application theme set at start.
+    * `multi_window`: a second page that opens in its own window.
+    * `updates`: background update checks. Needs `--repo OWNER/NAME` (exit 2
+      without it); the repository goes to `app.toml`. No token is ever written.
+
+  An unknown feature is exit 2. A missing requirement (`--feature tray`
+  without `--feature icons`), a conflict or an app-only feature on another
+  template is refused before any file is written (exit 3).
 * `--uv` — accepted for compatibility (exit 2 with `vanilla`); package
   templates are always uv packages.
 
@@ -290,7 +346,9 @@ Read-only checks: `python` (3.11+), `platform`, `runtime` (pinned hash),
 `webview` (WebKitGTK on Linux, WebView2 note on Windows), `display`,
 `libayatana-appindicator3`, `dialog-helper`, `ui-renderer` (every file listed
 in the packaged renderer `manifest.json` present and matching its SHA-256),
-`venv` (ensurepip available, needed by managed installs), `node`/`npm`
+`venv` (ensurepip available, needed by managed installs), `uv` (found and
+its version, plus whether the project has `uv.lock` and `.python-version`;
+missing uv is a warning, a uv that does not run is a failure), `node`/`npm`
 (optional), `cache`, `icon` (the icon the app in `--project`, default `.`,
 starts with: the config's `modes.window.icon`, `[app].icon` of `app.toml`
 with its size, or the generated default; no line when the folder has
