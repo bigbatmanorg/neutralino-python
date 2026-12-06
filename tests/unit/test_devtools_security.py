@@ -443,6 +443,27 @@ def test_vendor_a_pure_python_distribution(tmp_path: Path, rt: Path) -> None:
         assert json.loads(res.read_text()).startswith(str(out / "vendor"))
 
 
+def test_builds_of_the_same_sources_are_identical_without_source_date_epoch(
+    tmp_path: Path, rt: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F10 F6: ``built_at`` was the wall-clock time, so two builds differed
+    unless SOURCE_DATE_EPOCH was set. It is now the newest source file's
+    modification time (UTC); SOURCE_DATE_EPOCH still wins."""
+    monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
+    proj = _project(tmp_path)
+    for p in proj.rglob("*"):
+        if p.is_file():
+            os.utime(p, (1_600_000_000, 1_600_000_000))
+    os.utime(proj / "app.py", (1_700_000_000, 1_700_000_000))  # the newest source
+    first = build(proj, runtime_path=rt, out=tmp_path / "one")
+    assert first.manifest["built_at"] == "2023-11-14T22:13:20+0000"
+    second = build(proj, runtime_path=rt, out=tmp_path / "two")
+    assert _tree(first.out) == _tree(second.out)
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", "1500000000")
+    third = build(proj, runtime_path=rt, out=tmp_path / "three")
+    assert third.manifest["built_at"] == "2017-07-14T02:40:00+0000"
+
+
 _STREAM_APP = """\
 import json, os, sys
 from neutralino.streaming import SyncSSEClient

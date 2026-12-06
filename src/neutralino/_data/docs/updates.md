@@ -172,8 +172,10 @@ app with compiled dependencies:
 * the first-time `install.sh` hands a managed archive, after its checksum
   checks, to the bundled offline installer.
 
-Archives are reproducible (sorted members, uid/gid 0, mtime 0, gzip mtime 0;
-set `SOURCE_DATE_EPOCH` to fix the build manifest's `built_at`). Only the
+Archives are reproducible (sorted members, uid/gid 0, mtime 0, gzip mtime 0).
+The build manifest's `built_at` is the newest app source file's modification
+time in UTC, so two builds of the same sources match byte for byte;
+`SOURCE_DATE_EPOCH` overrides it. Only the
 build machine's platform can be built (the archive ships that machine's
 pinned runtime).
 

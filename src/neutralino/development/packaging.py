@@ -54,12 +54,16 @@ _PKG = importlib_resources.files("neutralino")
 log = logging.getLogger("neutralino.devtools")
 
 
-def _built_at() -> str:
-    """Build time; ``SOURCE_DATE_EPOCH`` (reproducible builds) wins, in UTC."""
+def _built_at(sources: Iterable[os.stat_result] = ()) -> str:
+    """The build's timestamp in UTC: ``SOURCE_DATE_EPOCH`` if set, otherwise
+    the newest source file's modification time, so two builds of the same
+    sources are identical (the current time only without sources)."""
     epoch = os.environ.get("SOURCE_DATE_EPOCH", "")
     if epoch.isdigit():
-        return time.strftime("%Y-%m-%dT%H:%M:%S+0000", time.gmtime(int(epoch)))
-    return time.strftime("%Y-%m-%dT%H:%M:%S%z")
+        seconds = int(epoch)
+    else:
+        seconds = int(max((st.st_mtime for st in sources), default=time.time()))
+    return time.strftime("%Y-%m-%dT%H:%M:%S+0000", time.gmtime(seconds))
 
 
 @dataclass
@@ -1574,7 +1578,7 @@ def _stage_build(
         "excluded": list(excluded),
         "sdk_excluded": sdk_excluded,
         "requires": "Python >= 3.11 on the target machine; no Node, no network",
-        "built_at": _built_at(),
+        "built_at": _built_at(s.st for s in (*app_files, *frontend_files)),
         "mode": "portable",
         "app": app_meta,
         "ui": ui_info,

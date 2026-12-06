@@ -22,7 +22,8 @@ Equivalent API: `neutralino.updates.release.build_release(project_dir, out_dir, 
 - `--mode managed` adds the wheelhouse, `requirements.lock.txt` and the offline installer; the updater builds
   each new version's venv from it with no network and every wheel hash-checked, and removes the wheelhouse
   afterwards. A failure stages nothing.
-- Archives are reproducible (sorted members, uid/gid 0, mtime 0); set `SOURCE_DATE_EPOCH` to fix `built_at`.
+- Archives are reproducible (sorted members, uid/gid 0, mtime 0); `built_at` is the newest app source's mtime
+  (UTC), so rebuilding the same sources gives the same bytes; `SOURCE_DATE_EPOCH` overrides it.
 - Publishing is the owner's step, e.g. `gh release create v1.2.0 out/*`.
 
 ## Manifest (`schema_version` 1)
