@@ -1,7 +1,9 @@
-"""Contacts in a SQLite file: validation, create, read, update, delete.
+"""Contacts in a SQLite file: validation, create, read, update, delete, and
+one page of rows at a time for a provider-backed ``ui.DataTable``.
 
 One connection per call (safe from any thread); every write is one
-transaction. The first open seeds five sample contacts.
+transaction. The first open seeds five sample contacts. All SQL uses
+parameters; sort columns come from a fixed set.
 """
 
 from __future__ import annotations
@@ -11,7 +13,12 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
+from neutralino import ui
+
 EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+FIELDS = ("name", "email", "role")
+SORTABLE = {"name", "email", "role"}
+MAX_PAGE = 200
 SEED = [
     ("Ada Lovelace", "ada@example.test", "Analyst"),
     ("Alan Turing", "alan@example.test", "Researcher"),
@@ -19,6 +26,10 @@ SEED = [
     ("Linus Torvalds", "linus@example.test", "Maintainer"),
     ("Margaret Hamilton", "margaret@example.test", "Director"),
 ]
+_WHERE = (
+    " WHERE name LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\'"
+    " OR role LIKE ? ESCAPE '\\'"
+)
 
 
 class Invalid(ValueError):
@@ -41,6 +52,11 @@ def validate(name: str, email: str, role: str) -> tuple[str, str, str]:
     return name, email, role
 
 
+def _like(text: str) -> str:
+    escaped = text.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
 class Store:
     def __init__(self, path: Path) -> None:
         self.path = path
@@ -59,15 +75,42 @@ class Store:
         return sqlite3.connect(self.path, timeout=5)
 
     def list(self, search: str = "") -> list[dict[str, object]]:
-        like = f"%{search.strip()}%"
+        like = _like(search)
         with closing(self._db()) as db:
             cur = db.execute(
-                "SELECT id, name, email, role FROM contacts "
-                "WHERE name LIKE ? OR email LIKE ? OR role LIKE ? ORDER BY name",
+                f"SELECT id, name, email, role FROM contacts{_WHERE} ORDER BY name",
                 (like, like, like),
             )
-            keys = ("id", "name", "email", "role")
+            keys = ("id", *FIELDS)
             return [dict(zip(keys, row, strict=True)) for row in cur.fetchall()]
+
+    def page(self, q: ui.TableQuery) -> ui.TablePage:
+        """One window of rows for ``ui.DataTable(provider=...)``: ``limit`` is
+        capped, ``sort`` is checked against ``SORTABLE``, search is a bound
+        ``LIKE`` pattern."""
+        direction = "DESC" if q.direction == "desc" else "ASC"
+        order = f"{q.sort} {direction}, id" if q.sort in SORTABLE else "name, id"
+        where, args = ("", []) if not q.search else (_WHERE, [_like(q.search)] * 3)
+        limit = max(1, min(int(q.limit), MAX_PAGE))
+        with closing(self._db()) as db:
+            cur = db.execute(
+                f"SELECT id, name, email, role FROM contacts{where} "
+                f"ORDER BY {order} LIMIT ? OFFSET ?",
+                [*args, limit, max(0, int(q.offset))],
+            )
+            keys = ("id", *FIELDS)
+            rows = [dict(zip(keys, row, strict=True)) for row in cur.fetchall()]
+            total = db.execute(
+                f"SELECT COUNT(*) FROM contacts{where}", args
+            ).fetchone()[0]
+        return ui.TablePage(rows=rows, total=int(total))
+
+    def get(self, contact_id: int) -> dict[str, object] | None:
+        with closing(self._db()) as db:
+            row = db.execute(
+                "SELECT id, name, email, role FROM contacts WHERE id = ?", (contact_id,)
+            ).fetchone()
+        return dict(zip(("id", *FIELDS), row, strict=True)) if row else None
 
     def add(self, name: str, email: str, role: str) -> int:
         values = validate(name, email, role)

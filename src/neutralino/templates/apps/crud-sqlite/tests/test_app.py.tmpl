@@ -1,6 +1,9 @@
 """Tests of the app (template crud-sqlite). Run: uv run pytest
 
 Each test uses its own database file; the app's data folder is not touched.
+A form submission is tested through the function its handler calls
+(``add_contact``) with the values the form would send: submitting a real
+form needs the window.
 """
 
 from __future__ import annotations
@@ -22,6 +25,21 @@ def texts(node: dict[str, Any]) -> list[str]:
         for child in children:
             out += texts(child)
     return out
+
+
+def find(node: dict[str, Any], kind: str) -> dict[str, Any]:
+    if node.get("type") == kind:
+        return node
+    for children in node.get("slots", {}).values():
+        for child in children:
+            hit = find(child, kind)
+            if hit:
+                return hit
+    return {}
+
+
+def query(**kw: Any) -> ui.TableQuery:
+    return ui.TableQuery(**{"offset": 0, "limit": 10, **kw})
 
 
 def test_validation() -> None:
@@ -47,10 +65,55 @@ def test_crud(tmp_path: Path) -> None:
         db.delete(new)
 
 
+def test_provider_pages_sorts_and_searches(tmp_path: Path) -> None:
+    db = Store(tmp_path / "c.db")
+    page = db.page(query(limit=2))
+    assert page.total == 5 and [r["name"] for r in page.rows] == [
+        "Ada Lovelace",
+        "Alan Turing",
+    ]
+    desc = db.page(query(sort="role", direction="desc", limit=1))
+    assert desc.rows[0]["role"] == "Researcher"
+    found = db.page(query(search="grace"))
+    assert found.total == 1 and found.rows[0]["email"] == "grace@example.test"
+    # sort is whitelisted, LIKE wildcards are literal, the limit is capped
+    assert db.page(query(sort="id; DROP TABLE contacts")).total == 5
+    assert db.page(query(search="%")).total == 0
+    assert len(db.page(query(limit=10_000)).rows) == 5
+
+
+def test_handlers_add_edit_and_delete(tmp_path: Path) -> None:
+    db = Store(tmp_path / "c.db")
+    status = main_module.add_contact(db, {"name": "Bo", "email": "bo@example.test"})
+    new = int(status.removeprefix("Added #").rstrip("."))
+    assert db.get(new) == {
+        "id": new,
+        "name": "Bo",
+        "email": "bo@example.test",
+        "role": "",
+    }
+    with pytest.raises(Invalid) as e:
+        main_module.add_contact(
+            db, {"name": "X", "email": "bo@example.test", "role": None}
+        )
+    assert set(e.value.fields) == {"name"}
+    assert main_module.edit_cell(db, new, "role", "Lead").startswith("Saved")
+    assert db.get(new)["role"] == "Lead"  # type: ignore[index]
+    with pytest.raises(Invalid):
+        main_module.edit_cell(db, new, "email", "nope")
+    assert main_module.edit_cell(db, new, "id", 7) == "That contact no longer exists."
+    assert main_module.delete_row(db, new) == f"Deleted #{new}."
+    assert main_module.delete_row(db, new) == "That contact no longer exists."
+
+
 def test_home_page_builds(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(main_module, "DB_PATH", tmp_path / "page.db")
     with ui.detached(), ui.Stack() as holder:
         main_module.home()
-    shown = texts(holder.to_node())
-    assert {"Add", "Save", "Delete", "Search"} <= set(shown)
+    node = holder.to_node()
+    assert {"Add", "Name", "E-mail", "Role"} <= set(texts(node))
+    table = find(node, "DataTable")["props"]  # wire names: camelCase
+    assert table["searchable"] is True and table["rowKey"] == "id"
+    assert [a["action"] for a in table["rowActions"]] == ["delete"]
+    assert table["rowActions"][0]["confirm"] == "Delete {name}?"
     assert (tmp_path / "page.db").is_file()

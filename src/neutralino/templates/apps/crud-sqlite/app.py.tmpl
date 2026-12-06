@@ -3,17 +3,23 @@
 Run: uv run __SLUG__    Test: uv run pytest    Build: uv run neutralino build
 
 The database is ``contacts.db`` in the app's data folder (``app.paths.data_dir``);
-set ``DB_PATH`` to use another file (the tests do).
+set ``DB_PATH`` to use another file (the tests do). The table asks the store for
+one page at a time (``provider=``: search, sort and paging happen in SQL), a
+``ui.Form`` adds a contact, cells are edited inline and a row action deletes a
+contact after the page asks for confirmation. The handlers' logic is in plain
+functions (``add_contact``, ``edit_cell``, ``delete_row``) that the tests call.
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 from neutralino import app_metadata, ui
 
 from . import features
-from .store import Invalid, Store
+from .store import FIELDS, Invalid, Store
 
 META = app_metadata()
 app = ui.Application(
@@ -27,90 +33,86 @@ features.setup(app)
 
 DB_PATH: Path | None = None
 COLUMNS = [
-    {"key": "name", "title": "Name", "sortable": True},
-    {"key": "email", "title": "E-mail"},
-    {"key": "role", "title": "Role", "sortable": True},
+    ui.Column("name", "Name", sortable=True, editable=True),
+    ui.Column("email", "E-mail", sortable=True, editable=True),
+    ui.Column("role", "Role", sortable=True, editable=True),
 ]
+ACTIONS = [ui.RowAction("delete", "Delete", color="red", confirm="Delete {name}?")]
 
 
 def store() -> Store:
     return Store(DB_PATH or app.paths.data_dir / "contacts.db")
 
 
+def add_contact(db: Store, values: Mapping[str, Any]) -> str:
+    """The form's submission (``SubmitEvent.values``); raises ``Invalid``."""
+    new = db.add(*(str(values.get(k) or "") for k in FIELDS))
+    return f"Added #{new}."
+
+
+def edit_cell(db: Store, key: Any, column: Any, value: Any) -> str:
+    """An inline edit: the page is advisory, so every field is validated again."""
+    row = db.get(int(key))
+    if row is None or column not in FIELDS:
+        return "That contact no longer exists."
+    row[str(column)] = str(value or "")
+    db.update(int(key), *(str(row[k]) for k in FIELDS))
+    return f"Saved {column} of #{key}."
+
+
+def delete_row(db: Store, key: Any) -> str:
+    try:
+        db.delete(int(key))
+    except KeyError:
+        return "That contact no longer exists."
+    return f"Deleted #{key}."
+
+
 @app.page("/")
 def home() -> None:
     db = store()
-    selected: dict[str, int | None] = {"id": None}
     with ui.Stack(gap="md", p="lg"):
         features.nav()
         ui.Title(META.name, order=2)
-        search = ui.TextInput(
-            label="Search", placeholder="name, e-mail or role", value=""
-        )
+        status = ui.Text("", size="sm")
+
+        def added(ev: ui.SubmitEvent) -> None:
+            try:
+                status.text = add_contact(db, ev.values)
+            except Invalid as e:
+                form.set_errors(e.fields)
+                status.text = "Not added."
+                return
+            form.reset()
+            table.refresh()
+
+        def edited(ev: ui.TableEvent) -> None:
+            try:
+                status.text = edit_cell(db, ev.keys[0], ev.column, ev.value)
+            except Invalid as e:
+                status.text = f"Not saved: {e}"
+            table.refresh()
+
+        def acted(ev: ui.RowActionEvent) -> None:
+            if ev.action == "delete":
+                status.text = delete_row(db, ev.key)
+                table.refresh()
+
+        with ui.Form(on_submit=added) as form, ui.Group(align="flex-end", grow=True):
+            ui.TextInput(name="name", label="Name", required=True, value="")
+            ui.TextInput(name="email", label="E-mail", required=True, value="")
+            ui.TextInput(name="role", label="Role", value="")
+            ui.Button("Add", type="submit")
         table = ui.DataTable(
-            columns=COLUMNS, rows=db.list(), selection="single", page_size=10
+            columns=[c.to_json() for c in COLUMNS],
+            provider=db.page,
+            row_key="id",
+            page_size=10,
+            searchable=True,
+            row_actions=[a.to_json() for a in ACTIONS],
+            on_cell_edit=edited,
+            on_row_action=acted,
         )
-        with ui.Group(grow=True):
-            name = ui.TextInput(label="Name", value="")
-            email = ui.TextInput(label="E-mail", value="")
-            role = ui.TextInput(label="Role", value="")
-        status = ui.Text("")
-
-        def reload() -> None:
-            table.update(rows=db.list(search.value))
-
-        def fields() -> tuple[str, str, str]:
-            for field in (name, email, role):
-                field.update(error="")
-            return name.value, email.value, role.value
-
-        def show(error: Invalid) -> None:
-            for key, field in (("name", name), ("email", email), ("role", role)):
-                field.update(error=error.fields.get(key, ""))
-            status.text = "Not saved."
-
-        def pick(_event: object) -> None:
-            keys = table.selected_keys
-            row = next((r for r in db.list() if keys and r["id"] == keys[0]), None)
-            selected["id"] = int(str(row["id"])) if row else None
-            name.value = str(row["name"]) if row else ""
-            email.value = str(row["email"]) if row else ""
-            role.value = str(row["role"]) if row else ""
-
-        def add() -> None:
-            try:
-                db.add(*fields())
-            except Invalid as e:
-                show(e)
-                return
-            status.text = "Added."
-            reload()
-
-        def save() -> None:
-            if selected["id"] is None:
-                status.text = "Select a contact first."
-                return
-            try:
-                db.update(selected["id"], *fields())
-            except Invalid as e:
-                show(e)
-                return
-            status.text = "Saved."
-            reload()
-
-        def delete() -> None:
-            if selected["id"] is not None:
-                db.delete(selected["id"])
-                selected["id"] = None
-                status.text = "Deleted."
-                reload()
-
-        search.on("change", lambda _e: reload())
-        table.on("selection_change", pick)
-        with ui.Group():
-            ui.Button("Add", on_click=add)
-            ui.Button("Save", variant="light", on_click=save)
-            ui.Button("Delete", color="red", variant="light", on_click=delete)
 
 
 def main() -> None:
