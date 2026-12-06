@@ -1,0 +1,206 @@
+bringing up nodes...
+bringing up nodes...
+
+....................F..............s...                                  [100%]
+=================================== FAILURES ===================================
+________________ test_process_output_shows_stderr_and_exit_code ________________
+[gw1] linux -- Python 3.13.5 <repo>/.venv/bin/python
+
+sandbox = Sandbox(display=':4', home=PosixPath('/tmp/neu-sdk-test-home-f_3p1s7u'), stub_dir=PosixPath('/tmp/neu-sdk-test-home-f_3p1s7u/stubs'), stub_log=PosixPath('/tmp/neu-sdk-test-home-f_3p1s7u/stub.log'))
+runtime_bin = PosixPath('/tmp/neu-sdk-test-home-f_3p1s7u/bin/neutralino-linux_x64')
+tmp_path = PosixPath('<tmp>/pytest-of-user/pytest-870/popen-gw1/test_process_output_shows_stde0')
+
+    async def test_process_output_shows_stderr_and_exit_code(
+        sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
+    ) -> None:
+        title = "term exit"
+        holder: dict[str, ui.blocks.ProcessOutput] = {}
+        exits: list[dict[str, Any]] = []
+    
+        def build() -> None:
+            holder["p"] = ui.blocks.ProcessOutput(
+                "Job", height=200, on_exit=lambda e: exits.append(dict(e.payload))
+            )
+    
+        async with terminal_app(sandbox, runtime_bin, title, build) as (_, w):
+            s, out = w.session, holder["p"]
+            t = out.terminal
+            await mounted(s, t)
+            session = ProcessSession(
+                [sys.executable, "-u", "-c", PRINT_AND_EXIT], cwd=tmp_path, stdin=False
+            )
+            session.start()
+            out.attach_session(session)
+            await until(lambda: exits, timeout=15)
+            assert exits == [{"reason": "exited", "returncode": 3}]
+    
+            async def exited() -> bool:
+                return (await info(s, t))["exit"] == "exited:3"
+    
+            await until(exited, timeout=10)
+            await wait_rows(s, t, lambda r: "err-line" in "".join(r))
+            err = await drive(s, "term_spans", id=t.id, text="err-line")
+            assert any("xterm-fg-1" in sp["cls"] for sp in err), err  # stderr in red
+            await drive(s, "waitText", id=out.exit_text.id, text="exit code: 3", timeout=10000)
+            await drive(s, "waitText", id=out.status_badge.id, text="exited (3)", timeout=10000)
+            st = await drive(s, "state")
+            assert st["errors"] == [], st["errors"]
+            await screenshot(s, sandbox, out_dir(tmp_path) / "07-exit.png")
+            # each line of the pipe output starts in column 0, as in the program's
+            # own terminal (a pipe carries "\n" only; nothing adds the "\r")
+            got = await rows(s, t)
+>           assert got[:3] == ["out-line", "out-two", "err-line"], got
+E           AssertionError: ['err-line', 'out-line', 'out-two', '', '', '', ...]
+E           assert ['err-line', ...e', 'out-two'] == ['out-line', ...', 'err-line']
+E             
+E             At index 0 diff: 'err-line' != 'out-line'
+E             Use -v to get more diff
+
+tests/ui/test_terminal_native.py:762: AssertionError
+=============================== warnings summary ===============================
+tests/support/native.py:46
+tests/support/native.py:46
+tests/support/native.py:46
+tests/support/native.py:46
+tests/support/native.py:46
+  <repo>/tests/support/native.py:46: EncodingWarning: 'encoding' argument not specified
+    LOCK = json.loads((REPO / "contracts" / "upstream-lock.json").read_text())
+
+tests/ui/test_designer_native.py::test_designer_main_closes_cleanly
+tests/ui/test_designer_native.py::test_designer_run_cancel_and_stop
+tests/ui/test_designer_native.py::test_designer_edits_save_and_parity
+tests/ui/test_designer_native.py::test_designer_complex_structure
+  <repo>/tests/support/native.py:158: EncodingWarning: 'encoding' argument not specified
+    fields = (proc_root / str(pid) / "stat").read_text().rsplit(")", 1)[1].split()
+
+tests/ui/test_designer_native.py::test_designer_main_closes_cleanly
+tests/ui/test_designer_native.py::test_designer_run_cancel_and_stop
+tests/ui/test_designer_native.py::test_designer_edits_save_and_parity
+tests/ui/test_designer_native.py::test_designer_complex_structure
+  <repo>/tests/support/native.py:168: EncodingWarning: 'encoding' argument not specified
+    (directory / OWNER_FILE).write_text(json.dumps({"pid": pid, "start": proc_start_time(pid)}))
+
+tests/ui/test_designer_native.py::test_designer_main_closes_cleanly
+tests/ui/test_designer_native.py::test_designer_run_cancel_and_stop
+tests/ui/test_designer_native.py::test_designer_edits_save_and_parity
+tests/ui/test_designer_native.py::test_designer_complex_structure
+  <repo>/tests/support/native.py:307: EncodingWarning: 'encoding' argument not specified
+    f.write_text(STUB_SCRIPT)
+
+tests/ui/test_designer_native.py::test_designer_main_closes_cleanly
+tests/ui/test_designer_native.py::test_designer_run_cancel_and_stop
+tests/ui/test_designer_native.py::test_designer_edits_save_and_parity
+tests/ui/test_designer_native.py::test_designer_complex_structure
+  <repo>/tests/support/native.py:310: EncodingWarning: 'encoding' argument not specified
+    log.write_text("")
+
+tests/ui/test_designer_native.py::test_designer_main_closes_cleanly
+tests/ui/test_designer_native.py::test_designer_run_cancel_and_stop
+tests/ui/test_designer_native.py::test_designer_edits_save_and_parity
+tests/ui/test_designer_native.py::test_designer_complex_structure
+  <repo>/tests/support/native.py:340: EncodingWarning: 'encoding' argument not specified
+    with os.fdopen(r) as f:
+
+tests/ui/test_designer_native.py: 61 warnings
+  <repo>/tests/support/apps.py:105: EncodingWarning: 'encoding' argument not specified.
+    out = subprocess.run(
+
+tests/ui/test_designer_native.py: 23 warnings
+  <repo>/tests/support/apps.py:119: EncodingWarning: 'encoding' argument not specified.
+    return subprocess.run(
+
+tests/ui/test_designer_native.py: 14 warnings
+  <repo>/tests/ui/test_designer_native.py:211: EncodingWarning: 'encoding' argument not specified
+    fields = (d / "stat").read_text().rsplit(")", 1)[1].split()
+
+tests/ui/test_designer_native.py: 485 warnings
+  <repo>/tests/ui/test_designer_native.py:96: EncodingWarning: 'encoding' argument not specified.
+    return subprocess.run(
+
+tests/ui/test_designer_native.py: 11 warnings
+  <repo>/tests/ui/test_designer_native.py:107: EncodingWarning: 'encoding' argument not specified.
+    out = subprocess.run(
+
+tests/ui/test_terminal_native.py: 89 warnings
+  <repo>/tests/ui/test_terminal_native.py:132: EncodingWarning: 'encoding' argument not specified.
+    return subprocess.run(
+
+tests/ui/test_terminal_native.py::test_interactive_bash_typing_resize_and_ctrl_c
+tests/ui/test_terminal_native.py::test_interactive_bash_typing_resize_and_ctrl_c
+  <repo>/tests/ui/test_terminal_native.py:212: EncodingWarning: 'encoding' argument not specified
+    for c in (t / "children").read_text().split():
+
+tests/ui/test_terminal_native.py::test_interactive_bash_typing_resize_and_ctrl_c
+  <repo>/tests/ui/test_terminal_native.py:214: EncodingWarning: 'encoding' argument not specified
+    out.append((int(c), Path(f"/proc/{c}/comm").read_text().strip()))
+
+tests/ui/test_terminal_native.py::test_untrusted_osc_sequences_have_no_effect_outside_the_terminal
+  <repo>/tests/support/native.py:293: EncodingWarning: 'encoding' argument not specified
+    self.stub_log.write_text("")
+
+tests/ui/test_terminal_native.py::test_untrusted_osc_sequences_have_no_effect_outside_the_terminal
+  <repo>/tests/support/native.py:290: EncodingWarning: 'encoding' argument not specified
+    return [line.split("\x1f") for line in self.stub_log.read_text().splitlines() if line]
+
+tests/ui/test_terminal_native.py::test_ten_mib_flow_control_hash_and_responsiveness
+  <repo>/tests/ui/test_terminal_native.py:620: EncodingWarning: 'encoding' argument not specified
+    (out_dir(tmp_path) / "measurements.json").write_text(
+
+tests/ui/test_streaming_native.py::test_text_one_megabyte_multibyte_page_hash_equals_python
+tests/ui/test_streaming_native.py::test_hostile_model_text_is_sanitized_during_and_after_the_stream
+tests/ui/test_streaming_native.py::test_three_concurrent_markdown_streams_each_complete_and_in_order
+tests/ui/test_streaming_native.py::test_reload_mid_stream_shows_the_whole_text_once
+tests/ui/test_streaming_native.py::test_streaming_chat_example_answer_and_stop
+tests/ui/test_streaming_native.py::test_logviewer_100k_records_dropped_bounded_rows_filters_follow
+  <repo>/tests/ui/test_streaming_native.py:67: EncodingWarning: 'encoding' argument not specified
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+tests/e2e/test_wayland_smoke.py::test_smoke_under_private_xvfb
+  <repo>/tests/e2e/test_wayland_smoke.py:67: EncodingWarning: 'encoding' argument not specified
+    (fe / "index.html").write_text(PAGE)
+
+tests/e2e/test_wayland_smoke.py::test_smoke_under_private_xvfb
+  <repo>/tests/e2e/test_wayland_smoke.py:68: EncodingWarning: 'encoding' argument not specified
+    (fe / "second.html").write_text(PAGE)
+
+tests/e2e/test_wayland_smoke.py::test_smoke_under_private_xvfb
+  <repo>/tests/e2e/test_wayland_smoke.py:69: EncodingWarning: 'encoding' argument not specified
+    (fe / "neutralino.js").write_text(native.client_js_path().read_text())
+
+tests/e2e/test_wayland_smoke.py::test_smoke_under_private_xvfb
+  <repo>/tests/e2e/test_wayland_smoke.py:70: EncodingWarning: 'encoding' argument not specified
+    (fe / "python-bridge.mjs").write_text(COMPANION.read_text())
+
+tests/ui/test_streaming_native.py: 34 warnings
+  <repo>/tests/ui/test_streaming_native.py:141: EncodingWarning: 'encoding' argument not specified.
+    return subprocess.run(
+
+tests/support/native.py:557
+tests/support/native.py:557
+tests/support/native.py:557
+tests/support/native.py:557
+tests/support/native.py:557
+  <repo>/tests/support/native.py:557: EncodingWarning: 'encoding' argument not specified
+    fields = (d / "stat").read_text().rsplit(")", 1)[1].split()
+
+tests/support/native.py:564
+tests/support/native.py:564
+tests/support/native.py:564
+tests/support/native.py:564
+tests/support/native.py:564
+  <repo>/tests/support/native.py:564: EncodingWarning: 'encoding' argument not specified
+    for line in (d / "status").read_text().splitlines():
+
+tests/ui/test_perf_native.py::test_perf_baseline_and_delay
+  <repo>/tests/ui/test_perf_native.py:36: EncodingWarning: 'encoding' argument not specified
+    for line in Path(f"/proc/{pid}/status").read_text().splitlines():
+
+tests/ui/test_perf_native.py::test_perf_baseline_and_delay
+  <repo>/tests/ui/test_perf_native.py:55: EncodingWarning: 'encoding' argument not specified
+    kids = (t / "children").read_text().split()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/test_wayland_smoke.py:46: live Wayland smoke is opt-in (NEUTRALINO_TEST_WAYLAND=1)
+1 failed, 37 passed, 1 skipped, 770 warnings in 64.29s (0:01:04)
+exit 1

@@ -1,0 +1,20 @@
+{
+ "designer": {
+  "open_s": 2.15,
+  "nodes_after": 5,
+  "viewport": {
+   "h": 900,
+   "w": 1260
+  },
+  "saved": true
+ },
+ "terminal": {
+  "size_after_resize": [
+   108,
+   27
+  ],
+  "flood_bytes": 2097152,
+  "flood_s": 0.49,
+  "python": "3.13.5"
+ }
+}

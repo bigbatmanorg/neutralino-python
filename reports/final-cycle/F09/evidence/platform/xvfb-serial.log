@@ -1,0 +1,45 @@
+.
+=============================== warnings summary ===============================
+tests/support/native.py:46
+  <repo>/tests/support/native.py:46: EncodingWarning: 'encoding' argument not specified
+    LOCK = json.loads((REPO / "contracts" / "upstream-lock.json").read_text())
+
+tests/ui/test_streaming_native.py::test_markdown_100k_token_deltas_equals_markdown_rate_and_clicks
+  <repo>/tests/support/native.py:158: EncodingWarning: 'encoding' argument not specified
+    fields = (proc_root / str(pid) / "stat").read_text().rsplit(")", 1)[1].split()
+
+tests/ui/test_streaming_native.py::test_markdown_100k_token_deltas_equals_markdown_rate_and_clicks
+  <repo>/tests/support/native.py:168: EncodingWarning: 'encoding' argument not specified
+    (directory / OWNER_FILE).write_text(json.dumps({"pid": pid, "start": proc_start_time(pid)}))
+
+tests/ui/test_streaming_native.py::test_markdown_100k_token_deltas_equals_markdown_rate_and_clicks
+  <repo>/tests/support/native.py:307: EncodingWarning: 'encoding' argument not specified
+    f.write_text(STUB_SCRIPT)
+
+tests/ui/test_streaming_native.py::test_markdown_100k_token_deltas_equals_markdown_rate_and_clicks
+  <repo>/tests/support/native.py:310: EncodingWarning: 'encoding' argument not specified
+    log.write_text("")
+
+tests/ui/test_streaming_native.py::test_markdown_100k_token_deltas_equals_markdown_rate_and_clicks
+  <repo>/tests/support/native.py:340: EncodingWarning: 'encoding' argument not specified
+    with os.fdopen(r) as f:
+
+tests/ui/test_streaming_native.py: 48 warnings
+  <repo>/tests/ui/test_streaming_native.py:141: EncodingWarning: 'encoding' argument not specified.
+    return subprocess.run(
+
+tests/ui/test_streaming_native.py::test_markdown_100k_token_deltas_equals_markdown_rate_and_clicks
+  <repo>/tests/ui/test_streaming_native.py:67: EncodingWarning: 'encoding' argument not specified
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+tests/support/native.py:557
+  <repo>/tests/support/native.py:557: EncodingWarning: 'encoding' argument not specified
+    fields = (d / "stat").read_text().rsplit(")", 1)[1].split()
+
+tests/support/native.py:564
+  <repo>/tests/support/native.py:564: EncodingWarning: 'encoding' argument not specified
+    for line in (d / "status").read_text().splitlines():
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 37 deselected, 57 warnings in 8.41s
+exit 0
