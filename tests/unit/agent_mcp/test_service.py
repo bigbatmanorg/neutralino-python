@@ -303,9 +303,9 @@ def test_commands_schema_is_served_byte_for_byte(tmp_path: Path) -> None:
     # M1: the design command language is a resource (the exact frozen contract).
     from neutralino.mcp._service import COMMANDS_GUIDE_URI, COMMANDS_SCHEMA_URI
 
-    contract = REPO / "final-cycle" / "contracts" / "commands.schema.json"
+    contract = REPO / "contracts" / "commands.schema.json"
     assert read_resource(COMMANDS_SCHEMA_URI) == contract.read_bytes()
-    design = REPO / "final-cycle" / "contracts" / "design.schema.json"
+    design = REPO / "contracts" / "design.schema.json"
     assert read_resource("neutralino://docs/contracts/design.schema.json") == design.read_bytes()
     assert b"set_binding" in read_resource(COMMANDS_GUIDE_URI)
     caps = ok(svc(tmp_path).call("get_capabilities"))

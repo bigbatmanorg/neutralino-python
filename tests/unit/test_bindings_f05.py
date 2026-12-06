@@ -18,7 +18,7 @@ from neutralino.development.bindings import annotation_kind
 from neutralino.development.design import errors, validate_design
 
 REPO = Path(__file__).resolve().parents[2]
-SCHEMA = REPO / "final-cycle" / "contracts" / "design.schema.json"
+SCHEMA = REPO / "contracts" / "design.schema.json"
 
 
 def doc() -> dict[str, Any]:
