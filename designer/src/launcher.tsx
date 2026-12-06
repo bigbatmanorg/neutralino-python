@@ -111,16 +111,18 @@ export function NewWizard({ ctl }: { ctl: Controller }) {
           {w.step === 'template' && (
             <ScrollArea.Autosize mah={380}>
               <div className="dz-templates">
-                {t.templates.map((x) => (
+                {t.templates.filter((x) => x.id !== 'vanilla').map((x) => (
                   <UnstyledButton
                     key={x.id}
                     className={`dz-template${w.template === x.id ? ' is-selected' : ''}`}
                     data-testid={`template-${x.id}`}
                     aria-pressed={w.template === x.id}
-                    onClick={() => t.setWizard({ template: x.id, features: [...new Set([...w.features, ...(x.features ?? [])])] })}
+                    onClick={() => t.setWizard({ template: x.id, features: [...(x.features ?? [])] })}
                   >
                     <Text size="sm" fw={600}>{x.title ?? x.id}</Text>
                     <Text size="xs" c="dimmed">{x.description ?? ''}</Text>
+                    {x.id === 'designer' && <Badge size="xs" variant="light">opens in the Designer</Badge>}
+                    {!!x.capabilities?.length && <Text size="xs" c="orange">{x.capabilities.join('; ')}</Text>}
                   </UnstyledButton>
                 ))}
               </div>

@@ -8,7 +8,7 @@ import {
   createParams,
   errText,
   finished,
-  isState,
+  createdState,
   loadFavourites,
   newWizard,
   planFiles,
@@ -175,9 +175,14 @@ export class Productivity {
     return this.ctl.task('Create', async () => {
       try {
         const r = await rpc.create(createParams(w, false));
-        const state = isState(r) ? (r as unknown as DesignerState) : await rpc.open(w.path);
+        const state = createdState(r);
         this.wizard = null;
-        this.opened(state, `Created ${w.path} from ${w.template}`);
+        if (state) this.opened(state as unknown as DesignerState, `Created ${w.path} from ${w.template}`);
+        else {
+          // a code-managed project: no design to open (Adopt… can take its pages over)
+          this.ctl.message = `Created ${w.path} from ${w.template} (code-managed: edit it in your editor or use Adopt…)`;
+          await this.loadRecent();
+        }
       } catch (e) {
         this.wizardError = errText(e);
       }

@@ -7,6 +7,7 @@ import {
   Jobs,
   MAX_LINES,
   createParams,
+  createdState,
   isState,
   loadFavourites,
   newWizard,
@@ -192,8 +193,16 @@ test('wizard checks identity, requirements and conflicts before planning', () =>
 test('create results: a plan lists files, the opened state is recognised', () => {
   assert.equal(isState({ project: { name: 'x' }, revision: 1 }), true);
   assert.equal(isState({ files: [] }), false);
-  assert.deepEqual(planFiles({ files: [{ path: 'app.py', action: 'create', owner: 'base' }] }), [{ path: 'app.py', action: 'create', owner: 'base' }]);
+  assert.deepEqual(planFiles({ files: [{ path: 'app.py', action: 'update', owner: 'base', expected_sha256: 'a', actual_sha256: null }] }), [
+    { path: 'app.py', action: 'update', owner: 'base', expected_sha256: 'a', actual_sha256: null },
+  ]);
+  // designer_create: {plan: {path, spec, files: [{path, owner, sha256, bytes}]}, created, state}
+  const plan = { path: '/p', files: [{ path: 'app.toml', owner: 'base', sha256: 'x', bytes: 9 }] };
+  assert.deepEqual(planFiles({ plan, created: false }), [{ path: 'app.toml', action: 'create', owner: 'base' }]);
   assert.deepEqual(planFiles(null), []);
+  const state = { project: { name: 'x' }, revision: 0 };
+  assert.deepEqual(createdState({ plan, created: true, state }), state);
+  assert.equal(createdState({ plan, created: true, state: null }), null, 'a code-managed project has no design state');
 });
 
 test('favourites load and save through a storage, tolerating bad content', () => {

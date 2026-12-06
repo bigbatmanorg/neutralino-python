@@ -47,6 +47,8 @@ export interface TemplateInfo {
   title?: string;
   description?: string;
   features?: string[];
+  capabilities?: string[];
+  kind?: string;
 }
 
 export interface FeatureInfo {
@@ -69,6 +71,9 @@ export interface DataPreview {
   rows?: Json[];
   columns?: string[];
   json?: Json;
+  /** Too large for `json`: its first characters. */
+  text?: string;
+  total?: number;
   truncated?: boolean;
 }
 
@@ -275,14 +280,33 @@ export function toggle(list: string[], item: string): string[] {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 }
 
-/** `designer_create` gives a plan (dry run) or the Designer state of the opened project. */
+const obj = (x: Json | undefined): JsonObject | null => (x && typeof x === 'object' && !Array.isArray(x) ? x : null);
+
 export function isState(x: Json): boolean {
-  return !!x && typeof x === 'object' && !Array.isArray(x) && 'revision' in x && 'project' in x;
+  const o = obj(x);
+  return !!o && 'revision' in o && 'project' in o;
 }
 
+/** `designer_create` `{plan, created, state}`: the opened Designer state, or
+ * null when the template made a code-managed project (no design to open). */
+export function createdState(x: Json): JsonObject | null {
+  const s = obj(obj(x)?.state);
+  return s && isState(s) ? s : null;
+}
+
+/** Files of a plan: `{plan: {files}}` from designer_create or `{files}`; a
+ * plan entry without an action is a file to create. */
 export function planFiles(x: Json): PlanFile[] {
-  const files = x && typeof x === 'object' && !Array.isArray(x) ? (x as JsonObject).files : null;
-  return Array.isArray(files) ? (files as unknown as PlanFile[]) : [];
+  const o = obj(x);
+  const files = obj(o?.plan)?.files ?? o?.files;
+  if (!Array.isArray(files)) return [];
+  return files.map((f) => {
+    const e = obj(f) ?? {};
+    const out: PlanFile = { path: String(e.path ?? ''), action: typeof e.action === 'string' ? e.action : 'create', owner: typeof e.owner === 'string' ? e.owner : null };
+    if ('expected_sha256' in e) out.expected_sha256 = (e.expected_sha256 as string | null) ?? null;
+    if ('actual_sha256' in e) out.actual_sha256 = (e.actual_sha256 as string | null) ?? null;
+    return out;
+  });
 }
 
 // ------------------------------------------------------------------ favourites

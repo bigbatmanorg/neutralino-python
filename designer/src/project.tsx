@@ -17,27 +17,25 @@ function SettingsPanel({ ctl }: { ctl: Controller }) {
     if (!s) void t.loadSettings();
   }, [s, t]);
   const identity = (s?.identity ?? {}) as JsonObject;
-  const changed = Object.fromEntries(Object.entries(draft).filter(([k, v]) => v !== String(identity[k] ?? '')));
+  const updates = (s?.updates ?? {}) as JsonObject;
+  // designer_project_settings changes: {name?, id?, updates_repo?} (app.toml through the planner)
+  const current: Record<string, string> = { name: String(identity.name ?? ''), id: String(identity.id ?? ''), updates_repo: String(updates?.repository ?? '') };
+  const changed = Object.fromEntries(Object.entries(draft).filter(([k, v]) => v !== current[k]));
+  const field = (k: string, label: string) => (
+    <TextInput key={k} size="xs" label={label} data-testid={`setting-${k}`} value={draft[k] ?? current[k]} onChange={(e) => setDraft({ ...draft, [k]: e.currentTarget.value })} />
+  );
   return (
     <div data-testid="settings-panel">
       <Text size="xs" fw={600}>Identity</Text>
       {t.settingsError && <Text size="xs" c="red" data-testid="settings-error">{t.settingsError}</Text>}
-      {Object.entries(identity).map(([k, v]) =>
-        typeof v === 'string' || typeof v === 'number' ? (
-          <TextInput
-            key={k}
-            size="xs"
-            label={k}
-            data-testid={`setting-${k}`}
-            value={draft[k] ?? String(v)}
-            onChange={(e) => setDraft({ ...draft, [k]: e.currentTarget.value })}
-          />
-        ) : (
-          <Text key={k} size="xs">{k}: <code>{JSON.stringify(v)}</code></Text>
-        ),
-      )}
+      {field('name', 'name')}
+      {field('id', 'application id')}
+      {field('updates_repo', 'update repository (owner/name, optional)')}
+      {Object.entries(identity)
+        .filter(([k]) => k !== 'name' && k !== 'id')
+        .map(([k, v]) => <Text key={k} size="xs">{k}: <code>{String(v)}</code></Text>)}
       <Group gap={4} mt={4}>
-        <Button size="compact-xs" data-testid="btn-settings-save" disabled={!Object.keys(changed).length || !!ctl.busy} onClick={() => void t.saveSettings({ identity: changed }).then(() => setDraft({}))}>
+        <Button size="compact-xs" data-testid="btn-settings-save" disabled={!Object.keys(changed).length || !!ctl.busy} onClick={() => void t.saveSettings(changed).then(() => setDraft({}))}>
           Save settings
         </Button>
         <Button size="compact-xs" variant="default" onClick={() => void t.loadSettings().then(() => setDraft({}))}>Reload</Button>
@@ -115,7 +113,7 @@ export function DataInspector({ ctl }: { ctl: Controller }) {
         {t.dataError && <Text size="xs" c="red" data-testid="data-error">{t.dataError}</Text>}
         {d && (
           <div data-testid="data-preview" data-kind={d.kind}>
-            <Text size="xs" fw={600} mt={6}>{d.kind}{d.truncated ? ' (truncated)' : ''}</Text>
+            <Text size="xs" fw={600} mt={6}>{d.kind}{d.total !== undefined ? ` · ${d.total} row(s)` : ''}{d.truncated ? ' (truncated)' : ''}</Text>
             {table ? (
               <table className="dz-plan">
                 <thead><tr>{table.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
@@ -126,7 +124,7 @@ export function DataInspector({ ctl }: { ctl: Controller }) {
                 </tbody>
               </table>
             ) : (
-              <pre className="dz-docs-example">{JSON.stringify(d.json ?? null, null, 1)}</pre>
+              <pre className="dz-docs-example">{d.text ?? JSON.stringify(d.json ?? null, null, 1)}</pre>
             )}
           </div>
         )}
