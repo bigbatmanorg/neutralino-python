@@ -170,7 +170,7 @@ def sdk_wheel(tmp_path_factory: pytest.TempPathFactory) -> Path:
             sys.executable,
             "-I",
             str(REPO / "tools" / "build_dist.py"),
-            "--no-npm-ci",
+            "--no-prepare",  # other tests read the staged renderer meanwhile
             "--out",
             str(out),
         ],

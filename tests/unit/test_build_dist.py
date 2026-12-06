@@ -163,6 +163,25 @@ def test_run_launches_the_resolved_executable(monkeypatch: pytest.MonkeyPatch) -
     assert seen == [[r"C:\node\npm.cmd", "ci"]]
 
 
+def test_no_prepare_checks_the_generated_files_and_writes_nothing_in_the_tree(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """--no-prepare (for tests that build while other tests read the staged
+    renderer): the generators only run with --check, no npm, then the build.
+    Found in F07: a rebuild in place made 27 native tests of the gate fail."""
+    seen: list[list[str]] = []
+    monkeypatch.setattr(bd, "run", lambda cmd, **kw: seen.append([str(c) for c in cmd]))
+    monkeypatch.setattr(bd, "verify", lambda out: [])
+    monkeypatch.setattr(bd, "write_sums", lambda out: None)
+    assert bd.main(["--no-prepare", "--out", str(tmp_path / "dist")]) == 0
+    generators = [c for c in seen if c[0] != "uv"]
+    assert generators and all(c[-1] == "--check" for c in generators), seen
+    assert not [c for c in seen if "npm" in c[0]]
+    assert [c[:2] for c in seen if c[0] == "uv"] == [["uv", "build"]]
+    with pytest.raises(SystemExit):
+        bd.main(["--no-prepare", "--prepare-only"])
+
+
 def test_run_reports_a_missing_executable(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(bd.shutil, "which", lambda name: None)
     with pytest.raises(bd.BuildError, match="npm not found on PATH"):
@@ -255,7 +274,8 @@ def test_release_build_is_reproducible_and_complete(tmp_path: Path) -> None:
     for n in (1, 2):
         out = tmp_path / f"dist{n}"
         r = subprocess.run(
-            [sys.executable, "-I", str(REPO / "tools" / "build_dist.py"), "--no-npm-ci",
+            # --no-prepare: other tests read the staged renderer meanwhile
+            [sys.executable, "-I", str(REPO / "tools" / "build_dist.py"), "--no-prepare",
              "--out", str(out)],
             cwd=REPO, capture_output=True, text=True, encoding="utf-8", timeout=900, check=False,
         )  # fmt: skip

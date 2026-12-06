@@ -125,6 +125,12 @@ def prepare(npm_ci: bool) -> None:
     run([*py, "tools/sync_bridge.py"])
     run([*py, "tools/emoji_data.py"])
     run([*py, "tools/build_assets.py"])
+    check_generated()
+
+
+def check_generated() -> None:
+    """The generated files are current (each generator's --check); nothing written."""
+    py = [sys.executable]
     for tool in ("sync_bridge.py", "emoji_data.py", "build_assets.py"):
         run([*py, f"tools/{tool}", "--check"])
 
@@ -284,13 +290,23 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-npm-ci", action="store_true", help="reuse the existing node_modules")
     ap.add_argument("--prepare-only", action="store_true", help="prepare generated files only")
     ap.add_argument("--verify-only", action="store_true", help="verify artifacts in --out")
+    ap.add_argument(
+        "--no-prepare",
+        action="store_true",
+        help="check the generated files instead of regenerating them (writes nothing in the tree)",
+    )
     a = ap.parse_args(argv)
+    if a.no_prepare and a.prepare_only:
+        ap.error("--no-prepare and --prepare-only exclude each other")
     out: Path = a.out.resolve()
     try:
         if a.verify_only:
             errors = verify(out)
         else:
-            prepare(npm_ci=not a.no_npm_ci)
+            if a.no_prepare:
+                check_generated()
+            else:
+                prepare(npm_ci=not a.no_npm_ci)
             if a.prepare_only:
                 return 0
             clear_out(out)
