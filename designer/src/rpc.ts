@@ -2,7 +2,19 @@
 // the methods `neutralino.designer.app` exposes (DESIGN.md RPC table). This is
 // the only module of designer/src that imports the bridge; canvases never see it.
 import { PythonBackend } from '@bridge';
-import type { CatalogueEntry, Command, DesignNode, DesignerState, EditResult, External, Json, JsonObject } from './types.ts';
+import type {
+  CatalogueEntry,
+  Command,
+  DesignNode,
+  DesignerState,
+  Discovery,
+  EditResult,
+  External,
+  Json,
+  JsonObject,
+  PyDiagnostic,
+  QuickGuiResult,
+} from './types.ts';
 import type { SyncRpc } from './sync.ts';
 
 declare const NL_PYTHON_EXTENSION_ID: string;
@@ -59,6 +71,13 @@ export const rpc = {
   saveFragment: (name: string, page: string, nodes: string[]) =>
     call<{ name: string; nodes: number; path: string }>('designer_save_fragment', { name, page, nodes }),
   adopt: (path: string, dryRun: boolean) => call<AdoptResult>('designer_adopt', { path, dry_run: dryRun }),
+  // F05 (reports/final-cycle/F05/DESIGN.md "RPC and CLI")
+  /** Static discovery (ast only: nothing is imported). */
+  discover: (target: string) => call<Discovery>('designer_discover', { target }),
+  /** Imports the module in a separate process: only after the user approved in the page. */
+  inspect: (target: string) => call<Discovery>('designer_inspect', { target, approved: true }),
+  quickgui: (file: string, functions: string[], dryRun: boolean) => call<QuickGuiResult>('designer_quickgui', { file, functions, dry_run: dryRun }),
+  stale: () => call<{ diagnostics: PyDiagnostic[] }>('designer_stale'),
 };
 
 export interface FragmentInfo {

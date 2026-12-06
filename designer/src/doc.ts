@@ -2,7 +2,7 @@
 // document. It mirrors the semantics of neutralino.development.design
 // (insert/move/update/unset/remove) for immediate feedback only: Python stays
 // the source of truth and its answer replaces this copy.
-import type { CatalogueEntry, Command, DesignDoc, DesignNode, DesignPage, JsonObject } from './types.ts';
+import type { Binding, CatalogueEntry, Command, DesignDoc, DesignNode, DesignPage, FunctionDescriptor, JsonObject } from './types.ts';
 
 export const ID_RE = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
 
@@ -78,13 +78,72 @@ function must(root: DesignNode, id: unknown): Located {
 }
 
 /** Ops this module can apply locally; others wait for Python's answer. */
-export const LOCAL_OPS = new Set(['insert_node', 'move_node', 'update_props', 'unset_props', 'remove_node']);
+export const LOCAL_OPS = new Set([
+  'insert_node',
+  'move_node',
+  'update_props',
+  'unset_props',
+  'remove_node',
+  'set_function',
+  'remove_function',
+  'set_binding',
+  'remove_binding',
+  'set_state',
+]);
+
+const isObj = (v: unknown): v is JsonObject => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** Document-level ops (functions, bindings, state), as design.py applies them:
+ * a set replaces the entry with the same id and puts it last. */
+function applyLogic(d: DesignDoc, c: Command) {
+  switch (c.op) {
+    case 'set_function': {
+      if (!isObj(c.function)) throw new Error('function must be an object');
+      const f = structuredClone(c.function) as unknown as FunctionDescriptor;
+      d.functions = [...(d.functions ?? []).filter((x) => x.id !== f.id), f];
+      break;
+    }
+    case 'remove_function': {
+      const used = (d.bindings ?? []).filter((b) => b.function === c.id).map((b) => b.id);
+      if (used.length && !c.remove_references) throw new Error(`bindings ${used.join(', ')} call this function`);
+      d.bindings = (d.bindings ?? []).filter((b) => b.function !== c.id);
+      d.functions = (d.functions ?? []).filter((f) => f.id !== c.id);
+      break;
+    }
+    case 'set_binding': {
+      if (!isObj(c.binding)) throw new Error('binding must be an object');
+      const b = structuredClone(c.binding) as unknown as Binding;
+      d.bindings = [...(d.bindings ?? []).filter((x) => x.id !== b.id), b];
+      break;
+    }
+    case 'remove_binding': {
+      const before = d.bindings?.length ?? 0;
+      d.bindings = (d.bindings ?? []).filter((b) => b.id !== c.id);
+      if (d.bindings.length === before) throw new Error(`no binding ${String(c.id)}`);
+      break;
+    }
+    case 'set_state': {
+      if (typeof c.name !== 'string') throw new Error('name must be a string');
+      const state = (d.state ??= {});
+      if (c.remove) delete state[c.name];
+      else if (!('value' in c)) throw new Error('set_state needs value (or remove)');
+      else state[c.name] = structuredClone(c.value);
+      break;
+    }
+  }
+}
+
+const LOGIC_OPS = new Set(['set_function', 'remove_function', 'set_binding', 'remove_binding', 'set_state']);
 
 /** A new document with `commands` applied; throws (with no partial change) on an invalid command. */
 export function applyLocal(doc: DesignDoc, commands: Command[]): DesignDoc {
   const d = structuredClone(doc);
   for (const c of commands) {
     if (!LOCAL_OPS.has(c.op)) continue;
+    if (LOGIC_OPS.has(c.op)) {
+      applyLogic(d, c);
+      continue;
+    }
     const root = page(d, String(c.page)).root;
     switch (c.op) {
       case 'insert_node': {

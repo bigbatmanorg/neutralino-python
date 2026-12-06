@@ -2,6 +2,8 @@
 // the working document; these types describe what it sends.
 import type { JSONValue, WireNode } from '../../renderer/src/runtime/store.ts';
 
+export type { JSONValue };
+
 export type Json = JSONValue;
 export type JsonObject = { [k: string]: JSONValue };
 
@@ -89,6 +91,120 @@ export interface DesignDoc {
   theme?: JsonObject;
   windows?: DesignWindow[];
   assets?: DesignAsset[];
+  functions?: FunctionDescriptor[];
+  bindings?: Binding[];
+  state?: JsonObject;
+  [k: string]: unknown;
+}
+
+// ------------------------------------------------------------------ F05 functions and bindings
+// Shapes frozen in reports/final-cycle/F05/DESIGN.md (bindings.py validates them).
+
+export type Intent = 'none' | 'file' | 'directory' | 'save_file' | 'secret';
+export type Conversion = 'int' | 'float' | 'str' | 'bool' | 'date';
+export type Concurrency = 'single_flight' | 'latest_wins' | 'parallel';
+export type Execution = 'sync' | 'async' | 'generator' | 'async_generator';
+
+export interface Constraints {
+  min?: number;
+  max?: number;
+  options?: JSONValue[];
+  min_length?: number;
+  max_length?: number;
+}
+
+export interface FunctionParameter {
+  name: string;
+  kind: 'positional_only' | 'positional_or_keyword' | 'keyword_only' | 'var_positional' | 'var_keyword';
+  /** The annotation as text ('' when there is none). */
+  type: string;
+  required: boolean;
+  default?: JSONValue;
+  default_known?: boolean;
+  secret?: boolean;
+  intent?: Intent;
+  constraints?: Constraints;
+  widget?: string;
+  structure?: 'enum' | 'dataclass';
+  fields?: Omit<FunctionParameter, 'kind'>[];
+}
+
+export interface FunctionDescriptor {
+  id: string;
+  module: string;
+  callable: string;
+  execution: Execution;
+  parameters: FunctionParameter[];
+  returns?: string;
+  description?: string;
+  origin?: { path: string; line: number };
+  source_digest?: string;
+  signature_fingerprint?: string;
+  discovery?: 'static' | 'dynamic' | 'manual';
+  override?: boolean;
+}
+
+export interface Transform {
+  path?: (string | number)[];
+  convert?: Conversion;
+}
+
+export type Source =
+  | { kind: 'literal'; value: JSONValue }
+  | { kind: 'component'; node: string; property: string; transform?: Transform }
+  | { kind: 'state'; name: string; transform?: Transform }
+  | { kind: 'event'; path: string[]; transform?: Transform }
+  | { kind: 'selection'; node: string; path: string[]; transform?: Transform }
+  | { kind: 'fields'; fields: Record<string, Source> };
+
+export type Output =
+  | { kind: 'component'; node: string; property: string; path?: (string | number)[] }
+  | { kind: 'state'; key: string; path?: (string | number)[] }
+  | { kind: 'notify'; level?: 'info' | 'success' | 'warning' | 'error' }
+  | { kind: 'navigate'; route: string };
+
+export type Trigger = { node: string; event: string } | { lifecycle: 'page_build' };
+
+export interface Binding {
+  id: string;
+  page: string;
+  trigger: Trigger;
+  function: string;
+  arguments: Record<string, Source>;
+  /** One-output shorthand ({node, property, path?}). */
+  result?: { node: string; property: string; path?: (string | number)[] };
+  outputs?: Output[];
+  concurrency?: Concurrency;
+  loading?: { node: string };
+  progress?: { node: string; property: string };
+  error?: { kind: 'notify' } | { kind: 'component'; node: string; property: string };
+  cancel?: { node: string; event: string };
+}
+
+/** A Python diagnostic (design validation, discovery, stale checks). */
+export interface PyDiagnostic {
+  code: string;
+  message: string;
+  path?: string;
+  node?: string | null;
+  severity?: string;
+  line?: number;
+  function?: string;
+}
+
+/** `designer_discover` / `designer_inspect`: `discovery.discover(...)`. */
+export interface Discovery {
+  module?: string;
+  path?: string;
+  functions: FunctionDescriptor[];
+  diagnostics: PyDiagnostic[];
+}
+
+/** `designer_quickgui`. */
+export interface QuickGuiResult {
+  commands: Command[];
+  design?: JSONValue;
+  diagnostics?: PyDiagnostic[];
   [k: string]: unknown;
 }
 
@@ -130,6 +246,8 @@ export interface EditResult {
   can_redo?: boolean;
   /** Id maps of copying commands: `{command: i, ids: {old: new}}`. */
   ids?: { command: number; ids: Record<string, string> }[];
+  /** Warnings of the accepted document (when Python sends them). */
+  diagnostics?: PyDiagnostic[];
 }
 
 /** A design command (`commands.schema.json` item). */

@@ -5,7 +5,7 @@
 // are re-applied on top of each answer. A CONFLICT drops every pending batch and
 // reloads `designer_state`; any other error rolls the batch back.
 import { applyLocal } from './doc.ts';
-import type { Command, DesignDoc, DesignerState, EditResult } from './types.ts';
+import type { Command, DesignDoc, DesignerState, EditResult, PyDiagnostic } from './types.ts';
 
 export interface SyncRpc {
   state(): Promise<DesignerState>;
@@ -21,6 +21,14 @@ export interface SyncEvent {
   kind: 'optimistic' | 'reconcile' | 'reload' | 'error';
   commands?: Command[];
   error?: string;
+  /** Python's diagnostics of a refused batch (`INVALID_PARAMS` details). */
+  diagnostics?: PyDiagnostic[];
+}
+
+/** `details.diagnostics` of a Python RpcError, if any. */
+export function errorDiagnostics(e: unknown): PyDiagnostic[] {
+  const d = (e as { details?: { diagnostics?: unknown } } | null)?.details?.diagnostics;
+  return Array.isArray(d) ? (d.filter((x) => x && typeof x === 'object') as PyDiagnostic[]) : [];
 }
 
 export interface EditDone {
@@ -195,7 +203,7 @@ export class EditSync {
           }
           this.pending.shift();
           this.rebuildView();
-          this.fire({ kind: 'error', error: errText(e) });
+          this.fire({ kind: 'error', error: errText(e), diagnostics: errorDiagnostics(e) });
           outcome = 'error';
           if (!this.pending.length) this.fire({ kind: 'reconcile' });
         }
