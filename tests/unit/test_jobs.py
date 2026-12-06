@@ -188,6 +188,36 @@ def test_a_secret_is_never_split_by_the_line_limit(tmp_path: Path) -> None:
     assert "zzEN" not in text2 and "SECRETzz" not in text2
 
 
+def test_a_secret_is_never_split_by_the_unterminated_line_cap(tmp_path: Path) -> None:
+    # One write: the pattern secret straddles LINE_CAP in a single buffer.
+    cap = jobs_mod.LINE_CAP
+    code = f"import sys\nsys.stdout.write('x' * {cap - 8} + 'token=CAPSECRET77' + 'y' * {cap})\n"
+    m = JobManager(keep_bytes=4 * cap)  # the whole output stays in the log
+    job = m.start("run", tmp_path, [PY, "-c", code])
+    assert m.wait(job["id"], 15)["exit_code"] == 0
+    text = "".join(_texts(m, job["id"]))
+    assert "CAPSE" not in text and "ECRET77" not in text and jobs_mod.MASK in text
+    # Two writes: the env secret is cut by the pipe read, then by LINE_CAP.
+    code2 = (
+        "import os, sys, time\ns = os.environ['MY_TOKEN']\n"
+        f"sys.stdout.write('x' * {cap - 4} + s[:6]); sys.stdout.flush(); time.sleep(0.3)\n"
+        f"sys.stdout.write(s[6:] + 'y' * {cap})\n"
+    )
+    job2 = m.start("run", tmp_path, [PY, "-c", code2], env={"MY_TOKEN": "zzENVSECRETzz"})
+    assert m.wait(job2["id"], 15)["exit_code"] == 0
+    text2 = "".join(_texts(m, job2["id"]))
+    assert "zzENV" not in text2 and "SECRETzz" not in text2 and jobs_mod.MASK in text2
+    assert len(text2) == 2 * cap - 4 + len(jobs_mod.MASK)  # nothing else lost
+
+
+def test_safe_cut_keeps_characters_and_secrets_whole() -> None:
+    cut = jobs_mod._safe_cut  # pyright: ignore[reportPrivateUsage]
+    assert cut(b"ab\xc3\xa9cd", 3, ()) == 4  # never inside the two-byte "e acute"
+    assert cut(b"xx sEcReT yy", 5, ("sEcReT",)) == 3  # moved to the secret's start
+    assert cut(b"sEcReT yy", 2, ("sEcReT",)) == 6  # at the start: moved to its end
+    assert cut(b"plain words here", 5, ()) == 5
+
+
 def test_cancel_interrupts_the_whole_group_first(tmp_path: Path) -> None:
     (tmp_path / "app.py").write_text(
         "import subprocess, sys, time\n"

@@ -54,7 +54,7 @@ INTERPRETERS = ("uv", "current")
 LOG_KEEP_LINES = 5000
 LOG_KEEP_BYTES = 64 * 1024
 LINE_MAX = 4096  # longer lines are split (after redaction)
-LINE_CAP = 16 * LINE_MAX  # unterminated output is redacted and split at this size
+LINE_CAP = 16 * LINE_MAX  # unterminated output is cut near this size, never inside a secret
 ENV_SECRET_MIN = 4  # shorter values would mask ordinary text
 _NOT_SECRET = frozenset({"true", "false", "none", "null", "unset"})  # flag values
 MAX_LOG_PAGE = 1000  # lines returned by one log() call
@@ -287,6 +287,10 @@ class JobManager:
                 job.bytes -= len(job.lines.popleft()["text"]) + 1
 
     def _drain(self, job: Job, pipe: IO[bytes], stream: str) -> None:
+        # An unterminated line is cut only once ``hold`` bytes follow the cut,
+        # and never inside a secret (see _safe_cut): a secret still being
+        # written is complete in the buffer before the cut is chosen.
+        hold = max([LINE_MAX, *(len(s.encode("utf-8")) for s in job.secrets)])
         partial = b""
         with pipe:
             while chunk := os.read(pipe.fileno(), 65536):
@@ -294,14 +298,15 @@ class JobManager:
                 *done, partial = partial.split(b"\n")
                 for raw in done:
                     self._emit(job, stream, raw)
-                while len(partial) > LINE_CAP:
-                    self._emit(job, stream, partial[:LINE_CAP])
-                    partial = partial[LINE_CAP:]
+                while len(partial) > LINE_CAP + hold:
+                    cut = _safe_cut(partial, LINE_CAP, job.secrets)
+                    self._emit(job, stream, partial[:cut])
+                    partial = partial[cut:]
         if partial:
             self._emit(job, stream, partial)
 
     def _emit(self, job: Job, stream: str, raw: bytes) -> None:
-        # Redact the whole line first: a secret is never cut by the split.
+        # Redact the whole piece first: a secret is never cut by the LINE_MAX split.
         text = redact(raw.decode("utf-8", "replace").rstrip("\r"), job.secrets)
         while len(text) > LINE_MAX:
             self._append(job, stream, text[:LINE_MAX])
@@ -478,6 +483,31 @@ def _signal(proc: subprocess.Popen[bytes], sig: signal.Signals) -> None:
             proc.send_signal(signal.CTRL_BREAK_EVENT)  # type: ignore[attr-defined]
         else:
             proc.kill()
+
+
+def _safe_cut(buf: bytes, at: int, secrets: tuple[str, ...]) -> int:
+    """A byte offset near ``at`` where ``buf`` can be cut without splitting a
+    character or anything :func:`redact` would mask: a cut inside a match moves
+    to the start of the match (to its end when the match starts the buffer)."""
+    text = buf.decode("utf-8", "surrogateescape")
+    cut = len(buf[:at].decode("utf-8", "surrogateescape"))
+    spans: list[tuple[int, int]] = []
+    for value in secrets:
+        if value:
+            spans += [(m.start(), m.end()) for m in re.finditer(re.escape(value), text)]
+    for pattern in (*_PATTERNS, _TOKENS):
+        spans += [m.span() for m in pattern.finditer(text)]
+    merged: list[list[int]] = []
+    for start, end in sorted(spans):
+        if merged and start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    for start, end in merged:
+        if start < cut < end:
+            cut = start if start > 0 else end
+            break
+    return len(text[:cut].encode("utf-8", "surrogateescape"))
 
 
 def _artifacts(root: Path, since: float) -> list[dict[str, Any]]:
