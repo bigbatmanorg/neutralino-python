@@ -139,8 +139,13 @@ def _semantic(doc: Mapping[str, Any]) -> str:
     return json.dumps({k: v for k, v in doc.items() if k != "revision"}, sort_keys=True)
 
 
+def _diag(d: Any) -> dict[str, Any]:
+    """A diagnostic for the page, always with its ``severity``."""
+    return {**d.as_dict(), "severity": d.severity}
+
+
 def _invalid(e: Any) -> RpcError:
-    return RpcError("INVALID_PARAMS", str(e), {"diagnostics": [d.as_dict() for d in e.diagnostics]})
+    return RpcError("INVALID_PARAMS", str(e), {"diagnostics": [_diag(d) for d in e.diagnostics]})
 
 
 class DesignerService:
@@ -327,6 +332,11 @@ class DesignerService:
         self._write_draft()
 
     def _result(self) -> dict[str, Any]:
+        """The working document after an accepted change, with its warnings
+        (``diagnostics``: an accepted document has no errors)."""
+        from ..development.design import validate_design
+
+        assert self._doc is not None
         return {
             "revision": self._revision,
             "doc": self._doc,
@@ -334,6 +344,9 @@ class DesignerService:
             "dirty": self._dirty(),
             "can_undo": bool(self._undo),
             "can_redo": bool(self._redo),
+            "diagnostics": [
+                _diag(d) for d in validate_design(self._doc) if d.severity == "warning"
+            ],
         }
 
     def undo(self, base: Any) -> dict[str, Any]:
@@ -764,7 +777,8 @@ class DesignerService:
                 **result,
                 "commands": commands,
                 "design": result["doc"],
-                "diagnostics": found["diagnostics"],
+                # the edit's warnings, then discovery's (those have a line, no path)
+                "diagnostics": [*result["diagnostics"], *found["diagnostics"]],
             }
 
     def stale(self) -> dict[str, Any]:

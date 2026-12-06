@@ -3,6 +3,7 @@ designer_stale (reports/final-cycle/F05/DESIGN.md)."""
 
 from __future__ import annotations
 
+import copy
 import shutil
 from pathlib import Path
 from typing import Any
@@ -155,3 +156,39 @@ def test_stale_reports_changed_and_missing_functions(methods: Any) -> None:
         ("MISSING_FUNCTION", "count", "$.functions[1]"),
     ]
     assert svc.state()["revision"] >= 2
+
+
+def test_accepted_edits_return_their_warnings(methods: Any) -> None:
+    """designer_edit / undo / redo: ``diagnostics`` lists the warnings of the
+    resulting document (an accepted edit has no errors)."""
+    got, svc, _root = methods
+    out = got["designer_quickgui"](MODULE, ["count"], False)
+    assert [d for d in out["diagnostics"] if d.get("path", "").startswith("$.")] == []
+    # a copy, as the page has it (the service returns its working document)
+    fn = copy.deepcopy(next(f for f in out["doc"]["functions"] if f["id"] == "count"))
+    fn["parameters"][0]["type"] = "Words"  # not resolved statically: a warning
+    edited = got["designer_edit"](out["revision"], [{"op": "set_function", "function": fn}])
+    assert edited["diagnostics"] == [
+        {
+            "code": "TYPE_MISMATCH",
+            "path": "$.bindings[0].arguments.text",
+            "message": edited["diagnostics"][0]["message"],
+            "severity": "warning",
+        }
+    ]
+    undone = got["designer_undo"](edited["revision"])
+    assert undone["diagnostics"] == []
+    redone = got["designer_redo"](undone["revision"])
+    assert [d["code"] for d in redone["diagnostics"]] == ["TYPE_MISMATCH"]
+    assert svc.state()["revision"] == redone["revision"]
+
+
+def test_refused_edits_carry_error_severity(methods: Any) -> None:
+    got, svc, _root = methods
+    with pytest.raises(RpcError) as e:
+        got["designer_edit"](
+            svc.state()["revision"],
+            [{"op": "update_props", "page": "main", "node": "root", "props": {"no_such_prop": 7}}],
+        )
+    diags = (e.value.details or {})["diagnostics"]
+    assert diags and all(d["severity"] == "error" for d in diags)
