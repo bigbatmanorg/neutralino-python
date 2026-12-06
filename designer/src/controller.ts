@@ -12,6 +12,8 @@ import { previewOps, type Catalogue } from './optimistic.ts';
 import { moveOnto, placementError } from './structure.ts';
 import { copiedIds, deleteCommands, duplicateCommands, parse as parseClip, pasteCommand, pasteTarget, serialize, topLevel } from './clipboard.ts';
 import { resizeCommand, resizeKind, type ResizeContext } from './resize.ts';
+import { bindingCommand, draftFromBinding, eventsOf, functionCommand, newDraft, type BindingDraft } from './logic.ts';
+import { errorDiagnostics } from './sync.ts';
 import {
   isWireError,
   type CatalogueEntry,
@@ -20,8 +22,12 @@ import {
   type DesignNode,
   type DesignPage,
   type DesignWindow,
+  type Discovery,
+  type FunctionDescriptor,
   type Json,
   type JsonObject,
+  type PyDiagnostic,
+  type QuickGuiResult,
 } from './types.ts';
 import type { Canvas } from './canvas.tsx';
 import type { Mode } from './session.ts';
@@ -43,6 +49,22 @@ export const VIEWPORTS: Record<string, { label: string; w: number; h: number } |
 
 export const OVERLAY_TYPES = new Set(['Modal', 'Drawer', 'Popover']);
 const RESIZE_PROPS = new Set(['w', 'h', 'span', 'sizes']);
+
+export type LogicTab = 'functions' | 'bindings' | 'state';
+
+/** The Quick GUI wizard: file -> discover -> choose -> confirm -> preview -> apply. */
+export interface QuickState {
+  open: boolean;
+  step: 'file' | 'choose' | 'confirm' | 'preview' | 'done';
+  file: string;
+  discovery: Discovery | null;
+  chosen: string[];
+  preview: QuickGuiResult | null;
+  error: string | null;
+  diagnostics: PyDiagnostic[];
+}
+
+const QUICK0: QuickState = { open: false, step: 'file', file: '', discovery: null, chosen: [], preview: null, error: null, diagnostics: [] };
 
 const errText = (e: unknown) => {
   const x = e as { code?: string; message?: string };
@@ -86,6 +108,20 @@ export class Controller {
   /** The external change the user chose to keep their version over. */
   externalKept: number | null | undefined = undefined;
   adopt: { open: boolean; path: string | null; result: AdoptResult | null; error: string | null } = { open: false, path: null, result: null, error: null };
+  // ---- F05: functions, bindings, state, Quick GUI
+  /** The logic view (functions, bindings, state) over the canvas area. */
+  logic: { open: boolean; tab: LogicTab } = { open: false, tab: 'functions' };
+  /** The last discovery (static or approved dynamic inspection). */
+  discovery: { target: string; result: Discovery | null; error: string | null; dynamic: boolean } = { target: '', result: null, error: null, dynamic: false };
+  /** A module waiting for the user's approval to be inspected by running it. */
+  inspectAsk: string | null = null;
+  /** `designer_stale`: changed or missing functions. */
+  stale: PyDiagnostic[] = [];
+  /** Python's diagnostics of the last refused edit. */
+  diagnostics: PyDiagnostic[] = [];
+  /** The binding being edited (new or existing). */
+  bindingDraft: BindingDraft | null = null;
+  quick: QuickState = { ...QUICK0 };
   private version = 0;
   private listeners = new Set<() => void>();
   private poll: number | null = null;
@@ -158,6 +194,13 @@ export class Controller {
         primary: this.primary,
         viewport: this.viewport,
         overlays: [...this.overlays],
+        logic: this.logic,
+        discovery: this.discovery,
+        inspect_ask: this.inspectAsk,
+        stale: this.stale,
+        diagnostics: this.diagnostics,
+        binding_draft: this.bindingDraft,
+        quick: this.quick,
       }),
     ) as Json;
   }
@@ -228,8 +271,10 @@ export class Controller {
       const c = this.canvas;
       c.preview(previewOps(this.catalogue, this.pageId, e.commands ?? [], (id) => c.store.get(id)?.type));
     } else if (e.kind === 'error') {
+      this.diagnostics = e.diagnostics ?? [];
       this.say(e.error ?? 'error');
     }
+    if (e.kind === 'reload' && this.logic.open) void this.refreshStale();
     this.changed();
   }
 
@@ -634,6 +679,254 @@ export class Controller {
       this.closeAdopt();
       this.message = `Adopted ${where}`;
       await this.refreshFragments();
+    });
+  }
+
+  // ------------------------------------------------------------ F05 logic view: functions, bindings, state
+  openLogic(tab?: LogicTab) {
+    this.logic = { open: true, tab: tab ?? this.logic.tab };
+    void this.refreshStale();
+    this.changed();
+  }
+
+  closeLogic() {
+    this.logic = { ...this.logic, open: false };
+    this.changed();
+  }
+
+  setLogicTab(tab: LogicTab) {
+    this.logic = { ...this.logic, tab };
+    this.changed();
+  }
+
+  get functions(): FunctionDescriptor[] {
+    return this.sync.view?.functions ?? [];
+  }
+
+  /** `designer_stale` (changed or missing functions); only while the logic view is open. */
+  async refreshStale() {
+    if (!this.sync.confirmed?.project) {
+      this.stale = [];
+      return;
+    }
+    try {
+      this.stale = (await rpc.stale()).diagnostics;
+    } catch (e) {
+      this.stale = [{ code: 'STALE_CHECK_FAILED', message: errText(e), severity: 'warning' }];
+    }
+    this.changed();
+  }
+
+  /** Static discovery of a project module: Python parses it, nothing is imported. */
+  discover(target: string) {
+    return this.task('Discover', async () => {
+      this.discovery = { target, result: null, error: null, dynamic: false };
+      try {
+        this.discovery = { ...this.discovery, result: await rpc.discover(target) };
+      } catch (e) {
+        this.discovery = { ...this.discovery, error: errText(e) };
+      }
+    });
+  }
+
+  askInspect(target: string) {
+    this.inspectAsk = target;
+    this.changed();
+  }
+
+  cancelInspect() {
+    this.inspectAsk = null;
+    this.changed();
+  }
+
+  /** Inspect by running (imports the module in a separate process): only
+   * called from the approval dialog's confirm button. */
+  inspectApproved() {
+    const target = this.inspectAsk;
+    if (!target) return Promise.resolve();
+    this.inspectAsk = null;
+    return this.task('Inspect', async () => {
+      this.discovery = { target, result: null, error: null, dynamic: true };
+      try {
+        this.discovery = { ...this.discovery, result: await rpc.inspect(target) };
+      } catch (e) {
+        this.discovery = { ...this.discovery, error: errText(e) };
+      }
+    });
+  }
+
+  /** Add (or update) discovered functions: one gesture, one set_function each. */
+  addFunctions(fns: FunctionDescriptor[]) {
+    if (!fns.length) return Promise.resolve('rejected' as const);
+    this.diagnostics = [];
+    return this.sync.edit(fns.map(functionCommand)).then((o) => {
+      if (o === 'ok') {
+        this.say(`Set ${fns.length} function(s): ${fns.map((f) => f.id).join(', ')}`);
+        void this.refreshStale();
+      }
+      return o;
+    });
+  }
+
+  updateFunction(fn: FunctionDescriptor) {
+    this.diagnostics = [];
+    return this.sync.edit([functionCommand(fn)]);
+  }
+
+  removeFunction(id: string, withBindings: boolean) {
+    this.diagnostics = [];
+    const cmd: Command = { op: 'remove_function', id };
+    if (withBindings) cmd.remove_references = true;
+    return this.sync.edit([cmd]);
+  }
+
+  /** A new binding of function `fnId` on the current page, triggered by the
+   * selected component (its click, else its first event) or the page build. */
+  newBinding(fnId: string) {
+    const fn = this.functions.find((f) => f.id === fnId);
+    const p = this.page;
+    if (!fn || !p) return;
+    const sel = this.selected && this.selected !== p.root.id ? this.node(this.selected) : null;
+    const events = sel ? eventsOf(this.catalogue.get(sel.type)) : [];
+    const trigger = sel && events.length ? { node: sel.id, event: events.includes('click') ? 'click' : events[0] } : null;
+    this.bindingDraft = newDraft(this.sync.view, p.id, fn, trigger);
+    this.editingBinding = null;
+    this.diagnostics = [];
+    this.logic = { open: true, tab: 'bindings' };
+    this.changed();
+  }
+
+  /** The id of the stored binding the draft edits (null: a new one). */
+  editingBinding: string | null = null;
+
+  editBinding(id: string) {
+    const b = this.sync.view?.bindings?.find((x) => x.id === id);
+    if (!b) return;
+    if (b.page !== this.pageId && this.sync.view?.pages.some((p) => p.id === b.page)) this.setPage(b.page);
+    this.bindingDraft = draftFromBinding(b, this.functions.find((f) => f.id === b.function));
+    this.editingBinding = id;
+    this.diagnostics = [];
+    this.logic = { open: true, tab: 'bindings' };
+    this.changed();
+  }
+
+  setBindingDraft(d: BindingDraft) {
+    this.bindingDraft = d;
+    this.changed();
+  }
+
+  cancelBinding() {
+    this.bindingDraft = null;
+    this.editingBinding = null;
+    this.diagnostics = [];
+    this.changed();
+  }
+
+  /** One gesture: set_binding (after remove_binding when the id was renamed).
+   * Shape problems stay in the page; Python's refusals come back as diagnostics. */
+  saveBinding() {
+    const d = this.bindingDraft;
+    const fn = d ? this.functions.find((f) => f.id === d.function) : undefined;
+    if (!d || !fn) return Promise.resolve('rejected' as const);
+    const r = bindingCommand(d, fn);
+    if ('errors' in r) {
+      this.diagnostics = r.errors.map((message) => ({ code: 'INCOMPLETE', message, severity: 'error' }));
+      this.changed();
+      return Promise.resolve('rejected' as const);
+    }
+    this.diagnostics = [];
+    const cmds: Command[] = [];
+    if (this.editingBinding && this.editingBinding !== d.id) cmds.push({ op: 'remove_binding', id: this.editingBinding });
+    cmds.push(r.command);
+    return this.sync.edit(cmds).then((o) => {
+      if (o === 'ok') {
+        this.bindingDraft = null;
+        this.editingBinding = null;
+        this.say(`Saved binding ${d.id}`);
+      }
+      return o;
+    });
+  }
+
+  removeBinding(id: string) {
+    this.diagnostics = [];
+    if (this.editingBinding === id) this.cancelBinding();
+    return this.sync.edit([{ op: 'remove_binding', id }]);
+  }
+
+  setStateValue(name: string, value: Json) {
+    this.diagnostics = [];
+    return this.sync.edit([{ op: 'set_state', name, value }]);
+  }
+
+  removeStateValue(name: string) {
+    this.diagnostics = [];
+    return this.sync.edit([{ op: 'set_state', name, remove: true }]);
+  }
+
+  // ------------------------------------------------------------ F05 Quick GUI wizard
+  openQuick() {
+    this.quick = { ...QUICK0, open: true };
+    this.changed();
+  }
+
+  closeQuick() {
+    this.quick = { ...QUICK0 };
+    this.changed();
+  }
+
+  quickStep(step: QuickState['step']) {
+    this.quick = { ...this.quick, step, error: null };
+    this.changed();
+  }
+
+  quickChoose(names: string[]) {
+    this.quick = { ...this.quick, chosen: names, preview: null };
+    this.changed();
+  }
+
+  /** Step 1 -> 2: static discovery of the file (nothing is imported). */
+  quickDiscover(file: string) {
+    return this.task('Discover', async () => {
+      this.quick = { ...this.quick, file, discovery: null, chosen: [], preview: null, error: null, diagnostics: [] };
+      try {
+        const r = await rpc.discover(file);
+        this.quick = { ...this.quick, discovery: r, chosen: r.functions.map((f) => f.callable), step: 'choose' };
+      } catch (e) {
+        this.quick = { ...this.quick, error: errText(e), diagnostics: errorDiagnostics(e) };
+      }
+    });
+  }
+
+  /** Step 3 -> 4: Python plans the commands (dry run: nothing changes). */
+  quickPreview() {
+    const q = this.quick;
+    return this.task('Preview', async () => {
+      try {
+        const r = await rpc.quickgui(q.file, q.chosen, true);
+        this.quick = { ...this.quick, preview: r, step: 'preview', error: null, diagnostics: r.diagnostics ?? [] };
+      } catch (e) {
+        this.quick = { ...this.quick, error: errText(e), diagnostics: errorDiagnostics(e) };
+      }
+    });
+  }
+
+  /** Step 4 -> done: Python applies the plan to the open project as one edit. */
+  quickApply() {
+    const q = this.quick;
+    return this.task('Quick GUI', async () => {
+      await this.sync.whenIdle();
+      try {
+        const r = await rpc.quickgui(q.file, q.chosen, false);
+        this.quick = { ...this.quick, step: 'done', error: null, diagnostics: r.diagnostics ?? [] };
+      } catch (e) {
+        this.quick = { ...this.quick, error: errText(e), diagnostics: errorDiagnostics(e) };
+        return;
+      }
+      await this.sync.reload();
+      const added = (this.quick.preview?.commands ?? []).filter((c) => c.op === 'add_page').map((c) => String((c.page as JsonObject)?.id));
+      if (added[0] && this.sync.view?.pages.some((p) => p.id === added[0])) this.setPage(added[0]);
+      this.message = `Quick GUI: ${q.chosen.join(', ')} from ${q.file}`;
     });
   }
 

@@ -1,6 +1,8 @@
 html, body, #root { height: 100%; margin: 0; }
 .dz-app { display: flex; flex-direction: column; height: 100vh; }
-.dz-toolbar { padding: 6px 8px; border-bottom: 1px solid var(--mantine-color-gray-3); flex: none; }
+.dz-toolbar { padding: 6px 8px; border-bottom: 1px solid var(--mantine-color-gray-3); flex: none; row-gap: 4px; }
+.dz-toolbar > button { flex: none; }
+.dz-toolbar [data-testid="status-message"] { min-width: 160px; }
 .dz-main { display: grid; grid-template-columns: 220px minmax(0, 1fr) 300px; flex: 1; min-height: 0; }
 .dz-pane { display: flex; flex-direction: column; min-height: 0; padding: 6px; box-sizing: border-box; }
 .dz-scroll { flex: 1; min-height: 0; }
@@ -10,7 +12,21 @@ html, body, #root { height: 100%; margin: 0; }
 .dz-palette-item { display: block; width: 100%; text-align: left; font: inherit; font-size: 12px; padding: 3px 6px; margin: 1px 0;
   border: 1px solid transparent; border-radius: 4px; background: none; cursor: grab; }
 .dz-palette-item:hover, .dz-palette-item:focus-visible { background: var(--mantine-color-blue-0); border-color: var(--mantine-color-blue-2); outline: none; }
-.dz-middle { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+/* its own stacking context: the canvas's and the logic view's z-indexes stay
+   below the workbench's portals (selects, dialogs) */
+.dz-middle { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; z-index: 0; }
+/* F05 logic view: over the canvas and the bottom panes, which stay mounted. */
+.dz-logic { position: absolute; inset: 0; z-index: 300000; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px;
+  background: var(--mantine-color-body); box-sizing: border-box; }
+.dz-logic-head { flex: none; }
+.dz-logic-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.dz-logic-body > .dz-pane { flex: 1; min-height: 0; padding: 0; }
+.dz-fn { border-top: 1px solid var(--mantine-color-gray-3); padding: 4px 0; }
+.dz-fn code, .dz-discovery code { font-size: 11px; }
+.dz-discovery { border: 1px solid var(--mantine-color-gray-3); border-radius: 4px; padding: 4px 6px; margin: 4px 0; }
+.dz-params th { font-size: 11px; }
+.dz-binding-editor { border: 1px solid var(--mantine-color-blue-3); border-radius: 4px; padding: 6px; margin-bottom: 6px; }
+.dz-arg { border-top: 1px dashed var(--mantine-color-gray-3); padding: 3px 0; }
 .dz-center { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px; gap: 6px; background: var(--mantine-color-gray-1); }
 .dz-canvas-wrap { position: relative; flex: 1; min-height: 0; border: 1px dashed var(--mantine-color-gray-5); }
 .dz-canvas-wrap.is-over { border-color: var(--mantine-color-blue-6); }

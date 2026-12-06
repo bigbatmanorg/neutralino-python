@@ -28,6 +28,7 @@ import { Controller, VIEWPORTS } from './controller.ts';
 import { outline, type Row } from './structure.ts';
 import { Docs, Inspector } from './inspector.tsx';
 import { AdoptWizard, AssetsPanel, DraftDialog, ExternalDialog, FragmentsPanel, PagesPanel } from './panels.tsx';
+import { InspectDialog, LogicView, QuickGuiWizard } from './functions.tsx';
 import type { Json } from './types.ts';
 
 // Every renderer adapter module registers its adapters on import.
@@ -52,7 +53,7 @@ function Toolbar({ ctl, onRun }: { ctl: Controller; onRun: () => void }) {
   const running = !!ctl.runState?.running;
   const sel = open && ctl.selection.some((id) => id !== ctl.page?.root.id);
   return (
-    <Group className="dz-toolbar" gap="xs" wrap="nowrap">
+    <Group className="dz-toolbar" gap="xs" wrap="wrap">
       <Button size="xs" variant="default" data-testid="btn-new" disabled={busy} onClick={() => void ctl.newProject()}>New</Button>
       <Button size="xs" variant="default" data-testid="btn-open" disabled={busy} onClick={() => void ctl.openProject()}>Open</Button>
       <Button size="xs" variant="default" data-testid="btn-save" disabled={busy || !open} onClick={() => void ctl.save()}>Save</Button>
@@ -62,6 +63,17 @@ function Toolbar({ ctl, onRun }: { ctl: Controller; onRun: () => void }) {
       <Tooltip label="Paste (Ctrl+V)"><Button size="xs" variant="default" data-testid="btn-paste" disabled={!open || !ctl.clip} onClick={() => ctl.paste()}>Paste</Button></Tooltip>
       <Tooltip label="Duplicate (Ctrl+D)"><Button size="xs" variant="default" data-testid="btn-duplicate" disabled={!sel} onClick={() => ctl.duplicate()}>Duplicate</Button></Tooltip>
       <Button size="xs" variant="default" data-testid="btn-adopt" disabled={busy} onClick={() => ctl.openAdopt()}>Adopt…</Button>
+      <Button
+        size="xs"
+        variant={ctl.logic.open ? 'filled' : 'default'}
+        data-testid="btn-logic"
+        data-open={String(ctl.logic.open)}
+        disabled={!open}
+        onClick={() => (ctl.logic.open ? ctl.closeLogic() : ctl.openLogic())}
+      >
+        Logic
+      </Button>
+      <Button size="xs" variant="default" data-testid="btn-quickgui" disabled={busy || !open} onClick={() => ctl.openQuick()}>Quick GUI…</Button>
       <Button
         size="xs"
         variant={ctl.mode === 'simulate' ? 'filled' : 'default'}
@@ -452,8 +464,16 @@ function Dialogs({ ctl }: { ctl: Controller }) {
       <DraftDialog ctl={ctl} />
       <ExternalDialog ctl={ctl} />
       <AdoptWizard ctl={ctl} />
+      <InspectDialog ctl={ctl} />
+      <QuickGuiWizard ctl={ctl} />
     </>
   );
+}
+
+/** The logic view over the canvas and the bottom panes (they stay mounted). */
+function Logic({ ctl }: { ctl: Controller }) {
+  useCtl(ctl);
+  return <LogicView ctl={ctl} />;
 }
 
 function Workbench({ ctl }: { ctl: Controller }): ReactNode {
@@ -483,6 +503,7 @@ function Workbench({ ctl }: { ctl: Controller }): ReactNode {
               <SimLogPane ctl={ctl} />
               <RunPane ctl={ctl} />
             </div>
+            <Logic ctl={ctl} />
           </div>
           <div className="dz-right">
             <Outline ctl={ctl} />
