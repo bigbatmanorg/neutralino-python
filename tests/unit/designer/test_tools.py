@@ -120,6 +120,20 @@ def test_recent_projects_are_stored_in_the_designer_settings_only(env: Any) -> N
     assert got["designer_recent"]() == {"projects": []}
 
 
+def test_recent_marks_projects_without_a_design(env: Any) -> None:
+    got, tmp = env
+    got["designer_new"](str(tmp / "d"), "D")
+    got["designer_create"](str(tmp / "plain"), "Plain", "blank", None, None, False)
+    by_path = {p["path"]: p for p in got["designer_recent"]()["projects"]}
+    assert by_path[str(tmp / "d")]["designer"] is True
+    assert by_path[str(tmp / "plain")]["designer"] is False  # the page offers Adopt
+    import shutil
+
+    shutil.rmtree(tmp / "plain")
+    gone = {p["path"]: p for p in got["designer_recent"]()["projects"]}[str(tmp / "plain")]
+    assert gone["exists"] is False and gone["designer"] is False
+
+
 def test_recent_without_a_settings_path_stays_in_memory(tmp_path: Path) -> None:
     got: dict[str, Any] = {}
     svc, run = DesignerService(), AppRun(interpreter="current")

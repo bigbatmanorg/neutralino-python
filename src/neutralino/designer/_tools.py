@@ -381,16 +381,13 @@ class DesignerTools:
             raise _params(_rpc_message(e)) from None
         if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
             raise RpcError("CONFLICT", f"{dest} is not an empty folder; nothing was written")
-        plan = {
-            "path": str(dest),
-            "spec": spec.as_dict(),
-            "files": [
-                {"path": e.path, "owner": e.owner, "sha256": e.sha256, "bytes": len(e.data)}
-                for e in entries
-            ],
-        }
+        files: list[dict[str, Any]] = [
+            {"path": e.path, "owner": e.owner, "sha256": e.sha256, "bytes": len(e.data)}
+            for e in entries
+        ]
         if template == "designer":
-            plan["files"] += _design_files(name.strip(), {e.path for e in entries})
+            files += _design_files(name.strip(), {e.path for e in entries})
+        plan = {"path": str(dest), "spec": spec.as_dict(), "files": files}
         if dry_run:
             return {"plan": plan, "created": False}
         try:
@@ -565,9 +562,14 @@ def _project_info(root: Path) -> dict[str, Any]:
         "name": root.name,
         "sdk_version": None,
         "exists": root.is_dir(),
+        # False: no design/project.json (the page offers Adopt or Open in editor)
+        "designer": False,
     }
     if not info["exists"]:
         return info
+    from ..development.design_project import is_design_project
+
+    info["designer"] = is_design_project(root)  # is_file(): False when unreadable
     try:
         py = tomllib.loads((root / "pyproject.toml").read_text("utf-8"))
         project = cast("dict[str, Any]", py.get("project", {}))
