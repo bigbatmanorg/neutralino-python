@@ -26,7 +26,15 @@ from neutralino.updates._layout import Layout
 from neutralino.updates.release import ReleaseResult, build_release
 from tests.support import native
 from tests.support.release_server import FakeServer
-from tests.support.update_apps import APP_ID, make_project, make_uv_project
+from tests.support.update_apps import (
+    APP_ID,
+    APP_PY,
+    BRIDGE,
+    INDEX,
+    MAIN_JS,
+    make_project,
+    make_uv_project,
+)
 
 pytestmark = [pytest.mark.e2e]
 
@@ -215,13 +223,69 @@ def test_private_install_without_gh_fails_clearly(tmp_path: Path, runtime: Path)
 # ---------------------------------------------------- real Neutralino launches
 
 
+def make_generated_project(
+    dest: Path, version: str, manifest_url: str, behaviour: str = "good"
+) -> Path:
+    """F07-03: the E2E app in the layout ``neutralino init`` generates: the
+    version only in pyproject.toml, the package's _app_metadata.json, the root
+    app.py shim, the frontend inside the package, the updater found the way the
+    generated ``updates`` feature finds it (``UpdateManager.from_environment``),
+    ``[updates]`` in the generated app.toml."""
+    from neutralino import cli
+
+    if dest.exists():
+        shutil.rmtree(dest)
+    argv = ["init", str(dest), "--name", "Updates E2E", "--app-id", APP_ID, "--feature", "none"]
+    assert cli.main(argv) == 0
+    pyproject = (dest / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'version = "0.1.0"' in pyproject
+    (dest / "pyproject.toml").write_text(
+        pyproject.replace('version = "0.1.0"', f'version = "{version}"', 1), encoding="utf-8"
+    )
+    with (dest / "app.toml").open("a", encoding="utf-8") as f:
+        f.write(
+            f'\n[updates]\nenabled = true\nprovider = "url"\nurl = "{manifest_url}"\n'
+            'check_on_startup = true\ncheck_interval_hours = 0\nactivation = "next-start"\n'
+            "keep_versions = 2\n"
+        )
+    pkg = dest / "updates_e2e"
+    code = APP_PY.replace("@BEHAVIOUR@", behaviour)
+    for old, new in (
+        ("from neutralino import Application", "from neutralino import Application, app_metadata"),
+        (
+            'config = load_config(HERE / "app.toml")',
+            "updates = UpdateManager.from_environment()\nconfig = updates.config\n"
+            "META = app_metadata()",
+        ),
+        ("updates = UpdateManager(config)\n", ""),
+        ('record = {"version": config.app.version,', 'record = {"version": META.version,'),
+        ('resources="frontend"', 'resources=HERE / "frontend"'),
+        ('if __name__ == "__main__":\n    app.run()', "def main():\n    app.run()"),
+    ):
+        assert old in code, old
+        code = code.replace(old, new)
+    (pkg / "app.py").write_text(code, encoding="utf-8")
+    fe = pkg / "frontend"
+    fe.mkdir()
+    (fe / "index.html").write_text(INDEX, encoding="utf-8")
+    (fe / "main.js").write_text(MAIN_JS, encoding="utf-8")
+    for name in ("neutralino.js", "python-bridge.mjs"):
+        shutil.copy2(BRIDGE / name, fe / name)
+    shim = (dest / "app.py").read_text(encoding="utf-8")
+    assert "from updates_e2e.app import main" in shim
+    return dest
+
+
+LAYOUTS = {"plain": make_project, "uv": make_uv_project, "generated": make_generated_project}
+
+
 class Releases:
     """Builds versions of the E2E app and serves the latest from a local server."""
 
     def __init__(self, tmp: Path, runtime: Path, server: FakeServer, layout: str) -> None:
         self.tmp, self.runtime, self.server = tmp, runtime, server
         self.manifest_url = f"{server.url}/rel/manifest.json"
-        self.make = make_uv_project if layout == "uv" else make_project
+        self.make = LAYOUTS[layout]
 
     def build(self, version: str, behaviour: str = "good") -> ReleaseResult:
         project = self.make(self.tmp / f"src-{version}", version, self.manifest_url, behaviour)
@@ -231,8 +295,9 @@ class Releases:
         publish(self.server, release)
 
 
-# "uv": the init --uv layout, versions only in pyproject.toml (spec 23 M4).
-@pytest.fixture(params=["plain", "uv"])
+# "uv": the init --uv layout, versions only in pyproject.toml (spec 23 M4);
+# "generated": what neutralino init writes today (F07-03).
+@pytest.fixture(params=["plain", "uv", "generated"])
 def releases(tmp_path: Path, runtime: Path, request: pytest.FixtureRequest) -> Iterator[Releases]:
     with FakeServer("release") as server:
         yield Releases(tmp_path, runtime, server, request.param)
