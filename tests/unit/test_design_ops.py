@@ -225,7 +225,7 @@ def test_theme_keys_are_the_sdk_themes_and_checked_by_it() -> None:
 
 # ---------------------------------------------------------------- schemas
 def test_command_schema_lists_every_op_with_its_keys() -> None:
-    schema = json.loads((REPO / "final-cycle/contracts/commands.schema.json").read_text("utf-8"))
+    schema = json.loads((REPO / "contracts/commands.schema.json").read_text("utf-8"))
     items = schema["properties"]["commands"]["items"]["oneOf"]
     found = {i["properties"]["op"]["const"]: set(i["properties"]) - {"op"} for i in items}
     assert found == {op: set(keys) for op, keys in design.OP_KEYS.items()}

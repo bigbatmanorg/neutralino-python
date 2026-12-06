@@ -6,7 +6,6 @@ import ctypes.util
 import os
 import platform
 import shutil
-import socket
 import sys
 import time
 from pathlib import Path, PurePosixPath
@@ -365,12 +364,3 @@ def _smoke(runtime: Path) -> dict[str, Any]:
         )
     except Exception as e:
         return _check(False, "smoke", f"{type(e).__name__}: {e}")
-
-
-def port_available(port: int) -> bool:
-    with socket.socket() as s:
-        try:
-            s.bind(("127.0.0.1", port))
-            return True
-        except OSError:
-            return False

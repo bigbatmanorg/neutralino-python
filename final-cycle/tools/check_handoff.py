@@ -43,7 +43,7 @@ except ImportError:
     print("Optional JSON Schema validation skipped: jsonschema not installed")
 else:
     for schema, fixture in [("design", "design"), ("commands", "command")]:
-        s = load(f"contracts/{schema}.schema.json")
+        s = load(f"../contracts/{schema}.schema.json")  # moved to the repo's contracts/ (F11)
         jsonschema.Draft202012Validator.check_schema(s)
         jsonschema.Draft202012Validator(s).validate(load(f"fixtures/example-{fixture}.json"))
     print("Draft schemas and fixtures: valid")

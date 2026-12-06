@@ -5,7 +5,7 @@ in ``emitter.py``; there is no runtime interpreter.
 
 The descriptor and binding shapes are frozen in
 ``reports/final-cycle/F05/DESIGN.md`` and
-``final-cycle/contracts/design.schema.json``. A parameter named ``ctx`` is the
+``contracts/design.schema.json``. A parameter named ``ctx`` is the
 call context (``neutralino.ui.CallContext``): the generated code passes it,
 a binding never binds it.
 """
