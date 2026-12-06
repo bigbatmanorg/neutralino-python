@@ -42,6 +42,7 @@ import os
 import shutil
 import socket
 import sys
+import tempfile
 import time
 import uuid
 from collections.abc import Callable, Iterable, Mapping
@@ -192,9 +193,17 @@ class ProjectLock:
             time.sleep(delay)  # polled: neither OS API offers a portable timed wait
             delay = min(delay * 2, 0.05)
         self._fd = fd
-        tmp = self.owner_path.with_name(f"lock.owner.{os.getpid()}.tmp")
-        tmp.write_text(json.dumps(_owner_record()), "utf-8")
-        tmp.replace(self.owner_path)
+        # An exclusive new temp file (never a planted link at a guessable
+        # name), renamed over the record: a link there is replaced, not followed.
+        tfd, tmp = tempfile.mkstemp(dir=self.path.parent, prefix="lock.owner.", suffix=".tmp")
+        try:
+            with os.fdopen(tfd, "w", encoding="utf-8") as f:
+                f.write(json.dumps(_owner_record()))
+            Path(tmp).replace(self.owner_path)
+        except BaseException:
+            Path(tmp).unlink(missing_ok=True)
+            self.release()
+            raise
 
     def release(self) -> None:
         if self._fd is None:

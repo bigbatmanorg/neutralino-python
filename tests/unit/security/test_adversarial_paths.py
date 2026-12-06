@@ -198,3 +198,34 @@ def test_mcp_reads_refuse_a_symlinked_source_file(tmp_path: Path, outside: Path)
         assert SECRET not in json.dumps(r)
     finally:
         s.close()
+
+
+# ------------------------------------------------------------- project lock
+def test_project_lock_refuses_a_linked_lock_file(tmp_path: Path, outside: Path) -> None:
+    from neutralino.development.project import ProjectError, ProjectLock
+
+    (tmp_path / ".neutralino").mkdir()
+    os.symlink(outside / "secret.json", tmp_path / ".neutralino" / "lock")
+    with pytest.raises(ProjectError) as e:
+        ProjectLock(tmp_path).acquire()
+    assert e.value.code == "PERMISSION_DENIED"
+    assert json.loads((outside / "secret.json").read_text("utf-8")) == {"a": SECRET}
+
+
+def test_project_lock_owner_record_is_never_written_through_a_link(
+    tmp_path: Path, outside: Path
+) -> None:
+    from neutralino.development.project import ProjectLock
+
+    meta = tmp_path / ".neutralino"
+    meta.mkdir()
+    before = (outside / "secret.json").read_bytes()
+    # a planted link at the owner record's temporary name and at the record itself
+    os.symlink(outside / "secret.json", meta / f"lock.owner.{os.getpid()}.tmp")
+    with ProjectLock(tmp_path):
+        assert (outside / "secret.json").read_bytes() == before
+    os.symlink(outside / "secret.json", meta / "lock.owner")
+    with ProjectLock(tmp_path):
+        assert (outside / "secret.json").read_bytes() == before
+    assert (outside / "secret.json").read_bytes() == before
+    assert sorted(p.name for p in outside.iterdir()) == ["evil.json", "secret.json"]
