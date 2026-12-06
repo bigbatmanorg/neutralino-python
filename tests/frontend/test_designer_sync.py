@@ -24,4 +24,4 @@ def test_designer_sync() -> None:
         check=False,
     )
     assert proc.returncode == 0, proc.stdout[-4000:] + proc.stderr[-2000:]
-    assert "tests 11" in proc.stdout and "fail 0" in proc.stdout, proc.stdout[-2000:]
+    assert "tests 13" in proc.stdout and "fail 0" in proc.stdout, proc.stdout[-2000:]

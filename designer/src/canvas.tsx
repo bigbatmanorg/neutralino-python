@@ -14,6 +14,7 @@ import { DesignerSession, type Mode } from './session.ts';
 import { designPolicy, withContractEvents } from './optimistic.ts';
 import { CONTRACTS } from '@renderer/generated/contracts';
 
+const TRUSTED_TYPES = new Set(['Html', 'CustomComponent']);
 const EVENTS = new Map(CONTRACTS.map((c) => [c.name, Object.keys(c.events)]));
 const contractEvents = (type: string) => EVENTS.get(type) ?? [];
 import type { SimLog } from './simlog.ts';
@@ -49,6 +50,8 @@ export class Canvas {
   private viewListeners = new Set<() => void>();
   private epoch = 0;
   selected: string | null = null;
+  /** Overlay ids shown open on the canvas (design-time only, never saved). */
+  openOverlays: ReadonlySet<string> = new Set();
   /** Called with the node id picked on the canvas in design mode (null: none). */
   onPick: (id: string | null) => void = () => {};
   private offs: (() => void)[] = [];
@@ -101,7 +104,7 @@ export class Canvas {
    * is active). Local drafts from a simulate session are dropped: the canvas
    * shows exactly Python's tree. Keeps the React root across loads. */
   load(wire: WireNode, route: string, theme: Props) {
-    const shown = designPolicy(wire);
+    const shown = designPolicy(wire, this.openOverlays);
     this.store.drafts.clear();
     this.store.load(this.session.mode === 'simulate' ? withContractEvents(shown, contractEvents) : shown, route, theme);
     if (!this.root) this.mount();
@@ -115,8 +118,11 @@ export class Canvas {
 
   /** Optimistic preview; an op that does not apply is skipped (reconcile fixes it). */
   preview(ops: Op[]) {
-    for (const op of ops)
+    for (let op of ops)
       try {
+        // trusted code never renders, not even before Python's answer
+        if (op.op === 'insert') op = { ...op, node: designPolicy(op.node as WireNode, this.openOverlays) };
+        if (op.op === 'set' && TRUSTED_TYPES.has(this.store.get(String(op.id))?.type ?? '')) continue;
         this.store.apply([op]);
       } catch {
         // the canvas waits for Python's wire tree

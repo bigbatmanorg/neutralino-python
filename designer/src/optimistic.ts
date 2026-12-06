@@ -69,10 +69,34 @@ export function withContractEvents(n: WireNode, eventsOf: (type: string) => stri
 /** Design-time overlay policy (F00 DECISION): overlays that act on the whole
  * document (scroll lock, focus trap and return) are rendered without them. */
 const OVERLAYS = new Set(['Modal', 'Drawer', 'Popover', 'Menu', 'HoverCard', 'Tooltip', 'ComboboxPopover', 'EmojiPickerPopover']);
-export function designPolicy(n: WireNode): WireNode {
+
+/** Types whose content is the application's own trusted code: the Designer
+ * never renders it (raw HTML could restyle or navigate the workbench, a custom
+ * component runs application JS). Trusted Html and every CustomComponent are
+ * shown as a labelled placeholder in design and simulate mode; untrusted Html
+ * goes through the renderer's sanitizer as in the runtime. */
+export function isTrustedCode(n: Pick<WireNode, 'type' | 'props'>): boolean {
+  return n.type === 'CustomComponent' || (n.type === 'Html' && n.props?.trusted === true);
+}
+
+export function placeholder(n: WireNode): WireNode {
+  const what = n.type === 'Html' ? 'Html (trusted markup)' : `CustomComponent ${String(n.props?.component ?? '')}`.trim();
+  return {
+    id: n.id,
+    type: 'Alert',
+    props: { title: what, text: 'Trusted application code: not rendered in the Designer. Run the app to see it.', color: 'gray', variant: 'outline' },
+    slots: {},
+    events: [],
+  };
+}
+
+/** `openOverlays`: Modal/Drawer/Popover ids the workbench shows open on the canvas. */
+export function designPolicy(n: WireNode, openOverlays: ReadonlySet<string> = new Set()): WireNode {
+  if (isTrustedCode(n)) return placeholder(n);
   const props = { ...(n.props ?? {}) };
   if (OVERLAYS.has(n.type)) Object.assign(props, { lockScroll: false, trapFocus: false, returnFocus: false });
+  if (openOverlays.has(n.id)) props.opened = true;
   const slots: Record<string, WireNode[]> = {};
-  for (const [k, v] of Object.entries(n.slots ?? {})) slots[k] = v.map(designPolicy);
+  for (const [k, v] of Object.entries(n.slots ?? {})) slots[k] = v.map((c) => designPolicy(c, openOverlays));
   return { ...n, props, slots };
 }

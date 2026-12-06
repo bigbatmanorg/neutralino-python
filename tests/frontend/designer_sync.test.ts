@@ -235,3 +235,44 @@ test('the palette inserts the props Python checked, not a raw example', () => {
   const old = { name: 'Button', props: [], examples: [{ props: { label: 'Save' } }] } as CatalogueEntry;
   assert.deepEqual(paletteNode(old, 'x').props, { label: 'Save' });
 });
+
+test('trusted code never renders on a canvas: trusted Html and CustomComponent become placeholders', () => {
+  const raw = "<style>body{display:none}</style><a id=x href='https://example.test'>x</a>";
+  const wire: WireNode = {
+    id: 'root',
+    type: 'Stack',
+    props: {},
+    events: [],
+    slots: {
+      children: [
+        { id: 'h1', type: 'Html', props: { html: raw, trusted: true }, slots: {}, events: [] },
+        { id: 'h2', type: 'Html', props: { html: '<b>safe</b>' }, slots: {}, events: [] },
+        { id: 'c1', type: 'CustomComponent', props: { component: 'chart', props: {} }, slots: {}, events: ['event'] },
+      ],
+    },
+  };
+  const [h1, h2, c1] = designPolicy(wire).slots!.children!;
+  assert.equal(h1.id, 'h1');
+  assert.equal(h1.type, 'Alert');
+  assert.ok(!JSON.stringify(h1).includes('display:none') && !JSON.stringify(h1).includes('example.test'));
+  assert.match(String(h1.props!.title), /Html/);
+  assert.deepEqual(h2, wire.slots!.children![1], 'untrusted Html keeps the renderer sanitizer');
+  assert.equal(c1.type, 'Alert');
+  assert.deepEqual(c1.events, []);
+  assert.match(String(c1.props!.title), /CustomComponent chart/);
+});
+
+test('overlays the workbench opens show opened on the canvas only', () => {
+  const wire: WireNode = {
+    id: 'root',
+    type: 'Stack',
+    props: {},
+    events: [],
+    slots: { children: [{ id: 'm', type: 'Modal', props: { opened: false, title: 'T' }, slots: {}, events: [] }] },
+  };
+  assert.equal(designPolicy(wire).slots!.children![0].props!.opened, false);
+  const shown = designPolicy(wire, new Set(['m'])).slots!.children![0];
+  assert.equal(shown.props!.opened, true);
+  assert.equal(shown.props!.trapFocus, false);
+  assert.equal(wire.slots!.children![0].props!.opened, false, 'the wire tree is not changed');
+});
