@@ -974,6 +974,22 @@
         "tests/perf/test_budgets.py::test_renderer_initial_load_and_total_budget",
         "reports/final-cycle/F09/README-platform.md"
       ]
+    },
+    {
+      "id": "UPS-WEBKIT-002",
+      "title": "WebKitGTK/libsoup assertion failures while loading a page under heavy load: the window never mounts",
+      "severity": "low",
+      "status": "blocked",
+      "source": "F10 full gate, reports/final-cycle/F10/logs/full-gate-run2.log, 2026-12-06",
+      "mitigation_or_action": "Seen once in about 14 full gate runs this cycle (16 parallel workers): in tests/ui/test_explorer_native.py::test_every_route_opens_without_errors the runtime's WebKitGTK process logged 'libsoup-CRITICAL: async_send_request_return_result: assertion item->task != NULL failed' and GLib/GObject criticals, the page never connected, and wait_for_window raised TimeoutError('window did not mount') after 30 s. The same test passed 3 of 3 runs alone and in the next full gate. The failure is inside upstream WebKitGTK 2.54 / libsoup (pinned runtime unchanged); the SDK reports it as a startup timeout, never as success. No SDK workaround this cycle (a page reload on a failed first load would hide real startup errors).",
+      "review_trigger": "a second occurrence, a WebKitGTK or libsoup update, or next cycle",
+      "target_phase": "F11",
+      "last_verified": "2026-12-06",
+      "acceptance_reason": null,
+      "evidence": [
+        "reports/final-cycle/F10/logs/full-gate-run2.log",
+        "tests/ui/test_explorer_native.py::test_every_route_opens_without_errors"
+      ]
     }
   ]
 }
