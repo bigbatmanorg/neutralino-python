@@ -21,7 +21,16 @@ neutralino doctor                   # read-only checks: python, runtime, webview
 ```
 
 `neutralino runtime install --archive ZIP` or `--offline` never uses the network.
+Without network, or in tests with a private cache, set `NEUTRALINO_RUNTIME` to a runtime
+binary you already have (`neutralino runtime path` prints the installed one): it is used as
+given, before the per-user cache, and `doctor` reports its hash.
 Linux needs the WebView libraries (`libwebkit2gtk-4.1-0`, a desktop session). Python 3.11+.
+
+On Linux, when the app sets an id (`ui.Application(app_id=...)`, which the templates pass
+from `app.toml` `[app] id`, or config `applicationId`), the runtime starts through a
+symlink named after it, so its process name, WM_CLASS and Wayland
+app id are the app id (e.g. `org.example.myapp` in `ps`, `xdotool search --class`), not
+the runtime binary's name.
 
 ## 2. Choose a mode (decision rules)
 

@@ -86,3 +86,11 @@ neutralino updates check --config app.toml --json
 ```
 
 `--bundle` (resources.neu) needs Node at build time and is refused with `--mode managed`.
+
+`neutralino release --out DIR` (needs `app.toml`; `DIR` outside the project) builds the shippable
+assets: `<app id>-<version>-<platform>.tar.gz` of the build, `manifest.json`, `install.sh` and
+`SHA256SUMS`. It never uploads. Details: neutralino-packaging and neutralino-updates.
+
+Runtime lookup: an explicit `runtime=` argument, then `NEUTRALINO_RUNTIME` (a binary path, used as
+given), then the per-user cache that `runtime install` fills. Offline: `runtime install --archive ZIP
+--offline` or `NEUTRALINO_RUNTIME`.

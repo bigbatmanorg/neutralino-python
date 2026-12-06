@@ -63,6 +63,12 @@ def cmd_init(a: argparse.Namespace) -> int:
         )
     elif code == EXIT_OK:
         print(f"\nNext: cd {dest} && neutralino runtime install && neutralino run")
+    if code == EXIT_OK:
+        print(
+            "Offline: neutralino runtime install --archive ZIP --offline (a local copy of the "
+            "release zip), or set NEUTRALINO_RUNTIME to a runtime binary you have; "
+            "uv sync then needs the packages in the uv cache."
+        )
     return code
 
 

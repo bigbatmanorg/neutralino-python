@@ -32,7 +32,18 @@ neutralino build --mode managed                          # pip download for this
 neutralino build --mode managed --python-version 3.12 --wheelhouse ./wheels   # offline, your wheels
 dist/myapp-managed/install.sh                            # on the target; --reinstall, --no-desktop
 python3 ~/.local/share/org.example.myapp/uninstall.py --purge
+neutralino release --out ../release                      # archive + SHA256SUMS (+ update inventory)
 ```
+
+`neutralino release` (needs `app.toml`) builds the distributable assets from the same build into a
+folder outside the project: `<app id>-<version>-<platform>.tar.gz`, `manifest.json`, `install.sh` and
+`SHA256SUMS`; local files only, it never uploads. Options and the update flow: the
+`neutralino-updates` skill.
+
+Offline or in tests, point the SDK at a runtime binary with `NEUTRALINO_RUNTIME=/path/to/binary`
+(used as given, before the per-user cache; `neutralino runtime path` prints the installed one)
+instead of `neutralino runtime install`, which downloads it (`--archive ZIP --offline` installs
+from a local copy of the release zip).
 
 `--app-id` must match `[A-Za-z0-9][A-Za-z0-9_.]{0,127}`, no `..`, not a Windows device name.
 
@@ -46,10 +57,14 @@ version = "1.2.0"          # SemVer 2.0.0; omit it when pyproject.toml [project]
 entry = "app.py"
 icon = "myapp/assets/icon.png"  # square PNG, 256-1024 px; init writes a generated one
 
-[package]                  # managed mode
-requirements = "requirements.txt"
-python = ">=3.11"          # omit it when pyproject.toml has requires-python
+[package]
+requirements = "requirements.txt"  # managed mode
+python = ">=3.11"          # managed mode; omit it when pyproject.toml has requires-python
+exclude = ["tests", "docs/*.png"]  # every build kind and release: left out (globs, relative)
 ```
+
+`exclude` patterns must not match `app.toml`, the entry or the frontend folder; what they left out
+is listed in `manifest.json` under `excluded`.
 
 Both files setting different values is an error naming both. In app code, `neutralino.app_metadata()`
 gives the id, name and version.
@@ -87,8 +102,12 @@ the target, SHA-256 among the hashes. Failure is exit 3 (wrong ABI or platform, 
   `manifest.json`: hidden files and folders (`.git`, `.env`, `.venv`), `venv`, `node_modules`, `__pycache__`,
   `dist`/`build`, `*.pyc`, key files (`*.pem`, `*.key`, `id_rsa`, ...). Refused (exit 3): links leaving the project,
   symlinked directories, FIFOs/devices, building the home directory or `/`.
-- Portable imports are checked statically: anything outside the standard library, your modules,
-  `neutralino`/`websockets` or a `--vendor`ed package fails the build.
+- Portable imports are checked statically, starting at the entry and following only your own modules
+  that it imports (next to the entry): an import there of anything outside the standard library, your
+  modules, `neutralino`/`websockets` or a `--vendor`ed package fails the build. Third-party imports are
+  checked this way; imports guarded by `try/except ImportError` or `if TYPE_CHECKING` and dynamic
+  imports (`importlib`) are not. Files the entry never reaches, such as `tests/` importing `pytest`, are
+  not checked and are shipped: leave them out with `[package] exclude = ["tests"]`.
 - The build is staged in a sibling folder and swapped in only when complete; an existing `--out` is
   replaced only if it is recognisably a build (manifest + checksums).
 - At run time the UI renderer is staged into `$XDG_CACHE_HOME/neutralino-python/ui-stage/` and every file

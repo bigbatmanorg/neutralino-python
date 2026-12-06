@@ -33,6 +33,10 @@ table = ui.DataTable(
 )
 ```
 
+`ui.Column(key, title=None, kind="text", sortable=False, filter=None, options=(), editable=False,
+width=None, align=None)`: `kind` is one of `text`, `number`, `boolean`, `date`, `badge` (it formats the
+cell and types inline edits); `filter` is `text` (contains) or `select` (equals one of `options`).
+
 `confirm` text is filled in the page with the row's values as plain text. `RowAction("open",
 when="is_dir")` shows the button only on rows whose `is_dir` field is truthy; with local `rows`
 Python also rejects the action on other rows (with a `provider`, check in the handler). A table that
@@ -61,7 +65,13 @@ def added(ev: ui.SubmitEvent) -> None:  # Form on_submit: ev.values is validated
 
 Wire them with `on_cell_edit=edited`, `on_row_action=acted` and `with ui.Form(on_submit=added):` around named
 `ui.TextInput(name="name", required=True)` and `ui.NumberInput(name="qty", min=0)`. After the write, reflect the
-outcome in a status `ui.Text`. Source: `examples/patterns/sqlite.py`.
+outcome in a status `ui.Text`. Source: `examples/patterns/sqlite.py`; the `crud-sqlite` template
+(`neutralino init DIR --template crud-sqlite`) is this pattern as a project, with its tests.
+
+Testing: there is no public way to submit a `ui.Form` without a window. Put each handler's work in a
+plain function that takes what the event carries (`add_contact(store, ev.values)`,
+`edit_cell(store, key, column, value)`) and test that function with a dict of values; the handler only
+calls it and updates the page. The real submission (focus, typing, Enter) is checked in the window.
 
 Server-driven variant (columns and actions as plain data, registered provider and actions, nothing
 evaluated): `examples/patterns/dynamic_table.py`; forms from a schema: `dynamic_form.py`

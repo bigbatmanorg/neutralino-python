@@ -71,8 +71,14 @@ def test_home_page_builds() -> None:
     assert [child["type"] for child in node["slots"]["children"]] == ["Title", "Button"]
 ```
 
+Event handlers and form submissions are not triggered headlessly: there is no public API
+to submit a `ui.Form` or click a button without a window. Keep each handler's work in a
+plain function that takes the event's data (for a form, the `SubmitEvent.values` dict) and
+test that function; the `crud-sqlite` template does this (`add_contact`, `edit_cell`).
+
 What the window really renders (WebView, native dialogs, focus) needs a desktop; the
-SDK's own native tests run the pinned runtime on a private display.
+SDK's own native tests run the pinned runtime on a private display. Set
+`NEUTRALINO_RUNTIME` to a runtime binary when the test's cache is private or offline.
 
 ## Run, test and build as jobs
 

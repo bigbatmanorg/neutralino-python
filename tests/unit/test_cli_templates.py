@@ -58,6 +58,8 @@ def test_each_template_writes_a_valid_app_toml_and_compiles(
     )
     assert "updates" not in meta
     assert _appconfig.load_app_toml(dest / "app.toml").id == app_id
+    # F10 S3: the next-step hint names the offline way to get a runtime
+    assert "runtime install --archive ZIP --offline" in out and "NEUTRALINO_RUNTIME" in out
     for py in dest.rglob("*.py"):
         ast.parse(py.read_text(), str(py))
     names = files_of(dest)
