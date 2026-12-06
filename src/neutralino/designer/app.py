@@ -16,6 +16,7 @@ from typing import Any
 from ..errors import RpcError
 from ._run import AppRun
 from ._service import DesignerService
+from ._tools import DesignerTools, default_settings_path
 
 __all__ = ["METHODS", "designer_assets", "expose_methods", "main"]
 
@@ -41,6 +42,24 @@ METHODS = (
     "designer_fragments",
     "designer_fragment",
     "designer_save_fragment",
+    # F06: development tools (reports/final-cycle/F06/DESIGN.md)
+    "designer_jobs",
+    "designer_job_start",
+    "designer_job_log",
+    "designer_job_cancel",
+    "designer_open_editor",
+    "designer_recent",
+    "designer_forget",
+    "designer_project_settings",
+    "designer_plan_diff",
+    "designer_templates",
+    "designer_create",
+    "designer_build",
+    "designer_inspect_data",
+    "designer_library",
+    "designer_library_save",
+    "designer_library_fragment",
+    # F04/F05 (the function methods stay last)
     "designer_adopt",
     "designer_discover",
     "designer_inspect",
@@ -66,8 +85,13 @@ def expose_methods(
     svc: DesignerService,
     run: AppRun,
     choose_folder: Callable[[str], Any],
+    tools: DesignerTools | None = None,
 ) -> None:
-    """Register every Designer method through ``expose(name, fn)``."""
+    """Register every Designer method through ``expose(name, fn)``.
+    ``tools``: the F06 tools (default: on ``run``'s job manager, recent
+    projects kept in memory only)."""
+    if tools is None:
+        tools = DesignerTools(svc, run.jobs)
 
     def root() -> Path:
         path = svc.root
@@ -88,12 +112,27 @@ def expose_methods(
     def open_project(path: Any) -> dict[str, Any]:
         state = svc.open(path)
         run.stop()
+        tools.remember(root())
         return state
 
     def new_project(path: Any, title: Any) -> dict[str, Any]:
         state = svc.new(path, title)
         run.stop()
+        tools.remember(root())
         return state
+
+    def create(
+        path: Any,
+        name: Any,
+        template: Any,
+        features: Any = None,
+        updates_repo: Any = None,
+        dry_run: Any = True,
+    ) -> dict[str, Any]:
+        result = tools.create(path, name, template, features, updates_repo, dry_run)
+        if result.get("state") is not None:
+            run.stop()  # another project is open now
+        return result
 
     # Inspection imports the module with the interpreter that runs the project.
     def inspect(target: Any, approved: Any = None) -> dict[str, Any]:
@@ -119,6 +158,22 @@ def expose_methods(
         "designer_fragments": svc.fragments,
         "designer_fragment": svc.fragment,
         "designer_save_fragment": svc.save_fragment,
+        "designer_jobs": tools.job_list,
+        "designer_job_start": tools.job_start,
+        "designer_job_log": tools.job_log,
+        "designer_job_cancel": tools.job_cancel,
+        "designer_open_editor": tools.open_editor,
+        "designer_recent": tools.recent,
+        "designer_forget": tools.forget,
+        "designer_project_settings": tools.project_settings,
+        "designer_plan_diff": tools.plan_diff,
+        "designer_templates": tools.templates,
+        "designer_create": create,
+        "designer_build": tools.build,
+        "designer_inspect_data": tools.inspect_data,
+        "designer_library": tools.library,
+        "designer_library_save": tools.library_save,
+        "designer_library_fragment": tools.library_fragment,
         "designer_adopt": svc.adopt,
         "designer_discover": svc.discover,
         "designer_inspect": inspect,
@@ -134,9 +189,11 @@ async def _main(project: Path | None, interpreter: str) -> int:
     from ..application import AsyncApplication
 
     svc = DesignerService()
+    run = AppRun(interpreter=interpreter)
+    tools = DesignerTools(svc, run.jobs, settings_path=default_settings_path())
     if project is not None:
         svc.open(str(project))
-    run = AppRun(interpreter=interpreter)
+        tools.remember(project)
     app = AsyncApplication(resources=designer_assets(), title=TITLE, width=1440, height=920)
 
     async def choose_folder(title: Any = "Choose a project folder") -> dict[str, Any]:
@@ -145,11 +202,11 @@ async def _main(project: Path | None, interpreter: str) -> int:
         path = await app.os.show_folder_dialog(title)
         return {"path": path or None}
 
-    expose_methods(lambda name, fn: app.register(name, fn), svc, run, choose_folder)
+    expose_methods(lambda name, fn: app.register(name, fn), svc, run, choose_folder, tools)
     try:
         code = await app.run()
     finally:
-        await asyncio.to_thread(run.close)
+        await asyncio.to_thread(run.jobs.close)  # the preview and every other job
     return code or 0
 
 
