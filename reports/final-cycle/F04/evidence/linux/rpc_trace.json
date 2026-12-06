@@ -1,0 +1,1021 @@
+{
+ "complex_structure": [
+  {
+   "t": 0.517,
+   "method": "designer_catalogue",
+   "params": {},
+   "ok": true,
+   "result": {
+    "components": 249
+   }
+  },
+  {
+   "t": 0.518,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "1a4e1b83-796c-4139-b5ea-676f2af1ea21"
+    },
+    "revision": 2,
+    "saved_revision": 2,
+    "dirty": false,
+    "can_undo": false,
+    "can_redo": false,
+    "draft": null,
+    "external": {
+     "changed": false,
+     "disk_revision": 2
+    }
+   }
+  },
+  {
+   "t": 0.822,
+   "method": "designer_fragments",
+   "params": {},
+   "ok": true,
+   "result": {
+    "fragments": []
+   }
+  },
+  {
+   "t": 5.082,
+   "method": "designer_edit",
+   "params": {
+    "base": 2,
+    "commands": [
+     {
+      "index": 1,
+      "node": "loose",
+      "op": "move_node",
+      "page": "main",
+      "parent": "appShell_2",
+      "slot": "navbar"
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 3,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "ids": []
+   }
+  },
+  {
+   "t": 7.703,
+   "method": "designer_edit",
+   "params": {
+    "base": 3,
+    "commands": [
+     {
+      "node": "gridColumn_2",
+      "op": "update_props",
+      "page": "main",
+      "props": {
+       "span": 4
+      }
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 4,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "ids": []
+   }
+  }
+ ],
+ "clipboard_undo_fragments": [
+  {
+   "t": 0.584,
+   "method": "designer_catalogue",
+   "params": {},
+   "ok": true,
+   "result": {
+    "components": 249
+   }
+  },
+  {
+   "t": 0.584,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "850adf64-55d3-4a08-bdd8-9c647a7f2a7a"
+    },
+    "revision": 2,
+    "saved_revision": 2,
+    "dirty": false,
+    "can_undo": false,
+    "can_redo": false,
+    "draft": null,
+    "external": {
+     "changed": false,
+     "disk_revision": 2
+    }
+   }
+  },
+  {
+   "t": 0.82,
+   "method": "designer_fragments",
+   "params": {},
+   "ok": true,
+   "result": {
+    "fragments": []
+   }
+  },
+  {
+   "t": 2.184,
+   "method": "designer_edit",
+   "params": {
+    "base": 2,
+    "commands": [
+     {
+      "index": 3,
+      "nodes": [
+       {
+        "id": "title1",
+        "props": {
+         "order": 2,
+         "text": "Designer native"
+        },
+        "type": "Title"
+       },
+       {
+        "id": "button1",
+        "props": {
+         "label": "Press"
+        },
+        "type": "Button"
+       }
+      ],
+      "op": "paste_nodes",
+      "page": "main",
+      "parent": "root",
+      "slot": "children"
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 3,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "ids": [
+     {
+      "command": 0,
+      "ids": {
+       "title1": "title1_2",
+       "button1": "button1_2"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "t": 2.606,
+   "method": "designer_edit",
+   "params": {
+    "base": 3,
+    "commands": [
+     {
+      "node": "title1_2",
+      "op": "duplicate_node",
+      "page": "main"
+     },
+     {
+      "node": "button1_2",
+      "op": "duplicate_node",
+      "page": "main"
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 4,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "ids": [
+     {
+      "command": 0,
+      "ids": {
+       "title1_2": "title1_3"
+      }
+     },
+     {
+      "command": 1,
+      "ids": {
+       "button1_2": "button1_3"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "t": 3.227,
+   "method": "designer_undo",
+   "params": {
+    "base": 4
+   },
+   "ok": true,
+   "result": {
+    "revision": 5,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": true,
+    "ids": []
+   }
+  },
+  {
+   "t": 3.558,
+   "method": "designer_redo",
+   "params": {
+    "base": 5
+   },
+   "ok": true,
+   "result": {
+    "revision": 6,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "ids": []
+   }
+  },
+  {
+   "t": 4.112,
+   "method": "designer_fragments",
+   "params": {},
+   "ok": true,
+   "result": {
+    "fragments": []
+   }
+  },
+  {
+   "t": 4.389,
+   "method": "designer_save_fragment",
+   "params": {
+    "name": "hdr",
+    "nodes": [
+     "title1"
+    ],
+    "page": "main"
+   },
+   "ok": true,
+   "result": {
+    "name": "hdr",
+    "nodes": 1,
+    "path": "design/fragments/hdr.json"
+   }
+  },
+  {
+   "t": 4.437,
+   "method": "designer_fragments",
+   "params": {},
+   "ok": true,
+   "result": {
+    "fragments": [
+     {
+      "name": "hdr",
+      "nodes": 1
+     }
+    ]
+   }
+  },
+  {
+   "t": 4.643,
+   "method": "designer_fragment",
+   "params": {
+    "name": "hdr"
+   },
+   "ok": true,
+   "result": {
+    "name": "hdr",
+    "nodes": [
+     {
+      "id": "title1",
+      "props": {
+       "order": 2,
+       "text": "Designer native"
+      },
+      "type": "Title"
+     }
+    ]
+   }
+  },
+  {
+   "t": 4.729,
+   "method": "designer_edit",
+   "params": {
+    "base": 6,
+    "commands": [
+     {
+      "index": 1,
+      "nodes": [
+       {
+        "id": "title1",
+        "props": {
+         "order": 2,
+         "text": "Designer native"
+        },
+        "type": "Title"
+       }
+      ],
+      "op": "paste_nodes",
+      "page": "main",
+      "parent": "root",
+      "slot": "children"
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 7,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "ids": [
+     {
+      "command": 0,
+      "ids": {
+       "title1": "title1_4"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "draft_external": [
+  {
+   "t": 0.495,
+   "method": "designer_catalogue",
+   "params": {},
+   "ok": true,
+   "result": {
+    "components": 249
+   }
+  },
+  {
+   "t": 0.495,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "e8bc34d0-ebfe-4ddc-a713-f067e4f19384"
+    },
+    "revision": 2,
+    "saved_revision": 2,
+    "dirty": false,
+    "can_undo": false,
+    "can_redo": false,
+    "draft": {
+     "commands": 1,
+     "base_revision": 2
+    },
+    "external": {
+     "changed": false,
+     "disk_revision": 2
+    }
+   }
+  },
+  {
+   "t": 0.733,
+   "method": "designer_fragments",
+   "params": {},
+   "ok": true,
+   "result": {
+    "fragments": []
+   }
+  },
+  {
+   "t": 1.236,
+   "method": "designer_restore_draft",
+   "params": {
+    "accept": true
+   },
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "e8bc34d0-ebfe-4ddc-a713-f067e4f19384"
+    },
+    "revision": 3,
+    "saved_revision": 2,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "draft": null,
+    "external": {
+     "changed": false,
+     "disk_revision": 2
+    }
+   }
+  },
+  {
+   "t": 1.727,
+   "method": "designer_save",
+   "params": {},
+   "ok": true,
+   "result": {
+    "revision": 3,
+    "saved_revision": 3,
+    "written": [
+     "demo/functions/__init__.py",
+     "demo/ui/__init__.py",
+     "demo/ui/main.py",
+     "design/project.json"
+    ]
+   }
+  },
+  {
+   "t": 3.161,
+   "method": "designer_reload",
+   "params": {
+    "discard": true
+   },
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "e8bc34d0-ebfe-4ddc-a713-f067e4f19384"
+    },
+    "revision": 4,
+    "saved_revision": 4,
+    "dirty": false,
+    "can_undo": false,
+    "can_redo": false,
+    "draft": null,
+    "external": {
+     "changed": false,
+     "disk_revision": 4
+    }
+   }
+  }
+ ],
+ "adopt_panels": [
+  {
+   "t": 0.538,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "bbde3c3d-6f99-4390-aa7f-2e265aae4bee"
+    },
+    "revision": 2,
+    "saved_revision": 2,
+    "dirty": false,
+    "can_undo": false,
+    "can_redo": false,
+    "draft": null,
+    "external": {
+     "changed": false,
+     "disk_revision": 2
+    }
+   }
+  },
+  {
+   "t": 0.539,
+   "method": "designer_catalogue",
+   "params": {},
+   "ok": true,
+   "result": {
+    "components": 249
+   }
+  },
+  {
+   "t": 0.766,
+   "method": "designer_fragments",
+   "params": {},
+   "ok": true,
+   "result": {
+    "fragments": []
+   }
+  },
+  {
+   "t": 1.329,
+   "method": "designer_choose_folder",
+   "params": {
+    "title": "Choose a code-managed project to adopt"
+   },
+   "ok": true,
+   "result": {
+    "path": "<tmp>/adopt-test_designer_adopt_pages_asse0"
+   }
+  },
+  {
+   "t": 1.374,
+   "method": "designer_adopt",
+   "params": {
+    "dry_run": true,
+    "path": "<tmp>/adopt-test_designer_adopt_pages_asse0"
+   },
+   "ok": true,
+   "result": {
+    "pages": [
+     {
+      "route": "/",
+      "title": "Static",
+      "file": "mixapp/app.py",
+      "adopted": true,
+      "diagnostics": []
+     },
+     {
+      "route": "/loop",
+      "title": "Loop",
+      "file": "mixapp/app.py",
+      "adopted": false,
+      "diagnostics": [
+       {
+        "code": "UNSUPPORTED",
+        "file": "mixapp/app.py",
+        "line": 26,
+        "message": "a loop is code-managed"
+       },
+       {
+        "code": "UNSUPPORTED",
+        "file": "mixapp/app.py",
+        "line": 28,
+        "message": "a conditional is code-managed"
+       }
+      ]
+     },
+     {
+      "route": "/callback",
+      "title": "Callback",
+      "file": "mixapp/app.py",
+      "adopted": false,
+      "diagnostics": [
+       {
+        "code": "UNSUPPORTED",
+        "file": "mixapp/app.py",
+        "line": 37,
+        "message": "a nested function (a callback?) is code-managed"
+       },
+       {
+        "code": "CALLBACK",
+        "file": "mixapp/app.py",
+        "line": 40,
+        "message": "ui.Button(on_click=...): callbacks are code-managed"
+       },
+       {
+        "code": "NOT_LITERAL",
+        "file": "mixapp/app.py",
+        "line": 41,
+        "message": "ui.Text argument 'text' is not a literal value"
+       },
+       {
+        "code": "UNKNOWN_KEYWORD",
+        "file": "mixapp/app.py",
+        "line": 41,
+        "message": "ui.Text has no prop 'bogus_keyword'"
+       }
+      ]
+     },
+     {
+      "route": "/roots",
+      "title": "Roots",
+      "file": "mixapp/app.py",
+      "adopted": false,
+      "diagnostics": [
+       {
+        "code": "NO_ROOT",
+        "file": "mixapp/app.py",
+        "line": 45,
+        "message": "a page needs exactly one root component (found 2); wrap them in ui.Stack(...)"
+       }
+      ]
+     }
+    ],
+    "design": {
+     "schema_version": 1,
+     "project_id": "11a3ba60-0b0b-4d28-bfb2-15083fc318b6",
+     "revision": 0,
+     "sdk_version": "0.3.0",
+     "contract_digest": "8089c2913830a68eac73003b39aef2da82e6cbfd4e1910cc1d22f63aa91653aa",
+     "windows": [
+      {
+       "id": "main",
+       "title": "Mixed",
+       "pages": [
+        "static"
+       ]
+      }
+     ],
+     "pages": [
+      {
+       "id": "static",
+       "route": "/",
+       "title": "Static",
+       "root": {
+        "id": "stack",
+        "type": "Stack",
+        "props": {
+         "gap": "sm"
+        },
+        "children": [
+         {
+          "id": "title",
+          "type": "Title",
+          "props": {
+           "text": "Static",
+           "order": 3
+          }
+         },
+         {
+          "id": "text",
+          "type": "Text",
+          "props": {
+           "text": "adoptable"
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "functions": [],
+     "bindings": [],
+     "state": {},
+     "theme": {},
+     "assets": []
+    },
+    "diagnostics": []
+   }
+  },
+  {
+   "t": 1.912,
+   "method": "designer_adopt",
+   "params": {
+    "dry_run": false,
+    "path": "<tmp>/adopt-test_designer_adopt_pages_asse0"
+   },
+   "ok": true,
+   "result": {
+    "pages": [
+     {
+      "route": "/",
+      "title": "Static",
+      "file": "mixapp/app.py",
+      "adopted": true,
+      "diagnostics": []
+     },
+     {
+      "route": "/loop",
+      "title": "Loop",
+      "file": "mixapp/app.py",
+      "adopted": false,
+      "diagnostics": [
+       {
+        "code": "UNSUPPORTED",
+        "file": "mixapp/app.py",
+        "line": 26,
+        "message": "a loop is code-managed"
+       },
+       {
+        "code": "UNSUPPORTED",
+        "file": "mixapp/app.py",
+        "line": 28,
+        "message": "a conditional is code-managed"
+       }
+      ]
+     },
+     {
+      "route": "/callback",
+      "title": "Callback",
+      "file": "mixapp/app.py",
+      "adopted": false,
+      "diagnostics": [
+       {
+        "code": "UNSUPPORTED",
+        "file": "mixapp/app.py",
+        "line": 37,
+        "message": "a nested function (a callback?) is code-managed"
+       },
+       {
+        "code": "CALLBACK",
+        "file": "mixapp/app.py",
+        "line": 40,
+        "message": "ui.Button(on_click=...): callbacks are code-managed"
+       },
+       {
+        "code": "NOT_LITERAL",
+        "file": "mixapp/app.py",
+        "line": 41,
+        "message": "ui.Text argument 'text' is not a literal value"
+       },
+       {
+        "code": "UNKNOWN_KEYWORD",
+        "file": "mixapp/app.py",
+        "line": 41,
+        "message": "ui.Text has no prop 'bogus_keyword'"
+       }
+      ]
+     },
+     {
+      "route": "/roots",
+      "title": "Roots",
+      "file": "mixapp/app.py",
+      "adopted": false,
+      "diagnostics": [
+       {
+        "code": "NO_ROOT",
+        "file": "mixapp/app.py",
+        "line": 45,
+        "message": "a page needs exactly one root component (found 2); wrap them in ui.Stack(...)"
+       }
+      ]
+     }
+    ],
+    "design": {
+     "schema_version": 1,
+     "project_id": "e4371cdf-2ac4-4b1a-b6a0-2bce464cc32c",
+     "revision": 0,
+     "sdk_version": "0.3.0",
+     "contract_digest": "8089c2913830a68eac73003b39aef2da82e6cbfd4e1910cc1d22f63aa91653aa",
+     "windows": [
+      {
+       "id": "main",
+       "title": "Mixed",
+       "pages": [
+        "static"
+       ]
+      }
+     ],
+     "pages": [
+      {
+       "id": "static",
+       "route": "/",
+       "title": "Static",
+       "root": {
+        "id": "stack",
+        "type": "Stack",
+        "props": {
+         "gap": "sm"
+        },
+        "children": [
+         {
+          "id": "title",
+          "type": "Title",
+          "props": {
+           "text": "Static",
+           "order": 3
+          }
+         },
+         {
+          "id": "text",
+          "type": "Text",
+          "props": {
+           "text": "adoptable"
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "functions": [],
+     "bindings": [],
+     "state": {},
+     "theme": {},
+     "assets": []
+    },
+    "diagnostics": [],
+    "written": [
+     "design/project.json",
+     "mixapp/functions/__init__.py",
+     "mixapp/ui/__init__.py",
+     "mixapp/ui/static.py"
+    ]
+   }
+  },
+  {
+   "t": 1.959,
+   "method": "designer_open",
+   "params": {
+    "path": "<tmp>/adopt-test_designer_adopt_pages_asse0"
+   },
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<tmp>/adopt-test_designer_adopt_pages_asse0",
+     "name": "Mixed",
+     "project_id": "e4371cdf-2ac4-4b1a-b6a0-2bce464cc32c"
+    },
+    "revision": 1,
+    "saved_revision": 1,
+    "dirty": false,
+    "can_undo": false,
+    "can_redo": false,
+    "draft": null,
+    "external": {
+     "changed": false,
+     "disk_revision": 1
+    }
+   }
+  },
+  {
+   "t": 2.066,
+   "method": "designer_fragments",
+   "params": {},
+   "ok": true,
+   "result": {
+    "fragments": []
+   }
+  },
+  {
+   "t": 3.252,
+   "method": "designer_edit",
+   "params": {
+    "base": 1,
+    "commands": [
+     {
+      "op": "add_page",
+      "page": {
+       "id": "about",
+       "root": {
+        "id": "root",
+        "props": {
+         "gap": "md",
+         "p": "md"
+        },
+        "type": "Stack"
+       },
+       "route": "/about",
+       "title": "about"
+      },
+      "window": "main"
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 2,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "ids": []
+   }
+  },
+  {
+   "t": 4.734,
+   "method": "designer_edit",
+   "params": {
+    "base": 2,
+    "commands": [
+     {
+      "asset": {
+       "id": "ghost",
+       "kind": "image",
+       "path": "assets/missing.png"
+      },
+      "op": "set_asset"
+     }
+    ]
+   },
+   "ok": false,
+   "error": "INVALID_PARAMS: INVALID_PARAMS: $.assets[0].path: asset 'assets/missing.png' does not exist"
+  },
+  {
+   "t": 5.805,
+   "method": "designer_edit",
+   "params": {
+    "base": 2,
+    "commands": [
+     {
+      "asset": {
+       "id": "logo",
+       "kind": "image",
+       "path": "assets/logo.png"
+      },
+      "op": "set_asset"
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 3,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "ids": []
+   }
+  },
+  {
+   "t": 6.747,
+   "method": "designer_edit",
+   "params": {
+    "base": 3,
+    "commands": [
+     {
+      "index": 0,
+      "node": {
+       "id": "areachart1",
+       "props": {
+        "data": [
+         {
+          "a": 3,
+          "b": 5,
+          "t": "mon"
+         },
+         {
+          "a": 4,
+          "b": null,
+          "t": "tue"
+         },
+         {
+          "a": 6,
+          "b": 2,
+          "t": "wed"
+         }
+        ],
+        "data_key": "t",
+        "series": [
+         {
+          "color": "blue.6",
+          "name": "a"
+         },
+         {
+          "color": "teal.6",
+          "name": "b"
+         }
+        ],
+        "with_legend": true
+       },
+       "type": "AreaChart"
+      },
+      "op": "insert_node",
+      "page": "about",
+      "parent": "root",
+      "slot": "children"
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 4,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "ids": []
+   }
+  },
+  {
+   "t": 7.857,
+   "method": "designer_edit",
+   "params": {
+    "base": 4,
+    "commands": [
+     {
+      "node": "areachart1",
+      "op": "update_props",
+      "page": "about",
+      "props": {
+       "data": [
+        {
+         "a": 3,
+         "b": 99,
+         "t": "mon"
+        },
+        {
+         "a": 4,
+         "b": null,
+         "t": "tue"
+        },
+        {
+         "a": 6,
+         "b": 2,
+         "t": "wed"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 5,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "ids": []
+   }
+  }
+ ]
+}
