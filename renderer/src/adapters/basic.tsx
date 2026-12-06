@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ComponentT
 import * as Core from '@mantine/core';
 import { registerAdapter, baseProps, eventProps, extract, textChild, useSession, Slot, type AdapterProps } from '../runtime/node';
 import type { JSONValue } from '../runtime/store';
+import { enterBelongsToDropdown } from './enter';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const lib = Core as unknown as Record<string, ComponentType<any>>;
@@ -138,6 +139,10 @@ registerAdapter('form', ({ node }: AdapterProps) => {
         noValidate
         className={(node.props.className as string | undefined) ?? undefined}
         aria-busy={submitting}
+        onKeyDown={(e) => {
+          // Bubbles after the field's own handlers: an open dropdown keeps its Enter.
+          if (e.key === 'Enter' && enterBelongsToDropdown(e.target)) e.preventDefault();
+        }}
         onSubmit={(e) => {
           e.preventDefault();
           void submit();

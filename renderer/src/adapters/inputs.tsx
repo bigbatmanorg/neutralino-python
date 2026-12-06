@@ -10,6 +10,7 @@ import type { JSONValue } from '../runtime/store';
 import type { RenderHost } from '../runtime/host';
 import type { ContractEntry } from '../contracts-types';
 import { mantine } from './basic';
+import { enterBelongsToDropdown } from './enter';
 
 type Obj = Record<string, unknown>;
 /** Icon props use the shared offline registry (lazy chunk; unknown names show a placeholder). */
@@ -233,7 +234,8 @@ registerAdapter('field', ({ node, contract }: AdapterProps) => {
     onKeyDown: (e: KeyboardEvent) => {
       if (e.key === 'Enter') {
         s.commitNow(node.id);
-        if (node.events.has('enter')) s.emit(node.id, 'enter');
+        // Enter in an open dropdown picks an option; it is not the field's `enter`.
+        if (node.events.has('enter') && !enterBelongsToDropdown(e.target)) s.emit(node.id, 'enter');
       } else if (e.key === 'Escape' && extra === 'search_input') {
         setLocal('');
         edit('');

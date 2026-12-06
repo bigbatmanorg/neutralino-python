@@ -192,6 +192,60 @@ async def test_typed_then_enter_submits_unsynced_draft_nested_list_conditional(
         await app.shutdown()
 
 
+async def test_enter_in_open_choice_dropdown_picks_option_not_submit(
+    sandbox: native.Sandbox, runtime_bin: Path
+) -> None:
+    """S2: Enter while a Select/MultiSelect/Autocomplete/TagsInput dropdown is
+    open chooses the highlighted option and never submits the form; with the
+    dropdown closed, Enter submits as in any other field (real X keys)."""
+    title = "Forms S2 Enter"
+    app = make_app(sandbox, runtime_bin, title)
+    submits: list[dict[str, Any]] = []
+    fruits = ["apple", "banana", "cherry"]
+    with app.page("/"), ui.Form(on_submit=lambda e: submits.append(e.values)):
+        fruit = ui.Select(label="Fruit", name="fruit", data=fruits, searchable=True)
+        many = ui.MultiSelect(label="Many", name="many", data=fruits, searchable=True, value=[])
+        auto = ui.Autocomplete(label="Auto", name="auto", data=fruits, value="")
+        tags = ui.TagsInput(label="Tags", name="tags", data=fruits, value=[])
+        ui.Button("Save", type="submit")
+    s = await mount(app)
+
+    async def keys(field: ui.ValueComponent, *steps: tuple[str, ...]) -> None:
+        assert await drive(s, "focus", id=field.id)
+        for step in steps:
+            xdo(sandbox, title, *step)
+        await settle(s)
+
+    try:
+        # Searchable Select: filter, highlight, Enter picks it; no submit.
+        await keys(fruit, ("type", "--delay", "20", "ban"), ("key", "Down"), ("key", "Return"))
+        await until(lambda: fruit.value == "banana")
+        # Dropdown open with nothing highlighted: Enter does nothing, no submit.
+        await keys(many, ("type", "--delay", "20", "ch"), ("key", "Return"))
+        assert submits == [] and many.value == []
+        # MultiSelect: highlight then Enter adds the option; no submit.
+        await keys(many, ("key", "Down"), ("key", "Return"))
+        await until(lambda: many.value == ["cherry"])
+        # Autocomplete: highlight then Enter takes the suggestion; no submit.
+        await keys(auto, ("type", "--delay", "20", "ap"), ("key", "Down"), ("key", "Return"))
+        await until(lambda: auto.value == "apple")
+        # TagsInput: Enter adds the typed tag; no submit.
+        await keys(tags, ("type", "--delay", "20", "kiwi"), ("key", "Return"))
+        await until(lambda: tags.value == ["kiwi"])
+        assert submits == []
+
+        # Dropdown closed (Escape): Enter submits as in other fields.
+        await keys(fruit, ("key", "Escape"), ("key", "Return"))
+        await until(lambda: submits, timeout=10)
+        assert submits == [
+            {"fruit": "banana", "many": ["cherry"], "auto": "apple", "tags": ["kiwi"]}
+        ]
+        st = await drive(s, "state")
+        assert st["errors"] == [], st["errors"]
+    finally:
+        await app.shutdown()
+
+
 async def test_async_submit_cancel_reset_dirty_snapshot_and_blur_validation(
     sandbox: native.Sandbox, runtime_bin: Path
 ) -> None:
