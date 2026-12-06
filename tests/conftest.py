@@ -41,20 +41,26 @@ from tests.support import native
 REPO = Path(__file__).resolve().parents[1]
 
 
-SESSION_DISPLAY_VARS = ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "DBUS_SESSION_BUS_ADDRESS")
+SESSION_DISPLAY_VARS = ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY")
 
 
 @pytest.fixture(scope="session", autouse=True)
-def _no_session_display() -> Iterator[None]:
+def _no_session_display(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
     """No test, and nothing a test starts, reaches the desktop session the run
-    was started from: its display and session-bus variables are removed (native
-    tests use their private Xvfb). The opt-in live Wayland smoke keeps them."""
+    was started from: its display variables are removed, the session bus is
+    disabled, and XDG_RUNTIME_DIR is a private empty folder (libwayland and
+    GDBus fall back to $XDG_RUNTIME_DIR/wayland-0 and /bus). Native tests use
+    their private Xvfb. The opt-in live Wayland smoke keeps the session."""
     if os.environ.get("NEUTRALINO_TEST_WAYLAND") == "1":
         yield
         return
+    runtime = tmp_path_factory.mktemp("xdg-runtime")
+    runtime.chmod(0o700)
     with pytest.MonkeyPatch.context() as mp:
         for name in SESSION_DISPLAY_VARS:
             mp.delenv(name, raising=False)
+        mp.setenv("DBUS_SESSION_BUS_ADDRESS", "disabled:")
+        mp.setenv("XDG_RUNTIME_DIR", str(runtime))
         yield
 
 
