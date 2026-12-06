@@ -1,9 +1,12 @@
 // Test-only page probe for tests/perf and tests/e2e/test_wayland_flows.py: frame
 // timing and, for the private Wayland compositor (no input injection there),
 // DOM events dispatched to the page's own handlers. Explicit operations over
-// the SDK RPC bridge, no eval. Loaded next to tests/ui/designer_driver.mjs in a
-// test copy of the Designer page; it opens its own bridge peer and calls the
-// test's `perf_hello` with its peer id (retrying until the test registered it).
+// the SDK RPC bridge, no eval. Two pages load it:
+// * a test copy of the Designer page, next to tests/ui/designer_driver.mjs: it
+//   opens its own bridge peer and calls the test's `perf_hello` with its peer
+//   id (retrying until the test registered it);
+// * a stock runtime page (add_js_module): the ops go on the renderer session's
+//   backend as `uitest.perf_<op>`.
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
 let sampling = null; // { times: number[], on: boolean }
 
@@ -69,15 +72,33 @@ const ops = {
   },
 };
 
-const { PythonBackend } = await import('./python-bridge.mjs');
-const backend = new PythonBackend(globalThis.NL_PYTHON_EXTENSION_ID, { timeoutMs: 60000 });
-for (const [name, fn] of Object.entries(ops)) backend.register(`perf.${name}`, fn);
-await backend.ready();
-for (let i = 0; i < 300; i++) {
-  try {
-    await backend.invoke('perf_hello', { peer: backend.peerId });
-    break;
-  } catch {
-    await new Promise((r) => setTimeout(r, 200));
+// Text into a ui.Terminal as xterm's own input handler receives typed text
+// (an `insertText` input event on its helper textarea): "\r" is Enter, "\x03" Ctrl+C.
+ops.termInput = ({ id, data }) => {
+  const area = document.querySelector(`[data-ui-id="${CSS.escape(id)}"] textarea.xterm-helper-textarea`);
+  if (!area) return false;
+  area.focus();
+  area.dispatchEvent(new InputEvent('input', { data, inputType: 'insertText', bubbles: true, composed: false }));
+  return true;
+};
+
+if (window.NeutralinoUI) {
+  // A stock runtime page (add_js_module): the ops on the renderer session's
+  // backend, reached like tests/ui/driver.mjs (`drive(session, "perf_<op>")`).
+  const s = window.NeutralinoUI.session;
+  for (const [name, fn] of Object.entries(ops)) s.backend.register(`uitest.perf_${name}`, fn);
+} else {
+  // The Designer page: its own bridge peer, announced with `perf_hello`.
+  const { PythonBackend } = await import('./python-bridge.mjs');
+  const backend = new PythonBackend(globalThis.NL_PYTHON_EXTENSION_ID, { timeoutMs: 60000 });
+  for (const [name, fn] of Object.entries(ops)) backend.register(`perf.${name}`, fn);
+  await backend.ready();
+  for (let i = 0; i < 300; i++) {
+    try {
+      await backend.invoke('perf_hello', { peer: backend.peerId });
+      break;
+    } catch {
+      await new Promise((r) => setTimeout(r, 200));
+    }
   }
 }
