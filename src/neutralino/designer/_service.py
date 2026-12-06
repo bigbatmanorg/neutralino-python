@@ -1,30 +1,47 @@
 """The Designer's project service: the working document of one open project.
 
 Pure Python, no GUI: ``neutralino.designer.app`` exposes these methods to the
-Designer page (RPC table in reports/final-cycle/F03/DESIGN.md). The service
-holds the working document, the one source of truth while a project is open.
-Edits apply in memory; :meth:`save` writes them as one project transaction.
+Designer page (RPC tables in reports/final-cycle/F03/DESIGN.md and
+F04/DESIGN.md). The service holds the working document, the one source of
+truth while a project is open. Edits apply in memory; :meth:`save` writes the
+working document as one project transaction.
+
+Undo/redo keep the documents before each gesture (one ``edit`` call), bounded
+by :data:`MAX_HISTORY`. Every change of the unsaved state is persisted to
+``.neutralino/designer/draft.json`` (atomic replace, inside the project,
+gitignored) so a killed Designer loses nothing: the next open offers the
+draft (:meth:`restore_draft`), and edits wait until the user decided.
 """
 
 from __future__ import annotations
 
+import copy
 import functools
+import hashlib
+import json
 import logging
+import re
 import threading
 import uuid
 from collections.abc import Mapping
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, cast
 
 from ..errors import RpcError, ValidationError
 
-__all__ = ["MAX_PENDING", "DesignerService", "wire_page"]
+__all__ = ["DRAFT_FILE", "MAX_HISTORY", "MAX_PENDING", "DesignerService", "wire_page"]
 
 log = logging.getLogger("neutralino.designer")
 
-# Unsaved commands kept in memory; one save is one transaction of at most
-# the design's command limit (design.LIMITS["commands"]).
+# Unsaved commands kept in memory before the page is asked to save.
 MAX_PENDING = 500
+# Undo steps kept (each holds one document).
+MAX_HISTORY = 100
+DRAFT_FILE = ".neutralino/designer/draft.json"
+FRAGMENTS_DIR = "design/fragments"
+DESIGN_FILE = "design/project.json"
+_FRAGMENT_NAME = re.compile(r"[a-z][a-z0-9_-]{0,63}")
+_MAX_FRAGMENT_BYTES = 2 * 1024 * 1024
 
 
 def wire_page(root: Mapping[str, Any]) -> dict[str, Any]:
@@ -117,6 +134,15 @@ def _path(value: Any, what: str) -> Path:
     return Path(value).expanduser().resolve()
 
 
+def _semantic(doc: Mapping[str, Any]) -> str:
+    """The document without its revision, for "is anything unsaved"."""
+    return json.dumps({k: v for k, v in doc.items() if k != "revision"}, sort_keys=True)
+
+
+def _invalid(e: Any) -> RpcError:
+    return RpcError("INVALID_PARAMS", str(e), {"diagnostics": [d.as_dict() for d in e.diagnostics]})
+
+
 class DesignerService:
     """One open designer project (or none). Thread-safe."""
 
@@ -125,16 +151,25 @@ class DesignerService:
         self._project: Any = None  # DesignProject
         self._name = ""
         self._doc: dict[str, Any] | None = None
+        self._saved_doc: dict[str, Any] | None = None
         self._revision = 0
         self._saved_revision = 0
-        self._pending: list[dict[str, Any]] = []
+        self._pending = 0  # unsaved commands (edits; an undo or redo counts one)
+        self._undo: list[tuple[dict[str, Any], int]] = []  # (doc before, commands)
+        self._redo: list[tuple[dict[str, Any], int]] = []
+        self._disk_digest: str | None = None  # design/project.json at open/save
+        self._draft: dict[str, Any] | None = None  # found at open, not yet decided
+        # Drafts this service may replace: its own, then one it restored.
+        self._sessions: list[str] = [uuid.uuid4().hex]
 
     # ------------------------------------------------------------- reading
     def catalogue(self) -> dict[str, Any]:
         """Every component as ``describe_component`` gives it, plus
         ``insert_props`` (the first example's props that insert into a page,
-        else ``{}``) and ``insertable`` (false: it cannot stand in a page by
-        itself, e.g. a part of a compound component)."""
+        else ``{}``), ``insertable`` (false: unsupported, or it cannot stand
+        in a page even under the parents it needs), ``class``, ``category``,
+        ``reason``?, ``skeleton``? (designer_meta), ``parents`` and
+        ``slots_info`` (structure)."""
         return {"components": _palette()}
 
     def state(self) -> dict[str, Any]:
@@ -147,6 +182,10 @@ class DesignerService:
                     "dirty": False,
                     "doc": None,
                     "wires": {},
+                    "can_undo": False,
+                    "can_redo": False,
+                    "draft": None,
+                    "external": {"changed": False, "disk_revision": None},
                 }
             return {
                 "project": {
@@ -156,14 +195,33 @@ class DesignerService:
                 },
                 "revision": self._revision,
                 "saved_revision": self._saved_revision,
-                "dirty": bool(self._pending),
+                "dirty": self._dirty(),
                 "doc": self._doc,
                 "wires": self._wires(),
+                "can_undo": bool(self._undo),
+                "can_redo": bool(self._redo),
+                "draft": None
+                if self._draft is None
+                else {
+                    "commands": self._draft["commands"],
+                    "base_revision": self._draft["base_revision"],
+                },
+                "external": self._external(),
             }
 
     def _wires(self) -> dict[str, Any]:
         assert self._doc is not None
         return {p["id"]: wire_page(p["root"]) for p in self._doc["pages"]}
+
+    def _dirty(self) -> bool:
+        if self._doc is None or self._saved_doc is None:
+            return False
+        return _semantic(self._doc) != _semantic(self._saved_doc)
+
+    def _open_project(self) -> Any:
+        if self._project is None or self._doc is None:
+            raise RpcError("NOT_FOUND", "no project is open")
+        return self._project
 
     # ------------------------------------------------------------- opening
     def new(self, path: Any, title: Any) -> dict[str, Any]:
@@ -196,77 +254,126 @@ class DesignerService:
             doc = project.load()
             revision = int(project.project.manifest()["revision"])
         except DesignError as e:
-            raise RpcError(
-                "INVALID_PARAMS",
-                str(e),
-                {"diagnostics": [d.as_dict() for d in e.diagnostics]},
-            ) from None
+            raise _invalid(e) from None
         except ProjectError as e:
             raise RpcError(e.code, e.message, e.details) from None
         with self._lock:
             self._project = project
             self._name = str(doc["windows"][0].get("title") or root.name) if doc["windows"] else ""
             self._doc = doc
+            self._saved_doc = copy.deepcopy(doc)
             self._revision = self._saved_revision = revision
-            self._pending = []
+            self._pending = 0
+            self._undo, self._redo = [], []
+            self._disk_digest = self._digest()
+            self._draft = self._read_draft()
             log.info("opened %s at revision %d", root, revision)
             return self.state()
 
     # ------------------------------------------------------------- editing
+    def _check_base(self, base: Any) -> None:
+        if not isinstance(base, int) or isinstance(base, bool):
+            raise _params("base must be an integer revision")
+        if base != self._revision:
+            raise RpcError(
+                "CONFLICT",
+                f"the page edited revision {base}, the document is at {self._revision}",
+                {"revision": self._revision},
+            )
+        if self._draft is not None:
+            raise RpcError(
+                "CONFLICT",
+                "an unsaved draft of this project was found: restore or discard it first",
+                {"reason": "DRAFT_PENDING", "revision": self._revision},
+            )
+
     def edit(self, base: Any, commands: Any) -> dict[str, Any]:
-        """Apply ``commands`` to the working document at revision ``base``."""
+        """Apply ``commands`` to the working document at revision ``base``.
+        ``ids`` lists the id maps of copying commands (paste/duplicate)."""
         from ..development.design import DesignError, apply_commands
 
         with self._lock:
-            if self._doc is None:
-                raise RpcError("NOT_FOUND", "no project is open")
-            if not isinstance(base, int) or isinstance(base, bool):
-                raise _params("base must be an integer revision")
-            if base != self._revision:
-                raise RpcError(
-                    "CONFLICT",
-                    f"the page edited revision {base}, the document is at {self._revision}",
-                    {"revision": self._revision},
-                )
+            project = self._open_project()
+            self._check_base(base)
             if not isinstance(commands, list):
                 raise _params("commands must be a list")
-            if len(self._pending) + len(cast("list[Any]", commands)) > MAX_PENDING:
+            count = len(cast("list[Any]", commands))
+            if self._pending + count > MAX_PENDING:
                 raise RpcError(
                     "LIMIT", f"more than {MAX_PENDING} unsaved changes: save the project first"
                 )
+            assert self._doc is not None
+            report: list[dict[str, Any]] = []
             try:
-                doc = apply_commands(self._doc, commands)
+                doc = apply_commands(
+                    self._doc,
+                    commands,
+                    asset_root=project.root / project.package_dir,
+                    report=report,
+                )
             except DesignError as e:
-                raise RpcError(
-                    "INVALID_PARAMS", str(e), {"diagnostics": [d.as_dict() for d in e.diagnostics]}
-                ) from None
-            self._doc = doc
-            self._pending.extend(cast("list[dict[str, Any]]", commands))
-            self._revision += 1
-            return {"revision": self._revision, "doc": self._doc, "wires": self._wires()}
+                raise _invalid(e) from None
+            self._step(doc, count, self._undo)
+            self._redo = []
+            return {**self._result(), "ids": report}
+
+    def _step(self, doc: dict[str, Any], count: int, history: list[Any]) -> None:
+        assert self._doc is not None
+        history.append((self._doc, count))
+        del history[:-MAX_HISTORY]
+        self._doc = doc
+        self._pending += count
+        self._revision += 1
+        self._write_draft()
+
+    def _result(self) -> dict[str, Any]:
+        return {
+            "revision": self._revision,
+            "doc": self._doc,
+            "wires": self._wires(),
+            "dirty": self._dirty(),
+            "can_undo": bool(self._undo),
+            "can_redo": bool(self._redo),
+        }
+
+    def undo(self, base: Any) -> dict[str, Any]:
+        """Back to the document before the last gesture (a new revision; past
+        a save it is a new unsaved change)."""
+        return self._travel(base, self._undo, self._redo, "undo")
+
+    def redo(self, base: Any) -> dict[str, Any]:
+        return self._travel(base, self._redo, self._undo, "redo")
+
+    def _travel(self, base: Any, source: list[Any], target: list[Any], what: str) -> dict[str, Any]:
+        with self._lock:
+            self._open_project()
+            self._check_base(base)
+            if not source:
+                raise RpcError("NOT_FOUND", f"nothing to {what}")
+            doc, _count = source.pop()
+            self._step(doc, 1, target)
+            return {**self._result(), "ids": []}
 
     def save(self) -> dict[str, Any]:
-        """Write every unsaved command as one project transaction."""
+        """Write the working document as one project transaction."""
         from ..development.design import DesignError
         from ..development.project import ProjectError
 
         with self._lock:
-            if self._project is None or self._doc is None:
-                raise RpcError("NOT_FOUND", "no project is open")
-            if not self._pending:
+            project = self._open_project()
+            assert self._doc is not None
+            if not self._dirty():
                 return {
                     "revision": self._revision,
                     "saved_revision": self._saved_revision,
                     "written": [],
                 }
-            request = {
-                "project_id": self._doc["project_id"],
-                "expected_revision": self._saved_revision,
-                "transaction_id": str(uuid.uuid4()),
-                "commands": self._pending,
-            }
             try:
-                result = self._project.apply(request)
+                result = project.put(
+                    self._doc,
+                    expected_revision=self._saved_revision,
+                    transaction_id=str(uuid.uuid4()),
+                )
             except ProjectError as e:
                 if e.code == "STALE_REVISION":
                     raise RpcError(
@@ -276,15 +383,15 @@ class DesignerService:
                     ) from None
                 raise RpcError(e.code, e.message, e.details) from None
             except DesignError as e:
-                raise RpcError(
-                    "INVALID_PARAMS", str(e), {"diagnostics": [d.as_dict() for d in e.diagnostics]}
-                ) from None
+                raise _invalid(e) from None
             before = self._saved_revision
             self._saved_revision = int(result["revision"])
             self._revision = self._saved_revision
             self._doc = {**self._doc, "revision": self._saved_revision}
-            count = len(self._pending)
-            self._pending = []
+            self._saved_doc = copy.deepcopy(self._doc)
+            count, self._pending = self._pending, 0
+            self._disk_digest = self._digest()
+            self._write_draft()  # nothing unsaved: removes the draft
             written = sorted(result.get("written", []))
             log.info(
                 "save rev %d->%d, %d commands, %s", before, self._saved_revision, count, written
@@ -294,6 +401,256 @@ class DesignerService:
                 "saved_revision": self._saved_revision,
                 "written": written,
             }
+
+    # ------------------------------------------------------------- drafts
+    def _draft_path(self) -> Path:
+        return cast("Path", self._project.root) / DRAFT_FILE
+
+    def _write_draft(self) -> None:
+        """Persist the unsaved state (or remove the draft when nothing is
+        unsaved). Atomic: a temp file replaces the draft."""
+        from ..development.files import safe_write
+
+        path = self._draft_path()
+        try:
+            owner = self._draft_owner(path)
+            if owner is not None and owner not in self._sessions:
+                # Another Designer on this project keeps its draft here: never
+                # overwrite or remove it (this session's edits stay in memory).
+                log.warning("the draft %s belongs to another Designer; not replaced", path)
+                return
+            if not self._dirty():
+                path.unlink(missing_ok=True)
+                return
+            assert self._doc is not None
+            body = {
+                "schema_version": 1,
+                "session": self._sessions[0],
+                "project_id": self._doc["project_id"],
+                "base_revision": self._saved_revision,
+                "commands": self._pending,
+                "doc": self._doc,
+            }
+            data = json.dumps(body, ensure_ascii=False).encode()
+            safe_write(self._project.root, PurePosixPath(DRAFT_FILE), data, replace=True)
+        except (OSError, ValidationError) as e:  # the edit stays in memory
+            log.warning("could not write the draft %s: %s", path, e)
+
+    @staticmethod
+    def _draft_owner(path: Path) -> str | None:
+        """The session that wrote the draft at ``path`` (None: no draft, or
+        one without a readable owner, which any session may replace)."""
+        try:
+            raw = json.loads(path.read_bytes())
+        except (OSError, ValueError):
+            return None
+        session = cast("dict[str, Any]", raw).get("session") if isinstance(raw, dict) else None
+        return session if isinstance(session, str) else None
+
+    def _read_draft(self) -> dict[str, Any] | None:
+        """The draft left by an earlier Designer, if it holds unsaved work
+        for this project; a draft equal to the disk is removed."""
+        path = self._draft_path()
+        try:
+            raw = json.loads(path.read_bytes())
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError) as e:
+            log.warning("ignoring the unreadable draft %s: %s", path, e)
+            return None
+        assert self._doc is not None
+        draft = cast("dict[str, Any]", raw) if isinstance(raw, dict) else {}
+        doc = draft.get("doc")
+        if (
+            draft.get("schema_version") != 1
+            or draft.get("project_id") != self._doc["project_id"]
+            or not isinstance(doc, dict)
+            or not isinstance(draft.get("base_revision"), int)
+        ):
+            log.warning("ignoring the draft %s: not a draft of this project", path)
+            return None
+        if _semantic(cast("dict[str, Any]", doc)) == _semantic(self._doc):
+            path.unlink(missing_ok=True)  # e.g. the save finished after all
+            return None
+        draft.setdefault("commands", 0)
+        return draft
+
+    def restore_draft(self, accept: Any) -> dict[str, Any]:
+        """Re-apply the draft found at open (``accept``) or discard it."""
+        from ..development.design import errors, validate_design
+
+        with self._lock:
+            self._open_project()
+            if not isinstance(accept, bool):
+                raise _params("accept must be true or false")
+            draft = self._draft
+            if draft is None:
+                raise RpcError("NOT_FOUND", "there is no draft to restore")
+            if accept:
+                if draft["base_revision"] != self._saved_revision:
+                    raise RpcError(
+                        "CONFLICT",
+                        f"the draft was made on revision {draft['base_revision']}, the "
+                        f"project is at {self._saved_revision}: discard the draft or "
+                        "copy what you need from it first",
+                        {"reason": "STALE_REVISION", "revision": self._revision},
+                    )
+                doc = {**cast("dict[str, Any]", draft["doc"]), "revision": self._saved_revision}
+                problems = errors(validate_design(doc))
+                if problems:
+                    from ..development.design import DesignError
+
+                    raise _invalid(DesignError(problems))
+                self._draft = None
+                owner = draft.get("session")
+                if isinstance(owner, str):
+                    self._sessions.append(owner)  # it is this session's draft now
+                count = int(draft["commands"]) if isinstance(draft["commands"], int) else 1
+                self._step(doc, max(count, 1), self._undo)
+                self._redo = []
+                log.info("restored a draft of %d commands", count)
+            else:
+                self._draft = None
+                self._draft_path().unlink(missing_ok=True)
+                log.info("discarded a draft")
+            return self.state()
+
+    # ---------------------------------------------------- external changes
+    def _digest(self) -> str | None:
+        try:
+            return hashlib.sha256((self._project.root / DESIGN_FILE).read_bytes()).hexdigest()
+        except OSError:
+            return None
+
+    def _external(self) -> dict[str, Any]:
+        digest = self._digest()
+        disk_revision: int | None = None
+        try:
+            raw = json.loads((self._project.root / DESIGN_FILE).read_bytes())
+            rev = cast("dict[str, Any]", raw).get("revision") if isinstance(raw, dict) else None
+            disk_revision = rev if isinstance(rev, int) and not isinstance(rev, bool) else None
+        except (OSError, ValueError):
+            pass
+        return {"changed": digest != self._disk_digest, "disk_revision": disk_revision}
+
+    def external(self) -> dict[str, Any]:
+        """``{changed, disk_revision}``: whether design/project.json changed
+        on disk since it was opened or saved here."""
+        with self._lock:
+            self._open_project()
+            return self._external()
+
+    def reload(self, discard: Any = False) -> dict[str, Any]:
+        """Open the project again from disk; unsaved changes are refused
+        (``CONFLICT``) unless ``discard`` is true (then the draft goes too)."""
+        with self._lock:
+            project = self._open_project()
+            if self._dirty() and discard is not True:
+                raise RpcError(
+                    "CONFLICT",
+                    "the design has unsaved changes: save them or reload with discard",
+                    {"reason": "DIRTY", "revision": self._revision},
+                )
+            path = self._draft_path()
+            if discard is True and self._draft_owner(path) in (None, *self._sessions):
+                path.unlink(missing_ok=True)  # this session's unsaved work only
+            return self.open(str(project.root))
+
+    # ------------------------------------------------------------ fragments
+    def _fragment_rel(self, name: Any) -> PurePosixPath:
+        if not isinstance(name, str) or not _FRAGMENT_NAME.fullmatch(name):
+            raise _params("a fragment name matches [a-z][a-z0-9_-]{0,63}")
+        return PurePosixPath(FRAGMENTS_DIR, f"{name}.json")
+
+    def _read_fragment(self, rel: PurePosixPath) -> list[dict[str, Any]]:
+        from ..development.files import read_regular
+
+        path = cast("Path", self._project.root).joinpath(*rel.parts)
+        try:
+            if path.stat().st_size > _MAX_FRAGMENT_BYTES:
+                raise _params(f"{rel} is larger than {_MAX_FRAGMENT_BYTES} bytes")
+            raw = json.loads(read_regular(path))
+        except FileNotFoundError:
+            raise RpcError("NOT_FOUND", f"no fragment {rel.stem!r}") from None
+        except (OSError, ValueError, ValidationError) as e:
+            raise _params(f"{rel} is not a readable fragment: {e}") from None
+        data = cast("dict[str, Any]", raw) if isinstance(raw, dict) else {}
+        nodes = data.get("nodes")
+        if (
+            data.get("schema_version") != 1
+            or not isinstance(nodes, list)
+            or not all(isinstance(n, dict) for n in cast("list[Any]", nodes))
+        ):
+            raise _params(f"{rel} is not a fragment ({{schema_version: 1, name, nodes}})")
+        return cast("list[dict[str, Any]]", nodes)
+
+    def fragments(self) -> dict[str, Any]:
+        """The project's fragments: ``{fragments: [{name, nodes: n}]}`` (an
+        unreadable file gives ``{name, error}``)."""
+        with self._lock:
+            self._open_project()
+            folder = cast("Path", self._project.root) / FRAGMENTS_DIR
+            out: list[dict[str, Any]] = []
+            for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+                if not _FRAGMENT_NAME.fullmatch(path.stem):
+                    continue
+                try:
+                    nodes = self._read_fragment(PurePosixPath(FRAGMENTS_DIR, path.name))
+                    out.append({"name": path.stem, "nodes": len(nodes)})
+                except RpcError as e:
+                    out.append({"name": path.stem, "error": e.message})
+            return {"fragments": out}
+
+    def fragment(self, name: Any) -> dict[str, Any]:
+        """``{name, nodes}``: the page inserts them with ``paste_nodes``."""
+        with self._lock:
+            self._open_project()
+            rel = self._fragment_rel(name)
+            return {"name": name, "nodes": self._read_fragment(rel)}
+
+    def save_fragment(self, name: Any, page: Any, nodes: Any) -> dict[str, Any]:
+        """Write the subtrees ``nodes`` (ids on ``page``, in this order) of the
+        working document to ``design/fragments/<name>.json`` atomically."""
+        from ..development.design import walk
+        from ..development.files import safe_write
+
+        with self._lock:
+            self._open_project()
+            rel = self._fragment_rel(name)
+            assert self._doc is not None
+            pages = {p["id"]: p for p in self._doc["pages"]}
+            if not isinstance(page, str) or page not in pages:
+                raise RpcError("NOT_FOUND", f"no page {page!r}")
+            if (
+                not isinstance(nodes, list)
+                or not nodes
+                or not all(isinstance(n, str) for n in cast("list[Any]", nodes))
+            ):
+                raise _params("nodes must be a non-empty list of node ids")
+            wanted = cast("list[str]", nodes)
+            found: dict[str, dict[str, Any]] = {}
+            inside: set[str] = set()
+            for n, _, _ in walk(pages[page]["root"]):
+                nid = str(n["id"])
+                if nid in wanted:
+                    found[nid] = copy.deepcopy(cast("dict[str, Any]", n))
+                    sub = {str(m["id"]) for m, _, _ in walk(n)} - {nid}
+                    inside |= sub
+            missing = [n for n in wanted if n not in found]
+            if missing:
+                raise RpcError("NOT_FOUND", f"no node {missing[0]!r} on page {page!r}")
+            nested = [n for n in wanted if n in inside]
+            if nested or len(set(wanted)) != len(wanted):
+                raise _params("a selected node lies inside another selected node (or twice)")
+            body = {"schema_version": 1, "name": name, "nodes": [found[n] for n in wanted]}
+            data = json.dumps(body, indent=2, ensure_ascii=False).encode() + b"\n"
+            if len(data) > _MAX_FRAGMENT_BYTES:
+                raise RpcError("LIMIT", f"the fragment is larger than {_MAX_FRAGMENT_BYTES} bytes")
+            try:
+                safe_write(self._project.root, rel, data, replace=True)
+            except (OSError, ValidationError) as e:
+                raise RpcError("PERMISSION_DENIED", f"could not write {rel}: {e}") from None
+            return {"name": name, "nodes": len(wanted), "path": rel.as_posix()}
 
     @property
     def root(self) -> Path | None:

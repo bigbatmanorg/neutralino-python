@@ -2,7 +2,7 @@
 
 The page is the compiled Designer (``_data/designer``) served as a custom
 frontend. Python exposes only the methods of the RPC table in
-reports/final-cycle/F03/DESIGN.md; the runtime pages of applications never
+reports/final-cycle/F03/DESIGN.md and F04/DESIGN.md; the runtime pages of applications never
 have them (they are registered on this application only).
 """
 
@@ -33,6 +33,14 @@ METHODS = (
     "designer_run_state",
     "designer_screenshot",
     "designer_stop",
+    "designer_undo",
+    "designer_redo",
+    "designer_restore_draft",
+    "designer_external",
+    "designer_reload",
+    "designer_fragments",
+    "designer_fragment",
+    "designer_save_fragment",
 )
 
 
@@ -89,6 +97,14 @@ def expose_methods(
         "designer_run_state": run.state,
         "designer_screenshot": run.screenshot,
         "designer_stop": run.stop,
+        "designer_undo": svc.undo,
+        "designer_redo": svc.redo,
+        "designer_restore_draft": svc.restore_draft,
+        "designer_external": svc.external,
+        "designer_reload": svc.reload,
+        "designer_fragments": svc.fragments,
+        "designer_fragment": svc.fragment,
+        "designer_save_fragment": svc.save_fragment,
     }
     assert tuple(handlers) == METHODS
     for name, fn in handlers.items():

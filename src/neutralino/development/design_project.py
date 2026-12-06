@@ -343,6 +343,39 @@ class DesignProject:
             extra_manifest=self._versions(),
         )
 
+    def put(
+        self, doc: Mapping[str, Any], *, expected_revision: int, transaction_id: str
+    ) -> dict[str, Any]:
+        """Write a whole working document (the Designer's save: its undo and
+        redo give states that no command list replays) as one transaction at
+        ``expected_revision``; validated like an applied command list."""
+
+        def build(manifest: Mapping[str, Any]) -> tuple[Writes, dict[str, Any]]:
+            current = self.load()
+            if current["project_id"] != doc.get("project_id"):
+                raise ProjectError(
+                    "INVALID_ARGUMENT",
+                    f"the document is for project {doc.get('project_id')}, "
+                    f"this is {current['project_id']}",
+                )
+            new = {**dict(doc), "revision": manifest["revision"] + 1}
+            problems = errors(validate_design(new))
+            if not problems and new.get("assets") != current.get("assets"):
+                problems = check_asset_files(new, self.root / self.package_dir)
+            if problems:
+                raise DesignError(problems)
+            writes, _ = self._outputs(new)
+            writes = self._finish(writes, manifest)
+            return writes, {"written": sorted(writes)}
+
+        return self.project.commit(
+            build,
+            expected_revision=expected_revision,
+            token=transaction_id,
+            request_digest=hashlib.sha256(dump_json(dict(doc))).hexdigest(),
+            extra_manifest=self._versions(),
+        )
+
     def detach(self, paths: Iterable[str]) -> dict[str, Any]:
         """Stop generating ``paths``: they stay on disk as the user's files.
         A detached module is not regenerated; the design keeps describing it."""
