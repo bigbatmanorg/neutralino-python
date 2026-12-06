@@ -16,9 +16,11 @@ import asyncio
 import contextlib
 import importlib
 import json
+import logging
 import os
 import subprocess
 import sys
+import time
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -50,6 +52,13 @@ def generated(tmp_path: Path, template: str) -> Iterator[Path]:
     dest = tmp_path / "project"
     argv = ["init", str(dest), "--name", "Template Native", "--template", template]
     assert cli.main(argv) == 0
+    with generated_import(dest):
+        yield dest
+
+
+@contextlib.contextmanager
+def generated_import(dest: Path) -> Iterator[Path]:
+    """The project in ``dest`` importable as :data:`PACKAGE` while the block runs."""
     sys.path.insert(0, str(dest))
     try:
         yield dest
@@ -162,6 +171,99 @@ async def test_script_gui_template_runs_its_function_in_a_real_window(
         assert state["errors"] == []
     finally:
         await app.shutdown()
+
+
+ALL_FEATURES = ("logging", "tray", "icons", "updates", "settings", "theme", "multi_window")
+
+
+def test_a_project_with_every_runtime_feature_passes_its_tests_and_starts(
+    sandbox: native.Sandbox,
+    runtime_bin: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """``dashboard`` with every runtime feature: the project's own tests pass,
+    and its ``features.setup``/``started`` run against the real runtime under
+    a test profile. The update check goes to a fake GitHub on loopback
+    (``[updates] github_url``), never to the network."""
+    from tests.support.release_server import FakeServer
+
+    profile = tmp_path / "profile"
+    for var, sub in (
+        ("XDG_CONFIG_HOME", "config"),
+        ("XDG_DATA_HOME", "data"),
+        ("XDG_CACHE_HOME", "cache"),
+        ("XDG_STATE_HOME", "state"),
+    ):
+        monkeypatch.setenv(var, str(profile / sub))
+    for var in ("GH_TOKEN", "GITHUB_TOKEN"):
+        monkeypatch.delenv(var, raising=False)
+    dest = tmp_path / "project"
+    argv = ["init", str(dest), "--name", "Template Native", "--template", "dashboard"]
+    argv += [x for f in (*ALL_FEATURES, "tests") for x in ("--feature", f)]
+    assert cli.main([*argv, "--repo", "octo/all-features"]) == 0
+
+    # 1. The project's own tests (offline, this interpreter and SDK).
+    own = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
+        cwd=dest,
+        env={**os.environ, "PYTHONPATH": str(dest)},
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=300,
+        check=False,
+    )
+    assert own.returncode == 0, own.stdout[-3000:] + own.stderr[-3000:]
+    assert " passed" in own.stdout and " skipped" not in own.stdout, own.stdout[-500:]
+
+    root_logger = logging.getLogger()
+    handlers, level = list(root_logger.handlers), root_logger.level
+    with FakeServer("github") as github:
+        github.add(
+            "/api/v3/repos/octo/all-features/releases/latest",
+            {"tag_name": "v0.1.0", "assets": []},
+        )
+        with (dest / "app.toml").open("a", encoding="utf-8") as f:
+            f.write(f'github_url = "{github.url}"\n')  # [updates] is the last table
+        monkeypatch.chdir(dest)  # the update manager reads ./app.toml
+        with generated_import(dest):
+            module = importlib.import_module(f"{PACKAGE}.app")
+            features = importlib.import_module(f"{PACKAGE}.features")
+            assert set(features.FEATURES) == set(ALL_FEATURES) - {"icons"}
+            app = ui.Application(
+                title=TITLE,
+                app_id=module.META.id,
+                width=1000,
+                height=720,
+                runtime=runtime_bin,
+                env=sandbox.env(),
+                **features.app_options("restricted"),
+            )
+            features.setup(app)
+            app.page("/")(module.home)
+            app.start()
+            try:
+                app.wait_for_window()
+                features.started(app)  # tray, logging, background update checks
+                deadline = time.monotonic() + 20
+                while not any("/releases/latest" in r.path for r in github.requests):
+                    assert time.monotonic() < deadline, "no update check reached the fake"
+                    time.sleep(0.05)
+                log_file = app.paths.log_dir / "app.log"
+                # the app's paths follow its env: the sandbox's test home
+                assert sandbox.home in log_file.parents
+                assert "started" in log_file.read_text("utf-8")
+            finally:
+                app.shutdown()
+                for h in root_logger.handlers[:]:
+                    if h not in handlers:
+                        root_logger.removeHandler(h)
+                        h.close()
+                root_logger.setLevel(level)
+        assert {r.path for r in github.requests} == {
+            "/api/v3/repos/octo/all-features/releases/latest"
+        }
 
 
 def _components(root: Any) -> Iterator[Any]:
