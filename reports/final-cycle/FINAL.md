@@ -11,7 +11,7 @@ PyPI) and, before it, a decision on Windows (below).
 |---|---|
 | Commit | `main` at the commit that adds this file. Product code last changed in `625fdfb` (Designer screenshot window choice); later commits change tests and reports only |
 | Full gate (Linux) | `nice -n 10 sh tools/check_all.sh` at `f3305bc`: EXIT 0; 5543 passed, 28 skipped; serial 16 passed, 1 xfailed; 10 min (`F11/logs/full-gate.log`). The first run at `61fe7a5` had 1 failure (terminal RPC test race, fixed in the test, `f3305bc`). The gate now runs both test passes even when the first fails, so one run lists every failure |
-| GitHub CI | static, build, native-other (Windows, macOS, Linux ARM smoke) and both Linux unit jobs green from `02c427b` on. native-linux (the full gate on a 4-core runner) failed in every run with a different native GUI timing failure; seven were fixed at their cause (`F11/README.md`), the last run before the change below (`067203b`) still had 3 (`test_onboarding_resumes_at_step_and_is_skipped_once_done`, `test_scroll_intent_follows_only_at_the_bottom`, `test_input_blocks_settings_choice_slider_actions`). From the commit adding this file, CI runs that gate with 2 workers instead of 4 (every test still runs): FINAL_RUN. Windows and macOS unit jobs: red (`CI-OTHER-001`) |
+| GitHub CI | static, build, native-other (Windows, macOS, Linux ARM smoke) and both Linux unit jobs green from `02c427b` on. native-linux (the full gate on a 4-core runner) failed in every run with a different native GUI timing failure; seven were fixed at their cause (`F11/README.md`), the last run before the change below (`067203b`) still had 3 (`test_onboarding_resumes_at_step_and_is_skipped_once_done`, `test_scroll_intent_follows_only_at_the_bottom`, `test_input_blocks_settings_choice_slider_actions`). From `1bbdd3b`, CI runs that gate with 2 workers instead of 4 (every test still runs): run 47634489264 at `1bbdd3b`: parallel pass 5543 passed, **1 failed** (`tests/ui/test_forms_native.py::test_typed_then_enter_submits_unsynced_draft_nested_list_conditional`: two events arrived in the other order), 29 skipped; serial pass 16 passed, 1 xpassed. **native-linux is not green**: one intermittent native GUI timing failure per run, a different test each time (`CI-NATIVE-001`). Windows and macOS unit jobs: red (`CI-OTHER-001`) |
 | Fresh-cache gate | `UV_CACHE_DIR=fresh sh tools/check_all.sh` (new uv cache warmed by the same script CI uses) at `067203b`: parallel pass 5545 passed, 28 skipped, 0 failed; serial pass 16 passed, 1 failed: `test_window_events_icon_menu_snapshot_states` timed out (upstream `UPS-THREAD-001`, owner-accepted 2026-12-04; its xfail covers runtime loss, not this timeout) |
 | Wheel | `neutralino_python-0.4.0-py3-none-any.whl` sha256 `d8c1574451105ca7c3b3f9ea51f10010636501c0580982f9c81f0cd2b7c7b759` |
 | sdist | `neutralino_python-0.4.0.tar.gz` sha256 `117d2bdef30bad611ee6c6f2a17d416d4369cdc34b766ef2f29778f46d16bb93` |
@@ -34,6 +34,11 @@ A-F07-03, A-F09-02 and A-F11-03 were not verified. Options:
 2. **Release 0.4.0 for Linux now** with an owner-approved exception: the changelog already
    says Windows and macOS were not verified for this release; AGENTS.md's CI rule would
    need the dated exception.
+
+Linux too: the native GUI job on CI is not green (`CI-NATIVE-001`, one intermittent
+failure per run, different tests). Next step, if wanted: sweep the test driver's
+remaining fixed sleeps and order assumptions in one pass, or run native GUI tests as a
+separate non-blocking CI job. Either changes what counts as release-ready: owner's call.
 
 ## Acceptance IDs
 
@@ -108,7 +113,7 @@ gate logs under `F0x/logs/`, and `PROGRESS.md`.
 | A-F10-04 | Pass (Linux) | |
 | A-F11-01 | Pass | `F11/README.md`; A3, A5–A7, A9, A10 deferred (documentation and naming) |
 | A-F11-02 | Pass | independent review: 2 blockers, 4 important, 3 minor, 1 backlog; all fixed except R5 (`WIN-PROC-002`, Windows) |
-| A-F11-03 | **Fail (Windows)** | Linux gate green, Linux CI see above, artifacts and fresh install verified; Windows CI red (`CI-OTHER-001`) |
+| A-F11-03 | **Fail** | Linux gate green locally, artifacts and fresh install verified; CI native-linux intermittent (`CI-NATIVE-001`); Windows CI red (`CI-OTHER-001`) |
 | A-F11-04 | **Pending owner** | needs the owner's exception or the Windows work for the Partial/Fail rows |
 
 ## Risks and limits (register `maintenance/issues.json`)

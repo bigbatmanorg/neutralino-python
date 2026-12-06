@@ -1007,6 +1007,22 @@
       ]
     },
     {
+      "id": "CI-NATIVE-001",
+      "title": "CI native-linux: one intermittent native GUI test failure per run, a different test each time",
+      "severity": "medium",
+      "status": "blocked",
+      "source": "GitHub CI runs on main, 2026-12-06 (c6c140b to 1bbdd3b)",
+      "mitigation_or_action": "The full gate on the 4-core runner failed in every run with a different native GUI timing failure; seven were root-caused and fixed (reports/final-cycle/F11/README.md). Load reduced to 2 workers in 1bbdd3b; that run still had one: test_typed_then_enter_submits_unsynced_draft_nested_list_conditional (two events in the other order). Earlier: onboarding resume, scroll intent, input blocks slider (067203b). Locally the same gate passes. Blocked on an owner decision: sweep the remaining fixed sleeps and order assumptions in the test driver, or make the native GUI job non-blocking.",
+      "review_trigger": "before tagging; any native-linux CI failure",
+      "target_phase": "F11",
+      "last_verified": "2026-12-06",
+      "acceptance_reason": null,
+      "evidence": [
+        ".github/workflows/ci.yml",
+        "reports/final-cycle/F11/README.md"
+      ]
+    },
+    {
       "id": "CI-OTHER-001",
       "title": "Windows and macOS unit CI jobs fail since 3399310",
       "severity": "high",
