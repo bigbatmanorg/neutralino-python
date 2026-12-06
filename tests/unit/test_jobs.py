@@ -273,6 +273,32 @@ def test_leftovers_holding_the_output_are_swept_after_the_linger(tmp_path: Path)
     _until(lambda: not _alive(child), "the grandchild to be swept")
 
 
+@pytest.mark.slow
+def test_a_test_job_runs_uv_for_a_generated_project_offline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The real default command, ``uv run --project ROOT pytest -q``, for a
+    generated project: offline, the SDK from this checkout (a
+    ``[tool.uv.sources]`` path entry the test adds), packages from the uv
+    cache."""
+    import shutil
+
+    from tests.unit.test_apptemplates import _uv_env, generate  # pyright: ignore[reportPrivateUsage]
+
+    if shutil.which("uv") is None:
+        pytest.skip("BLOCKED: uv is not installed")
+    for var in [k for k in os.environ if k.startswith("UV_") or k == "VIRTUAL_ENV"]:
+        monkeypatch.delenv(var)
+    dest = generate(tmp_path, "script-gui")
+    m = JobManager()  # interpreter "uv"
+    job = m.start("test", dest, env=_uv_env(tmp_path))
+    assert job["argv"][:4] == ["uv", "run", "--project", str(dest.resolve())]
+    done = m.wait(job["id"], 600)
+    text = "\n".join(_texts(m, job["id"]))
+    assert done["status"] == "succeeded", text[-4000:]
+    assert " passed" in text and " failed" not in text, text[-2000:]
+
+
 def test_build_job_reports_artifacts_with_sha256(tmp_path: Path) -> None:
     code = (
         "import pathlib\n"
