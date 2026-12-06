@@ -527,52 +527,64 @@
       "depends_on": [
         "F02C"
       ],
-      "status": "pending",
+      "status": "passed",
       "owner_approval_required": false,
       "tasks": [
         {
           "id": "F03-01",
           "title": "RenderHost separation",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/05-designer-renderer.md",
           "requirement": "One shared adapter implementation, runtime parity and scoped DesignerSession, no real app bridge.",
           "acceptance_ids": [
             "A-F03-01"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F03/README.md#acceptance",
+            "tests/ui/test_designer_native.py"
+          ]
         },
         {
           "id": "F03-02",
           "title": "Designer build and host",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/05-designer-renderer.md",
           "requirement": "Two compiled asset entries, custom frontend host, lazy loading, no Node runtime.",
           "acceptance_ids": [
             "A-F03-02"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F03/README.md#acceptance",
+            "tests/ui/test_designer_native.py"
+          ]
         },
         {
           "id": "F03-03",
           "title": "Workbench and editing foundation",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/05-designer-renderer.md",
           "requirement": "Palette, inspector, outline/canvas, selection, local dnd, commit/reconcile, new/open/save.",
           "acceptance_ids": [
             "A-F03-03"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F03/README.md#acceptance",
+            "tests/ui/test_designer_native.py"
+          ]
         },
         {
           "id": "F03-04",
           "title": "Simulation and actual preview",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/05-designer-renderer.md",
           "requirement": "Deterministic mock interaction, separate approved real uv child process, true screenshot.",
           "acceptance_ids": [
             "A-F03-04"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F03/README.md#acceptance",
+            "tests/ui/test_designer_native.py"
+          ]
         }
       ]
     },
@@ -582,63 +594,78 @@
       "depends_on": [
         "F03"
       ],
-      "status": "pending",
+      "status": "passed",
       "owner_approval_required": false,
       "tasks": [
         {
           "id": "F04-01",
           "title": "Nested layouts and compound slots",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/05-designer-renderer.md",
           "requirement": "All supported nesting/reparent/resize/slots, pages, windows, modal/overlay scope.",
           "acceptance_ids": [
             "A-F04-01"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F04/README.md#acceptance",
+            "tests/ui/test_designer_native.py"
+          ]
         },
         {
           "id": "F04-02",
           "title": "Property editors and coverage",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/05-designer-renderer.md",
           "requirement": "All baseline and added types classified, all kinds supported generically, specialized table/chart/records/date/schedule editors.",
           "acceptance_ids": [
             "A-F04-02"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F04/README.md#acceptance",
+            "tests/ui/test_designer_native.py"
+          ]
         },
         {
           "id": "F04-03",
           "title": "History, clipboard and recovery",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/04-project-engine.md",
           "requirement": "Multi-select, copy/paste/duplicate, undo/redo, file watch/conflicts, recovery across processes.",
           "acceptance_ids": [
             "A-F04-03"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F04/README.md#acceptance",
+            "tests/ui/test_designer_native.py"
+          ]
         },
         {
           "id": "F04-04",
           "title": "Themes, assets and reusable fragments",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/05-designer-renderer.md",
           "requirement": "Theme and responsive preview, local resource validation, fragments with remapped IDs, context documentation.",
           "acceptance_ids": [
             "A-F04-04"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F04/README.md#acceptance",
+            "tests/ui/test_designer_native.py"
+          ]
         },
         {
           "id": "F04-05",
           "title": "Conservative existing source adoption",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/04-project-engine.md",
           "requirement": "Static supported subset import, unsupported constructs diagnosed, code-managed freedom and detach.",
           "acceptance_ids": [
             "A-F04-05"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F04/README.md#acceptance",
+            "tests/ui/test_designer_native.py"
+          ]
         }
       ]
     },
