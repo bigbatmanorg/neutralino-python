@@ -4,6 +4,7 @@ checkout (a ``[tool.uv.sources]`` path entry, added by the test only)."""
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import shutil
@@ -106,6 +107,31 @@ def test_plan_is_deterministic_and_has_its_own_tests(template: str) -> None:
     assert "sample_app/app.py" in paths and not any(p.endswith(".tmpl") for p in paths)
     text = b"".join(e.data for e in a if e.path.endswith(".py")).decode("utf-8")
     assert "__PACKAGE__" not in text and "__NAME__" not in text and "__SLUG__" not in text
+
+
+TEXT_INPUTS = {"TextInput", "Textarea", "PasswordInput", "JsonInput"}
+
+
+@pytest.mark.parametrize("template", APP_TEMPLATES)
+def test_text_inputs_start_with_a_string_value(template: str) -> None:
+    """F10-04: a text input created without ``value=`` reads as UNSET until the
+    user types; the handlers pass ``.value`` on as a string (crud-sqlite "Add"
+    with an untouched Search field failed with AttributeError)."""
+    spec = ApplicationSpec.create("Sample App", template=template)
+    for entry in generator.plan_package(spec):
+        if not entry.path.endswith(".py"):
+            continue
+        tree = ast.parse(entry.data.decode("utf-8"))
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr in TEXT_INPUTS
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id == "ui"
+            ):
+                keywords = {k.arg for k in node.keywords}
+                assert "value" in keywords, f"{entry.path}:{node.lineno} ui.{node.func.attr}"
 
 
 @pytest.mark.slow

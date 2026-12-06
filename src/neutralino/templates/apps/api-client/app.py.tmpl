@@ -38,7 +38,7 @@ def home() -> None:
                 label="Method", data=["GET", "POST", "PUT", "DELETE"], value="GET"
             )
             url = ui.TextInput(
-                label="URL", placeholder="http://127.0.0.1:8000/api/items"
+                label="URL", placeholder="http://127.0.0.1:8000/api/items", value=""
             )
         body = ui.Textarea(label="Body (JSON)", value="", min_rows=2, autosize=True)
         status = ui.Text("Start the local mock, or type a URL.")

@@ -33,7 +33,7 @@ def home() -> None:
         features.nav()
         ui.Title(META.name, order=2)
         table = ui.DataTable(columns=COLUMNS, rows=NOTES.items(), selection="single")
-        new_title = ui.TextInput(label="New note", placeholder="title")
+        new_title = ui.TextInput(label="New note", placeholder="title", value="")
         status = ui.Text("Select a note and press Open.")
 
         def follow(_note_id: int) -> None:

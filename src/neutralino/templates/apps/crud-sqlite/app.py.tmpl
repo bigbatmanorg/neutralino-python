@@ -44,14 +44,16 @@ def home() -> None:
     with ui.Stack(gap="md", p="lg"):
         features.nav()
         ui.Title(META.name, order=2)
-        search = ui.TextInput(label="Search", placeholder="name, e-mail or role")
+        search = ui.TextInput(
+            label="Search", placeholder="name, e-mail or role", value=""
+        )
         table = ui.DataTable(
             columns=COLUMNS, rows=db.list(), selection="single", page_size=10
         )
         with ui.Group(grow=True):
-            name = ui.TextInput(label="Name")
-            email = ui.TextInput(label="E-mail")
-            role = ui.TextInput(label="Role")
+            name = ui.TextInput(label="Name", value="")
+            email = ui.TextInput(label="E-mail", value="")
+            role = ui.TextInput(label="Role", value="")
         status = ui.Text("")
 
         def reload() -> None:
