@@ -145,7 +145,7 @@ Result shapes (inside `{"ok": true, ...}`):
 | `run_application`, `test_application`, `build_application`, `stop_application` | `{job}` |
 | `get_execution_status` | `{job}` for one id, `{jobs: [job]}` without one |
 | `get_logs` | `{lines: [{seq, stream, text}], next, dropped, status, exit_code}` |
-| `list_artifacts` | `{job_id, status, artifacts: [{path, sha256, files}]}` |
+| `list_artifacts` | `{job_id, status, artifacts: [{path, sha256, files, error?}]}` |
 
 A `job` is `{id, kind, root, argv, pid, status, exit_code, started, duration, next,
 artifacts?}`; `status` is `running`, `cancelling`, `succeeded`, `failed` or `cancelled`.
@@ -157,7 +157,9 @@ An artifact is a top-level entry of `dist/` that the build wrote. For a file, `s
 the digest of its bytes. For a directory, it is the SHA-256 of the UTF-8 text made of one
 line `<path> <sha256>\n` per regular file below it (path relative to the directory, `/`
 separators, sorted; links skipped; at most 10 000 files), and `files` is their number.
-To check one: hash every file, build those lines, hash the text.
+To check one: hash every file, build those lines, hash the text. An entry that could not
+be read has `sha256` and `files` set to null and `error` naming the file and the reason;
+the job's log has the same message ("artifact not hashed: ...").
 
 ## MCP-only workflow
 
