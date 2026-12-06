@@ -35,11 +35,15 @@ get_skill(name="neutralino-python") if your host cannot read resources;
 list_skills names the others. search_documentation finds guidance.
 Projects are folders relative to the server's workspace. Designer projects
 (design/project.json): get_design, then apply_commands with its revision as
-expected_revision, then validate_project. Code-managed projects:
+expected_revision (the command language: neutralino://docs/design-commands.md and
+the schema neutralino://docs/contracts/commands.schema.json; dry_run=true checks a
+batch without committing), then validate_project. Code-managed projects:
 read_project_source, then write_project_source with the sha256 you read.
 create_project/apply_commands/generate_source/write_project_source need a server
 started with --allow-write; run/test/build_application need --allow-exec and
-return a job id for get_execution_status, get_logs and stop_application.
+return a job id for get_execution_status, get_logs and stop_application (jobs
+need uv on the server's PATH and, offline, a populated uv cache). Jobs and
+artifacts live as long as this server process.
 Errors carry a stable code (INVALID_ARGUMENT, NOT_FOUND, CONFLICT,
 STALE_REVISION, PERMISSION_DENIED, NOT_ALLOWED, LIMIT)."""
 
@@ -132,7 +136,11 @@ def build_server(service: McpService, *, skills_extension: bool = False) -> "MCP
             TextResource(
                 uri=r.uri,
                 name=r.uri.split("://", 1)[1],
-                mime_type="text/markdown" if r.rel.endswith(".md") else "text/plain",
+                mime_type="text/markdown"
+                if r.rel.endswith(".md")
+                else "application/json"
+                if r.rel.endswith(".json")
+                else "text/plain",
                 text=read_resource(r.uri).decode("utf-8"),
                 meta={"neutralino/sha256": r.sha256, "neutralino/size": r.size},
             )
@@ -242,7 +250,9 @@ def build_server(service: McpService, *, skills_extension: bool = False) -> "MCP
         plan_id: str | None = None,
     ) -> CallToolResult:
         """Create a uv project in an empty workspace folder (needs --allow-write). Pass the
-        plan_id from plan_project to refuse a plan that changed."""
+        plan_id from plan_project to refuse a plan that changed. The project depends on
+        neutralino-python from the index; to use a local wheel offline, add
+        [tool.uv.sources] to its pyproject.toml with write_project_source (docs/mcp.md)."""
         return result(
             "create_project",
             project=project,
@@ -269,21 +279,33 @@ def build_server(service: McpService, *, skills_extension: bool = False) -> "MCP
         expected_revision: int,
         commands: list[dict[str, Any]],
         transaction_id: str | None = None,
+        dry_run: bool = False,
     ) -> CallToolResult:
-        """Atomic batch of design commands (contracts/commands.schema.json): all or nothing,
-        STALE_REVISION if the project moved past expected_revision; regenerates ui/ modules.
-        A retry with the same transaction_id commits once. Needs --allow-write."""
+        """Atomic batch of design commands: all or nothing, STALE_REVISION if the project
+        moved past expected_revision; regenerates the ui/ modules. commands is a list of
+        {"op": ...} objects in the language of the JSON Schema resource
+        neutralino://docs/contracts/commands.schema.json (shapes of nodes, functions and
+        bindings: neutralino://docs/contracts/design.schema.json); the guide with every op,
+        binding trigger/argument/output shapes and a worked example is
+        neutralino://docs/design-commands.md (also via search_documentation). A retry with
+        the same transaction_id commits once. dry_run=true validates and plans exactly as a
+        commit would and writes nothing (revision unchanged). Result: {revision, written:
+        [paths whose content changed]}, plus {dry_run: true, design} for a dry run.
+        Needs --allow-write."""
         return result(
             "apply_commands",
             project=project,
             expected_revision=expected_revision,
             commands=commands,
             transaction_id=transaction_id,
+            dry_run=dry_run,
         )
 
     @tool
     def validate_project(project: str) -> CallToolResult:
-        """Structured diagnostics; never imports or runs project code."""
+        """{valid, diagnostics: [{code, path, message, severity?}]}; never imports or runs
+        project code. Warnings (severity "warning", e.g. STALE_FUNCTION when a function's
+        code changed since discover_functions) leave the project valid."""
         return result("validate_project", project=project)
 
     @tool
@@ -294,8 +316,17 @@ def build_server(service: McpService, *, skills_extension: bool = False) -> "MCP
     @tool
     def generate_source(project: str, force: list[str] | None = None) -> CallToolResult:
         """Regenerate generated files; files changed by the user are conflicts unless named
-        in force. Needs --allow-write."""
+        in force (replaced) or detached with detach_file (kept). Result: {revision?,
+        written: [paths whose content changed]}. Needs --allow-write."""
         return result("generate_source", project=project, force=force)
+
+    @tool
+    def detach_file(project: str, paths: list[str]) -> CallToolResult:
+        """Designer projects: make generated files (e.g. a ui/ module you edited) your own;
+        they stay on disk as they are and are never regenerated or overwritten again (the
+        same as neutralino generate --detach). Then write_project_source may edit them.
+        Result: {revision, detached: [paths]}. Needs --allow-write."""
+        return result("detach_file", project=project, paths=paths)
 
     @tool
     def read_project_source(
@@ -322,42 +353,65 @@ def build_server(service: McpService, *, skills_extension: bool = False) -> "MCP
 
     @tool
     def discover_functions(project: str, target: str) -> CallToolResult:
-        """Top-level functions of a project module, read statically (nothing is imported)."""
+        """Top-level functions of a project module (target: a project-relative .py path),
+        read statically (nothing is imported): {module, path, functions: [descriptor],
+        records, diagnostics}. Pass a descriptor to apply_commands' set_function."""
         return result("discover_functions", project=project, target=target)
 
     @tool
     def run_application(project: str) -> CallToolResult:
-        """Start the app (uv run app.py) as an owned job; needs --allow-exec and a display."""
+        """Start the app (uv run app.py) as an owned job; needs --allow-exec and a desktop
+        (DISPLAY/WAYLAND_DISPLAY in the server's environment). There is no screenshot or
+        window check over MCP: a running job only shows the process is alive and its log.
+        Prerequisites of every job: uv on the server's PATH; without --allow-network jobs
+        run offline (UV_OFFLINE=1), so the uv cache must already hold the project's
+        dependencies (pytest for tests). Result: {job} as in get_execution_status."""
         return result("run_application", project=project)
 
     @tool
     def test_application(project: str) -> CallToolResult:
-        """Run the project's tests (uv run pytest -q) as an owned job; needs --allow-exec."""
+        """Run the project's tests (uv run pytest -q) as an owned job; needs --allow-exec,
+        uv on PATH, and offline a uv cache holding pytest and the project's dependencies
+        (else start the server with --allow-network). Result: {job}."""
         return result("test_application", project=project)
 
     @tool
     def build_application(project: str) -> CallToolResult:
-        """Build a portable app (uv run neutralino build) as an owned job; needs --allow-exec."""
+        """Build a portable app (uv run neutralino build) as an owned job; needs --allow-exec
+        (same uv prerequisites as test_application). When it succeeded, list_artifacts names
+        the dist/ outputs. Result: {job}."""
         return result("build_application", project=project)
 
     @tool
     def stop_application(job_id: str) -> CallToolResult:
-        """Cancel an owned job (interrupt, terminate, kill its process group)."""
+        """Cancel an owned job (interrupt, terminate, kill its process group). Result: {job}."""
         return result("stop_application", job_id=job_id)
 
     @tool
     def get_execution_status(job_id: str | None = None) -> CallToolResult:
-        """One owned job, or all of them: status, exit code, duration."""
+        """One owned job ({job}) or all of them ({jobs: [...]}). A job is {id ("j1"...),
+        kind (run|test|build), root, argv, pid, status (running|cancelling|succeeded|
+        failed|cancelled), exit_code, started (epoch s), duration (s), next (log sequence
+        number of the next line), artifacts? (build)}. Jobs, their logs and artifact lists
+        live only as long as this server process (the 32 most recent finished jobs are
+        kept); a restarted server knows none of them, while files in dist/ stay."""
         return result("get_execution_status", job_id=job_id)
 
     @tool
     def get_logs(job_id: str, since: int = 0) -> CallToolResult:
-        """Redacted log lines of an owned job from sequence number since (bounded page)."""
+        """Redacted log lines of an owned job: {lines: [{seq, stream (stdout|stderr),
+        text}], next, dropped, status, exit_code}. A page holds at most 1000 lines with
+        seq >= since; call again with since=next until status is no longer running and
+        no lines come back. dropped counts older lines the bounded log discarded."""
         return result("get_logs", job_id=job_id, since=since)
 
     @tool
     def list_artifacts(job_id: str) -> CallToolResult:
-        """Files a finished build job produced, with sha256."""
+        """What a succeeded build job wrote to dist/: {job_id, status, artifacts: [{path
+        (absolute), sha256, files}]}. A file's sha256 is of its bytes; a directory's is the
+        sha256 of the UTF-8 text of lines "<relative/posix/path> <file sha256>\\n", one per
+        regular file, sorted by path (links skipped; at most 10000 files). Kept for the
+        server process's lifetime only."""
         return result("list_artifacts", job_id=job_id)
 
     return server

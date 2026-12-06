@@ -261,6 +261,13 @@ def check_rel(rel: str) -> PurePosixPath:
     """A safe project-relative path: no absolute, drive, ADS (``:``), ``\\``,
     ``.``/``..`` parts, and nothing inside ``.neutralino/``."""
     p = PurePosixPath(rel)
+    if rel and "\\" not in rel and p.parts and p.parts[0] == META_DIR:
+        raise ProjectError(
+            "PERMISSION_DENIED",
+            f"path {rel!r} is in {META_DIR}/, which is reserved for the project's "
+            "transaction state (never read or written directly)",
+            {"path": rel},
+        )
     if (
         not rel
         or "\\" in rel

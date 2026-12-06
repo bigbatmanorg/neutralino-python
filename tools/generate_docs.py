@@ -5,6 +5,7 @@ Canonical sources -> package data (``src/neutralino/_data``):
 * ``docs/*.md``                -> ``docs/`` (copied)
 * UI contracts, API inventory  -> ``docs/reference/{components,native}.md`` and
   ``docs/manifests/{components,native,examples}.json`` + ``schema.json``
+* ``final-cycle/contracts/{commands,design}.schema.json`` -> ``docs/contracts/`` (copied)
 * everything above             -> ``docs/llms.txt`` (index) and ``docs/llms-full.txt``
 * ``skills/``                  -> ``skills/`` (copied identical)
 * ``examples/<name>/`` listed in ``examples/packaged.txt`` -> ``examples/<name>/``
@@ -41,6 +42,7 @@ from typing import Any
 REPO = Path(__file__).resolve().parents[1]
 DATA = REPO / "src" / "neutralino" / "_data"
 DOCS, SKILLS, EXAMPLES = REPO / "docs", REPO / "skills", REPO / "examples"
+CONTRACTS = REPO / "final-cycle" / "contracts"
 SKIP = {"__pycache__", "node_modules", ".venv", "dist", "build"}
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 LINK_RE = re.compile(r"\]\(([^)\s]+)\)")
@@ -426,6 +428,9 @@ def build() -> dict[str, bytes]:
         out[f"docs/{name}"] = text.encode()
     for key in ("components", "native", "examples", "schema"):
         out[f"docs/manifests/{key}.json"] = _json(m[key])
+    # the frozen design command language and document, byte for byte (MCP resources)
+    for name in ("commands.schema.json", "design.schema.json"):
+        out[f"docs/contracts/{name}"] = (CONTRACTS / name).read_bytes()
     skills = sorted(p.name for p in SKILLS.iterdir() if (p / "SKILL.md").is_file())
     index = ["# neutralino-python", "", "> Offline documentation of this installed version.", ""]
     index += ["## Docs", ""] + [f"- [{_first_line(docs[n].decode())}]({n})" for n in sorted(docs)]

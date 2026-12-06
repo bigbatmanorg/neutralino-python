@@ -73,10 +73,11 @@ Every tool returns `{"ok": true, ...}` or `{"ok": false, "error": {"code", "mess
 | `create_project` | write | a uv project in an empty folder; a changed `plan_id` is `STALE_REVISION` |
 | `get_project` | read | kind (`designer`, `code`), revision, files changed outside, file list |
 | `get_design` | read | a designer project's design document and revision |
-| `apply_commands` | write | an atomic batch at `expected_revision`; a retried `transaction_id` commits once |
+| `apply_commands` | write | an atomic batch at `expected_revision`; a retried `transaction_id` commits once; `dry_run` checks without committing |
 | `validate_project` | read | diagnostics; never imports project code |
 | `preview_generation` | read | what `generate_source` would write, conflicts included |
 | `generate_source` | write | regenerate; files changed by hand are conflicts unless named in `force` |
+| `detach_file` | write | make generated files your own: kept as they are, never regenerated (`neutralino generate --detach`) |
 | `read_project_source` | read | one UTF-8 file with its SHA-256, in pages |
 | `write_project_source` | write | replace a user file given the SHA-256 you read; generated files are refused |
 | `discover_functions` | read | a module's functions, parsed, not imported; a Quick GUI module's file only if it is inside the project (no link on the way) |
@@ -88,8 +89,91 @@ Every tool returns `{"ok": true, ...}` or `{"ok": false, "error": {"code", "mess
 | `get_logs` | read | a job's redacted log lines from a sequence number |
 | `list_artifacts` | read | a build job's output files with SHA-256 |
 
-Not offered yet: running a function to inspect it, preview screenshots, and a separate
-dependency sync (with `--allow-network`, a job's `uv run` syncs).
+`written` (from `apply_commands`, `generate_source`) lists only the files whose content
+changed. `validate_project` reports warnings (`severity: "warning"`) without making the
+project invalid, for example `STALE_FUNCTION` when a function's code changed after
+`discover_functions` (signature, body or line): rediscover it and set it again.
+
+Not offered: running a function to inspect it, preview screenshots or any check that a
+run job's window is visible (a running job only shows that the process is alive and what
+it logged; check the window yourself or with `neutralino run` on a desktop), and a
+separate dependency sync (with `--allow-network`, a job's `uv run` syncs).
+
+## The design command language
+
+`apply_commands` takes the ops of the frozen schema
+`neutralino://docs/contracts/commands.schema.json` (the document's shapes, bindings
+included: `neutralino://docs/contracts/design.schema.json`). The guide
+[design-commands.md](design-commands.md) lists every op and the binding trigger,
+argument and output shapes, with a worked example. Send a new batch with
+`dry_run: true` first: it is validated and planned exactly like a commit (refusals carry
+`error.details.diagnostics` with a `path` into the batch) and returns the would-be
+`design` and `written` list, while the revision stays unchanged.
+
+## Jobs: prerequisites, lifetime and results
+
+- `uv` must be on the server's `PATH` (the host's environment for the server process).
+- Without `--allow-network`, jobs run with `UV_OFFLINE=1`: the uv cache must already hold
+  everything the project resolves: `neutralino-python` and its dependencies, `uv_build`
+  (the project is built), and `pytest` for `test_application`. Run the project once
+  online (`uv sync`), point the server's `UV_CACHE_DIR` at a populated cache, or start the
+  server with `--allow-network`.
+- To use a local SDK wheel instead of the index, add it to the project's
+  `pyproject.toml` with `write_project_source` (read the file first for its sha256):
+
+  ```toml
+  [tool.uv.sources]
+  neutralino-python = { path = "/absolute/path/neutralino_python-0.3.0-py3-none-any.whl" }
+  ```
+
+  There is deliberately no tool argument for this: the file is the project's, and the
+  agent edits it like any other source file.
+- A run job needs a desktop session (`DISPLAY` or `WAYLAND_DISPLAY`); see above for
+  what MCP cannot check about its window.
+- Jobs, their logs and artifact lists live in the server process: they end with it (the
+  32 most recent finished jobs are kept). A new server knows no earlier job; files the
+  build wrote to `dist/` stay on disk.
+
+Result shapes (inside `{"ok": true, ...}`):
+
+| Tool | Result |
+|---|---|
+| `run_application`, `test_application`, `build_application`, `stop_application` | `{job}` |
+| `get_execution_status` | `{job}` for one id, `{jobs: [job]}` without one |
+| `get_logs` | `{lines: [{seq, stream, text}], next, dropped, status, exit_code}` |
+| `list_artifacts` | `{job_id, status, artifacts: [{path, sha256, files}]}` |
+
+A `job` is `{id, kind, root, argv, pid, status, exit_code, started, duration, next,
+artifacts?}`; `status` is `running`, `cancelling`, `succeeded`, `failed` or `cancelled`.
+`get_logs` returns at most 1000 lines with `seq >= since`; call it again with
+`since = next` until the status is final and no line comes back. `dropped` counts older
+lines the bounded log no longer holds. Log text is redacted (tokens, keys).
+
+An artifact is a top-level entry of `dist/` that the build wrote. For a file, `sha256` is
+the digest of its bytes. For a directory, it is the SHA-256 of the UTF-8 text made of one
+line `<path> <sha256>\n` per regular file below it (path relative to the directory, `/`
+separators, sorted; links skipped; at most 10 000 files), and `files` is their number.
+To check one: hash every file, build those lines, hash the text.
+
+## MCP-only workflow
+
+The CLI steps of the skills, as tools (`DIR` is the project folder relative to the
+workspace):
+
+| CLI | MCP |
+|---|---|
+| `neutralino templates list` | `list_templates` |
+| `neutralino init DIR --template T` | `plan_project`, then `create_project(project=DIR, template=T, plan_id=...)` |
+| edit a file | `read_project_source`, then `write_project_source` with the `sha256` you read |
+| `neutralino designer` (edit the design) | `get_design`, `apply_commands` (`dry_run` first) |
+| `neutralino discover FILE` | `discover_functions(project=DIR, target=FILE)` |
+| `neutralino validate` | `validate_project` |
+| `neutralino generate` / `--force P` / `--detach P` | `preview_generation`, `generate_source` / `force=[P]` / `detach_file` |
+| `neutralino run` | `run_application`, then `get_logs`, `stop_application` |
+| `uv run pytest` | `test_application`, then `get_execution_status`, `get_logs` |
+| `neutralino build` | `build_application`, then `list_artifacts` |
+| `neutralino release`, `neutralino build --mode managed`, `neutralino doctor`, `neutralino runtime` | not offered: ask the user to run them |
+| `neutralino skills export`, `neutralino docs export` | the `skill://` and `neutralino://docs/` resources, or `list_skills`, `get_skill`, `search_documentation` |
 
 ## Editing while the Designer is open
 

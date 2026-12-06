@@ -885,14 +885,20 @@ def merge_descriptor(old: Mapping[str, Any], new: Mapping[str, Any]) -> dict[str
     return out
 
 
-def stale(doc: Mapping[str, Any], root: Path) -> list[dict[str, Any]]:
+def stale(doc: Mapping[str, Any], root: Path, *, contain: bool = False) -> list[dict[str, Any]]:
     """Warnings for discovered functions of ``doc`` whose code changed:
-    ``STALE_FUNCTION`` (signature fingerprint differs: review the bindings),
-    ``MISSING_FUNCTION`` (the file or the function is gone). Functions
-    without an origin (manual descriptors) are not checked."""
+    ``STALE_FUNCTION`` (signature fingerprint differs: review the bindings;
+    or only the body or the line moved: the descriptor's ``source_digest`` /
+    ``origin.line`` are out of date, rediscover it), ``MISSING_FUNCTION``
+    (the file or the function is gone). Functions without an origin (manual
+    descriptors) are not checked. ``contain`` as in :func:`discover`."""
     out: list[dict[str, Any]] = []
     cache: dict[str, dict[str, Any] | str] = {}
-    for i, f in enumerate(cast("list[Mapping[str, Any]]", doc.get("functions") or [])):
+    functions = doc.get("functions")
+    for i, f in enumerate(cast("list[Any]", functions if isinstance(functions, list) else [])):
+        if not isinstance(f, Mapping):
+            continue
+        f = cast("Mapping[str, Any]", f)
         origin = f.get("origin")
         if not isinstance(origin, dict) or f.get("discovery") == "manual":
             continue
@@ -900,7 +906,7 @@ def stale(doc: Mapping[str, Any], root: Path) -> list[dict[str, Any]]:
         where = f"$.functions[{i}]"
         if rel not in cache:
             try:
-                cache[rel] = discover(root, rel)
+                cache[rel] = discover(root, rel, contain=contain)
             except (ValidationError, OSError) as e:
                 cache[rel] = str(e)
         found = cache[rel]
@@ -935,6 +941,20 @@ def stale(doc: Mapping[str, Any], root: Path) -> list[dict[str, Any]]:
                     "function": f.get("id"),
                     "message": f"the signature of {f.get('callable')} changed in {rel} "
                     f"(line {cur['origin']['line']}); rediscover it and review its bindings",
+                    "severity": "warning",
+                }
+            )
+        elif ("source_digest" in f and cur.get("source_digest") != f.get("source_digest")) or (
+            cur["origin"]["line"] != cast("Mapping[str, Any]", origin).get("line")
+        ):
+            out.append(
+                {
+                    "code": "STALE_FUNCTION",
+                    "path": where,
+                    "function": f.get("id"),
+                    "message": f"the code of {f.get('callable')} changed in {rel} (now line "
+                    f"{cur['origin']['line']}; its signature did not): the descriptor's "
+                    "source_digest/origin are out of date; rediscover it",
                     "severity": "warning",
                 }
             )

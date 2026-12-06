@@ -142,8 +142,10 @@ class DesignProject:
             raise DesignError(problems)
         return cast("dict[str, Any]", doc)
 
-    def validate(self) -> list[dict[str, Any]]:
-        """Every problem of the project as diagnostics (empty: valid)."""
+    def validate(self, *, contain: bool = False) -> list[dict[str, Any]]:
+        """Every problem of the project as diagnostics (empty: valid; warnings
+        such as ``STALE_FUNCTION`` leave it valid). ``contain``: a Quick GUI
+        shim's file is read only inside the project (the MCP server)."""
         out: list[dict[str, Any]] = []
         for txid in self.project.pending():
             out.append(
@@ -162,8 +164,13 @@ class DesignProject:
             return [*out, {"code": "NOT_FOUND", "path": DESIGN_FILE, "message": "missing"}]
         out += [{**d.as_dict(), "file": DESIGN_FILE} for d in validate_design(doc)]
         if isinstance(doc, dict):
+            from .discovery import stale
+
             files = check_asset_files(cast("dict[str, Any]", doc), self.root / self.package_dir)
             out += [{**d.as_dict(), "file": DESIGN_FILE} for d in files]
+            # descriptors whose code changed since discovery (warnings)
+            stale_fns = stale(cast("dict[str, Any]", doc), self.root, contain=contain)
+            out += [{**d, "file": DESIGN_FILE} for d in stale_fns]
         manifest = self.project.manifest()
         if (
             isinstance(doc, dict)
@@ -215,6 +222,22 @@ class DesignProject:
                 "INVALID_ARGUMENT", f"emitter wrote {name!r} outside the package {self.package}"
             )
         return f"{self.package_dir}/{name[len(prefix) :]}"
+
+    def _changed(self, writes: Writes) -> list[str]:
+        """The paths of ``writes`` whose bytes on disk would change (a starter
+        only when absent, a deletion only when present): the ``written`` list."""
+        out: list[str] = []
+        for rel, data in writes.items():
+            cur = file_digest(self.root, rel)
+            if isinstance(data, Starter):
+                changed = cur is None
+            elif data is None:
+                changed = cur is not None
+            else:
+                changed = cur != sha256(data)
+            if changed:
+                out.append(rel)
+        return sorted(out)
 
     def _finish(self, writes: Writes, manifest: Mapping[str, Any]) -> Writes:
         """Drop detached paths (the user's files now) and delete generated
@@ -285,7 +308,7 @@ class DesignProject:
         def build(manifest: Mapping[str, Any]) -> tuple[Writes, dict[str, Any]]:
             new = {**doc, "revision": manifest["revision"] + 1}
             writes, _ = self._outputs(new)
-            return writes, {"written": sorted(writes)}
+            return writes, {"written": self._changed(writes)}
 
         return self.project.commit(build, expected_revision=0, extra_manifest=self._versions())
 
@@ -308,7 +331,7 @@ class DesignProject:
             doc = {**self.load(), "revision": manifest["revision"] + 1}
             writes, _ = self._outputs(doc)
             writes = self._finish(writes, manifest)
-            return writes, {"written": sorted(writes)}
+            return writes, {"written": self._changed(writes)}
 
         result = self.project.commit(
             build,
@@ -318,14 +341,18 @@ class DesignProject:
         )
         return {**out, **result}
 
-    def apply(self, request: Mapping[str, Any]) -> dict[str, Any]:
-        """Apply a command envelope (``contracts/commands.schema.json``)."""
+    def apply(self, request: Mapping[str, Any], *, dry_run: bool = False) -> dict[str, Any]:
+        """Apply a command envelope (``contracts/commands.schema.json``).
+        ``dry_run``: validate and plan exactly as a commit would (revision,
+        project id, commands, conflicts), write nothing; the result names the
+        files that would change (``written``) and the would-be ``design``."""
         for key in ("project_id", "expected_revision", "transaction_id", "commands"):
             if key not in request:
                 raise ProjectError("INVALID_ARGUMENT", f"the request needs {key!r}")
         expected = request["expected_revision"]
         if not isinstance(expected, int) or isinstance(expected, bool):
             raise ProjectError("INVALID_ARGUMENT", "expected_revision must be an integer")
+        preview: dict[str, Any] = {}
 
         def build(manifest: Mapping[str, Any]) -> tuple[Writes, dict[str, Any]]:
             doc = self.load()
@@ -339,7 +366,11 @@ class DesignProject:
             new = {**new, "revision": manifest["revision"] + 1}
             writes, _ = self._outputs(new)
             writes = self._finish(writes, manifest)
-            return writes, {"written": sorted(writes)}
+            preview.update(design=new)
+            return writes, {"written": self._changed(writes)}
+
+        if dry_run:
+            return self._dry_run(build, expected) | preview
 
         return self.project.commit(
             build,
@@ -348,6 +379,31 @@ class DesignProject:
             request_digest=request_digest(request),
             extra_manifest=self._versions(),
         )
+
+    def _dry_run(
+        self, build: Callable[[Mapping[str, Any]], tuple[Writes, dict[str, Any]]], expected: int
+    ) -> dict[str, Any]:
+        """Run ``build`` with the checks of a commit (revision, generated files
+        changed outside) and write nothing; ``revision`` stays the current one."""
+        manifest = self.project.manifest()
+        if expected != manifest["revision"]:
+            raise ProjectError(
+                "STALE_REVISION",
+                f"the project is at revision {manifest['revision']}, "
+                f"the request expected {expected}; reload and apply it again",
+                {"expected_revision": expected, "current_revision": manifest["revision"]},
+            )
+        for rel, digest in cast("dict[str, str]", manifest["files"]).items():
+            cur = file_digest(self.root, rel)
+            if cur != digest:
+                raise ProjectError(
+                    "CONFLICT",
+                    f"{rel} was changed outside the project (keep your edit: detach it; "
+                    "or replace it: generate with --force for that file)",
+                    {"path": rel, "expected": digest, "actual": cur},
+                )
+        _writes, result = build(manifest)
+        return {**result, "revision": manifest["revision"], "dry_run": True}
 
     def put(
         self, doc: Mapping[str, Any], *, expected_revision: int, transaction_id: str
@@ -372,7 +428,7 @@ class DesignProject:
                 raise DesignError(problems)
             writes, _ = self._outputs(new)
             writes = self._finish(writes, manifest)
-            return writes, {"written": sorted(writes)}
+            return writes, {"written": self._changed(writes)}
 
         return self.project.commit(
             build,

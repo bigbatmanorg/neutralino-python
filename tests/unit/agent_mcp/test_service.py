@@ -13,7 +13,14 @@ import neutralino
 from neutralino.development.catalogue import read_resource
 from neutralino.mcp._service import TOOLS, McpService, Policy
 
-WRITE = {"create_project", "apply_commands", "generate_source", "write_project_source"}
+WRITE = {
+    "create_project",
+    "apply_commands",
+    "generate_source",
+    "detach_file",
+    "write_project_source",
+}
+REPO = Path(__file__).resolve().parents[3]
 EXEC = {"run_application", "test_application", "build_application", "stop_application"}
 
 
@@ -259,3 +266,161 @@ def test_discover_functions_follows_a_shim_only_inside_the_project(tmp_path: Pat
     r = s.call("discover_functions", project="p", target="p/shim.py")
     assert err(r) == "PERMISSION_DENIED" and "outside the project" in r["error"]["message"]
     assert "other" not in str(r)
+
+
+# ------------------------------------------------- F10 consumer-trial fixes
+def _doc_batch() -> list[dict[str, Any]]:
+    """The worked example of docs/design-commands.md (its only JSON block)."""
+    import json
+    import re
+
+    text = (REPO / "docs" / "design-commands.md").read_text("utf-8")
+    (block,) = re.findall(r"^```json\n(.*?)^```", text, re.M | re.S)
+    return json.loads(block)
+
+
+def _board(tmp_path: Path) -> tuple[McpService, Path]:
+    s = svc(tmp_path, allow_write=True)
+    ok(s.call("create_project", project="board", name="Board", template="designer"))
+    greet = "def greet(name: str) -> str:\n    return f'Hello, {name}'\n"
+    ok(
+        s.call(
+            "write_project_source", project="board", path="board/functions/greet.py", content=greet
+        )
+    )
+    return s, tmp_path / "ws" / "board"
+
+
+def _snapshot(root: Path) -> dict[str, bytes]:
+    return {
+        p.relative_to(root).as_posix(): p.read_bytes()
+        for p in root.rglob("*")
+        if p.is_file() and ".neutralino" not in p.relative_to(root).parts
+    }
+
+
+def test_commands_schema_is_served_byte_for_byte(tmp_path: Path) -> None:
+    # M1: the design command language is a resource (the exact frozen contract).
+    from neutralino.mcp._service import COMMANDS_GUIDE_URI, COMMANDS_SCHEMA_URI
+
+    contract = REPO / "final-cycle" / "contracts" / "commands.schema.json"
+    assert read_resource(COMMANDS_SCHEMA_URI) == contract.read_bytes()
+    design = REPO / "final-cycle" / "contracts" / "design.schema.json"
+    assert read_resource("neutralino://docs/contracts/design.schema.json") == design.read_bytes()
+    assert b"set_binding" in read_resource(COMMANDS_GUIDE_URI)
+    caps = ok(svc(tmp_path).call("get_capabilities"))
+    assert caps["commands_schema"] == COMMANDS_SCHEMA_URI
+    assert caps["commands_guide"] == COMMANDS_GUIDE_URI
+
+
+def test_documented_example_dry_runs_then_commits(tmp_path: Path) -> None:
+    # M1: dry_run validates and plans without committing; the docs' example works.
+    s, root = _board(tmp_path)
+    before = _snapshot(root)
+    dry = ok(
+        s.call(
+            "apply_commands", project="board", expected_revision=1, commands=_doc_batch(),
+            dry_run=True,
+        )
+    )  # fmt: skip
+    assert dry["dry_run"] is True and dry["revision"] == 1
+    assert "design/project.json" in dry["written"] and "board/ui/main.py" in dry["written"]
+    assert [b["id"] for b in dry["design"]["bindings"]] == ["say_hello"]
+    assert _snapshot(root) == before
+    assert ok(s.call("get_design", project="board"))["revision"] == 1
+    bad = s.call(
+        "apply_commands", project="board", expected_revision=1, dry_run=True,
+        commands=[{"op": "update_page", "page": "nope", "title": "x"}],
+    )  # fmt: skip
+    assert err(bad) == "NOT_FOUND" and bad["error"]["details"]["diagnostics"]
+    stale = s.call(
+        "apply_commands", project="board", expected_revision=0, commands=_doc_batch(),
+        dry_run=True,
+    )  # fmt: skip
+    assert err(stale) == "STALE_REVISION"
+    real = ok(s.call("apply_commands", project="board", expected_revision=1, commands=_doc_batch()))
+    assert real["revision"] == 2 and real["written"] == dry["written"]
+    assert ok(s.call("validate_project", project="board"))["valid"] is True
+
+
+def test_written_lists_only_files_whose_content_changed(tmp_path: Path) -> None:
+    # M7: unchanged files were reported as written.
+    s, root = _board(tmp_path)
+    ok(s.call("apply_commands", project="board", expected_revision=1, commands=_doc_batch()))
+    before = _snapshot(root)
+    r = ok(
+        s.call(
+            "apply_commands", project="board", expected_revision=2,
+            commands=[{"op": "update_props", "page": "main", "node": "hello",
+                       "props": {"label": "Say hello"}}],
+        )
+    )  # fmt: skip
+    after = _snapshot(root)
+    changed = sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
+    assert r["written"] == [k for k in changed if k != "design/manifest.json"]  # bookkeeping
+    assert "board/__init__.py" not in r["written"] and "board/ui/main.py" in r["written"]
+
+
+def test_validate_warns_when_a_function_changed_after_discovery(tmp_path: Path) -> None:
+    # M8: a stale descriptor (body or line changed, same signature) passed validation.
+    s, root = _board(tmp_path)
+    found = ok(s.call("discover_functions", project="board", target="board/functions/greet.py"))
+    batch = _doc_batch()
+    (fn_cmd,) = [c for c in batch if c["op"] == "set_function"]
+    fn_cmd["function"] = found["functions"][0]
+    ok(s.call("apply_commands", project="board", expected_revision=1, commands=batch))
+    assert ok(s.call("validate_project", project="board"))["diagnostics"] == []
+    src = root / "board" / "functions" / "greet.py"
+    src.write_text("\n\n" + src.read_text("utf-8").replace("Hello", "Hi"), "utf-8")
+    v = ok(s.call("validate_project", project="board"))
+    assert v["valid"] is True
+    assert [(d["code"], d["severity"], d["function"]) for d in v["diagnostics"]] == [
+        ("STALE_FUNCTION", "warning", "greet")
+    ]
+    assert "line 3" in v["diagnostics"][0]["message"]
+
+
+def test_detach_file_keeps_a_hand_edited_generated_module(tmp_path: Path) -> None:
+    # M5: the refusal suggested detaching, but no tool detached.
+    s, root = _board(tmp_path)
+    ui = "board/ui/main.py"
+    refused = s.call("write_project_source", project="board", path=ui, content="x = 1\n")
+    assert err(refused) == "NOT_ALLOWED" and "detach_file" in refused["error"]["message"]
+    (root / ui).write_text("# mine\n", "utf-8")
+    assert err(s.call("detach_file", project="board", paths=[".neutralino/x"])) == (
+        "PERMISSION_DENIED"
+    )
+    assert err(s.call("detach_file", project="board", paths=["board/app.py"])) == "NOT_FOUND"
+    assert err(s.call("detach_file", project="board", paths=[])) == "INVALID_ARGUMENT"
+    r = ok(s.call("detach_file", project="board", paths=[ui]))
+    assert r["detached"] == [ui] and r["revision"] == 2
+    ok(s.call("generate_source", project="board"))
+    ok(s.call("apply_commands", project="board", expected_revision=2, commands=_doc_batch()))
+    assert (root / ui).read_text("utf-8") == "# mine\n"
+    sha = ok(s.call("read_project_source", project="board", path=ui))["sha256"]
+    ok(
+        s.call(
+            "write_project_source", project="board", path=ui, content="# mine too\n",
+            expected_sha256=sha,
+        )
+    )  # fmt: skip
+    assert err(svc(tmp_path).call("detach_file", project="board", paths=[ui])) == (
+        "PERMISSION_DENIED"
+    )
+
+
+def test_refusal_messages_name_the_real_reason(tmp_path: Path) -> None:
+    # M6: misleading messages seen by the MCP-only agent.
+    s = svc(tmp_path, allow_write=True)
+    ok(s.call("create_project", project="p", name="P", template="blank"))
+    r = s.call("read_project_source", project="p", path=".neutralino/manifest.json")
+    assert err(r) == "PERMISSION_DENIED" and "reserved" in r["error"]["message"]
+    assert "outside" not in r["error"]["message"]
+    r = s.call("get_project", project="../x")
+    assert err(r) == "PERMISSION_DENIED" and "workspace" in r["error"]["message"]
+    r = s.call("discover_functions", project="p", target="../x.py")
+    assert err(r) == "PERMISSION_DENIED"
+    r = s.call("test_application", project="p")
+    assert "is an exec tool" in r["error"]["message"]
+    r = s.call("generate_source", project="p")  # code project: still works
+    assert r["ok"] is True

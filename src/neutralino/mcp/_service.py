@@ -45,6 +45,7 @@ TOOLS: dict[str, str] = {
     "validate_project": "read",
     "preview_generation": "read",
     "generate_source": "write",
+    "detach_file": "write",
     "read_project_source": "read",
     "write_project_source": "write",
     "discover_functions": "read",
@@ -58,6 +59,9 @@ TOOLS: dict[str, str] = {
 }
 ENTRY_SKILL = "skill://neutralino-python/SKILL.md"
 MANIFEST_URI = "neutralino://manifest"
+#: The frozen design command language (the exact contract file) and its guide.
+COMMANDS_SCHEMA_URI = "neutralino://docs/contracts/commands.schema.json"
+COMMANDS_GUIDE_URI = "neutralino://docs/design-commands.md"
 MAX_TEXT = 64 * 1024  # characters returned by one read
 MAX_SOURCE_BYTES = 4 * 1024 * 1024
 MAX_WRITE_BYTES = 1024 * 1024
@@ -154,9 +158,10 @@ class McpService:
             if scope is None:
                 raise ToolError("NOT_FOUND", f"no tool {name!r}")
             if not self.policy.allows(scope):
+                article = "an" if scope[0] in "aeiou" else "a"
                 raise ToolError(
                     "PERMISSION_DENIED",
-                    f"{name} is a {scope} tool: start the server with {_FLAG[scope]} "
+                    f"{name} is {article} {scope} tool: start the server with {_FLAG[scope]} "
                     "(the user decides; a call cannot grant it)",
                     {"scope": scope},
                 )
@@ -188,8 +193,13 @@ class McpService:
             raise ToolError("INVALID_ARGUMENT", "project must be a string")
         try:
             rel = relative_inside("project", project)
-        except ValidationError as e:
-            raise ToolError("PERMISSION_DENIED", str(e), {"project": project}) from None
+        except ValidationError:
+            raise ToolError(
+                "PERMISSION_DENIED",
+                f"project {project!r} must be a folder relative to the workspace "
+                "(not empty, not absolute, no '..', no control characters)",
+                {"project": project},
+            ) from None
         here = self.workspace
         for part in rel.parts:
             here = here / part
@@ -236,6 +246,8 @@ class McpService:
             "tools": [{"name": n, "scope": s, "enabled": p.allows(s)} for n, s in TOOLS.items()],
             "entry_skill": ENTRY_SKILL,
             "manifest": MANIFEST_URI,
+            "commands_schema": COMMANDS_SCHEMA_URI,
+            "commands_guide": COMMANDS_GUIDE_URI,
         }
 
     def _t_list_skills(self, cursor: Any = 0, limit: Any = 50) -> dict[str, Any]:
@@ -442,7 +454,10 @@ class McpService:
         expected_revision: int,
         commands: list[dict[str, Any]],
         transaction_id: str | None = None,
+        dry_run: Any = False,
     ) -> dict[str, Any]:
+        if not isinstance(dry_run, bool):
+            raise ToolError("INVALID_ARGUMENT", "dry_run must be true or false")
         dp = self._design(project)
         doc = dp.load()
         result = dp.apply(
@@ -451,9 +466,13 @@ class McpService:
                 "expected_revision": expected_revision,
                 "transaction_id": transaction_id or str(uuid.uuid4()),
                 "commands": commands,
-            }
+            },
+            dry_run=dry_run,
         )
-        return {"revision": result["revision"], "written": result.get("written", [])}
+        out = {"revision": result["revision"], "written": result.get("written", [])}
+        if dry_run:
+            out.update(dry_run=True, design=result["design"])
+        return out
 
     def _t_validate_project(self, project: str) -> dict[str, Any]:
         from ..development.design_project import DesignProject, is_design_project
@@ -461,7 +480,7 @@ class McpService:
 
         root = self._root(project)
         if is_design_project(root):
-            diags = DesignProject(root).validate()
+            diags = DesignProject(root).validate(contain=True)
         else:
             diags = [d.as_dict() for d in plan_project(root).diagnostics]
         valid = all(d.get("severity") == "warning" for d in diags)
@@ -487,6 +506,15 @@ class McpService:
         if force:
             raise ToolError("INVALID_ARGUMENT", "force applies to designer projects only")
         return {"written": apply_project(plan_project(root))}
+
+    def _t_detach_file(self, project: str, paths: Any) -> dict[str, Any]:
+        if not isinstance(paths, list) or not paths:
+            raise ToolError("INVALID_ARGUMENT", "paths must be a non-empty list of file paths")
+        root = self._root(project)
+        for p in cast("list[Any]", paths):
+            self._source_path(root, p)
+        r = self._design(project).detach(paths)
+        return {"revision": r["revision"], "detached": r["detached"]}
 
     # -------------------------------------------------------------- source
     def _source_path(self, root: Path, path: Any) -> PurePosixPath:
@@ -542,7 +570,10 @@ class McpService:
         if is_design_project(root):
             m = DesignProject(root).project.manifest()
             generated = set(m["files"]) - set(m.get("detached", []))
-            how = "change the design with apply_commands, or detach the file"
+            how = (
+                "change the design with apply_commands, or make it your file with "
+                "detach_file (it is then never regenerated)"
+            )
         else:
             generated = {e.path for e in plan_project(root).entries if e.owner == "generated"}
             how = "it is generated from app.toml (edit app.toml, then generate_source)"
@@ -565,9 +596,11 @@ class McpService:
     def _t_discover_functions(self, project: str, target: str) -> dict[str, Any]:
         from ..development.discovery import ReferenceOutsideProject, discover
 
+        root = self._root(project)
+        self._source_path(root, target)  # '..', absolute, links: PERMISSION_DENIED
         try:
             # A Quick GUI shim is followed only inside the project (PATH-004).
-            return discover(self._root(project), target, contain=True)
+            return discover(root, target, contain=True)
         except ReferenceOutsideProject as e:
             raise ToolError("PERMISSION_DENIED", str(e), {"target": target}) from None
 

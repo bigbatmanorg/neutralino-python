@@ -94,6 +94,10 @@ async def test_read_only_session_serves_exact_skills(tmp_path: Path, mode: str) 
         assert "skill://neutralino-python/SKILL.md" in (c.instructions or "")
         tools = {t.name: t for t in (await c.list_tools()).tools}
         assert set(tools) == set(TOOLS)
+        apply = tools["apply_commands"]
+        assert "neutralino://docs/contracts/commands.schema.json" in (apply.description or "")
+        assert "dry_run" in apply.input_schema["properties"]
+        assert "since=next" in (tools["get_logs"].description or "")
         for name, scope in TOOLS.items():
             ann = tools[name].annotations
             assert ann is not None and ann.read_only_hint is (scope == "read")
