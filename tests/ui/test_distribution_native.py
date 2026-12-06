@@ -446,3 +446,81 @@ async def test_designer_preview_runs_a_generated_project_with_uv_offline(
     finally:
         run.close()
         run.jobs.close()
+
+
+async def test_managed_build_of_a_generated_project_installs_and_runs_offline(
+    sdk_wheel: Path,
+    sandbox: native.Sandbox,
+    runtime_bin: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A-F07-03 (Linux installer): ``neutralino init``, ``uv lock`` (the SDK from
+    the wheel built here), ``build --mode managed``, ``install.sh`` into a private
+    HOME, then the installed launcher starts the app offline; the installed
+    version holds the runtime-only payload."""
+    _offline_ok()
+    uv = _uv()
+    proj = tmp_path / "managed app"
+    assert cli.main(["init", str(proj), "--name", "Managed App"]) == 0
+    wheel = tmp_path / "sdk" / sdk_wheel.name
+    wheel.parent.mkdir()
+    shutil.copyfile(sdk_wheel, wheel)
+    with (proj / "pyproject.toml").open("a", encoding="utf-8") as f:
+        f.write(f'\n[tool.uv.sources]\nneutralino-python = {{ path = "{wheel.as_posix()}" }}\n')
+    r = subprocess.run([uv, "lock"], cwd=proj, env=_uv_env(tmp_path), capture_output=True,
+                       text=True, encoding="utf-8", timeout=300, check=False)  # fmt: skip
+    if r.returncode != 0 and "offline" in r.stderr.lower():
+        pytest.skip(f"BLOCKED: the lock's packages are not in the uv cache ({r.stderr[-200:]})")
+    assert r.returncode == 0, r.stderr
+    house = tmp_path / "wheelhouse"
+    house.mkdir()
+    monkeypatch.setenv("NEUTRALINO_RUNTIME", str(runtime_bin))
+    argv = ["build", "--project", str(proj), "--mode", "managed", "--wheelhouse", str(house)]
+    assert cli.main(argv) == 0
+    bundle = proj / "dist" / "managed-app-managed"
+    manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["mode"] == "managed" and manifest["app"]["version"] == "0.1.0"
+    assert {e["path"] for e in manifest["sdk_excluded"]} >= {"development", "designer", "mcp"}
+
+    home = tmp_path / "home"
+    home.mkdir(mode=0o700)
+    env = sandbox.env(
+        {
+            "HOME": str(home),
+            "XDG_DATA_HOME": str(home / ".local" / "share"),
+            "XDG_CONFIG_HOME": str(home / ".config"),
+            "XDG_CACHE_HOME": str(home / ".cache"),
+            "XDG_STATE_HOME": str(home / ".local" / "state"),
+            "PYTHON": sys.executable,
+            "NEUTRALINO_PYTHON_CACHE": os.environ["NEUTRALINO_PYTHON_CACHE"],
+        }
+    )
+    env.pop("PYTHONPATH", None)
+    r = subprocess.run(
+        [UNSHARE, "-rn", "sh", str(bundle / "install.sh"), "--no-desktop"],
+        env=env, capture_output=True, text=True, encoding="utf-8", timeout=300, check=False,
+    )  # fmt: skip
+    assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
+    (version_dir,) = home.glob("**/versions/0.1.0")
+    sdk = version_dir / "vendor" / "neutralino"
+    assert (sdk / "ui").is_dir() and not (sdk / "development").exists()
+    assert not (sdk / "designer").exists() and not (sdk / "_data" / "designer").exists()
+    launcher = home / ".local" / "bin" / "org.example.managedapp"
+    assert launcher.is_file()
+
+    log = tmp_path / "managed.log"
+    proc = offline_popen([str(launcher)], env, tmp_path, log)
+    try:
+        wid = await until(lambda: toplevel(sandbox.display, "Managed App"), 90, "the app window")
+        shot = out_dir(tmp_path) / "f07-03-managed-installed.png"
+        await until(lambda: painted(sandbox.display, wid, shot), 30, "a painted frame", 0.5)
+        started = descendants(proc.pid)
+        os.killpg(proc.pid, signal.SIGINT)
+        await until(lambda: proc.poll() is not None, 30, "the app to exit")
+        await until(lambda: alive(started) == [], 10, "no process of the app left")
+        assert toplevel(sandbox.display, "Managed App") is None
+    finally:
+        stop_group(proc)
+    text = log.read_text(encoding="utf-8", errors="replace")
+    assert "Traceback" not in text, text[-3000:]

@@ -39,6 +39,7 @@ def test_runtime_imports_load_no_development_module() -> None:
         check=True,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=120,
     )
     assert json.loads(out.stdout.strip().splitlines()[-1]) == []
