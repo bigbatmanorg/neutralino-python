@@ -69,24 +69,25 @@
   ],
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Draft v1 authoring contract — extend during F00/F02",
-  "description": "Seed contract only, not current SDK schema. Validate semantic refs, props, slot cardinality, limits and bindings separately using canonical SDK. Complete windows/state/asset and execution policy shapes in implementation.",
+  "description": "Seed contract only, not current SDK schema. Validate semantic refs, props, slot cardinality, limits and bindings separately using canonical SDK. Complete windows/state/asset and execution policy shapes in implementation. Functions and bindings: reports/final-cycle/F05/DESIGN.md (validated by neutralino.development.bindings).",
   "$comment": "Draft fixture shape, not frozen public API.",
   "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+    },
     "node": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "id": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          "$ref": "#/$defs/id"
         },
         "type": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          "$ref": "#/$defs/id"
         },
         "alias": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          "$ref": "#/$defs/id"
         },
         "props": {
           "type": "object"
@@ -113,9 +114,44 @@
         "props"
       ]
     },
+    "path": {
+      "description": "Keys (strings) and indexes (integers) into a value.",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "integer"
+          }
+        ]
+      }
+    },
+    "transform": {
+      "description": "No expressions, no eval: a field path, then an explicit conversion.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "convert": {
+          "enum": [
+            "int",
+            "float",
+            "str",
+            "bool",
+            "date"
+          ]
+        }
+      }
+    },
     "source": {
       "oneOf": [
         {
+          "description": "A literal value; null means unset and is passed as None.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -137,11 +173,13 @@
               "const": "component"
             },
             "node": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              "$ref": "#/$defs/id"
             },
             "property": {
               "type": "string"
+            },
+            "transform": {
+              "$ref": "#/$defs/transform"
             }
           },
           "required": [
@@ -158,8 +196,10 @@
               "const": "state"
             },
             "name": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              "$ref": "#/$defs/id"
+            },
+            "transform": {
+              "$ref": "#/$defs/transform"
             }
           },
           "required": [
@@ -179,6 +219,9 @@
               "items": {
                 "type": "string"
               }
+            },
+            "transform": {
+              "$ref": "#/$defs/transform"
             }
           },
           "required": [
@@ -187,6 +230,7 @@
           ]
         },
         {
+          "description": "The selected row keys (path []) or the field at path of each selected row.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -194,14 +238,16 @@
               "const": "selection"
             },
             "node": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              "$ref": "#/$defs/id"
             },
             "path": {
               "type": "array",
               "items": {
                 "type": "string"
               }
+            },
+            "transform": {
+              "$ref": "#/$defs/transform"
             }
           },
           "required": [
@@ -209,7 +255,126 @@
             "node",
             "path"
           ]
+        },
+        {
+          "description": "A dataclass parameter (structure dataclass) built from one source per field.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "fields"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/source"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "fields"
+          ]
         }
+      ]
+    },
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+        },
+        "kind": {
+          "description": "Absent in dataclass fields.",
+          "enum": [
+            "positional_only",
+            "positional_or_keyword",
+            "keyword_only",
+            "var_positional",
+            "var_keyword"
+          ]
+        },
+        "type": {
+          "description": "The annotation as text ('' when there is none).",
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "default": {
+          "description": "Present only when the default is a literal (default_known)."
+        },
+        "default_known": {
+          "description": "False when the parameter has a default that is not a literal.",
+          "type": "boolean"
+        },
+        "secret": {
+          "type": "boolean"
+        },
+        "intent": {
+          "enum": [
+            "none",
+            "file",
+            "directory",
+            "save_file",
+            "secret"
+          ]
+        },
+        "constraints": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "min_length": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_length": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "widget": {
+          "description": "A component type that overrides the inferred input.",
+          "$ref": "#/$defs/id"
+        },
+        "structure": {
+          "description": "The annotation names an Enum (values in constraints.options) or a dataclass (fields) of the function's module.",
+          "enum": [
+            "enum",
+            "dataclass"
+          ]
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/parameter"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "required"
       ]
     },
     "function": {
@@ -217,8 +382,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          "$ref": "#/$defs/id"
         },
         "module": {
           "type": "string"
@@ -237,38 +401,15 @@
         "parameters": {
           "type": "array",
           "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "name": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            "allOf": [
+              {
+                "$ref": "#/$defs/parameter"
               },
-              "kind": {
-                "enum": [
-                  "positional_only",
-                  "positional_or_keyword",
-                  "keyword_only",
-                  "var_positional",
-                  "var_keyword"
+              {
+                "required": [
+                  "kind"
                 ]
-              },
-              "type": {
-                "type": "string"
-              },
-              "required": {
-                "type": "boolean"
-              },
-              "default": {},
-              "secret": {
-                "type": "boolean"
               }
-            },
-            "required": [
-              "name",
-              "kind",
-              "type",
-              "required"
             ]
           }
         },
@@ -278,6 +419,40 @@
         "source_digest": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
+        },
+        "signature_fingerprint": {
+          "description": "sha256 of the normalised parameter list.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "description": "Project-relative POSIX path of the module file.",
+              "type": "string"
+            },
+            "line": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "path",
+            "line"
+          ]
+        },
+        "discovery": {
+          "enum": [
+            "static",
+            "dynamic",
+            "manual"
+          ]
+        },
+        "override": {
+          "description": "The user edited the parameter metadata: rediscovery keeps it.",
+          "type": "boolean"
         },
         "description": {
           "type": "string"
@@ -292,38 +467,152 @@
         "returns"
       ]
     },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/id"
+        },
+        "property": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "node",
+        "property"
+      ]
+    },
+    "event_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/id"
+        },
+        "event": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "node",
+        "event"
+      ]
+    },
+    "output": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "component"
+            },
+            "node": {
+              "$ref": "#/$defs/id"
+            },
+            "property": {
+              "type": "string"
+            },
+            "path": {
+              "$ref": "#/$defs/path"
+            }
+          },
+          "required": [
+            "kind",
+            "node",
+            "property"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "state"
+            },
+            "key": {
+              "$ref": "#/$defs/id"
+            },
+            "path": {
+              "$ref": "#/$defs/path"
+            }
+          },
+          "required": [
+            "kind",
+            "key"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "notify"
+            },
+            "level": {
+              "enum": [
+                "info",
+                "success",
+                "warning",
+                "error"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "navigate"
+            },
+            "route": {
+              "type": "string",
+              "pattern": "^/"
+            }
+          },
+          "required": [
+            "kind",
+            "route"
+          ]
+        }
+      ]
+    },
     "binding": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "id": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          "$ref": "#/$defs/id"
         },
         "page": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          "$ref": "#/$defs/id"
         },
         "trigger": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "node": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/event_ref"
             },
-            "event": {
-              "type": "string"
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "lifecycle": {
+                  "const": "page_build"
+                }
+              },
+              "required": [
+                "lifecycle"
+              ]
             }
-          },
-          "required": [
-            "node",
-            "event"
           ]
         },
         "function": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          "$ref": "#/$defs/id"
         },
         "arguments": {
           "type": "object",
@@ -332,27 +621,86 @@
           }
         },
         "result": {
+          "description": "Shorthand for one component output.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
             "node": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              "$ref": "#/$defs/id"
             },
             "property": {
               "type": "string"
             },
             "path": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+              "$ref": "#/$defs/path"
             }
           },
           "required": [
             "node",
             "property"
           ]
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/output"
+          }
+        },
+        "loading": {
+          "description": "The node's loading (else disabled) prop is true while the call runs.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "node": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "node"
+          ]
+        },
+        "progress": {
+          "description": "Generator items that are (done, total) tuples set this prop to the percentage.",
+          "$ref": "#/$defs/target"
+        },
+        "error": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "notify"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "component"
+                },
+                "node": {
+                  "$ref": "#/$defs/id"
+                },
+                "property": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "node",
+                "property"
+              ]
+            }
+          ]
+        },
+        "cancel": {
+          "$ref": "#/$defs/event_ref"
         },
         "concurrency": {
           "enum": [
@@ -375,8 +723,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          "$ref": "#/$defs/id"
         },
         "route": {
           "type": "string",
