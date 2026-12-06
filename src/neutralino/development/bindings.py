@@ -46,7 +46,7 @@ PARAMETER_KINDS = (
 SOURCE_KINDS = ("literal", "component", "state", "event", "selection", "fields")
 CONCURRENCY = ("single_flight", "latest_wins", "parallel")
 INTENTS = ("none", "file", "directory", "save_file", "secret")
-CONVERSIONS = ("int", "float", "str", "bool", "date")
+CONVERSIONS = ("int", "float", "str", "bool", "date", "path", "json")
 DISCOVERY = ("static", "dynamic", "manual")
 STRUCTURES = ("enum", "dataclass")
 NOTIFY_LEVELS = ("info", "success", "warning", "error")
@@ -827,10 +827,8 @@ def _check_type(
     if transform.get("path"):
         return  # a field of the value: its kind is not known statically
     if "convert" in transform:
-        got = {"int": "int", "float": "float", "str": "str", "bool": "bool", "date": "date"}[
-            str(transform["convert"])
-        ]
-        if not _literal_fits(got, want):
+        got = str(transform["convert"])  # the conversions are named after kinds
+        if got != "json" and not _literal_fits(got, want):  # json: any JSON value
             err("TYPE_MISMATCH", path, f"converted to {got}, but {param.get('name')} is {want}")
         return
     if kind == "literal":

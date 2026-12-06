@@ -143,7 +143,9 @@
             "float",
             "str",
             "bool",
-            "date"
+            "date",
+            "path",
+            "json"
           ]
         }
       }

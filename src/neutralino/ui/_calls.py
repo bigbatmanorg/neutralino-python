@@ -33,7 +33,7 @@ import json
 import math
 import threading
 from collections.abc import Callable, Generator, Mapping, Sequence
-from pathlib import PurePath
+from pathlib import Path, PurePath
 from typing import Any, Literal, cast
 
 from ..errors import ValidationError
@@ -43,7 +43,8 @@ __all__ = ["CallContext", "CallGroup"]
 
 Policy = Literal["single_flight", "latest_wins", "parallel"]
 _POLICIES = ("single_flight", "latest_wins", "parallel")
-_CONVERT = ("int", "float", "str", "bool", "date")
+_CONVERT = ("int", "float", "str", "bool", "date", "path", "json")
+Convert = Literal["int", "float", "str", "bool", "date", "path", "json"]
 
 
 class CallContext:
@@ -199,11 +200,12 @@ class CallGroup:
         raw: Any,
         *,
         path: Sequence[str | int] = (),
-        convert: Literal["int", "float", "str", "bool", "date"] | None = None,
+        convert: Convert | None = None,
     ) -> Any:
         """A source value for a call: ``UNSET`` becomes None, then the field
         ``path`` (mapping keys, sequence indexes, attributes of objects such
-        as events) and the explicit conversion. No expressions."""
+        as events) and the explicit conversion. No expressions. ``path`` and
+        ``json`` read a blank text as None (never the path ".")."""
         value = None if raw is UNSET else raw
         for key in path:
             if value is None:
@@ -233,6 +235,17 @@ class CallGroup:
                     return False
                 raise ValueError(f"{value!r} is not a yes/no value")
             return bool(value)
+        if convert in ("path", "json") and isinstance(value, str) and not value.strip():
+            return None
+        if convert == "path":
+            return Path(value)
+        if convert == "json":
+            if not isinstance(value, str):
+                return value
+            try:
+                return json.loads(value)
+            except ValueError as e:
+                raise ValueError(f"the text is not JSON: {e}") from None
         if isinstance(value, _dt.datetime):
             return value.date()
         if isinstance(value, _dt.date):

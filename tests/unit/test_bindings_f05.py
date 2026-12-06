@@ -332,6 +332,26 @@ def test_type_mismatch_is_an_error_when_the_annotation_is_resolved() -> None:
     d = doc()
     b0(d)["arguments"]["count"]["transform"] = {"convert": "str"}
     assert ("TYPE_MISMATCH", "$.bindings[0].arguments.count", "error") in diags(d)
+    # convert path fits a Path parameter, not an int one
+    d = doc()
+    b0(d)["arguments"]["path"]["transform"] = {"convert": "path"}
+    assert diags(d) == []
+    b0(d)["arguments"]["count"] = {
+        "kind": "component",
+        "node": "path",
+        "property": "value",
+        "transform": {"convert": "path"},
+    }
+    assert ("TYPE_MISMATCH", "$.bindings[0].arguments.count", "error") in diags(d)
+
+
+def test_convert_json_reads_a_text_as_any_json_value() -> None:
+    d = doc()
+    p(d, 1)["type"] = "dict[str, int]"
+    b0(d)["arguments"]["count"] = {"kind": "component", "node": "path", "property": "value"}
+    assert ("TYPE_MISMATCH", "$.bindings[0].arguments.count", "error") in diags(d)
+    b0(d)["arguments"]["count"]["transform"] = {"convert": "json"}
+    assert diags(d) == []
 
 
 def test_unresolved_annotation_is_a_warning_only() -> None:

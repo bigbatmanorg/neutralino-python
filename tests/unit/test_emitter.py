@@ -1136,6 +1136,12 @@ def test_call_group_policies_and_values() -> None:
     assert v(SimpleNamespace(value="yes"), path=("value",), convert="bool") is True
     assert v("2024-02-03", convert="date").isoformat() == "2024-02-03"
     assert v(None, path=("a",)) is None
+    assert v("/tmp/x", convert="path") == Path("/tmp/x")
+    assert v("", convert="path") is None  # an empty field is unset, never "."
+    assert v('{"a": [1, 2]}', convert="json") == {"a": [1, 2]}
+    assert v("  ", convert="json") is None and v([1], convert="json") == [1]
+    with pytest.raises(ValueError, match="not JSON"):
+        v("{bad", convert="json")
     assert ui.CallGroup.progress((1, 4)) == 25.0
     assert ui.CallGroup.progress((5, 0)) == 0.0
     assert ui.CallGroup.progress(("a", 1)) is None and ui.CallGroup.progress("x") is None
