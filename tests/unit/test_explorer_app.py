@@ -393,3 +393,45 @@ def test_export_never_follows_a_link_at_app_py(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="symlink"):
         mod.export_example(out, "print('x')\n")
     assert not victim.exists()
+
+
+def test_export_equals_init_plus_the_app_module(tmp_path: Path) -> None:
+    """F06-05 parity: an Explorer export is exactly ``neutralino init`` for the
+    same name, with the package's app module replaced by the exported code."""
+    from neutralino import cli
+
+    code = '"""Exported."""\n\n\ndef main() -> None:\n    print("x")\n'
+    exported = tmp_path / "exported"
+    mod.export_example(exported, code, "Parity Demo")
+    inited = tmp_path / "inited"
+    assert cli.main(["init", str(inited), "--name", "Parity Demo"]) == 0
+
+    def tree(root: Path) -> dict[str, bytes]:
+        return {
+            p.relative_to(root).as_posix(): p.read_bytes()
+            for p in sorted(root.rglob("*"))
+            if p.is_file()
+        }
+
+    got, want = tree(exported), tree(inited)
+    assert want["parity_demo/app.py"] != code.encode("utf-8")
+    want["parity_demo/app.py"] = code.encode("utf-8")
+    assert got == want
+
+
+def test_catalogue_service_serves_the_explorer_catalogue() -> None:
+    svc = catalogue.CatalogueService()  # the packaged copy (data_dir)
+    assert isinstance(mod.Catalogue(EXPLORER), catalogue.CatalogueService)
+    assert len(svc.entries) == len(CAT["entries"]) and svc.groups == CAT["groups"]
+    assert svc.entry("native.app.broadcast")["id"] == "native.app.broadcast"
+    with pytest.raises(catalogue.ValidationError, match="no entry"):
+        svc.entry("no.such.row")
+    examples = svc.examples()
+    assert examples and all(svc.entries[x["id"]]["example"]["runnable"] for x in examples)
+    native = svc.examples("native")
+    assert native and {x["group"] for x in native} == {"native"}
+    first = examples[0]
+    assert svc.source(first["source"]) == svc.source_path(first["source"]).read_text("utf-8")
+    assert first["source"] in first["files"]
+    with pytest.raises(FileNotFoundError):
+        svc.source("../catalogue.json")

@@ -39,13 +39,14 @@ from pathlib import Path
 from typing import Any, cast
 
 from neutralino import ui
-from neutralino.development import generator, processes
-from neutralino.development.appspec import ApplicationSpec
+from neutralino.development import processes
 from neutralino.development.catalogue import (
     SIZES,
     TEXT_KINDS,
+    CatalogueService,
     coerce,
     component_from_example,
+    example_project_files,
     python_from_example,
 )
 from neutralino.development.files import create_files
@@ -76,43 +77,11 @@ def _load_previews() -> Any:
 
 
 # ------------------------------------------------------------------ catalogue
-class Catalogue:
-    """The packaged catalogue (read once, never modified)."""
+class Catalogue(CatalogueService):
+    """The catalogue next to this file (``CatalogueService`` holds the logic)."""
 
     def __init__(self, root: Path = HERE) -> None:
-        data = cast("dict[str, Any]", json.loads((root / "catalogue.json").read_text("utf-8")))
-        self.root = root.resolve()
-        self.groups: list[dict[str, Any]] = data["groups"]
-        self.entries: dict[str, dict[str, Any]] = {e["id"]: e for e in data["entries"]}
-        self.components: dict[str, dict[str, Any]] = data["components"]
-        self.renderers: dict[str, Any] = data["renderers"]
-
-    def group_title(self, gid: str) -> str:
-        return next((g["title"] for g in self.groups if g["id"] == gid), gid)
-
-    def source_path(self, rel: str) -> Path:
-        p = (self.root / rel).resolve()
-        if not p.is_relative_to(self.root / "sources") or not p.is_file():
-            raise FileNotFoundError(rel)
-        return p
-
-    def search(self, query: str, limit: int = 30) -> list[dict[str, Any]]:
-        """Entries whose id, title, group, subcategory or API contain every word."""
-        words = query.lower().split()
-        if not words:
-            return []
-        scored: list[tuple[int, int, dict[str, Any]]] = []
-        for i, e in enumerate(self.entries.values()):
-            title = str(e["title"]).lower()
-            hay = " ".join(
-                [e["id"], title, e["group"], e["subcategory"] or "", *e["public_api"]]
-            ).lower()
-            if all(w in hay for w in words):
-                q = " ".join(words)
-                rank = 0 if q in (e["id"].lower(), title) else 1 if title.startswith(q) else 2
-                scored.append((rank, i, e))
-        scored.sort(key=lambda t: (t[0], t[1]))
-        return [e for _, _, e in scored[:limit]]
+        super().__init__(root)
 
 
 # --------------------------------------------------------------------- runner
@@ -441,9 +410,7 @@ def export_example(directory: str | Path, code: str, title: str = "Example") -> 
         raise ValueError(f"{d} exists and is not a directory")
     target = d / "app.py"
     try:
-        spec = ApplicationSpec.create(title)
-        files = generator.as_files(generator.plan_package(spec))
-        files[f"{spec.package}/app.py"] = code  # the user's source from here on
+        files = example_project_files(code, title)  # init's plan + the user's app module
         create_files(d, files)  # the project writer: no clobber, no links
     except ValidationError as err:
         raise ValueError(str(err)) from None
