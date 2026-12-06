@@ -91,8 +91,9 @@ print(config.app.id, config.app.version)
 (`uv pip compile --generate-hashes`, `pip-compile --generate-hashes`, or `uv export --format
 requirements-txt`). Environment markers are evaluated for the Linux target; `extra` and unknown variables are
 refused. `-r`, `-e`, index options, URLs, paths and ranges are refused. With a `uv.lock` next to `app.toml`
-and no requirements file, the build runs `uv export --frozen` itself and leaves out `neutralino-python` and
-`websockets` (vendored). Without `--wheelhouse` the build runs `pip download --only-binary=:all:` for the target (the only
+and no requirements file, the build runs `uv export --frozen` itself without `neutralino-python` (vendored).
+The vendored `neutralino-python` and `websockets` go into the venv only when a packaged wheel requires them
+(say a library needing `websockets`); a wheel requiring one the requirements do not pin is refused. Without `--wheelhouse` the build runs `pip download --only-binary=:all:` for the target (the only
 network step); no sdist is ever built. Every wheel is checked: name and version, tags compatible with
 the target, SHA-256 among the hashes. Failure is exit 3 (wrong ABI or platform, hash mismatch, no wheel).
 

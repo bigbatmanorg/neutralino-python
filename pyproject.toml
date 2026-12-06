@@ -1,6 +1,6 @@
 [project]
 name = "neutralino-python"
-version = "0.4.0"
+version = "0.4.1"
 description = "Desktop apps in Python on the unmodified Neutralinojs runtime: typed native SDK, Python-only UI toolkit, RPC bridge, packaging and updates"
 readme = "README.md"
 license = "MIT"

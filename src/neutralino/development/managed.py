@@ -336,6 +336,68 @@ def wheel_modules(wheel: Path) -> list[str]:
     return sorted(names)
 
 
+_DIST_NAME_RE = re.compile(r"\s*([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)")
+
+
+def wheel_requires(wheel: Path) -> set[str]:
+    """Canonical names in a wheel's ``Requires-Dist``, whatever their markers
+    (a marker that may hold counts: keeping a pinned wheel is harmless)."""
+    with zipfile.ZipFile(wheel) as z:
+        meta = [n for n in z.namelist() if re.fullmatch(r"[^/]+\.dist-info/METADATA", n)]
+        if len(meta) != 1:
+            raise ValidationError(f"{wheel.name}: expected one .dist-info/METADATA")
+        text = z.read(meta[0]).decode("utf-8", "replace")
+    names: set[str] = set()
+    for line in text.split("\n\n", 1)[0].splitlines():
+        key, sep, value = line.partition(":")
+        if sep and key.strip().lower() == "requires-dist":
+            m = _DIST_NAME_RE.match(value)
+            if m is not None:
+                names.add(canonical(m.group(1)))
+    return names
+
+
+def keep_required_vendored(
+    reqs: Sequence[Requirement], chosen: Sequence[Wheel], directory: Path, target: Target
+) -> tuple[list[Requirement], list[Wheel], list[str]]:
+    """Split the vendored distributions out of ``reqs`` unless a packaged wheel
+    requires them (transitively): the app imports the vendored copies, but the
+    venv's ``pip install --require-hashes`` resolves dependencies, so a wheel
+    that needs websockets or the SDK needs them installed beside it.
+
+    ``chosen`` are the wheels of the non-vendored requirements. Returns the
+    requirements and wheels to ship, in ``reqs`` order, and the notes."""
+    vendored = {r.name: r for r in reqs if r.name in _VENDORED}
+    kept: dict[str, Wheel] = {}
+    by: dict[str, str] = {}
+    queue = list(chosen)
+    while queue:
+        wheel = queue.pop(0)
+        for dep in sorted(wheel_requires(wheel.path) & _VENDORED - kept.keys()):
+            req = vendored.get(dep)
+            if req is None:
+                raise ValidationError(
+                    f"{wheel.name} requires {dep}, which the requirements do not pin: the build "
+                    f"vendors {dep} for the app, but the venv installs {wheel.name} with its "
+                    f"dependencies; pin {dep} with its --hash in the requirements"
+                )
+            (kept[dep],) = select_wheels([req], directory, target)
+            by[dep] = wheel.name
+            queue.append(kept[dep])
+    notes = [
+        f"kept {vendored[n].name}=={vendored[n].version} in the venv: {by[n]} requires it "
+        "(the app imports the vendored copy)"
+        for n in sorted(kept)
+    ]
+    left = [r for r in reqs if r.name in vendored and r.name not in kept]
+    if left:
+        names = ", ".join(f"{r.name}=={r.version}" for r in sorted(left, key=lambda r: r.name))
+        notes.append(f"left out {names}: the build vendors the SDK it runs with")
+    ship = [r for r in reqs if r.name not in vendored or r.name in kept]
+    wheels = {w.name: w for w in chosen} | kept
+    return ship, [wheels[r.name] for r in ship], notes
+
+
 # -------------------------------------------------------------- pip download
 def _find_pip(target: Target, scratch: Path) -> list[str]:
     """A pip to download with: this Python's, pythonX.Y's or python3's; else
@@ -465,10 +527,10 @@ def _uv_export(project: Path, dest: Path) -> Path:
     out = dest / "uv-export.txt"
     cmd = [uv, "export", "--frozen", "--format", "requirements-txt", "--no-dev"]
     cmd += ["--no-emit-project", "--no-header", "--quiet", "--output-file", str(out)]
-    # The SDK is vendored into every build: it is never installed from the
-    # lock, which may take it from a local path or wheel (no hash to check).
-    for name in sorted(_VENDORED):
-        cmd += ["--no-emit-package", name]
+    # The SDK is vendored into every build and never installed from a uv lock,
+    # which may take it from a local path or wheel (no hash to check).
+    # websockets is emitted: a locked library may require it (keep_required_vendored).
+    cmd += ["--no-emit-package", "neutralino-python"]
     r = subprocess.run(
         cmd, cwd=project, capture_output=True, encoding="utf-8", errors="replace", check=False
     )
@@ -492,9 +554,7 @@ def _requirements_path(
         and (project / "pyproject.toml").is_file()  # a uv project, not a stray lock
     ):
         notes.append("requirements: uv.lock (uv export --frozen --no-dev --no-emit-project)")
-        notes.append(
-            f"left out {', '.join(sorted(_VENDORED))}: the build vendors the SDK it runs with"
-        )
+        notes.append("left out neutralino-python: the build vendors the SDK it runs with")
         return _uv_export(project, scratch)
     if given is not None:
         path = Path(given)
@@ -542,13 +602,6 @@ def build_managed(
             if req_path
             else []
         )
-        # The SDK is vendored into every build (spec 23 M0): a locked copy would
-        # be a second, unused install in the venv with a misleading version.
-        sdk = [r for r in reqs if r.name in _VENDORED]
-        if sdk:
-            reqs = [r for r in reqs if r.name not in _VENDORED]
-            names = ", ".join(f"{r.name}=={r.version}" for r in sdk)
-            notes.append(f"left out {names}: the build vendors the SDK it runs with")
         if req_path is not None:
             # What pip downloads: the lines that apply to the target, markers gone.
             req_path = scratch / "target.txt"
@@ -562,7 +615,13 @@ def build_managed(
         source = wheelhouse.resolve() if wheelhouse is not None else Path(tmp)
         if reqs and wheelhouse is None and req_path is not None:
             download_wheels(req_path, source, target)
-        chosen = select_wheels(reqs, source, target) if reqs else []
+        # The SDK and websockets are vendored into every build (spec 23 M0): a
+        # locked copy is a second install in the venv, so it ships only when a
+        # packaged wheel requires it.
+        own = [r for r in reqs if r.name not in _VENDORED]
+        chosen = select_wheels(own, source, target) if own else []
+        reqs, chosen, kept_notes = keep_required_vendored(reqs, chosen, source, target)
+        notes += kept_notes
         modules = [m for w in chosen for m in wheel_modules(w.path)]
         chosen_hash = {w.name: w.sha256 for w in chosen}
 

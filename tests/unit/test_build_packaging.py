@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import zipfile
+from collections.abc import Sequence
 from pathlib import Path, PurePosixPath
 
 import pytest
@@ -48,14 +49,19 @@ def make_wheel(
     version: str = "1.0",
     tag: str = "py3-none-any",
     value: int = 7,
+    requires: Sequence[str] = (),
 ) -> Path:
-    """A minimal valid wheel installing one module ``name``."""
+    """A minimal valid wheel installing one module ``name``; ``requires`` are its
+    ``Requires-Dist`` lines."""
     dest.mkdir(parents=True, exist_ok=True)
     path = dest / f"{name}-{version}-{tag}.whl"
     info = f"{name}-{version}.dist-info"
+    metadata = f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n" + "".join(
+        f"Requires-Dist: {r}\n" for r in requires
+    )
     files = {
         f"{name}/__init__.py": f"VALUE = {value}\n".encode(),
-        f"{info}/METADATA": f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n".encode(),
+        f"{info}/METADATA": metadata.encode(),
         f"{info}/WHEEL": (
             "Wheel-Version: 1.0\nGenerator: test\nRoot-Is-Purelib: true\n"
             + "".join(f"Tag: {t}\n" for t in [tag])
@@ -626,6 +632,70 @@ def test_managed_wheelhouse_is_checked(
     verify_checksums(dist)
 
 
+def test_managed_keeps_a_vendored_distribution_a_packaged_wheel_requires(
+    tmp_path: Path, pinned: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The SDK and websockets are vendored for the app process, but the venv's
+    offline ``pip install --require-hashes`` resolves dependencies: a packaged
+    wheel that requires one of them (a library needing websockets, the app's
+    own wheel needing neutralino-python) gets it in the lock and wheelhouse,
+    transitively; one nothing requires stays out as before."""
+    proj = project(tmp_path)
+    house = tmp_path / "house"
+    sdk = make_wheel(house, name="neutralino_python", version="0.4.1",
+                     requires=["websockets>=13"])  # fmt: skip
+    ws = make_wheel(house, name="websockets", version="17.4")
+    lib = make_wheel(house, name="needsws", requires=['websockets>=14 ; python_version >= "3.9"'])
+    own = make_wheel(house, name="myapp", requires=["neutralino-python==0.4.1", "needsws"])
+    plain = make_wheel(house, name="fakepkg")
+    lines = {
+        "fakepkg": f"fakepkg==1.0 --hash=sha256:{sha(plain)}\n",
+        "needsws": f"needsws==1.0 --hash=sha256:{sha(lib)}\n",
+        "myapp": f"myapp==1.0 --hash=sha256:{sha(own)}\n",
+        "sdk": f"neutralino-python==0.4.1 --hash=sha256:{sha(sdk)}\n",
+        "ws": f"websockets==17.4 --hash=sha256:{sha(ws)}\n",
+    }
+    base = ["build", "--project", str(proj), "--mode", "managed", "--wheelhouse", str(house)]
+    dist = proj / "dist" / "proj-managed"
+
+    def build(*names: str) -> tuple[int, str]:
+        (proj / "requirements.txt").write_text("".join(lines[n] for n in names))
+        shutil.rmtree(proj / "dist", ignore_errors=True)
+        return run(capsys, *base)
+
+    # nothing requires them: both stay out, as before
+    code, out = build("fakepkg", "sdk", "ws")
+    assert code == 0, out
+    assert "note: left out neutralino-python==0.4.1, websockets==17.4" in out
+    assert (dist / "requirements.lock.txt").read_text() == lines["fakepkg"]
+    # a library requires websockets (under a marker): it is kept, the SDK is not
+    code, out = build("fakepkg", "needsws", "sdk", "ws")
+    assert code == 0, out
+    assert "note: kept websockets==17.4 in the venv: needsws requires it" in out
+    assert "note: left out neutralino-python==0.4.1" in out
+    assert (dist / "requirements.lock.txt").read_text() == (
+        lines["fakepkg"] + lines["needsws"] + lines["ws"]
+    )
+    assert sorted(p.name for p in (dist / "wheelhouse").iterdir()) == sorted(
+        p.name for p in (plain, lib, ws)
+    )
+    # the app's own wheel requires the SDK, which requires websockets: both kept
+    code, out = build("myapp", "needsws", "sdk", "ws")
+    assert code == 0, out
+    assert "note: kept neutralino-python==0.4.1 in the venv: myapp requires it" in out
+    assert "left out" not in out
+    manifest = json.loads((dist / "manifest.json").read_text())
+    assert [w["name"] for w in manifest["wheels"]] == [
+        "myapp", "needsws", "neutralino-python", "websockets"
+    ]  # fmt: skip
+    verify_checksums(dist)
+    # required but not pinned: refused with the reason, nothing built
+    code, out = build("fakepkg", "needsws", "sdk")
+    assert code == cli.EXIT_VALIDATION, out
+    assert "needsws requires websockets" in out and "pin websockets" in out
+    assert not dist.exists()
+
+
 def test_managed_import_check_still_catches_missing_modules(
     tmp_path: Path, pinned: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -1171,6 +1241,9 @@ def test_managed_build_of_a_uv_project_reads_uv_lock(
     (call,) = [json.loads(line) for line in log.read_text().splitlines()]
     assert call["cwd"] == str(proj) and call["args"][:2] == ["export", "--frozen"]
     assert {"--no-dev", "--no-emit-project", "requirements-txt"} <= set(call["args"])
+    # only the SDK is not exported (it may be a local path); websockets is decided later
+    skipped = [a for i, a in enumerate(call["args"]) if call["args"][i - 1] == "--no-emit-package"]
+    assert skipped == ["neutralino-python"]
     assert "note: requirements: uv.lock" in out
     assert "note: left out neutralino-python==0.1.0, websockets==17.4" in out
     dist = proj / "dist" / "my-app-managed"
@@ -1222,7 +1295,9 @@ def test_managed_build_of_a_generated_project_locked_to_a_local_sdk(
                     "--wheelhouse", str(house))  # fmt: skip
     assert code == 0, out
     assert "note: requirements: uv.lock" in out
-    assert "left out neutralino-python, websockets" in out
+    assert "left out neutralino-python: the build vendors" in out  # not exported
+    # websockets is exported (a locked library may need it) and left out: nothing packaged does
+    assert "note: left out websockets==" in out
     dist = proj / "dist" / "proj-managed"
     manifest = json.loads((dist / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["wheels"] == [] and manifest["app"]["version"] == "0.1.0"

@@ -50,7 +50,7 @@ from .sync_client import Client
 from .types import UNSET, Credentials, JSONValue, Limits, Unset
 from .windows import ManagedWindow
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 
 __all__ = [
     "CLIENT_VERSION",

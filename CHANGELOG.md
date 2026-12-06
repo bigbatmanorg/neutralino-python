@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.1 (2026-12-06)
+
+A fix for managed releases. Verified on Linux x86_64 only, like 0.4.0.
+
+- **Managed install** (`PKG-VENDORED-001`): a release whose packaged wheels require
+  `websockets` (for example `langgraph-sdk`, `langsmith`, `google-genai`) or
+  `neutralino-python` (an app's own wheel) could not be installed: the build left both out
+  of the requirements because it vendors them, and the install's offline `pip install
+  --require-hashes` then found no wheel. The build now ships them in the venv when a
+  packaged wheel requires them, says what it kept, and refuses a required one that the
+  requirements do not pin. `uv export` now omits only `neutralino-python`.
+
 ## 0.4.0 (2026-12-06)
 
 A visual Designer, an MCP server for coding agents, terminal and streaming components, and
