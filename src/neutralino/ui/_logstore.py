@@ -9,8 +9,10 @@ Redaction patterns apply before a record is stored. Thread-safe.
 
 from __future__ import annotations
 
+import itertools
 import re
 import threading
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any
@@ -62,6 +64,7 @@ class LogStore:
         self._seq = 0
         self._dropped = 0
         self._rev = 0
+        self._sources: Counter[str] = Counter()  # source -> kept records (no scan per query)
 
     # ---------------------------------------------------------------- state
     @property
@@ -135,8 +138,13 @@ class LogStore:
         self._rows.append(row)
         self._sizes.append(size)
         self._bytes += size
+        self._sources[row["source"]] += 1
         while self.total > self.max_records or (self._bytes > self.max_bytes and self.total > 1):
             self._bytes -= self._sizes[self._first]
+            gone = self._rows[self._first]["source"]
+            self._sources[gone] -= 1
+            if not self._sources[gone]:
+                del self._sources[gone]
             self._first += 1
             self._dropped += 1
         if self._first > 1024 and self._first * 2 > len(self._rows):
@@ -146,32 +154,30 @@ class LogStore:
     def clear(self) -> None:
         with self._lock:
             self._rows, self._sizes = [], []
+            self._sources.clear()
             self._first = self._bytes = self._dropped = 0
             self._rev += 1
 
     # -------------------------------------------------------------- readers
-    def _matching(
-        self, levels: Any, sources: Any, search: Any
-    ) -> tuple[list[dict[str, Any]] | None, list[dict[str, Any]]]:
-        """(matching rows or None for 'all', all kept rows); caller holds the lock."""
+    def _matching(self, levels: Any, sources: Any, search: Any) -> list[dict[str, Any]] | None:
+        """The matching rows, or None for 'all' (nothing copied); caller holds the lock."""
         lv = _strings(levels, "levels")
         if any(v not in LEVELS for v in lv):
             raise ValidationError(f"levels must be among {', '.join(LEVELS)}")
         src = set(_strings(sources, "sources"))
         if not isinstance(search, str):
             raise ValidationError("search must be a string")
-        rows = self._rows[self._first :]
         if not lv and not src and not search:
-            return None, rows
+            return None
         lvs = set(lv)
         needle = search.casefold()
         return [
             r
-            for r in rows
+            for r in itertools.islice(self._rows, self._first, None)
             if (not lvs or r["level"] in lvs)
             and (not src or r["source"] in src)
             and (not needle or needle in r["message"].casefold())
-        ], rows
+        ]
 
     def query(
         self,
@@ -188,9 +194,9 @@ class LogStore:
             if isinstance(v, bool) or not isinstance(v, int) or v < 0 or (top and v > top):  # pyright: ignore[reportUnnecessaryIsInstance]
                 raise ValidationError(f"{name} must be an int 0..{top or 'n'}, got {v!r}")
         with self._lock:
-            found, kept = self._matching(levels, sources, search)
+            found = self._matching(levels, sources, search)
             if found is None:
-                total = len(kept)
+                total = self.total
                 rows = (
                     [dict(r) for r in self._rows[self._first + start : self._first + start + count]]
                     if start < total
@@ -202,8 +208,8 @@ class LogStore:
             return {
                 "total": total,
                 "dropped": self._dropped,
-                "first_seq": kept[0]["seq"] if kept else self._seq + 1,
-                "sources": sorted({r["source"] for r in kept}),
+                "first_seq": self._rows[self._first]["seq"] if self.total else self._seq + 1,
+                "sources": sorted(self._sources),
                 "rows": rows,
             }
 
@@ -216,8 +222,8 @@ class LogStore:
     ) -> str:
         """The matching records as text, one per line: ``time level source: message``."""
         with self._lock:
-            found, kept = self._matching(levels, sources, search)
-            rows = kept if found is None else found
+            found = self._matching(levels, sources, search)
+            rows = itertools.islice(self._rows, self._first, None) if found is None else found
             return "".join(
                 f"{r['time']} {r['level']} {r['source']}: {r['message']}\n"
                 if r["source"]

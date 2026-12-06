@@ -82,8 +82,8 @@ def test_ctrl_c_interrupts_a_running_sleep(tmp_path: Path) -> None:
 def test_ctrl_c_byte_interrupts_a_python_loop(tmp_path: Path) -> None:
     code = (
         "import time\n"
-        "print('LOOP', flush=True)\n"
-        "try:\n"
+        "try:\n"  # LOOP is printed inside the try: a Ctrl-C right after it is caught
+        "    print('LOOP', flush=True)\n"
         "    while True: time.sleep(0.01)\n"
         "except KeyboardInterrupt:\n"
         "    print('INTERRUPTED', flush=True)\n"

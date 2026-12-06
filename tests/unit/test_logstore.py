@@ -126,6 +126,18 @@ def test_rev_changes_on_every_change() -> None:
     assert revs == sorted(set(revs)) and s.total == 0
 
 
+def test_sources_follow_drops_and_clear() -> None:
+    s = LogStore(max_records=100, max_bytes=1 << 20)
+    s.extend({"message": "old", "source": "old"} for _ in range(60))
+    s.extend({"message": "new", "source": "new"} for _ in range(60))
+    assert s.query(0, 1)["sources"] == ["new", "old"]
+    s.extend({"message": "x", "source": ""} for _ in range(40))  # the last "old" drops
+    assert s.query(0, 1)["sources"] == ["", "new"]
+    assert s.query(0, 1)["first_seq"] == 61
+    s.clear()
+    assert s.query(0, 1)["sources"] == [] and s.query(0, 1)["total"] == 0
+
+
 def test_hundred_thousand_records_query_fast_and_memory_bounded() -> None:
     s = LogStore(max_records=100_000, max_bytes=64 << 20)
     s.extend({"message": f"record {i} " + "x" * 40, "level": "info"} for i in range(150_000))
