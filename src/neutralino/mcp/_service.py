@@ -194,7 +194,9 @@ class McpService:
             if st is None:
                 if exists:
                     raise ToolError("NOT_FOUND", f"no project {project!r} in the workspace")
-                return here
+                # Nothing exists below a missing part: the requested folder is the
+                # full path (its parents are created by the scaffold's checked writes).
+                return self.workspace.joinpath(*rel.parts)
             if is_link(st, here):
                 raise ToolError(
                     "PERMISSION_DENIED",

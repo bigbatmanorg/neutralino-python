@@ -135,6 +135,21 @@ def test_plan_then_create_uses_the_one_planner(tmp_path: Path) -> None:
     assert info["kind"] == "code" and "notes/app.py" in info["files"]
 
 
+def test_create_project_in_a_nested_missing_folder_writes_there(tmp_path: Path) -> None:
+    # Review F07-F09: a missing nested path used to resolve to its first missing
+    # ancestor, so "a/b/c" was written into ws/a/ and reported ok.
+    s = svc(tmp_path, allow_write=True)
+    made = ok(s.call("create_project", project="a/b/c", name="Nested", template="blank"))
+    ws = tmp_path / "ws"
+    assert made["project"] == "a/b/c"
+    for rel in made["created"]:
+        assert (ws / "a" / "b" / "c" / rel).is_file(), rel
+    assert sorted(p.name for p in (ws / "a").iterdir()) == ["b"]
+    assert sorted(p.name for p in (ws / "a" / "b").iterdir()) == ["c"]
+    info = ok(s.call("get_project", project="a/b/c"))
+    assert info["kind"] == "code" and "nested/app.py" in info["files"]
+
+
 def test_write_and_exec_need_the_launch_flags(tmp_path: Path) -> None:
     s = svc(tmp_path)
     r = s.call("create_project", project="a", name="A")
