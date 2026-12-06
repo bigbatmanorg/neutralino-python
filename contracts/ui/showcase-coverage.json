@@ -4125,7 +4125,7 @@
     "tests/unit/ui/test_ui_forms_state_theme.py::test_state_bind_value_two_way_without_echo",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_sync_field_validator",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_unnamed_inputs_are_not_fields",
-    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_none_for_unset",
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_empty_value_for_unset",
     "tests/unit/ui/test_ui_tree.py::test_change_event_previous_none_when_unset",
     "tests/unit/ui/test_ui_tree.py::test_client_commit_does_not_bump_vrev",
     "tests/unit/ui/test_ui_tree.py::test_events_listed_only_with_handlers_or_always",
@@ -11576,7 +11576,7 @@
     "tests/unit/ui/test_ui_forms_state_theme.py::test_required_field_empty_reports_error_and_skips_handler",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_sync_field_validator",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_unnamed_inputs_are_not_fields",
-    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_none_for_unset",
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_empty_value_for_unset",
     "tests/unit/ui/test_ui_schema_p04.py::test_bad_form_schemas_rejected",
     "tests/unit/ui/test_ui_schema_p04.py::test_fieldlist_item_template_from_schema",
     "tests/unit/ui/test_ui_schema_p04.py::test_form_from_schema_conditions_validation_and_action"
@@ -11667,7 +11667,7 @@
     "tests/unit/ui/test_ui_forms_state_theme.py::test_required_field_empty_reports_error_and_skips_handler",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_sync_field_validator",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_unnamed_inputs_are_not_fields",
-    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_none_for_unset",
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_empty_value_for_unset",
     "tests/unit/ui/test_ui_schema_p04.py::test_bad_form_schemas_rejected",
     "tests/unit/ui/test_ui_schema_p04.py::test_fieldlist_item_template_from_schema",
     "tests/unit/ui/test_ui_schema_p04.py::test_form_from_schema_conditions_validation_and_action"
@@ -11755,7 +11755,7 @@
     "tests/unit/ui/test_ui_forms_state_theme.py::test_required_field_empty_reports_error_and_skips_handler",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_sync_field_validator",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_unnamed_inputs_are_not_fields",
-    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_none_for_unset",
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_empty_value_for_unset",
     "tests/unit/ui/test_ui_schema_p04.py::test_bad_form_schemas_rejected",
     "tests/unit/ui/test_ui_schema_p04.py::test_fieldlist_item_template_from_schema",
     "tests/unit/ui/test_ui_schema_p04.py::test_form_from_schema_conditions_validation_and_action"
@@ -11845,7 +11845,7 @@
     "tests/unit/ui/test_ui_forms_state_theme.py::test_required_field_empty_reports_error_and_skips_handler",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_sync_field_validator",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_unnamed_inputs_are_not_fields",
-    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_none_for_unset",
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_empty_value_for_unset",
     "tests/unit/ui/test_ui_schema_p04.py::test_bad_form_schemas_rejected",
     "tests/unit/ui/test_ui_schema_p04.py::test_fieldlist_item_template_from_schema",
     "tests/unit/ui/test_ui_schema_p04.py::test_form_from_schema_conditions_validation_and_action"
@@ -11934,7 +11934,7 @@
     "tests/unit/ui/test_ui_forms_state_theme.py::test_required_field_empty_reports_error_and_skips_handler",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_sync_field_validator",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_unnamed_inputs_are_not_fields",
-    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_none_for_unset",
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_empty_value_for_unset",
     "tests/unit/ui/test_ui_schema_p04.py::test_bad_form_schemas_rejected",
     "tests/unit/ui/test_ui_schema_p04.py::test_fieldlist_item_template_from_schema",
     "tests/unit/ui/test_ui_schema_p04.py::test_form_from_schema_conditions_validation_and_action"
@@ -12020,7 +12020,7 @@
     "tests/unit/ui/test_ui_forms_state_theme.py::test_required_field_empty_reports_error_and_skips_handler",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_sync_field_validator",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_unnamed_inputs_are_not_fields",
-    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_none_for_unset",
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_empty_value_for_unset",
     "tests/unit/ui/test_ui_schema_p04.py::test_bad_form_schemas_rejected",
     "tests/unit/ui/test_ui_schema_p04.py::test_fieldlist_item_template_from_schema",
     "tests/unit/ui/test_ui_schema_p04.py::test_form_from_schema_conditions_validation_and_action"
@@ -12107,7 +12107,7 @@
     "tests/unit/ui/test_ui_forms_state_theme.py::test_required_field_empty_reports_error_and_skips_handler",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_sync_field_validator",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_unnamed_inputs_are_not_fields",
-    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_none_for_unset",
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_empty_value_for_unset",
     "tests/unit/ui/test_ui_schema_p04.py::test_bad_form_schemas_rejected",
     "tests/unit/ui/test_ui_schema_p04.py::test_fieldlist_item_template_from_schema",
     "tests/unit/ui/test_ui_schema_p04.py::test_form_from_schema_conditions_validation_and_action"
@@ -12196,7 +12196,7 @@
     "tests/unit/ui/test_ui_forms_state_theme.py::test_required_field_empty_reports_error_and_skips_handler",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_sync_field_validator",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_unnamed_inputs_are_not_fields",
-    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_none_for_unset",
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_empty_value_for_unset",
     "tests/unit/ui/test_ui_schema_p04.py::test_bad_form_schemas_rejected",
     "tests/unit/ui/test_ui_schema_p04.py::test_fieldlist_item_template_from_schema",
     "tests/unit/ui/test_ui_schema_p04.py::test_form_from_schema_conditions_validation_and_action"
@@ -15105,7 +15105,7 @@
     "tests/unit/ui/test_ui_forms_state_theme.py::test_required_field_empty_reports_error_and_skips_handler",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_sync_field_validator",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_unnamed_inputs_are_not_fields",
-    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_none_for_unset",
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_empty_value_for_unset",
     "tests/unit/ui/test_ui_schema_p04.py::test_bad_form_schemas_rejected",
     "tests/unit/ui/test_ui_schema_p04.py::test_fieldlist_item_template_from_schema",
     "tests/unit/ui/test_ui_schema_p04.py::test_form_from_schema_conditions_validation_and_action"
@@ -15752,7 +15752,7 @@
     "tests/unit/ui/test_ui_forms_state_theme.py::test_required_field_empty_reports_error_and_skips_handler",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_sync_field_validator",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_unnamed_inputs_are_not_fields",
-    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_none_for_unset",
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_empty_value_for_unset",
     "tests/unit/ui/test_ui_schema_p04.py::test_bad_form_schemas_rejected",
     "tests/unit/ui/test_ui_schema_p04.py::test_fieldlist_item_template_from_schema",
     "tests/unit/ui/test_ui_schema_p04.py::test_form_from_schema_conditions_validation_and_action"
@@ -22723,7 +22723,7 @@
     "tests/unit/ui/test_ui_forms_state_theme.py::test_required_field_empty_reports_error_and_skips_handler",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_sync_field_validator",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_unnamed_inputs_are_not_fields",
-    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_none_for_unset",
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_empty_value_for_unset",
     "tests/unit/ui/test_ui_schema_p04.py::test_bad_form_schemas_rejected",
     "tests/unit/ui/test_ui_schema_p04.py::test_fieldlist_item_template_from_schema",
     "tests/unit/ui/test_ui_schema_p04.py::test_form_from_schema_conditions_validation_and_action"
@@ -23109,7 +23109,7 @@
     "tests/unit/ui/test_ui_forms_state_theme.py::test_required_field_empty_reports_error_and_skips_handler",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_sync_field_validator",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_unnamed_inputs_are_not_fields",
-    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_none_for_unset",
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_empty_value_for_unset",
     "tests/unit/ui/test_ui_schema_p04.py::test_bad_form_schemas_rejected",
     "tests/unit/ui/test_ui_schema_p04.py::test_fieldlist_item_template_from_schema",
     "tests/unit/ui/test_ui_schema_p04.py::test_form_from_schema_conditions_validation_and_action"
@@ -23210,7 +23210,7 @@
     "tests/unit/ui/test_ui_forms_state_theme.py::test_required_field_empty_reports_error_and_skips_handler",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_sync_field_validator",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_unnamed_inputs_are_not_fields",
-    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_none_for_unset",
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_empty_value_for_unset",
     "tests/unit/ui/test_ui_schema_p04.py::test_bad_form_schemas_rejected",
     "tests/unit/ui/test_ui_schema_p04.py::test_fieldlist_item_template_from_schema",
     "tests/unit/ui/test_ui_schema_p04.py::test_form_from_schema_conditions_validation_and_action",
@@ -23563,7 +23563,7 @@
     "tests/unit/ui/test_ui_forms_state_theme.py::test_required_field_empty_reports_error_and_skips_handler",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_sync_field_validator",
     "tests/unit/ui/test_ui_forms_state_theme.py::test_unnamed_inputs_are_not_fields",
-    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_none_for_unset",
+    "tests/unit/ui/test_ui_forms_state_theme.py::test_values_reports_committed_with_empty_value_for_unset",
     "tests/unit/ui/test_ui_schema_p04.py::test_bad_form_schemas_rejected",
     "tests/unit/ui/test_ui_schema_p04.py::test_fieldlist_item_template_from_schema",
     "tests/unit/ui/test_ui_schema_p04.py::test_form_from_schema_conditions_validation_and_action"
