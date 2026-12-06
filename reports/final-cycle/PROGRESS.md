@@ -192,3 +192,24 @@ the 2026-12-06 owner decision (one full gate every 2–3 phases, no waiting for 
 Slips, recorded: the `textEpoch` fix was written together with its test, not after a
 failing test; the jsdom page test was deleted (always skipped in CI, depended on another
 project's `node_modules`); its cases are covered by the native tests.
+
+## F03, F04, F05 — Designer foundation, visual design, functional generation (2026-12-06)
+
+Evidence per acceptance item in `F03/README.md`, `F04/README.md`, `F05/README.md`. Most of
+the code was written by workers (two at a time, disjoint files, frozen designs first) and
+reviewed by the coordinator (diffs read, tests rerun, mutation checks). Independent review
+of F03 (fresh context): 0 blockers, 5 important, 5 minor, 2 backlog; outcomes in
+`F03/README.md`. One full gate for the three phases, as the owner decided on 2026-12-06.
+
+| Check | OS / Python | Command | Result |
+|---|---|---|---|
+| Designer native | Debian 13, 3.13, WebKitGTK (Xvfb) | `uv run pytest -q tests/ui/test_designer_native.py` | 13 passed |
+| Functional native | same | `uv run pytest -q tests/ui/test_functional_native.py` | passed |
+| Full gate | Debian 13 x86_64, 3.13 | `nice -n 10 sh tools/check_all.sh` at `59adde5` | EXIT 0; 5219 passed, 19 skipped; serial 6 passed, 1 xpassed; 7 min 35 s (`F05/logs/full-gate.log`). Two earlier runs failed: EncodingWarning in the Designer's X11 helpers, a LogStore O(n) query, a race in a PTY test program; all fixed |
+| GitHub CI | — | not awaited (owner decision 2026-12-06) | Not run before push |
+
+Slips, recorded: workers used `sed` or heredocs for a few small edits (against the
+Edit-only rule; diffs reviewed); several commits exceed the ~300-line guide (`592b7ad`
+about 1,500 lines, `2bad288` about 1,300, `65cc32b` about 2,270), each with its tests.
+Moved to F07: a real `uv run` child and an installed-wheel Designer launch (they need an
+installed wheel offline).

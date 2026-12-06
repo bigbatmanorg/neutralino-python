@@ -675,52 +675,72 @@
       "depends_on": [
         "F04"
       ],
-      "status": "pending",
+      "status": "passed",
       "owner_approval_required": false,
       "tasks": [
         {
           "id": "F05-01",
           "title": "Static discovery and descriptors",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/06-functions-bindings.md",
           "requirement": "AST, types/defaults/docstrings/async/generator, manual overrides, explicit dynamic worker.",
           "acceptance_ids": [
             "A-F05-01"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F05/README.md#acceptance",
+            "tests/ui/test_designer_native.py",
+            "tests/ui/test_functional_native.py",
+            "gate 59adde5: reports/final-cycle/F05/logs/full-gate.log"
+          ]
         },
         {
           "id": "F05-02",
           "title": "Typed visual bindings and forms",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/06-functions-bindings.md",
           "requirement": "Input/event/state/selection/output/provider/lifecycle, required/default/null, valid native forms.",
           "acceptance_ids": [
             "A-F05-02"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F05/README.md#acceptance",
+            "tests/ui/test_designer_native.py",
+            "tests/ui/test_functional_native.py",
+            "gate 59adde5: reports/final-cycle/F05/logs/full-gate.log"
+          ]
         },
         {
           "id": "F05-03",
           "title": "Execution mappings",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/06-functions-bindings.md",
           "requirement": "Sync/async/progress/stream/error/cancel, single-flight policy and no stale results.",
           "acceptance_ids": [
             "A-F05-03"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F05/README.md#acceptance",
+            "tests/ui/test_designer_native.py",
+            "tests/ui/test_functional_native.py",
+            "gate 59adde5: reports/final-cycle/F05/logs/full-gate.log"
+          ]
         },
         {
           "id": "F05-04",
           "title": "Quick GUI and output inference",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/06-functions-bindings.md",
           "requirement": "Import script/function, generate same editable design/package, data inspector mapping.",
           "acceptance_ids": [
             "A-F05-04"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F05/README.md#acceptance",
+            "tests/ui/test_designer_native.py",
+            "tests/ui/test_functional_native.py",
+            "gate 59adde5: reports/final-cycle/F05/logs/full-gate.log"
+          ]
         }
       ]
     },
