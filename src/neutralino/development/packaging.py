@@ -18,7 +18,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from importlib import resources as importlib_resources
 from pathlib import Path, PurePosixPath
 from typing import Any, cast
@@ -487,18 +487,34 @@ def _condition_kind(test: ast.expr) -> str | None:
     return None
 
 
-def _imports(tree: ast.AST, *, module_level: bool, full: bool = False) -> list[tuple[str, int]]:
+def _imports(
+    tree: ast.AST, *, module_level: bool, full: bool = False, package: str | None = None
+) -> list[tuple[str, int]]:
     """Absolute imports that must succeed: (top-level module, line); with
     ``full`` the dotted names instead (``from a import b`` gives ``a.b``).
+    With ``package`` (the dotted package the module is in), relative imports
+    are resolved against it and reported as absolute dotted names.
 
     Not counted: imports guarded by ``try/except ImportError`` (optional),
     under ``if TYPE_CHECKING`` or under version/platform conditions, relative
-    imports, and with ``module_level`` imports inside functions (lazy).
-    ``importlib.import_module``/``__import__`` are not seen (dynamic)."""
+    imports without ``package``, and with ``module_level`` imports inside
+    functions (lazy). ``importlib.import_module``/``__import__`` are not seen
+    (dynamic)."""
     found: list[tuple[str, int]] = []
 
     def name(dotted: str) -> str:
         return dotted if full else dotted.partition(".")[0]
+
+    def absolute(node: ast.ImportFrom) -> str | None:
+        if node.level == 0:
+            return node.module
+        if package is None:
+            return None
+        parts = package.split(".") if package else []
+        if node.level - 1 > len(parts) or (node.level - 1 == len(parts) and not node.module):
+            return None
+        base = parts[: len(parts) - (node.level - 1)]
+        return ".".join([*base, *([node.module] if node.module else [])]) or None
 
     def visit(node: ast.AST, guarded: bool) -> None:
         if module_level and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
@@ -508,12 +524,15 @@ def _imports(tree: ast.AST, *, module_level: bool, full: bool = False) -> list[t
                 found.extend((name(a.name), node.lineno) for a in node.names)
             return
         if isinstance(node, ast.ImportFrom):
-            if not guarded and node.level == 0 and node.module:
+            module = absolute(node)
+            if not guarded and module:
                 if full:
-                    found.append((node.module, node.lineno))
-                    found.extend((f"{node.module}.{a.name}", node.lineno) for a in node.names)
+                    found.append((module, node.lineno))
+                    found.extend(
+                        (f"{module}.{a.name}", node.lineno) for a in node.names if a.name != "*"
+                    )
                 else:
-                    found.append((name(node.module), node.lineno))
+                    found.append((name(module), node.lineno))
             return
         if isinstance(node, (ast.Try, ast.TryStar)):
             optional = guarded or any(_catches_import_error(h) for h in node.handlers)
@@ -546,10 +565,11 @@ def _parse(path: Path, rel: PurePosixPath | str) -> ast.AST:
 
 def _check_app_imports(
     entry: PurePosixPath, sources: Sequence[_Source], vendored: Iterable[str]
-) -> None:
+) -> set[str]:
     """Fail unless every import reachable from the entry is the standard
     library, the app's own module (next to the entry: the bootstrap puts that
-    folder on sys.path), neutralino/websockets or a ``--vendor``ed module."""
+    folder on sys.path), neutralino/websockets or a ``--vendor``ed module.
+    Returns the dotted names the app imports (own modules included)."""
     base = entry.parent
     own: dict[str, list[_Source]] = {}
     for s in sources:
@@ -564,9 +584,11 @@ def _check_app_imports(
     queue, seen = [by_rel[entry]], {entry}
     missing: dict[tuple[str, PurePosixPath], int] = {}
     development: dict[tuple[str, PurePosixPath], int] = {}
+    reached: set[str] = set()
     while queue:
         src = queue.pop()
         for dotted, line in _imports(_parse(src.path, src.rel), module_level=False, full=True):
+            reached.add(dotted)
             name = dotted.partition(".")[0]
             dev = next(
                 (m for m in _SDK_DEV_MODULES if dotted == m or dotted.startswith(m + ".")), None
@@ -596,6 +618,7 @@ def _check_app_imports(
             "and websockets. Vendor a pure-Python distribution installed here with --vendor "
             "NAME, guard an optional import with try/except ImportError, or remove it."
         )
+    return reached
 
 
 # --------------------------------------------------------------- --vendor
@@ -606,6 +629,7 @@ class _Distribution:
     license: str
     modules: list[str]
     files: list[_Source]
+    requires: list[str] = field(default_factory=list[str])  # required distributions
 
 
 _COMPILED = (".so", ".pyd", ".dylib", ".dll")
@@ -643,10 +667,14 @@ def _inspect_distribution(name: str) -> _Distribution:
     payload: list[_Source] = []
     for f in files:
         rel = PurePosixPath(str(f))
+        # Of the metadata only dist-info/METADATA ships: packages read their
+        # own version with importlib.metadata (httpx2 does at import).
+        is_metadata = len(rel.parts) == 2 and rel.parts[0].endswith(".dist-info")
         if (
             rel.is_absolute()
             or ".." in rel.parts
-            or rel.parts[0].endswith((".dist-info", ".egg-info", ".data"))
+            or (rel.parts[0].endswith((".dist-info", ".egg-info", ".data")) and not is_metadata)
+            or (is_metadata and rel.name != "METADATA")
             or "__pycache__" in rel.parts
             or rel.suffix in NEVER_COPY
         ):
@@ -676,32 +704,141 @@ def _inspect_distribution(name: str) -> _Distribution:
         or {
             s.rel.parts[0][:-3] if len(s.rel.parts) == 1 else s.rel.parts[0]
             for s in payload
-            if s.rel.suffix == ".py" or len(s.rel.parts) > 1
+            if (s.rel.suffix == ".py" or len(s.rel.parts) > 1)
+            and not s.rel.parts[0].endswith(".dist-info")
         }
     )
-    return _Distribution(canonical, dist.version, _license_of(canonical), modules, payload)
+    requires = [
+        m.group(1)
+        for r in dist.requires or ()
+        if not _EXTRA_MARKER.search(r.partition(";")[2])
+        and (m := re.match(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)", r))
+    ]
+    return _Distribution(
+        canonical, dist.version, _license_of(canonical), modules, payload, requires
+    )
 
 
-def _check_vendored_imports(dists: Sequence[_Distribution]) -> None:
-    """A vendored distribution's module-level imports must be provided too
-    (lazy imports inside functions are not checked: optional features)."""
+_EXTRA_MARKER = re.compile(r"\bextra\s*==")
+
+
+def _canonical_dist(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def _vendor_closure(
+    names: Iterable[str], have: Sequence[_Distribution] = ()
+) -> list[_Distribution]:
+    """The named distributions and, transitively, their required dependencies
+    (``Requires-Dist`` without an ``extra``) that are installed here. A
+    requirement that is not installed is left out: its environment marker
+    excludes it here, or the import check reports it if the code needs it.
+    The SDK's own distributions are always vendored and skipped here."""
+    from importlib import metadata
+
+    seen = {_canonical_dist(d.name) for d in have} | set(_SDK_DISTRIBUTIONS)
+    out: list[_Distribution] = []
+    queue: list[tuple[str, bool]] = [(n, True) for n in names]
+    while queue:
+        name, named = queue.pop(0)
+        key = _canonical_dist(name)
+        if key in seen:
+            if named and key in _SDK_DISTRIBUTIONS:
+                raise ValidationError(f"--vendor {name}: always vendored by the build")
+            continue
+        if not named:
+            try:
+                metadata.distribution(name)
+            except metadata.PackageNotFoundError:
+                continue
+        seen.add(key)
+        d = _inspect_distribution(name)
+        out.append(d)
+        queue.extend((r, False) for r in d.requires)
+    return out
+
+
+def _streaming_distributions(have: Sequence[_Distribution]) -> list[_Distribution]:
+    """httpx2 and its required dependencies, for an app that imports
+    ``neutralino.streaming`` (the clients import httpx2 when created)."""
+    from importlib import metadata
+
+    try:
+        metadata.distribution("httpx2")
+    except metadata.PackageNotFoundError:
+        raise ValidationError(
+            "the app imports neutralino.streaming, whose clients need httpx2, which is not "
+            f"installed in this environment ({sys.executable}); install "
+            '"neutralino-python[streaming]" and build again'
+        ) from None
+    return _vendor_closure(["httpx2"], have)
+
+
+def _module_of(rel: PurePosixPath) -> tuple[str, bool] | None:
+    """Dotted module name of a vendored ``.py`` file and whether it is a
+    package ``__init__`` (None: not importable by name)."""
+    if rel.suffix != ".py":
+        return None
+    parts = list(rel.parts)
+    package = parts[-1] == "__init__.py"
+    if package:
+        parts.pop()
+    else:
+        parts[-1] = parts[-1][:-3]
+    if not parts or not all(p.isidentifier() for p in parts):
+        return None
+    return ".".join(parts), package
+
+
+def _check_vendored_imports(dists: Sequence[_Distribution], seeds: Iterable[str] = ()) -> None:
+    """The module-level imports of the vendored modules that are imported
+    must be provided too. Followed from each distribution's top-level
+    modules and from ``seeds`` (the app's own dotted imports), through
+    absolute and relative imports; lazy imports inside functions, guarded
+    imports and modules nothing imports (a CLI, an optional subpackage) are
+    optional features and not checked."""
     allowed = set(sys.stdlib_module_names) | _SDK_MODULES
     for d in dists:
         allowed.update(d.modules)
+    index: dict[str, tuple[_Distribution, _Source, bool]] = {}
     for d in dists:
-        missing = sorted(
-            {
-                f"{n} ({s.rel}:{line})"
-                for s in d.files
-                if s.rel.suffix == ".py"
-                for n, line in _imports(_parse(s.path, s.rel), module_level=True)
-                if n not in allowed
-            }
-        )
-        if missing:
+        for s in d.files:
+            mod = _module_of(s.rel)
+            if mod is not None:
+                index[mod[0]] = (d, s, mod[1])
+    queue: list[str] = []
+    seen: set[str] = set()
+
+    def reach(dotted: str) -> None:
+        parts = dotted.split(".")
+        for i in range(1, len(parts) + 1):
+            mod = ".".join(parts[:i])
+            if mod in index and mod not in seen:
+                seen.add(mod)
+                queue.append(mod)
+
+    for d in dists:
+        for m in d.modules:
+            reach(m)
+    for dotted in seeds:
+        reach(dotted)
+    missing: dict[str, set[str]] = {}
+    while queue:
+        mod = queue.pop()
+        d, src, is_package = index[mod]
+        package = mod if is_package else mod.rpartition(".")[0]
+        tree = _parse(src.path, src.rel)
+        for dotted, line in _imports(tree, module_level=True, full=True, package=package):
+            top = dotted.partition(".")[0]
+            if top in allowed:
+                reach(dotted)
+            else:
+                missing.setdefault(d.name, set()).add(f"{top} ({src.rel}:{line})")
+    for d in dists:
+        if d.name in missing:
             raise ValidationError(
-                f"--vendor {d.name}: it imports {', '.join(missing)}, which the build does not "
-                "provide; vendor those distributions too (--vendor NAME)"
+                f"--vendor {d.name}: it imports {', '.join(sorted(missing[d.name]))}, which the "
+                "build does not provide; vendor those distributions too (--vendor NAME)"
             )
 
 
@@ -1183,7 +1320,10 @@ def build(
     The app's imports are checked statically (``_check_app_imports``): an
     import the build cannot provide fails the build instead of the app on the
     target machine. ``vendor`` names installed pure-Python distributions to
-    ship (no resolver: their dependencies must be named too).
+    ship, with their required dependencies (``Requires-Dist`` without an
+    extra) that are installed here, and each one's ``dist-info/METADATA``.
+    An app that imports ``neutralino.streaming`` gets httpx2 and its required
+    dependencies the same way.
 
     UI apps: the vendored ``neutralino`` carries the prebuilt renderer
     (``_data/renderer``), checked against its manifest digests while staging;
@@ -1244,7 +1384,7 @@ def build(
     member, expected = binary_spec(CORE_VERSION)
     if info.source != "cache" and info.sha256 != expected:
         raise RuntimeIntegrityError(f"{info.path} is not the pinned {member}")
-    dists = [_inspect_distribution(name) for name in dict.fromkeys(vendor)]
+    dists = _vendor_closure(dict.fromkeys(vendor))
     _check_vendored_imports(dists)
     tools = _require_node_tools() if bundle else None
     if frontend_cmd:
@@ -1277,15 +1417,17 @@ def build(
         _check_entry(entry_rel, fe_rel, bundle, sources, excluded)
         frontend_files = [s for s in sources if under(s.rel, fe_rel)] if bundle else []
         app_files = [s for s in sources if not (bundle and under(s.rel, fe_rel))]
-        _check_app_imports(
-            entry_rel,
-            app_files,
-            [
-                *(m for d in dists for m in d.modules),
-                *extra_modules,
-                *(m for w in abi for m in w.modules),
-            ],
-        )
+        provided = [
+            *(m for d in dists for m in d.modules),
+            *extra_modules,
+            *(m for w in abi for m in w.modules),
+        ]
+        reached = _check_app_imports(entry_rel, app_files, provided)
+        if "httpx2" not in provided and any(
+            n == "neutralino.streaming" or n.startswith("neutralino.streaming.") for n in reached
+        ):
+            dists = [*dists, *_streaming_distributions(dists)]
+        _check_vendored_imports(dists, reached)
         out.parent.mkdir(parents=True, exist_ok=True)
         stage = Path(tempfile.mkdtemp(prefix=f".{out.name}.building-", dir=out.parent))
         try:

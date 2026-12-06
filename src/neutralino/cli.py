@@ -999,8 +999,9 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         default=[],
         metavar="NAME",
-        help="also ship this installed pure-Python distribution (repeatable; no dependency "
-        "resolution, compiled extensions refused). Imports the build cannot provide fail it",
+        help="also ship this installed pure-Python distribution and its installed required "
+        "dependencies (repeatable; compiled extensions refused). Imports the build cannot "
+        "provide fail it",
     )
     b.add_argument(
         "--abi-payload",

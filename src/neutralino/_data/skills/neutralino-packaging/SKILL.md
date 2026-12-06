@@ -108,6 +108,10 @@ the target, SHA-256 among the hashes. Failure is exit 3 (wrong ABI or platform, 
   checked this way; imports guarded by `try/except ImportError` or `if TYPE_CHECKING` and dynamic
   imports (`importlib`) are not. Files the entry never reaches, such as `tests/` importing `pytest`, are
   not checked and are shipped: leave them out with `[package] exclude = ["tests"]`.
+- `--vendor NAME` also ships NAME's installed required dependencies (not its extras) and its
+  `dist-info/METADATA`; inside a vendored package only the modules that get imported are checked. An app
+  that imports `neutralino.streaming` gets httpx2 and its dependencies automatically (install
+  `neutralino-python[streaming]` where you build).
 - The build is staged in a sibling folder and swapped in only when complete; an existing `--out` is
   replaced only if it is recognisably a build (manifest + checksums).
 - At run time the UI renderer is staged into `$XDG_CACHE_HOME/neutralino-python/ui-stage/` and every file

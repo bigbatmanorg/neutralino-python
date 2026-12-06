@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import textwrap
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -422,7 +423,9 @@ def test_vendor_a_pure_python_distribution(tmp_path: Path, rt: Path) -> None:
     result = build(proj, runtime_path=rt, out=tmp_path / "out", vendor=["iniconfig"])
     out = result.out
     assert (out / "vendor" / "iniconfig" / "__init__.py").is_file()
-    assert not list((out / "vendor").glob("iniconfig-*.dist-info"))
+    # of the metadata only METADATA ships (importlib.metadata.version works)
+    (info,) = (out / "vendor").glob("iniconfig-*.dist-info")
+    assert sorted(p.name for p in info.iterdir()) == ["METADATA"]
     dists = {d["name"]: d for d in result.manifest["distributions"]}
     assert dists["iniconfig"]["version"] == metadata.version("iniconfig")
     assert dists["iniconfig"]["license"] == "MIT"
@@ -440,12 +443,172 @@ def test_vendor_a_pure_python_distribution(tmp_path: Path, rt: Path) -> None:
         assert json.loads(res.read_text()).startswith(str(out / "vendor"))
 
 
-def _fake_dist(root: Path, name: str, files: dict[str, str], *, license_file: bool = True) -> None:
+_STREAM_APP = """\
+import json, os, sys
+from neutralino.streaming import SyncSSEClient
+
+with SyncSSEClient() as client:
+    with client.connect(method="GET", url=os.environ["SSE_URL"]) as events:
+        data = [e.data for e in events]
+with open(os.environ["RESULT_FILE"], "w", encoding="utf-8") as f:
+    json.dump({"data": data, "httpx2": sys.modules["httpx2"].__file__}, f)
+"""
+
+
+def _clean_python(tmp_path: Path) -> Path:
+    """The base interpreter without any site-packages (-I -S): only the
+    standard library, as on a machine without this environment."""
+    base = Path(sys.base_prefix) / "bin" / f"python{sys.version_info[0]}.{sys.version_info[1]}"
+    if not base.is_file():
+        pytest.skip(f"base interpreter not found at {base}")
+    probe = subprocess.run(
+        [str(base), "-I", "-S", "-c", "import httpx2"], capture_output=True, text=True
+    )
+    assert probe.returncode != 0, "the base interpreter must not have httpx2"
+    wrapper = tmp_path / "clean-python"
+    wrapper.write_text(f'#!/bin/sh\nexec "{base}" -I -S "$@"\n', encoding="utf-8")
+    wrapper.chmod(0o700)
+    return wrapper
+
+
+@POSIX
+def test_built_app_using_neutralino_streaming_runs_on_a_clean_python(
+    tmp_path: Path, rt: Path
+) -> None:
+    """F10 F1: a built app importing neutralino.streaming failed on a clean
+    Python ("neutralino.streaming clients need httpx2"): the build did not ship
+    httpx2, and --vendor httpx2 was refused for imports of its optional parts
+    (click, rich, wsproto). The build now ships httpx2 and its required
+    dependencies when the app imports neutralino.streaming."""
+    import http.server
+    import threading
+
+    class SSE(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            body = b"data: one\n\ndata: two\n\n"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format: str, *args: Any) -> None:
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), SSE)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        proj = _project(tmp_path, _STREAM_APP)
+        result = build(proj, runtime_path=rt, out=tmp_path / "out")
+        out = result.out
+        vendored = set(result.manifest["vendored"])
+        assert {"httpx2", "httpcore2", "anyio", "h11", "idna"} <= vendored, vendored
+        assert (out / "licenses" / "httpx2.LICENSE.md").is_file()
+        res = tmp_path / "res.json"
+        env = {
+            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "HOME": str(tmp_path),
+            "NO_PROXY": "*",
+            "PYTHON": str(_clean_python(tmp_path)),
+            "RESULT_FILE": str(res),
+            "SSE_URL": f"http://127.0.0.1:{server.server_address[1]}/events",
+        }
+        r = subprocess.run(
+            ["sh", str(out / "run.sh")],
+            cwd=tmp_path,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        assert r.returncode == 0, r.stderr
+        got = json.loads(res.read_text(encoding="utf-8"))
+        assert got["data"] == ["one", "two"]
+        assert got["httpx2"].startswith(str(out / "vendor"))
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_vendor_checks_only_the_reachable_modules_of_a_distribution(
+    tmp_path: Path, rt: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """--vendor follows the modules the package itself imports (absolute and
+    relative); a CLI module or an optional subpackage that nothing imports at
+    module level may need extras the build does not ship."""
+    site = tmp_path / "site"
+    _fake_dist(
+        site,
+        "withcli",
+        {
+            "withcli/__init__.py": "from ._core import f\nfrom . import _sub\n",
+            "withcli/_core.py": "import json\ndef f():\n    from ._cli import main\n",
+            "withcli/_sub/__init__.py": "from .x import y\n",
+            "withcli/_sub/x.py": "y = 1\n",
+            "withcli/_cli.py": "import click_not_installed_xyz\n",
+            "withcli/ws/__init__.py": "import wsproto_not_installed_xyz\n",
+        },
+    )
+    monkeypatch.syspath_prepend(str(site))
+    proj = _project(tmp_path, "import withcli\n")
+    assert build(proj, runtime_path=rt, out=tmp_path / "out", vendor=["withcli"])
+    # an optional part the app imports itself is checked
+    (proj / "app.py").write_text("import withcli.ws\n")
+    with pytest.raises(ValidationError, match=r"withcli.*wsproto_not_installed_xyz"):
+        build(proj, runtime_path=rt, out=tmp_path / "out", vendor=["withcli"])
+    # a missing module reached through a relative import is reported
+    (proj / "app.py").write_text("import withcli\n")
+    (site / "withcli" / "_sub" / "x.py").write_text("import missing_dep_xyz\ny = 1\n")
+    digest = base64.urlsafe_b64encode(
+        hashlib.sha256(b"import missing_dep_xyz\ny = 1\n").digest()
+    ).decode()
+    record = site / "withcli-1.0.dist-info" / "RECORD"
+    lines = [
+        f"withcli/_sub/x.py,sha256={digest.rstrip('=')},29" if ln.startswith("withcli/_sub/x.py")
+        else ln
+        for ln in record.read_text(encoding="utf-8").splitlines()
+    ]  # fmt: skip
+    record.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    with pytest.raises(ValidationError, match=r"withcli.*missing_dep_xyz \(withcli/_sub/x.py:1\)"):
+        build(proj, runtime_path=rt, out=tmp_path / "out", vendor=["withcli"])
+
+
+def test_vendor_ships_the_required_dependencies_of_a_distribution(
+    tmp_path: Path, rt: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Requires-Dist without an extra is vendored when installed; extras are not."""
+    site = tmp_path / "site"
+    _fake_dist(
+        site,
+        "top",
+        {"top/__init__.py": "import dep\n"},
+        requires=["dep>=1", "fancy; extra == 'cli'", "absent-dist; python_version < '3.0'"],
+    )
+    _fake_dist(site, "dep", {"dep/__init__.py": ""})
+    _fake_dist(site, "fancy", {"fancy/__init__.py": ""})
+    monkeypatch.syspath_prepend(str(site))
+    proj = _project(tmp_path, "import top\n")
+    result = build(proj, runtime_path=rt, out=tmp_path / "out", vendor=["top"])
+    assert {"top", "dep"} <= set(result.manifest["vendored"])
+    assert "fancy" not in result.manifest["vendored"]
+    assert (result.out / "vendor" / "dep" / "__init__.py").is_file()
+
+
+def _fake_dist(
+    root: Path,
+    name: str,
+    files: dict[str, str],
+    *,
+    license_file: bool = True,
+    requires: Sequence[str] = (),
+) -> None:
     """A minimal installed distribution (dist-info + RECORD) under ``root``."""
     info = root / f"{name}-1.0.dist-info"
     info.mkdir(parents=True)
     (info / "METADATA").write_text(
         f"Metadata-Version: 2.4\nName: {name}\nVersion: 1.0\nLicense-Expression: MIT\n"
+        + "".join(f"Requires-Dist: {r}\n" for r in requires)
     )
     all_files = dict(files)
     if license_file:

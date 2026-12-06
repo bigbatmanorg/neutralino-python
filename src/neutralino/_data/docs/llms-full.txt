@@ -2082,6 +2082,15 @@ the app's own modules, `neutralino`/`websockets` or a `--vendor`ed package
 fails the build. Compiled extensions cannot be vendored; use managed mode, or
 ship them as compiled payloads per Python ABI (next section).
 
+`--vendor NAME` also ships the distribution's required dependencies
+(`Requires-Dist` without an extra) that are installed in the build
+environment, and its `dist-info/METADATA` (for `importlib.metadata.version`).
+Inside a vendored package only the modules that are imported are checked, so
+an optional part (a CLI, a WebSocket subpackage) that needs an extra does not
+fail the build. An app that imports `neutralino.streaming` gets httpx2 and its
+dependencies without `--vendor` (about 1.9 MB); install
+`neutralino-python[streaming]` in the build environment.
+
 ### Compiled payloads per Python ABI (vendor-abi)
 
 A portable build runs on the target's own Python, so a compiled extension
