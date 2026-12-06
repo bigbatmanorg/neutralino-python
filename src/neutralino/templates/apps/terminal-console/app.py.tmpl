@@ -35,7 +35,7 @@ def home() -> None:
         panel = ui.blocks.TerminalPanel("Terminal", height=440)
 
         def start() -> None:
-            if panel.session is not None:
+            if panel.terminal.session is not None:
                 status.text = "A shell is running; stop it first."
                 return
             session = TerminalSession(argv, cwd=start_dir())
@@ -44,9 +44,9 @@ def home() -> None:
             status.text = f"Shell: {' '.join(argv)} (running)"
 
         def stop() -> None:
-            session = panel.session
+            session = panel.terminal.session
             if session is not None:
-                panel.detach_session()
+                panel.terminal.detach_session()
                 session.close()
                 status.text = f"Shell: {' '.join(argv)} (stopped)"
 

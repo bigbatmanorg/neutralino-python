@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
 from neutralino import ui
+from neutralino.process import ProcessSession
 
 from __PACKAGE__ import app as main_module
 from __PACKAGE__.shell import shell_argv, start_dir
@@ -43,3 +45,34 @@ def test_building_the_page_starts_no_process(monkeypatch: pytest.MonkeyPatch) ->
     shown = texts(holder.to_node())
     assert {"Start a shell", "Stop"} <= set(shown)
     assert any(t.endswith("(not started)") for t in shown)
+
+
+def test_start_and_stop_buttons(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A sleeping Python on pipes stands in for the shell: no PTY needed here.
+    sleeper = [sys.executable, "-c", "import time; time.sleep(60)"]
+    monkeypatch.setattr(main_module, "shell_argv", lambda: sleeper)
+    monkeypatch.setattr(main_module, "TerminalSession", ProcessSession)
+    with ui.detached(), ui.Stack() as holder:
+        main_module.home()
+
+    def click(label: str) -> None:
+        for c in holder.walk():
+            if isinstance(c, ui.Button) and label in texts(c.to_node()):
+                for h in c.handlers("click"):
+                    h.fn()
+                return
+        raise AssertionError(f"no button {label!r}")
+
+    def status() -> str:
+        shown = texts(holder.to_node())
+        return next(t for t in shown if t.startswith(("Shell: ", "A shell")))
+
+    panel = next(c for c in holder.walk() if isinstance(c, ui.blocks.TerminalPanel))
+    click("Start a shell")
+    session = panel.terminal.session
+    assert session is not None and status().endswith("(running)")
+    click("Start a shell")  # a second shell is refused
+    assert panel.terminal.session is session and "stop it first" in status()
+    click("Stop")
+    assert panel.terminal.session is None and status().endswith("(stopped)")
+    assert session.wait(10) is not None  # closed: the process ended
