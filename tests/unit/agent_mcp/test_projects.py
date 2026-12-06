@@ -12,10 +12,11 @@ from typing import Any
 import pytest
 from mcp import Client
 
+from neutralino import runtime
 from neutralino.designer._service import DesignerService
 from neutralino.errors import RpcError
 
-from .test_stdio import call, session
+from .test_stdio import call, server_env, session
 
 WRITE = ("--allow-write",)
 EXEC = ("--allow-write", "--allow-exec", "--interpreter", "current")
@@ -173,6 +174,11 @@ async def test_code_managed_app_edit_test_stop_and_build_jobs(tmp_path: Path) ->
         missing = await call(c, "get_logs", job_id="j99")
         assert missing["error"]["code"] == "NOT_FOUND"
         # build: a portable directory under dist/, reported with sha256
+        if "NEUTRALINO_RUNTIME" not in server_env():
+            try:
+                runtime.resolve_binary()
+            except Exception as e:
+                pytest.skip(f"BLOCKED: no Neutralino runtime for the build job ({e})")
         job = (await call(c, "build_application", project="tool"))["job"]
         done = await wait_job(c, job["id"], 300)
         text = await log_text(c, job["id"])

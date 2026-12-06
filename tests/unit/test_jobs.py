@@ -317,7 +317,10 @@ def test_a_test_job_runs_uv_for_a_generated_project_offline(
 
     if shutil.which("uv") is None:
         pytest.skip("BLOCKED: uv is not installed")
-    for var in [k for k in os.environ if k.startswith("UV_") or k == "VIRTUAL_ENV"]:
+    # keep UV_CACHE_DIR: offline, the packages come from the cache this session uses
+    for var in [
+        k for k in os.environ if (k.startswith("UV_") and k != "UV_CACHE_DIR") or k == "VIRTUAL_ENV"
+    ]:
         monkeypatch.delenv(var)
     dest = generate(tmp_path, "script-gui")
     m = JobManager()  # interpreter "uv"

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -45,7 +46,25 @@ def params(tmp_path: Path, *flags: str) -> tuple[StdioServerParameters, Path]:
     raw = tmp_path / f"stdout-{len(list(tmp_path.glob('stdout-*')))}.log"
     args = [str(TEE), str(raw), "--", sys.executable, "-m", "neutralino", "mcp", "--stdio"]
     args += ["--workspace", str(ws), *flags]
-    return StdioServerParameters(command=sys.executable, args=args, cwd=str(tmp_path)), raw
+    env = server_env()
+    return StdioServerParameters(command=sys.executable, args=args, cwd=str(tmp_path), env=env), raw
+
+
+def server_env() -> dict[str, str]:
+    """The MCP client's default environment (HOME, PATH, ...) plus the uv cache
+    the offline jobs read and the runtime a build job bundles: the client passes
+    nothing else to the server."""
+    from mcp.client.stdio import get_default_environment
+
+    from tests.support.native import binary_path
+
+    env = get_default_environment()
+    if "UV_CACHE_DIR" in os.environ:
+        env["UV_CACHE_DIR"] = os.environ["UV_CACHE_DIR"]
+    runtime = os.environ.get("NEUTRALINO_RUNTIME") or binary_path()
+    if runtime:
+        env["NEUTRALINO_RUNTIME"] = str(runtime)
+    return env
 
 
 @asynccontextmanager

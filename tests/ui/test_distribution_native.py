@@ -28,11 +28,13 @@ import subprocess
 import sys
 import zipfile
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from neutralino import cli
 from neutralino.designer._run import AppRun
+from neutralino.errors import RpcError
 from tests.integration.test_packaging_native import UNSHARE, _node_free_bin, _offline_ok
 from tests.support import native
 from tests.ui.test_designer_native import (
@@ -441,7 +443,22 @@ async def test_designer_preview_runs_a_generated_project_with_uv_offline(
             "a painted frame",
             0.5,
         )
-        shot = run.screenshot()  # the Designer's capture of the child's own window
+        # The Designer's capture of the child's own window. CONFLICT ("another window
+        # covers the app window; ... try again") is a documented transient state: seen
+        # once on CI right after the first frame; wait for it to clear, with a deadline.
+        shots_taken: list[dict[str, Any]] = []
+
+        def captured() -> bool:
+            try:
+                shots_taken.append(run.screenshot())
+            except RpcError as e:
+                if e.code != "CONFLICT":
+                    raise
+                return False
+            return True
+
+        await until(captured, 30, "the app window uncovered for a screenshot", 0.5)
+        shot = shots_taken[-1]
         png = base64.b64decode(shot["png_base64"])
         assert png[:8] == b"\x89PNG\r\n\x1a\n" and shot["width"] > 100 and shot["height"] > 100
         members = descendants(pgid)
