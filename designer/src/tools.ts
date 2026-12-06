@@ -28,6 +28,8 @@ export interface LogLine {
 export interface LogChunk {
   lines: LogLine[];
   next: number;
+  /** Lines the bounded log dropped before `since`. */
+  dropped?: number;
   status: string;
   exit_code?: number | null;
   artifacts?: Artifact[];
@@ -88,7 +90,7 @@ export interface ToolsRpc {
 }
 
 /** Job states that will not change any more. */
-export const DONE = new Set(['exited', 'failed', 'cancelled', 'done', 'finished', 'killed', 'error']);
+export const DONE = new Set(['succeeded', 'failed', 'cancelled', 'exited']);
 export const finished = (status: string | undefined) => !!status && DONE.has(status);
 export const JOB_KINDS = ['run', 'watch', 'test', 'build'] as const;
 /** Lines the page keeps per job (Python bounds its own log too). */
@@ -172,6 +174,7 @@ export class Jobs {
       const chunk = await this.rpc.jobLog(id, this.next);
       if (id !== this.selected) return false;
       this.append(chunk.lines);
+      this.dropped += chunk.dropped ?? 0;
       this.next = chunk.next;
       if (chunk.artifacts) this.artifacts = chunk.artifacts;
       const cur = this.current;
@@ -181,7 +184,8 @@ export class Jobs {
         this.artifacts = this.current?.artifacts ?? [];
       }
       this.changed();
-      return !finished(chunk.status);
+      // a log is paged: a finished job may still have lines to read
+      return !finished(chunk.status) || chunk.lines.length > 0;
     } catch (e) {
       this.error = errText(e);
       this.changed();

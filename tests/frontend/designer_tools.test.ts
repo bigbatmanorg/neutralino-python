@@ -57,7 +57,8 @@ function mock(chunks: LogChunk[] = [], opts: { fail?: string } = {}) {
 test('start selects the job; poll appends lines from `next` and stops when it ends', async () => {
   const m = mock([
     { lines: [{ seq: 0, stream: 'stdout', text: 'collected 2' }], next: 1, status: 'running' },
-    { lines: [{ seq: 1, stream: 'stderr', text: 'warn' }, { seq: 2, stream: 'stdout', text: '2 passed' }], next: 3, status: 'exited', exit_code: 0 },
+    { lines: [{ seq: 1, stream: 'stderr', text: 'warn' }, { seq: 2, stream: 'stdout', text: '2 passed' }], next: 3, status: 'succeeded', exit_code: 0 },
+    { lines: [], next: 3, status: 'succeeded', exit_code: 0 },
   ]);
   let changes = 0;
   const j = new Jobs(m.rpc, () => changes++);
@@ -65,10 +66,11 @@ test('start selects the job; poll appends lines from `next` and stops when it en
   assert.equal(job?.id, 'j1');
   assert.equal(j.selected, 'j1');
   assert.equal(await j.poll(), true);
+  assert.equal(await j.poll(), true);
   assert.equal(await j.poll(), false);
-  assert.deepEqual(m.calls, ['start test', 'log j1 0', 'log j1 1']);
+  assert.deepEqual(m.calls, ['start test', 'log j1 0', 'log j1 1', 'log j1 3']);
   assert.equal(j.text(), 'collected 2\n[stderr] warn\n2 passed');
-  assert.equal(j.current?.status, 'exited');
+  assert.equal(j.current?.status, 'succeeded');
   assert.equal(j.current?.exit_code, 0);
   assert.ok(changes >= 3);
 });
@@ -103,21 +105,37 @@ test('cancel merges the returned job; a refused start shows the error and select
 });
 
 test('build uses designer_build; artifacts come from the log or the finished job', async () => {
-  const m = mock([{ lines: [], next: 0, status: 'exited', exit_code: 0 }]);
+  const m = mock([{ lines: [], next: 0, status: 'succeeded', exit_code: 0 }]);
   const j = new Jobs(m.rpc);
   await j.start('build');
-  m.jobs[0].status = 'exited';
+  m.jobs[0].status = 'succeeded';
   m.jobs[0].artifacts = [{ path: 'dist/app.zip', sha256: 'ab'.repeat(32) }];
   assert.equal(await j.poll(), false);
   assert.deepEqual(m.calls, ['build', 'log j1 0', 'jobs']);
   assert.deepEqual(j.artifacts, [{ path: 'dist/app.zip', sha256: 'ab'.repeat(32) }]);
 
-  const m2 = mock([{ lines: [], next: 0, status: 'exited', exit_code: 0, artifacts: [{ path: 'x.tar.gz', sha256: '00' }] }]);
+  const m2 = mock([{ lines: [], next: 0, status: 'succeeded', exit_code: 0, artifacts: [{ path: 'x.tar.gz', sha256: '00' }] }]);
   const j2 = new Jobs(m2.rpc);
   await j2.start('build');
   await j2.poll();
   assert.deepEqual(m2.calls, ['build', 'log j1 0']);
   assert.equal(j2.artifacts[0].path, 'x.tar.gz');
+});
+
+test('a finished job keeps polling until its paged log is read; server drops are counted', async () => {
+  const m = mock([
+    { lines: [{ seq: 5, stream: 'stdout', text: 'a' }], next: 6, dropped: 5, status: 'succeeded', exit_code: 0 },
+    { lines: [{ seq: 6, stream: 'stdout', text: 'b' }], next: 7, status: 'succeeded', exit_code: 0 },
+    { lines: [], next: 7, status: 'succeeded', exit_code: 0 },
+  ]);
+  const j = new Jobs(m.rpc);
+  await j.start('test');
+  assert.equal(await j.poll(), true, 'lines came: read on');
+  assert.equal(await j.poll(), true);
+  assert.equal(await j.poll(), false, 'finished and nothing new');
+  assert.equal(j.text(), 'a\nb');
+  assert.equal(j.dropped, 5);
+  assert.equal(j.current?.status, 'succeeded');
 });
 
 test('selecting another job resets the log cursor', async () => {
