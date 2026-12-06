@@ -168,6 +168,47 @@ def test_an_ended_job_is_never_signalled(tmp_path: Path, monkeypatch: pytest.Mon
     assert sent == []
 
 
+_ORPHAN = ["sh", "-c", "sleep 30 & echo child=$!; exit 0"]
+
+
+def _orphan_job(m: JobManager, root: Path) -> tuple[dict[str, object], int]:
+    """A job whose leader exits at once while its grandchild keeps running
+    and holds the job's stdout."""
+    job = m.start("run", root, list(_ORPHAN))
+    line = _until(
+        lambda: next((t for t in _texts(m, job["id"]) if t.startswith("child=")), None), "child"
+    )
+    child = int(line.split("=", 1)[1])
+    _until(lambda: not _alive(job["pid"]), "the leader to exit")
+    assert _alive(child)
+    return job, child
+
+
+def test_cancel_kills_a_grandchild_that_outlives_the_leader(tmp_path: Path) -> None:
+    m = JobManager(grace=0.5)
+    job, child = _orphan_job(m, tmp_path)
+    assert m.get(job["id"])["status"] == "running"  # the group still holds its output
+    done = m.cancel(job["id"])
+    _until(lambda: not _alive(child), "the grandchild to end")
+    assert done["status"] == "cancelled" and done["exit_code"] is not None
+
+
+def test_close_kills_a_grandchild_that_outlives_the_leader(tmp_path: Path) -> None:
+    m = JobManager(grace=0.5)
+    job, child = _orphan_job(m, tmp_path)
+    m.close()
+    _until(lambda: not _alive(child), "the grandchild to end")
+    assert m.get(job["id"])["exit_code"] is not None
+
+
+def test_leftovers_holding_the_output_are_swept_after_the_linger(tmp_path: Path) -> None:
+    m = JobManager(grace=0.5, linger=0.5)
+    job, child = _orphan_job(m, tmp_path)
+    done = m.wait(job["id"], 15)
+    assert done["exit_code"] == 0 and done["status"] == "succeeded"
+    _until(lambda: not _alive(child), "the grandchild to be swept")
+
+
 def test_build_job_reports_artifacts_with_sha256(tmp_path: Path) -> None:
     code = (
         "import pathlib\n"

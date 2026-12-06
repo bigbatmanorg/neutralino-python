@@ -5,9 +5,11 @@ Each job is a child in its own process group (POSIX session). ``cancel``
 interrupts the group (SIGINT), then terminates it (SIGTERM), then kills it
 (SIGKILL), each after a bounded wait. A job's pid is only signalled while the
 job's own process has not been reaped: a waiter thread notices the exit with
-``waitid(WNOWAIT)``, sweeps the group if a cancel asked for it, and only then
-reaps the process, so a signal never reaches a pid that was handed to
-someone else.
+``waitid(WNOWAIT)`` and leaves it unreaped (its pid, the group id, stays
+reserved) while members of the group that outlived it still hold the output,
+at most ``linger`` seconds; then it sweeps what is left of the group and only
+then reaps the process, so a signal never reaches a pid that was handed to
+someone else, and cancel and close still reach such members.
 
 Commands are ``uv run --project ROOT ...`` (the project's Python pin and lock)
 or, with ``interpreter="current"``, this interpreter. Nothing is installed by
@@ -56,6 +58,7 @@ MAX_LOG_PAGE = 1000  # lines returned by one log() call
 MAX_FINISHED = 32  # finished jobs kept for their logs
 MAX_ARTIFACT_FILES = 10_000
 GRACE = 3.0
+LINGER = 10.0  # how long members that outlived the leader may hold the output
 
 _SECRET_ENV = re.compile(r"TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|CREDENTIAL", re.IGNORECASE)
 _PATTERNS = (
@@ -184,6 +187,7 @@ class JobManager:
         keep_lines: int = LOG_KEEP_LINES,
         keep_bytes: int = LOG_KEEP_BYTES,
         grace: float = GRACE,
+        linger: float = LINGER,
     ) -> None:
         if interpreter not in INTERPRETERS:
             raise ValueError(f"interpreter must be one of {INTERPRETERS}")
@@ -191,6 +195,7 @@ class JobManager:
         self.keep_lines = keep_lines
         self.keep_bytes = keep_bytes
         self.grace = grace
+        self.linger = linger
         self._lock = threading.RLock()
         self._jobs: dict[str, Job] = {}
         self._ids = itertools.count(1)
@@ -293,14 +298,27 @@ class JobManager:
                 job._zombie = True  # pyright: ignore[reportPrivateUsage]
                 if job._sweep:  # pyright: ignore[reportPrivateUsage]
                     _killpg(proc.pid, signal.SIGKILL)  # what is left of a cancelled group
+            # The unreaped leader keeps its pid (the group id) reserved, so the
+            # group can still be signalled (cancel, close) while members that
+            # outlived the leader hold the output. After ``linger`` they are
+            # swept: a job's processes never outlive it.
+            _join(drains, self.linger)
+            for sig in (signal.SIGTERM, signal.SIGKILL):
+                if not any(t.is_alive() for t in drains):
+                    break
+                with self._lock:
+                    _killpg(proc.pid, sig)
+                _join(drains, self.grace)
+            with self._lock:
+                if job._sweep:  # pyright: ignore[reportPrivateUsage]
+                    _killpg(proc.pid, signal.SIGKILL)
                 code = proc.wait()
                 job._reaped = True  # pyright: ignore[reportPrivateUsage]
         else:  # pragma: no cover - Windows
             code = proc.wait()
             with self._lock:
                 job._reaped = True  # pyright: ignore[reportPrivateUsage]
-        for t in drains:
-            t.join(10)
+        _join(drains, 10)  # a member that left the group may still hold a pipe
         artifacts = _artifacts(job.root, job.started) if job.kind == "build" and code == 0 else None
         with self._lock:
             job.artifacts = artifacts
@@ -313,13 +331,14 @@ class JobManager:
         that already ended is returned as it is; nothing is signalled."""
         job = self._get(job_id)
         with self._lock:
-            if job._zombie or job._reaped:  # pyright: ignore[reportPrivateUsage]
+            if job._reaped or job.exit_code is not None:  # pyright: ignore[reportPrivateUsage]
                 return job.as_dict()
             job.cancelled = True
             job._sweep = True  # pyright: ignore[reportPrivateUsage]
         for sig in (signal.SIGINT, signal.SIGTERM, getattr(signal, "SIGKILL", signal.SIGTERM)):
             with self._lock:
-                if job._zombie or job._reaped:  # pyright: ignore[reportPrivateUsage]
+                # An exited but unreaped leader still reserves the group id.
+                if job._reaped:  # pyright: ignore[reportPrivateUsage]
                     break
                 _signal(job.proc, sig)
             if job.exited.wait(self.grace):
@@ -409,6 +428,12 @@ def _popen(argv: list[str], cwd: Path, env: dict[str, str]) -> subprocess.Popen[
         )
     except OSError as e:
         raise RpcError("NOT_FOUND", f"could not start {argv[0]}: {e}") from None
+
+
+def _join(threads: list[threading.Thread], timeout: float) -> None:
+    deadline = time.monotonic() + timeout
+    for t in threads:
+        t.join(max(0.0, deadline - time.monotonic()))
 
 
 def _killpg(pid: int, sig: signal.Signals) -> None:
