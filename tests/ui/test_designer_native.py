@@ -58,6 +58,7 @@ DRIVER = Path(__file__).with_name("designer_driver.mjs")
 BRIDGE = REPO / "src" / "neutralino" / "frontend" / "python-bridge.mjs"
 EVIDENCE = REPO / "reports" / "final-cycle" / "F03" / "evidence" / "linux"
 EVIDENCE_F04 = REPO / "reports" / "final-cycle" / "F04" / "evidence" / "linux"
+EVIDENCE_F05 = REPO / "reports" / "final-cycle" / "F05" / "evidence" / "linux"
 TITLE = "Designer under test"
 APP_TITLE = "Demo"  # the designed window title: the child app's window
 WIDTH, HEIGHT = 1260, 900  # inside the private 1280x1024 screen
@@ -1695,3 +1696,413 @@ def page_root_of(doc: dict[str, Any], page: str) -> dict[str, Any]:
 
 async def _viewport(d: Designer, want: str) -> bool:
     return (await d.state())["viewport"] == want
+
+
+# ---------------------------------------------------------------- F05
+F05_NODES = [
+    {"id": "name1", "type": "TextInput", "props": {"label": "Name", "value": ""}},
+    {"id": "button1", "type": "Button", "props": {"label": "Greet"}},
+    {"id": "out1", "type": "Text", "props": {"text": "No greeting yet"}},
+]
+
+# The module the bindings call. Importing it leaves a marker file: discovery must
+# not import it; an approved inspection (a separate process) and the running app do.
+GREET_SRC = '''"""F05 native fixture: the function a Button binding calls."""
+
+from pathlib import Path
+
+HERE = Path(__file__).parent
+(HERE / "imported.marker").write_text("imported", "utf-8")
+
+
+def greet(name: str, punctuation: str = "!") -> str:
+    """Greet someone by name."""
+    with (HERE / "calls.log").open("a", encoding="utf-8") as f:
+        f.write(name + "\\n")
+    return f"Hello, {name}{punctuation}"
+'''
+
+# A small file processor for Quick GUI (it is never imported by the Designer).
+FILES_SRC = '''"""F05 native fixture: a file processor for Quick GUI."""
+
+from pathlib import Path
+from typing import Literal
+
+(Path(__file__).parent / "files.marker").write_text("imported", "utf-8")
+
+
+def count_lines(path: Path, mode: Literal["all", "non_empty"] = "all") -> dict:
+    """Count the lines of a text file."""
+    lines = Path(path).read_text("utf-8").splitlines()
+    if mode == "non_empty":
+        lines = [x for x in lines if x.strip()]
+    return {"file": str(path), "lines": len(lines)}
+
+
+def shout(text: str, times: int = 1) -> str:
+    """Upper-case a text, repeated."""
+    return " ".join([text.upper()] * times)
+'''
+
+
+def package_dir(project: Path) -> Path:
+    mains = sorted(project.glob("*/ui/main.py"))
+    assert len(mains) == 1, mains
+    return mains[0].parent.parent
+
+
+async def pick(d: Designer, testid: str, text: str) -> None:
+    """Choose in a searchable select by real input: click, replace the search
+    text, highlight the first match, Enter."""
+    await d.click(f'[data-testid="{testid}"]')
+    await d.key("ctrl+a")
+    await d.type(text)
+    await d.op("frames", n=3)
+    await d.key("Down", "Return")
+
+
+async def _draft(d: Designer, check: Callable[[dict[str, Any]], bool]) -> dict[str, Any] | None:
+    st = await d.state()
+    b = st.get("binding_draft")
+    return b if b is not None and check(b) else None
+
+
+async def _call_done(d: Designer, name: str, k: int = 0) -> Call | None:
+    calls = d.designer_calls(name)
+    if len(calls) <= k:
+        return None
+    c = calls[k]
+    return c if c.result is not None or not c.ok else None
+
+
+async def test_designer_functions_and_bindings(
+    sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
+) -> None:
+    """Functions panel: static discovery imports nothing; a discovered function is
+    added (one set_function); inspect by running only after the approval dialog;
+    a binding from a Button click to the function with a TextInput source and a
+    Text output (one set_binding); a binding Python refuses shows its diagnostics;
+    state panel (one set_state); a changed signature shows a stale warning."""
+    project = make_project(tmp_path / "proj", F05_NODES)
+    module = package_dir(project) / "functions" / "greet.py"
+    module.write_text(GREET_SRC, "utf-8")
+    marker = module.with_name("imported.marker")
+    calls_log = module.with_name("calls.log")
+    target = module.relative_to(project).as_posix()
+    async with designer(sandbox, runtime_bin, project, tmp_path, evidence=EVIDENCE_F05) as d:
+        # 1. the logic view: one stale check, nothing else
+        n = len(d.calls)
+        await d.click('[data-testid="btn-logic"]')
+        await until(lambda: d.tid("functions-panel"), 10, "the functions panel")
+        await until(lambda: _call_done(d, "designer_stale"), 15, "designer_stale")
+        await d.quiet()
+        assert [c.name for c in d.calls[n:]] == ["designer_stale"]
+        assert d.calls[n].result == {"diagnostics": []}
+        await d.screenshot("f05-01-logic-view")
+
+        # 2. static discovery: one designer_discover; the module is not imported
+        n = len(d.calls)
+        await d.click('[data-testid="discover-target"]')
+        await d.type(target)
+        await d.click('[data-testid="btn-discover"]')
+        await until(lambda: d.tid("discovered-greet"), 15, "the discovered function")
+        await d.quiet()
+        assert [c.name for c in d.calls[n:]] == ["designer_discover"]
+        assert d.calls[n].params == {"target": target}
+        found = d.calls[n].result["functions"]
+        assert [f["callable"] for f in found] == ["greet"]
+        assert found[0]["module"] == f"{package_dir(project).name}.functions.greet"
+        assert [p["name"] for p in found[0]["parameters"]] == ["name", "punctuation"]
+        assert not marker.exists(), "discovery imported the module"
+        await d.screenshot("f05-02-discovered")
+
+        # 3. add it: one set_function with the discovered descriptor
+        rev = (await d.state())["revision"]
+        n = len(d.calls)
+        await d.click('[data-testid="btn-add-fn-greet"]')
+        st = await until(lambda: confirmed(d, rev), 15, "the function in the design")
+        await until(lambda: _call_done(d, "designer_stale", 1), 15, "the stale check after adding")
+        await d.quiet()
+        assert [c.name for c in d.calls[n:]] == ["designer_edit", "designer_stale"]
+        assert d.calls[n].params["commands"] == [{"op": "set_function", "function": found[0]}]
+        assert [f["id"] for f in st["doc"]["functions"]] == ["greet"]
+        assert await d.tid("fn-row-greet") is not None
+
+        # 4. inspect by running: Cancel runs nothing; Confirm imports in a separate process
+        n = len(d.calls)
+        await d.click('[data-testid="btn-inspect"]')
+        await until(lambda: _equals(d.op("dialog", testid="dialog-inspect"), "open"), 10, "dlg")
+        await d.screenshot("f05-03-inspect-approval")
+        await d.click('[data-testid="btn-inspect-cancel"]')
+        await until(lambda: _equals(d.op("dialog", testid="dialog-inspect"), "none"), 10, "closed")
+        await d.quiet()
+        assert d.calls[n:] == [], [c.name for c in d.calls[n:]]
+        assert not marker.exists()
+        await d.click('[data-testid="btn-inspect"]')
+        await until(lambda: _equals(d.op("dialog", testid="dialog-inspect"), "open"), 10, "dlg")
+        await d.click('[data-testid="btn-inspect-confirm"]')
+        call = await until(lambda: _call_done(d, "designer_inspect"), 60, "designer_inspect")
+        assert call.ok, call.error
+        assert call.params == {"target": target, "approved": True}
+        await until(lambda: _equals(d.attr("discovery", "data-dynamic"), "true"), 10, "dynamic")
+        await until(lambda: d.tid("discovered-greet"), 10, "the inspected function")
+        assert [f["discovery"] for f in call.result["functions"]] == ["dynamic"]
+        assert marker.exists(), "the approved inspection did not import the module"
+        assert not calls_log.exists(), "inspection called the function"
+        await d.screenshot("f05-04-inspected")
+        marker.unlink()
+
+        # 5. a binding: Button click -> greet(name=TextInput value) -> Text
+        await d.click('[data-testid="outline-item-button1"]')
+        await until(lambda: _field(d, "selected", "button1"), 10, "button1 selected")
+        n = len(d.calls)
+        await d.click('[data-testid="btn-bind-greet"]')
+        await until(lambda: d.tid("binding-editor"), 10, "the binding editor")
+        b = await d.state()
+        assert b["binding_draft"]["node"] == "button1" and b["binding_draft"]["event"] == "click"
+        await pick(d, "binding-arg-name-kind", "component")
+        await until(lambda: _draft(d, lambda x: x["args"]["name"]["kind"] == "component"), 10, "k")
+        await pick(d, "binding-arg-name-node", "name1")
+        await until(
+            lambda: _draft(d, lambda x: x["args"]["name"]["property"] == "value"), 10, "source"
+        )
+        await d.click('[data-testid="btn-add-output"]')
+        await pick(d, "binding-output-0-node", "out1")
+        await until(lambda: _draft(d, lambda x: x["outputs"][0]["property"] == "text"), 10, "out")
+        await d.quiet()
+        assert d.calls[n:] == [], [c.name for c in d.calls[n:]]  # editing is local
+        await d.screenshot("f05-05-binding-editor")
+        rev = (await d.state())["revision"]
+        await d.click('[data-testid="btn-binding-save"]')
+        st = await until(lambda: confirmed(d, rev), 15, "the binding in the design")
+        await d.quiet()
+        assert [c.name for c in d.calls[n:]] == ["designer_edit"]
+        want = {
+            "id": "greet_button1",
+            "page": "main",
+            "trigger": {"node": "button1", "event": "click"},
+            "function": "greet",
+            "arguments": {"name": {"kind": "component", "node": "name1", "property": "value"}},
+            "outputs": [{"kind": "component", "node": "out1", "property": "text"}],
+            "loading": {"node": "button1"},
+            "error": {"kind": "notify"},
+        }
+        assert d.calls[n].params["commands"] == [{"op": "set_binding", "binding": want}]
+        assert st["doc"]["bindings"] == [want]
+        assert st["binding_draft"] is None
+        await until(lambda: d.tid("binding-row-greet_button1"), 10, "the binding row")
+        await d.screenshot("f05-06-binding-saved")
+
+        # 6. Python refuses a binding without the required argument: its diagnostic shows
+        await d.click('[data-testid="logic-tabs"] label', 0)
+        await until(lambda: d.tid("btn-bind-greet"), 10, "the functions panel")
+        n, k = len(d.calls), len(d.designer_calls("designer_edit"))
+        await d.click('[data-testid="btn-bind-greet"]')
+        await until(lambda: _draft(d, lambda x: x["id"] == "greet_button12"), 10, "a new draft")
+        await d.click('[data-testid="btn-binding-save"]')
+        await until(lambda: _call_done(d, "designer_edit", k), 15, "the refused edit")
+        refused = d.calls[n:]
+        assert [c.name for c in refused] == ["designer_edit"] and not refused[0].ok
+        assert refused[0].error and refused[0].error.startswith("INVALID_PARAMS")
+        await until(
+            lambda: _equals(d.attr("logic-diagnostics-item", "data-code"), "MISSING"), 10, "diag"
+        )
+        st = await d.idle()
+        assert st["doc"]["bindings"] == [want]  # rolled back
+        await d.screenshot("f05-07-python-diagnostic")
+        await d.click('[data-testid="btn-binding-cancel"]')
+
+        # 7. state panel: one set_state
+        await d.click('[data-testid="logic-tabs"] label', 2)
+        await until(lambda: d.tid("state-panel"), 10, "the state panel")
+        await d.click('[data-testid="state-new-name"]')
+        await d.type("greetings")
+        await d.click('[data-testid="state-new-value"]')
+        await d.type("0")
+        rev, n = st["revision"], len(d.calls)
+        await d.click('[data-testid="btn-add-state"]')
+        st = await until(lambda: confirmed(d, rev), 15, "the state key")
+        await d.quiet()
+        assert [c.name for c in d.calls[n:]] == ["designer_edit"]
+        assert d.calls[n].params["commands"] == [
+            {"op": "set_state", "name": "greetings", "value": 0}
+        ]
+        assert st["doc"]["state"]["greetings"] == 0
+        await d.screenshot("f05-08-state")
+
+        # 8. save: the generated page calls the function
+        n = len(d.calls)
+        await d.click('[data-testid="btn-save"]')
+        await until(lambda: _call_done(d, "designer_save"), 20, "designer_save")
+        await until(lambda: _call_done(d, "designer_stale", 2), 15, "the stale check after save")
+        main_py = (package_dir(project) / "ui" / "main.py").read_text("utf-8")
+        assert "greet" in main_py, main_py
+        assert disk_doc(project)["bindings"] == [want]
+
+        # 9. the signature changes on disk: Check for changes shows STALE_FUNCTION
+        module.write_text(
+            GREET_SRC.replace(
+                'punctuation: str = "!"', 'punctuation: str = "!", *, polite: bool = False'
+            ),
+            "utf-8",
+        )
+        await d.click('[data-testid="logic-tabs"] label', 0)
+        await until(lambda: d.tid("functions-panel"), 10, "the functions panel")
+        n = len(d.calls)
+        await d.click('[data-testid="btn-stale"]')
+        await until(
+            lambda: _contains(d.attr("fn-row-greet", "data-stale"), "STALE_FUNCTION"), 15, "stale"
+        )
+        assert [c.name for c in d.calls[n:]] == ["designer_stale"]
+        await d.screenshot("f05-09-stale")
+        assert not marker.exists() and not calls_log.exists()
+        assert await d.op("errors") == []
+        merge_trace(tmp_path, "functions_bindings", d.trace(), EVIDENCE_F05)
+
+
+def app_key(d: Designer, wid: str, *keys: str) -> None:
+    d.x("windowfocus", "--sync", wid)
+    d.x("key", "--delay", "80", *keys)
+
+
+async def test_designer_binding_runs_in_the_app(
+    sandbox: native.Sandbox,
+    runtime_bin: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The saved binding in the running app: real keyboard input in the app's own
+    window (type a name into the TextInput, press the Button) calls the function
+    with the typed value, and its result appears in the Text (screenshots)."""
+    child_environment(monkeypatch, sandbox, runtime_bin)
+    project = make_project(tmp_path / "proj", F05_NODES)
+    module = package_dir(project) / "functions" / "greet.py"
+    module.write_text(GREET_SRC, "utf-8")
+    calls_log = module.with_name("calls.log")
+    svc = DesignerService()
+    st = svc.open(str(project))
+    found = discovery_of(project, module)
+    binding = {
+        "id": "greet_button1",
+        "page": "main",
+        "trigger": {"node": "button1", "event": "click"},
+        "function": "greet",
+        "arguments": {"name": {"kind": "component", "node": "name1", "property": "value"}},
+        "outputs": [{"kind": "component", "node": "out1", "property": "text"}],
+        "loading": {"node": "button1"},
+        "error": {"kind": "notify"},
+    }
+    svc.edit(
+        st["revision"],
+        [{"op": "set_function", "function": found}, {"op": "set_binding", "binding": binding}],
+    )
+    svc.save()
+    async with designer(
+        sandbox, runtime_bin, project, tmp_path, height=RUN_HEIGHT, evidence=EVIDENCE_F05
+    ) as d:
+        r = await run_app(d)
+        before = (d.out / "app-window-x11.png").read_bytes()
+        (d.out / "f05-10-app-before.png").write_bytes(before)
+        # focus the app's page (a click on its empty lower right), then Tab to the
+        # TextInput, type, Tab to the Button, press Enter
+        await asyncio.to_thread(
+            d.x, "mousemove", "--window", r.wid, str(APP_SIZE[0] - 30), str(APP_SIZE[1] - 30)
+        )
+        await asyncio.to_thread(d.x, "click", "1")
+        await asyncio.to_thread(app_key, d, r.wid, "Tab")
+        await asyncio.to_thread(d.x, "windowfocus", "--sync", r.wid)
+        await asyncio.to_thread(d.x, "type", "--delay", "60", "Ada")
+        await asyncio.to_thread(app_key, d, r.wid, "Tab", "Return")
+        await until(
+            lambda: calls_log.exists() and calls_log.read_text("utf-8") == "Ada\n",
+            30,
+            "greet('Ada') in the app",
+        )
+        shot = d.out / "f05-11-app-after.png"
+
+        async def painted() -> bool:
+            return await asyncio.to_thread(settled, d.sandbox.display, r.wid, shot) and (
+                shot.read_bytes() != before
+            )
+
+        await until(painted, 30, "the result painted in the app window", interval=0.5)
+        await d.screenshot("f05-12-designer-running")
+        await stop_app(d, r)
+        merge_trace(tmp_path, "binding_run", d.trace(), EVIDENCE_F05)
+
+
+def discovery_of(project: Path, module: Path) -> dict[str, Any]:
+    from neutralino.development.discovery import discover
+
+    got = discover(project, module.relative_to(project).as_posix())
+    (f,) = got["functions"]
+    return cast("dict[str, Any]", f)
+
+
+async def test_designer_quick_gui(
+    sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
+) -> None:
+    """Quick GUI wizard on a file processor: file -> static discovery (nothing
+    imported) -> both functions -> parameters and results -> a dry-run preview
+    (no change) -> apply (one designer_quickgui with dry_run false) -> new pages
+    in the design; saving writes their code."""
+    project = make_project(tmp_path / "proj", [])
+    module = package_dir(project) / "functions" / "files.py"
+    module.write_text(FILES_SRC, "utf-8")
+    marker = module.with_name("files.marker")
+    target = module.relative_to(project).as_posix()
+    async with designer(sandbox, runtime_bin, project, tmp_path, evidence=EVIDENCE_F05) as d:
+        rev0 = (await d.state())["revision"]
+        await d.click('[data-testid="btn-quickgui"]')
+        await until(lambda: _equals(d.op("dialog", testid="quickgui-wizard"), "open"), 10, "wiz")
+        await d.click('[data-testid="quickgui-file"]')
+        await d.type(target)
+        n = len(d.calls)
+        await d.click('[data-testid="btn-quickgui-discover"]')
+        await until(lambda: _equals(d.attr("quickgui-wizard", "data-step"), "choose"), 15, "chose")
+        assert [c.name for c in d.calls[n:]] == ["designer_discover"]
+        assert d.calls[n].params == {"target": target}
+        assert not marker.exists()
+        await d.screenshot("f05-13-quickgui-choose")
+
+        await d.click('[data-testid="btn-quickgui-next"]')
+        await until(lambda: _equals(d.attr("quickgui-wizard", "data-step"), "confirm"), 10, "c")
+        await d.screenshot("f05-14-quickgui-confirm")
+
+        n = len(d.calls)
+        await d.click('[data-testid="btn-quickgui-preview"]')
+        await until(lambda: _equals(d.attr("quickgui-wizard", "data-step"), "preview"), 30, "pv")
+        assert [c.name for c in d.calls[n:]] == ["designer_quickgui"]
+        assert d.calls[n].params == {
+            "file": target,
+            "functions": ["count_lines", "shout"],
+            "dry_run": True,
+        }
+        commands = d.calls[n].result["commands"]
+        assert any(c["op"] == "set_binding" for c in commands)
+        assert (await d.state())["revision"] == rev0  # a dry run changes nothing
+        await d.screenshot("f05-15-quickgui-preview")
+
+        n = len(d.calls)
+        await d.click('[data-testid="btn-quickgui-apply"]')
+        await until(lambda: _equals(d.attr("quickgui-wizard", "data-step"), "done"), 30, "done")
+        st = await d.idle()
+        assert [c.name for c in d.calls[n:]] == ["designer_quickgui", "designer_state"]
+        assert d.calls[n].params["dry_run"] is False and d.calls[n].ok
+        assert st["revision"] > rev0
+        added = [c["page"]["id"] for c in commands if c["op"] == "add_page"]
+        assert added and set(added) <= {p["id"] for p in st["doc"]["pages"]}
+        assert {f["callable"] for f in st["doc"]["functions"]} == {"count_lines", "shout"}
+        assert len(st["doc"]["bindings"]) >= 2
+        assert not marker.exists(), "Quick GUI imported the module"
+        await d.screenshot("f05-16-quickgui-done")
+        await d.click('[data-testid="btn-quickgui-close"]')
+        await until(lambda: _equals(d.op("dialog", testid="quickgui-wizard"), "none"), 10, "x")
+        await d.screenshot("f05-17-quickgui-page")
+
+        await d.click('[data-testid="btn-save"]')
+        await until(lambda: _call_done(d, "designer_save"), 20, "designer_save")
+        code = "\n".join(p.read_text("utf-8") for p in (package_dir(project) / "ui").glob("*.py"))
+        assert "count_lines" in code and "shout" in code
+        assert await d.op("errors") == []
+        merge_trace(tmp_path, "quickgui", d.trace(), EVIDENCE_F05)

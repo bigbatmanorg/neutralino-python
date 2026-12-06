@@ -12,7 +12,7 @@ import { previewOps, type Catalogue } from './optimistic.ts';
 import { moveOnto, placementError } from './structure.ts';
 import { copiedIds, deleteCommands, duplicateCommands, parse as parseClip, pasteCommand, pasteTarget, serialize, topLevel } from './clipboard.ts';
 import { resizeCommand, resizeKind, type ResizeContext } from './resize.ts';
-import { bindingCommand, draftFromBinding, eventsOf, functionCommand, newDraft, type BindingDraft } from './logic.ts';
+import { bindingCommand, draftFromBinding, eventsOf, firstPlannedPage, functionCommand, newDraft, type BindingDraft } from './logic.ts';
 import { errorDiagnostics } from './sync.ts';
 import {
   isWireError,
@@ -818,6 +818,7 @@ export class Controller {
   cancelBinding() {
     this.bindingDraft = null;
     this.editingBinding = null;
+    if (this.diagnostics.length) this.message = ''; // the refusal no longer applies
     this.diagnostics = [];
     this.changed();
   }
@@ -924,8 +925,8 @@ export class Controller {
         return;
       }
       await this.sync.reload();
-      const added = (this.quick.preview?.commands ?? []).filter((c) => c.op === 'add_page').map((c) => String((c.page as JsonObject)?.id));
-      if (added[0] && this.sync.view?.pages.some((p) => p.id === added[0])) this.setPage(added[0]);
+      const first = firstPlannedPage(this.quick.preview?.commands ?? []);
+      if (first && this.sync.view?.pages.some((p) => p.id === first)) this.setPage(first);
       this.message = `Quick GUI: ${q.chosen.join(', ')} from ${q.file}`;
     });
   }

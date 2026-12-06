@@ -51,7 +51,8 @@ function DiagList({ items, testid }: { items: PyDiagnostic[]; testid: string }) 
   return (
     <Stack gap={0} data-testid={testid}>
       {items.map((d, i) => (
-        <Text key={i} size="xs" c={d.severity === 'error' ? 'red' : d.severity === 'info' ? 'dimmed' : 'orange'} data-testid={`${testid}-item`} data-code={d.code}>
+        // a diagnostic without a severity is an error (refused edits)
+        <Text key={i} size="xs" c={d.severity === 'warning' ? 'orange' : d.severity === 'info' ? 'dimmed' : 'red'} data-testid={`${testid}-item`} data-code={d.code}>
           {d.code}
           {d.line ? ` (line ${d.line})` : ''}
           {d.path ? ` ${d.path}` : ''}: {d.message}

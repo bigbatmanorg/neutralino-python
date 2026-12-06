@@ -524,8 +524,17 @@ function countNodes(n: JsonObject | undefined): number {
   return c;
 }
 
-/** What a Quick GUI plan does, for the preview: pages added, functions and
- * bindings set, nodes created, and any other ops. */
+/** The first page a plan adds or fills (opened after applying it). */
+export function firstPlannedPage(commands: Command[]): string | null {
+  for (const c of commands) {
+    if (c.op === 'add_page') return String((c.page as JsonObject)?.id);
+    if (c.op === 'update_page' || c.op === 'insert_node') return String(c.page);
+  }
+  return null;
+}
+
+/** What a Quick GUI plan does, for the preview: pages added or filled,
+ * functions and bindings set, nodes created, and any other ops. */
 export function summarizeCommands(commands: Command[]): QuickGuiSummary {
   const s: QuickGuiSummary = { pages: [], functions: [], bindings: [], nodes: 0, other: [] };
   for (const c of commands) {
@@ -533,7 +542,8 @@ export function summarizeCommands(commands: Command[]): QuickGuiSummary {
       const p = c.page as JsonObject;
       s.pages.push(`${String(p?.id)} ${String(p?.route ?? '')}`.trim());
       s.nodes += countNodes(p?.root as JsonObject | undefined);
-    } else if (c.op === 'set_function') s.functions.push(String((c.function as JsonObject)?.id));
+    } else if (c.op === 'update_page') s.pages.push(`${String(c.page)} (existing page)`);
+    else if (c.op === 'set_function') s.functions.push(String((c.function as JsonObject)?.id));
     else if (c.op === 'set_binding') s.bindings.push(String((c.binding as JsonObject)?.id));
     else if (c.op === 'insert_node') s.nodes += countNodes(c.node as JsonObject);
     else s.other.push(c.op);

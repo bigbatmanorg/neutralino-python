@@ -12,6 +12,7 @@ import {
   editParameter,
   emptyArg,
   emptyOutput,
+  firstPlannedPage,
   freshBindingId,
   newDraft,
   nodeChoices,
@@ -341,4 +342,16 @@ test('Quick GUI preview summary', () => {
     { op: 'set_window', window: { id: 'main' } },
   ]);
   assert.deepEqual(s, { pages: ['convert /convert'], functions: ['convert'], bindings: ['convert_run'], nodes: 2, other: ['set_window'] });
+  // the first function fills the existing home page: update_page + insert_node
+  const home: Command[] = [
+    { op: 'set_function', function: { id: 'count' } },
+    { op: 'update_page', page: 'main', title: 'Count' },
+    { op: 'insert_node', page: 'main', parent: 'root', slot: 'children', index: 0, node: { id: 'x', type: 'Text', props: {} } },
+    { op: 'add_page', page: { id: 'shout', route: '/shout', root: { id: 'root', type: 'Stack', props: {} } } },
+  ];
+  assert.deepEqual(summarizeCommands(home).pages, ['main (existing page)', 'shout /shout']);
+  assert.equal(summarizeCommands(home).nodes, 2);
+  assert.equal(firstPlannedPage(home), 'main');
+  assert.equal(firstPlannedPage(home.slice(3)), 'shout');
+  assert.equal(firstPlannedPage([]), null);
 });
