@@ -8,6 +8,7 @@ Edits apply in memory; :meth:`save` writes them as one project transaction.
 
 from __future__ import annotations
 
+import functools
 import logging
 import threading
 import uuid
@@ -54,6 +55,37 @@ def _rename(wire: dict[str, Any], node: Mapping[str, Any]) -> None:
             _rename(w, n)
 
 
+@functools.cache
+def _palette() -> list[dict[str, Any]]:
+    from ..development.catalogue import describe_component, list_components
+    from ..development.design import DesignError, apply_commands, new_design
+
+    base = new_design()
+    out: list[dict[str, Any]] = []
+    for c in list_components():
+        entry = describe_component(c["name"])
+        candidates = [ex.get("props") or {} for ex in entry.get("examples") or []] + [{}]
+        entry["insert_props"], entry["insertable"] = {}, False
+        for props in candidates:
+            cmd = {
+                "op": "insert_node",
+                "page": "main",
+                "parent": "root",
+                "slot": "children",
+                "index": 0,
+                "node": {"id": "probe", "type": entry["name"], "props": props},
+            }
+            try:
+                doc = apply_commands(base, [cmd])
+            except DesignError:
+                continue
+            if "error" not in wire_page(doc["pages"][0]["root"]):
+                entry["insert_props"], entry["insertable"] = props, True
+                break
+        out.append(entry)
+    return out
+
+
 def _params(message: str) -> RpcError:
     return RpcError("INVALID_PARAMS", message)
 
@@ -78,9 +110,11 @@ class DesignerService:
 
     # ------------------------------------------------------------- reading
     def catalogue(self) -> dict[str, Any]:
-        from ..development.catalogue import describe_component, list_components
-
-        return {"components": [describe_component(c["name"]) for c in list_components()]}
+        """Every component as ``describe_component`` gives it, plus
+        ``insert_props`` (the first example's props that insert into a page,
+        else ``{}``) and ``insertable`` (false: it cannot stand in a page by
+        itself, e.g. a part of a compound component)."""
+        return {"components": _palette()}
 
     def state(self) -> dict[str, Any]:
         with self._lock:

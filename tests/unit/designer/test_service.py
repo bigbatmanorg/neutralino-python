@@ -48,6 +48,24 @@ def test_catalogue_lists_described_components() -> None:
     assert any(p["name"] == "label" for p in by["Button"]["props"])
 
 
+def test_every_palette_entry_inserts_with_its_insert_props(svc: DesignerService) -> None:
+    # The palette inserts entry["insert_props"]; an entry it cannot insert
+    # into a page is marked insertable: false (and is not offered).
+    entries = svc.catalogue()["components"]
+    assert any(c["name"] == "Burger" and c["insertable"] for c in entries)
+    rev = svc.state()["revision"]
+    refused = []
+    for i, c in enumerate(e for e in entries if e["insertable"]):
+        node = {"id": f"n{i}", "type": c["name"], "props": c["insert_props"]}
+        cmd = {**_insert(node["id"]), "node": node}
+        try:
+            rev = svc.edit(rev, [cmd])["revision"]
+        except RpcError as e:
+            refused.append((c["name"], e.message))
+    assert refused == []
+    assert all(isinstance(c["insert_props"], dict) for c in entries)
+
+
 def test_no_project_state() -> None:
     st = DesignerService().state()
     assert st["project"] is None and st["dirty"] is False and st["wires"] == {}

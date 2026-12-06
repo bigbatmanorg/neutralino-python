@@ -116,6 +116,7 @@ function Palette({ ctl }: { ctl: Controller }) {
     const out = new Map<string, string[]>();
     const needle = q.trim().toLowerCase();
     for (const e of [...ctl.catalogue.values()].sort((a, b) => a.name.localeCompare(b.name))) {
+      if (e.insertable === false) continue;
       if (needle && !e.name.toLowerCase().includes(needle) && !(e.family ?? '').toLowerCase().includes(needle)) continue;
       const fam = e.family || 'other';
       if (!out.has(fam)) out.set(fam, []);

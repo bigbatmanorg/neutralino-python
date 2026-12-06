@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EditSync, type SyncEvent, type SyncRpc } from '../../designer/src/sync.ts';
-import { applyLocal, insertTarget, moveTarget, outlineRows, freshId } from '../../designer/src/doc.ts';
+import { applyLocal, insertTarget, moveTarget, outlineRows, freshId, paletteNode } from '../../designer/src/doc.ts';
 import { designPolicy, previewOps, withContractEvents } from '../../designer/src/optimistic.ts';
 import type { WireNode } from '../../renderer/src/runtime/store.ts';
 import type { CatalogueEntry, Command, DesignDoc, DesignerState, EditResult } from '../../designer/src/types.ts';
@@ -225,4 +225,13 @@ test('preview ops map design prop names to wire names', () => {
     { op: 'set', id: 'b', props: { __unset: ['fullWidth'] } },
     { op: 'insert', parent: 'root', slot: 'children', index: 0, node: { id: 'n', type: 'Button', props: { label: 'x' }, slots: {}, events: [] } },
   ]);
+});
+
+test('the palette inserts the props Python checked, not a raw example', () => {
+  const entry = {
+    name: 'Burger', props: [], examples: [{ props: { aria_label: 'x' } }], insert_props: {}, insertable: true,
+  } as CatalogueEntry;
+  assert.deepEqual(paletteNode(entry, 'b1'), { id: 'b1', type: 'Burger', props: {} });
+  const old = { name: 'Button', props: [], examples: [{ props: { label: 'Save' } }] } as CatalogueEntry;
+  assert.deepEqual(paletteNode(old, 'x').props, { label: 'Save' });
 });

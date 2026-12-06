@@ -158,9 +158,10 @@ export function freshId(root: DesignNode, type: string): string {
   for (let i = 1; ; i++) if (!taken.has(`${base}${i}`)) return `${base}${i}`;
 }
 
-/** The node the palette inserts: the entry's first example props, or none. */
+/** The node the palette inserts: the entry's `insert_props` (validated by
+ * Python), else its first example's props, else none. */
 export function paletteNode(entry: CatalogueEntry, id: string): DesignNode {
-  const props = structuredClone(entry.examples?.[0]?.props ?? {});
+  const props = structuredClone(entry.insert_props ?? entry.examples?.[0]?.props ?? {});
   return { id, type: entry.name, props };
 }
 

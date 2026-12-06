@@ -25,6 +25,10 @@ export interface CatalogueEntry {
   slots?: string[];
   events?: { name: string; react?: string }[];
   examples?: { props?: JsonObject }[];
+  /** Props the palette inserts with (checked by Python to insert into a page). */
+  insert_props?: JsonObject;
+  /** False: cannot stand in a page by itself; not offered in the palette. */
+  insertable?: boolean;
   props: CatalogueProp[];
   keywords?: string[];
 }
