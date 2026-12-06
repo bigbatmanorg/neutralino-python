@@ -1,0 +1,191 @@
+"""Development jobs (F06-03) with real processes: run, test, build, cancel
+escalation of the job's own group, bounded logs, redaction, reaped pids."""
+
+from __future__ import annotations
+
+import os
+import signal
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+from neutralino.development import jobs as jobs_mod
+from neutralino.development.jobs import JobManager, command, redact
+from neutralino.errors import RpcError
+
+pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="POSIX process groups")
+PY = sys.executable
+
+
+def _until(fn, what: str, timeout: float = 15.0):  # type: ignore[no-untyped-def]
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        v = fn()
+        if v:
+            return v
+        time.sleep(0.02)
+    raise AssertionError(f"timed out waiting for {what}")
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    stat = Path(f"/proc/{pid}/stat")
+    try:
+        return stat.read_text("utf-8").split(")")[1].split()[0] != "Z"
+    except OSError:
+        return False
+
+
+def _texts(m: JobManager, job_id: str) -> list[str]:
+    return [x["text"] for x in m.log(job_id, 0)["lines"]]
+
+
+def test_commands_use_uv_with_the_project_or_this_interpreter(tmp_path: Path) -> None:
+    root = tmp_path
+    assert command("run", root) == ["uv", "run", "--project", str(root), "app.py"]
+    assert command("test", root) == ["uv", "run", "--project", str(root), "pytest", "-q"]
+    assert command("build", root)[-2:] == ["neutralino", "build"]
+    assert command("watch", root)[-3:] == ["neutralino", "run", "--watch"]
+    assert command("test", root, "current") == [PY, "-m", "pytest", "-q"]
+    assert command("run", root, "current") == [PY, "app.py"]
+    with pytest.raises(ValueError):
+        command("release", root)
+
+
+def test_a_job_logs_both_streams_in_order_and_records_its_exit(tmp_path: Path) -> None:
+    m = JobManager()
+    code = "import sys\nprint('one')\nprint('two', file=sys.stderr)\nraise SystemExit(4)\n"
+    job = m.start("test", tmp_path, [PY, "-c", code])
+    assert job["status"] == "running" and job["kind"] == "test"
+    done = m.wait(job["id"], 15)
+    assert done["status"] == "failed" and done["exit_code"] == 4 and done["duration"] >= 0
+    log = m.log(job["id"], 0)
+    streams = {x["text"]: x["stream"] for x in log["lines"]}
+    assert streams == {"one": "stdout", "two": "stderr"}
+    assert [x["seq"] for x in log["lines"]] == [0, 1] and log["next"] == 2
+    assert m.log(job["id"], 2)["lines"] == [] and m.log(job["id"], 2)["next"] == 2
+    assert m.log(job["id"], 1)["lines"][0]["text"] in ("one", "two")
+    assert [j["id"] for j in m.list()] == [job["id"]]
+
+
+def test_log_is_bounded_and_counts_dropped_lines(tmp_path: Path) -> None:
+    m = JobManager(keep_lines=50, keep_bytes=10_000)
+    code = "for i in range(5000): print(f'line {i}')\nprint('x' * 20000)\n"
+    job = m.start("run", tmp_path, [PY, "-c", code])
+    m.wait(job["id"], 30)
+    log = m.log(job["id"], 0)
+    assert len(log["lines"]) <= 50 and log["dropped"] > 0
+    assert m.buffered_bytes(job["id"]) <= 10_000
+    assert all(len(x["text"]) <= jobs_mod.LINE_MAX for x in log["lines"])
+    assert len(m.tail(job["id"], 100)) <= 100
+
+
+def test_secrets_are_redacted_from_the_log_and_argv(tmp_path: Path) -> None:
+    m = JobManager()
+    code = (
+        "import os\n"
+        "print('token=abc123secret')\n"
+        "print('Authorization: Bearer abcdefghijkl')\n"
+        "print('ghp_' + 'A' * 36)\n"
+        "print('env', os.environ['MY_API_TOKEN'])\n"
+    )
+    job = m.start(
+        "run",
+        tmp_path,
+        [PY, "-c", code, "--password=hunter22"],
+        env={"MY_API_TOKEN": "s3cr3tvalue"},
+    )
+    m.wait(job["id"], 15)
+    text = "\n".join(_texts(m, job["id"]))
+    for secret in ("abc123secret", "abcdefghijkl", "A" * 36, "s3cr3tvalue"):
+        assert secret not in text
+    assert "token=***" in text and "env ***" in text
+    assert "hunter22" not in " ".join(m.get(job["id"])["argv"])
+    assert redact("plain words stay") == "plain words stay"
+
+
+def test_cancel_interrupts_the_whole_group_first(tmp_path: Path) -> None:
+    (tmp_path / "app.py").write_text(
+        "import subprocess, sys, time\n"
+        "c = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(120)'])\n"
+        "open('child.pid', 'w').write(str(c.pid))\n"
+        "try:\n    print('ready', flush=True); time.sleep(120)\n"
+        "except KeyboardInterrupt:\n    print('interrupted', flush=True); raise SystemExit(130)\n",
+        encoding="utf-8",
+    )
+    m = JobManager(interpreter="current")
+    job = m.start("run", tmp_path)
+    _until(lambda: "ready" in _texts(m, job["id"]), "ready")
+    child = int(_until(lambda: (tmp_path / "child.pid").read_text("utf-8"), "child pid"))
+    done = m.cancel(job["id"])
+    assert done["status"] == "cancelled" and done["exit_code"] == 130
+    assert "interrupted" in _texts(m, job["id"])
+    _until(lambda: not _alive(child), "the child to end")
+
+
+def test_cancel_escalates_to_sigkill_when_signals_are_ignored(tmp_path: Path) -> None:
+    code = (
+        "import signal, time\n"
+        "signal.signal(signal.SIGINT, signal.SIG_IGN)\n"
+        "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+        "print('ready', flush=True)\ntime.sleep(120)\n"
+    )
+    m = JobManager(grace=0.5)
+    job = m.start("run", tmp_path, [PY, "-c", code])
+    _until(lambda: "ready" in _texts(m, job["id"]), "ready")
+    done = m.cancel(job["id"])
+    assert done["exit_code"] == -signal.SIGKILL and done["status"] == "cancelled"
+
+
+def test_an_ended_job_is_never_signalled(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    m = JobManager()
+    job = m.start("run", tmp_path, [PY, "-c", "pass"])
+    m.wait(job["id"], 15)
+    sent: list[tuple[int, int]] = []
+    monkeypatch.setattr(os, "killpg", lambda pid, sig: sent.append((pid, sig)))
+    assert m.cancel(job["id"])["status"] == "succeeded"
+    m.close()
+    assert sent == []
+
+
+def test_build_job_reports_artifacts_with_sha256(tmp_path: Path) -> None:
+    code = (
+        "import pathlib\n"
+        "d = pathlib.Path('dist/app'); d.mkdir(parents=True)\n"
+        "(d / 'run.sh').write_text('echo hi')\n"
+        "pathlib.Path('dist/app.zip').write_bytes(b'zip')\n"
+    )
+    m = JobManager()
+    job = m.start("build", tmp_path, [PY, "-c", code])
+    done = m.wait(job["id"], 15)
+    arts = {Path(a["path"]).name: a for a in done["artifacts"]}
+    assert set(arts) == {"app", "app.zip"}
+    assert arts["app"]["files"] == 1 and len(arts["app.zip"]["sha256"]) == 64
+    import hashlib
+
+    assert arts["app.zip"]["sha256"] == hashlib.sha256(b"zip").hexdigest()
+
+
+def test_refusals(tmp_path: Path) -> None:
+    m = JobManager()
+    with pytest.raises(RpcError) as e:
+        m.start("release", tmp_path)
+    assert e.value.code == "INVALID_PARAMS"
+    with pytest.raises(RpcError) as e:
+        m.start("run", tmp_path / "missing", [PY])
+    assert e.value.code == "NOT_FOUND"
+    with pytest.raises(RpcError) as e:
+        m.start("run", tmp_path, ["no-such-tool-xyz"])
+    assert e.value.code == "NOT_FOUND"
+    with pytest.raises(RpcError) as e:
+        m.log("j999")
+    assert e.value.code == "NOT_FOUND"
+    job = m.start("run", tmp_path, [PY, "-c", "pass"])
+    with pytest.raises(RpcError):
+        m.log(job["id"], -1)
+    m.wait(job["id"], 15)

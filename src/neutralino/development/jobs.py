@@ -1,0 +1,463 @@
+"""Owned development jobs (spec 10, F06): run, watch, test and build of a
+project as separate processes with a bounded, redacted log.
+
+Each job is a child in its own process group (POSIX session). ``cancel``
+interrupts the group (SIGINT), then terminates it (SIGTERM), then kills it
+(SIGKILL), each after a bounded wait. A job's pid is only signalled while the
+job's own process has not been reaped: a waiter thread notices the exit with
+``waitid(WNOWAIT)``, sweeps the group if a cancel asked for it, and only then
+reaps the process, so a signal never reaches a pid that was handed to
+someone else.
+
+Commands are ``uv run --project ROOT ...`` (the project's Python pin and lock)
+or, with ``interpreter="current"``, this interpreter. Nothing is installed by
+the manager itself. Logs live in memory only; :func:`redact` removes token-like
+values and the values of secret-named environment variables.
+"""
+
+from __future__ import annotations
+
+import collections
+import contextlib
+import hashlib
+import itertools
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import IO, Any
+
+from ..errors import RpcError
+
+__all__ = [
+    "INTERPRETERS",
+    "KINDS",
+    "LOG_KEEP_BYTES",
+    "LOG_KEEP_LINES",
+    "Job",
+    "JobManager",
+    "command",
+    "redact",
+]
+
+KINDS = ("run", "watch", "test", "build")
+INTERPRETERS = ("uv", "current")
+LOG_KEEP_LINES = 5000
+LOG_KEEP_BYTES = 64 * 1024
+LINE_MAX = 4096  # longer lines are split
+MAX_LOG_PAGE = 1000  # lines returned by one log() call
+MAX_FINISHED = 32  # finished jobs kept for their logs
+MAX_ARTIFACT_FILES = 10_000
+GRACE = 3.0
+
+_SECRET_ENV = re.compile(r"TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|CREDENTIAL", re.IGNORECASE)
+_PATTERNS = (
+    re.compile(r"(?i)\b(bearer|basic)(\s+)([A-Za-z0-9._~+/=-]{8,})"),
+    # key=value / key: value with a secret-looking key
+    re.compile(
+        r"(?i)\b([\w.-]*(?:token|secret|password|passwd|api[_-]?key|authorization)[\w.-]*)"
+        r"(\s*[=:]\s*)(\"[^\"]*\"|'[^']*'|\S+)"
+    ),
+)
+_TOKENS = re.compile(
+    r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}"
+    r"|xox[abprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\b"
+)
+MASK = "***"
+
+
+def redact(text: str, secrets: tuple[str, ...] = ()) -> str:
+    """``text`` without token-like values (``key=value`` with a secret key
+    name, ``Bearer x``, GitHub/OpenAI/Slack/AWS key shapes) and without any of
+    ``secrets`` (literal values)."""
+    for value in secrets:
+        if value:
+            text = text.replace(value, MASK)
+    for pattern in _PATTERNS:
+        text = pattern.sub(lambda m: f"{m.group(1)}{m.group(2)}{MASK}", text)
+    return _TOKENS.sub(MASK, text)
+
+
+def _env_secrets(env: Mapping[str, str]) -> tuple[str, ...]:
+    """Values (6+ characters) of secret-named variables, longest first."""
+    values = {v for k, v in env.items() if _SECRET_ENV.search(k) and len(v) >= 6}
+    return tuple(sorted(values, key=len, reverse=True))
+
+
+def command(kind: str, root: Path, interpreter: str = "uv") -> list[str]:
+    """The argv of a job ``kind`` for the project in ``root``."""
+    if kind not in KINDS:
+        raise ValueError(f"kind must be one of {', '.join(KINDS)}")
+    if interpreter not in INTERPRETERS:
+        raise ValueError(f"interpreter must be one of {', '.join(INTERPRETERS)}")
+    tail = {
+        "run": ["app.py"],
+        "watch": ["neutralino", "run", "--watch"],
+        "test": ["pytest", "-q"],
+        "build": ["neutralino", "build"],
+    }[kind]
+    if interpreter == "current":
+        if kind == "run":
+            return [sys.executable, "app.py"]
+        return [sys.executable, "-m", *tail]
+    return ["uv", "run", "--project", str(root), *tail]
+
+
+@dataclass
+class Job:
+    id: str
+    kind: str
+    root: Path
+    argv: list[str]
+    proc: subprocess.Popen[bytes]
+    secrets: tuple[str, ...]
+    started: float = field(default_factory=time.time)
+    _t0: float = field(default_factory=time.monotonic)
+    ended: float | None = None
+    exit_code: int | None = None
+    cancelled: bool = False
+    exited: threading.Event = field(default_factory=threading.Event)
+    lines: collections.deque[dict[str, Any]] = field(
+        default_factory=lambda: collections.deque[dict[str, Any]]()
+    )
+    bytes: int = 0
+    seq: int = 0
+    artifacts: list[dict[str, Any]] | None = None
+    _reaped: bool = False
+    _zombie: bool = False
+    _sweep: bool = False
+
+    @property
+    def pid(self) -> int:
+        return self.proc.pid
+
+    @property
+    def running(self) -> bool:
+        return self.exit_code is None
+
+    @property
+    def status(self) -> str:
+        if self.exit_code is None:
+            return "cancelling" if self.cancelled else "running"
+        if self.cancelled:
+            return "cancelled"
+        return "succeeded" if self.exit_code == 0 else "failed"
+
+    @property
+    def duration(self) -> float:
+        end = self.ended if self.ended is not None else time.time()
+        return round(max(0.0, end - self.started), 3)
+
+    def as_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "id": self.id,
+            "kind": self.kind,
+            "root": str(self.root),
+            "argv": [redact(a, self.secrets) for a in self.argv],
+            "pid": self.pid,
+            "status": self.status,
+            "exit_code": self.exit_code,
+            "started": self.started,
+            "duration": self.duration,
+            "next": self.seq,
+        }
+        if self.artifacts is not None:
+            out["artifacts"] = self.artifacts
+        return out
+
+
+class JobManager:
+    """The development jobs of one tool (the Designer, the Explorer, the CLI).
+    Thread-safe; only processes it started are ever signalled."""
+
+    def __init__(
+        self,
+        *,
+        interpreter: str = "uv",
+        keep_lines: int = LOG_KEEP_LINES,
+        keep_bytes: int = LOG_KEEP_BYTES,
+        grace: float = GRACE,
+    ) -> None:
+        if interpreter not in INTERPRETERS:
+            raise ValueError(f"interpreter must be one of {INTERPRETERS}")
+        self.interpreter = interpreter
+        self.keep_lines = keep_lines
+        self.keep_bytes = keep_bytes
+        self.grace = grace
+        self._lock = threading.RLock()
+        self._jobs: dict[str, Job] = {}
+        self._ids = itertools.count(1)
+
+    # ------------------------------------------------------------- starting
+    def start(
+        self,
+        kind: str,
+        root: Path,
+        argv: list[str] | None = None,
+        *,
+        env: Mapping[str, str] | None = None,
+    ) -> dict[str, Any]:
+        if kind not in KINDS:
+            raise RpcError("INVALID_PARAMS", f"kind must be one of {', '.join(KINDS)}")
+        root = Path(root).resolve()
+        if not root.is_dir():
+            raise RpcError("NOT_FOUND", f"{root} is not a folder")
+        argv = list(argv) if argv is not None else command(kind, root, self.interpreter)
+        exe = argv[0]
+        if os.sep not in exe and shutil.which(exe) is None:
+            raise RpcError("NOT_FOUND", f"{exe} is not on PATH")
+        full_env = {**os.environ, **(env or {}), "PYTHONUNBUFFERED": "1"}
+        with self._lock:
+            proc = _popen(argv, root, full_env)
+            job = Job(
+                id=f"j{next(self._ids)}",
+                kind=kind,
+                root=root,
+                argv=argv,
+                proc=proc,
+                secrets=_env_secrets(full_env),
+            )
+            self._jobs[job.id] = job
+            self._prune()
+        drains = [
+            threading.Thread(
+                target=self._drain, args=(job, pipe, name), name=f"job-{job.id}-{name}", daemon=True
+            )
+            for pipe, name in ((proc.stdout, "stdout"), (proc.stderr, "stderr"))
+            if pipe is not None
+        ]
+        for t in drains:
+            t.start()
+        threading.Thread(
+            target=self._wait, args=(job, drains), name=f"job-{job.id}-wait", daemon=True
+        ).start()
+        return job.as_dict()
+
+    def _prune(self) -> None:
+        done = [j for j in self._jobs.values() if not j.running]
+        for old in done[: max(0, len(done) - MAX_FINISHED)]:
+            del self._jobs[old.id]
+
+    # ---------------------------------------------------------------- output
+    def _append(self, job: Job, stream: str, text: str) -> None:
+        text = redact(text, job.secrets)
+        with self._lock:
+            job.lines.append({"seq": job.seq, "stream": stream, "text": text})
+            job.seq += 1
+            job.bytes += len(text) + 1
+            while job.lines and (len(job.lines) > self.keep_lines or job.bytes > self.keep_bytes):
+                job.bytes -= len(job.lines.popleft()["text"]) + 1
+
+    def _drain(self, job: Job, pipe: IO[bytes], stream: str) -> None:
+        partial = b""
+        with pipe:
+            while chunk := os.read(pipe.fileno(), 65536):
+                partial += chunk
+                *done, partial = partial.split(b"\n")
+                for raw in done:
+                    self._emit(job, stream, raw)
+                while len(partial) > LINE_MAX:
+                    self._emit(job, stream, partial[:LINE_MAX])
+                    partial = partial[LINE_MAX:]
+        if partial:
+            self._emit(job, stream, partial)
+
+    def _emit(self, job: Job, stream: str, raw: bytes) -> None:
+        text = raw.decode("utf-8", "replace").rstrip("\r")
+        while len(text) > LINE_MAX:
+            self._append(job, stream, text[:LINE_MAX])
+            text = text[LINE_MAX:]
+        self._append(job, stream, text)
+
+    # ------------------------------------------------------------- lifecycle
+    def _wait(self, job: Job, drains: list[threading.Thread]) -> None:
+        proc = job.proc
+        if hasattr(os, "waitid"):
+            # Notice the exit without reaping: the pid stays ours meanwhile.
+            while True:
+                try:
+                    os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOWAIT)
+                    break
+                except InterruptedError:
+                    continue
+                except ChildProcessError:
+                    break
+            with self._lock:
+                job._zombie = True  # pyright: ignore[reportPrivateUsage]
+                if job._sweep:  # pyright: ignore[reportPrivateUsage]
+                    _killpg(proc.pid, signal.SIGKILL)  # what is left of a cancelled group
+                code = proc.wait()
+                job._reaped = True  # pyright: ignore[reportPrivateUsage]
+        else:  # pragma: no cover - Windows
+            code = proc.wait()
+            with self._lock:
+                job._reaped = True  # pyright: ignore[reportPrivateUsage]
+        for t in drains:
+            t.join(10)
+        artifacts = _artifacts(job.root, job.started) if job.kind == "build" and code == 0 else None
+        with self._lock:
+            job.artifacts = artifacts
+            job.exit_code = code
+            job.ended = time.time()
+        job.exited.set()
+
+    def cancel(self, job_id: str) -> dict[str, Any]:
+        """Interrupt, then terminate, then kill the job's process group. A job
+        that already ended is returned as it is; nothing is signalled."""
+        job = self._get(job_id)
+        with self._lock:
+            if job._zombie or job._reaped:  # pyright: ignore[reportPrivateUsage]
+                return job.as_dict()
+            job.cancelled = True
+            job._sweep = True  # pyright: ignore[reportPrivateUsage]
+        for sig in (signal.SIGINT, signal.SIGTERM, getattr(signal, "SIGKILL", signal.SIGTERM)):
+            with self._lock:
+                if job._zombie or job._reaped:  # pyright: ignore[reportPrivateUsage]
+                    break
+                _signal(job.proc, sig)
+            if job.exited.wait(self.grace):
+                break
+        job.exited.wait(self.grace)
+        return job.as_dict()
+
+    def wait(self, job_id: str, timeout: float | None = None) -> dict[str, Any]:
+        job = self._get(job_id)
+        job.exited.wait(timeout)
+        return job.as_dict()
+
+    def close(self) -> None:
+        """Cancel every running job (the tool is closing)."""
+        for job in self.list():
+            if job["exit_code"] is None:
+                self.cancel(job["id"])
+
+    # --------------------------------------------------------------- reading
+    def _get(self, job_id: Any) -> Job:
+        with self._lock:
+            job = self._jobs.get(job_id) if isinstance(job_id, str) else None
+        if job is None:
+            raise RpcError("NOT_FOUND", f"no job {job_id!r}")
+        return job
+
+    def get(self, job_id: str) -> dict[str, Any]:
+        with self._lock:
+            return self._get(job_id).as_dict()
+
+    def list(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return [j.as_dict() for j in self._jobs.values()]
+
+    def log(self, job_id: str, since: Any = 0) -> dict[str, Any]:
+        """Lines with ``seq >= since`` (at most :data:`MAX_LOG_PAGE`); ``next``
+        is the ``since`` of the following call. Older lines may have been
+        dropped (the log is bounded): ``dropped`` counts them."""
+        if not isinstance(since, int) or isinstance(since, bool) or since < 0:
+            raise RpcError("INVALID_PARAMS", "since must be a non-negative integer")
+        with self._lock:
+            job = self._get(job_id)
+            lines = [dict(x) for x in job.lines if x["seq"] >= since][:MAX_LOG_PAGE]
+            first = job.lines[0]["seq"] if job.lines else job.seq
+            nxt = lines[-1]["seq"] + 1 if lines else max(since, first)
+            return {
+                "lines": lines,
+                "next": min(nxt, job.seq),
+                "dropped": max(0, first - since),
+                "status": job.status,
+                "exit_code": job.exit_code,
+            }
+
+    def tail(self, job_id: str, chars: int) -> str:
+        with self._lock:
+            job = self._get(job_id)
+            out: list[str] = []
+            size = 0
+            for line in reversed(job.lines):
+                out.append(line["text"])
+                size += len(line["text"]) + 1
+                if size >= chars:
+                    break
+        return "\n".join(reversed(out))[-chars:] if out else ""
+
+    def buffered_bytes(self, job_id: str) -> int:
+        with self._lock:
+            return self._get(job_id).bytes
+
+    def proc(self, job_id: str) -> subprocess.Popen[bytes]:
+        return self._get(job_id).proc
+
+
+# ---------------------------------------------------------------- helpers
+def _popen(argv: list[str], cwd: Path, env: dict[str, str]) -> subprocess.Popen[bytes]:
+    windows = sys.platform == "win32"  # Windows is not in the F06 scope
+    try:
+        return subprocess.Popen(
+            argv,
+            cwd=cwd,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            start_new_session=not windows,
+            creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) if windows else 0,
+        )
+    except OSError as e:
+        raise RpcError("NOT_FOUND", f"could not start {argv[0]}: {e}") from None
+
+
+def _killpg(pid: int, sig: signal.Signals) -> None:
+    if hasattr(os, "killpg"):
+        with contextlib.suppress(OSError):
+            os.killpg(pid, sig)
+
+
+def _signal(proc: subprocess.Popen[bytes], sig: signal.Signals) -> None:
+    if hasattr(os, "killpg"):
+        _killpg(proc.pid, sig)
+        return
+    with contextlib.suppress(OSError):  # pragma: no cover - Windows
+        if sig == signal.SIGINT:
+            proc.send_signal(signal.CTRL_BREAK_EVENT)  # type: ignore[attr-defined]
+        else:
+            proc.kill()
+
+
+def _artifacts(root: Path, since: float) -> list[dict[str, Any]]:
+    """Top-level entries of ``dist/`` written by the build: a file with its
+    sha256, a directory with the sha256 of its sorted ``path sha256`` list."""
+    dist = root / "dist"
+    out: list[dict[str, Any]] = []
+    if not dist.is_dir():
+        return out
+    for entry in sorted(dist.iterdir()):
+        try:
+            if entry.is_symlink() or entry.stat().st_mtime < since - 2:
+                continue
+        except OSError:
+            continue
+        if entry.is_file():
+            out.append({"path": str(entry), "sha256": _file_sha(entry), "files": 1})
+        elif entry.is_dir():
+            lines: list[str] = []
+            for f in sorted(entry.rglob("*")):
+                if f.is_file() and not f.is_symlink():
+                    lines.append(f"{f.relative_to(entry).as_posix()} {_file_sha(f)}\n")
+                    if len(lines) >= MAX_ARTIFACT_FILES:
+                        break
+            digest = hashlib.sha256("".join(lines).encode("utf-8")).hexdigest()
+            out.append({"path": str(entry), "sha256": digest, "files": len(lines)})
+    return out
+
+
+def _file_sha(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()

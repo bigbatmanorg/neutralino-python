@@ -1,8 +1,10 @@
 """The Designer's actual preview: the project run as a separate, owned child.
 
 Started only with explicit approval from the page (``approved`` literally
-true). The child runs in its own process group; stopping it ends that group
-only. The screenshot is of the child's own window, found on X11 by
+true). The preview is a ``run`` job of ``development.jobs.JobManager``: the
+child runs in its own process group; stopping it interrupts, terminates, then
+kills that group only, never a reaped pid. The screenshot is of the child's
+own window, found on X11 by
 ``_NET_WM_PID`` within the child's process group, never of the whole screen.
 Process isolation here is lifecycle, not security: the project runs with the
 user's rights (spec 11).
@@ -20,106 +22,76 @@ import subprocess
 import sys
 import threading
 from pathlib import Path
-from typing import IO, Any
+from typing import Any
 
+from ..development.jobs import INTERPRETERS, LOG_KEEP_BYTES, JobManager, command
 from ..errors import RpcError
 
 __all__ = ["LOG_KEEP", "LOG_TAIL", "AppRun", "covering_windows", "window_of_group"]
 
 LOG_TAIL = 8192  # what state() returns
-LOG_KEEP = 64 * 1024  # what is kept in memory; nothing is written to disk
-INTERPRETERS = ("uv", "current")
+LOG_KEEP = LOG_KEEP_BYTES  # what is kept in memory; nothing is written to disk
 
 
 class AppRun:
-    """At most one running preview of the open project."""
+    """At most one running preview of the open project: a thin wrapper over a
+    ``run`` job of ``jobs`` (the Designer's job manager)."""
 
-    def __init__(self, *, interpreter: str = "uv") -> None:
+    def __init__(self, *, interpreter: str = "uv", jobs: JobManager | None = None) -> None:
         if interpreter not in INTERPRETERS:
             raise ValueError(f"interpreter must be one of {INTERPRETERS}")
         self.interpreter = interpreter
+        self.jobs = jobs if jobs is not None else JobManager(interpreter=interpreter)
         self._lock = threading.Lock()
-        self._proc: subprocess.Popen[bytes] | None = None
-        self._buf = bytearray()
+        self._job: str | None = None
 
     def argv(self, root: Path) -> list[str]:
-        del root
-        if self.interpreter == "current":
-            return [sys.executable, "app.py"]
-        return ["uv", "run", "app.py"]
+        return command("run", root, self.interpreter)
 
     def start(self, root: Path, *, approved: Any) -> dict[str, Any]:
-        from ..development.processes import spawn
-
         if approved is not True:
             raise RpcError("NOT_ALLOWED", "running the project needs the user's approval")
         with self._lock:
-            if self._proc is not None and self._proc.poll() is None:
+            if self._job is not None and self.jobs.get(self._job)["exit_code"] is None:
                 raise RpcError("CONFLICT", "the project is already running; stop it first")
-            argv = self.argv(root)
-            if shutil.which(argv[0]) is None:
-                raise RpcError("NOT_FOUND", f"{argv[0]} is not on PATH")
-            env = {**os.environ, "PYTHONUNBUFFERED": "1"}
-            proc = spawn_logged(spawn, argv, root, env)
-            self._proc = proc
-            buf = self._buf = bytearray()  # each run its own: an old drain never mixes in
-            if proc.stdout is not None:
-                threading.Thread(
-                    target=self._drain,
-                    args=(proc.stdout, buf),
-                    name="designer-app-log",
-                    daemon=True,
-                ).start()
-            return {"pid": proc.pid}
+            job = self.jobs.start("run", root, self.argv(root))
+            self._job = job["id"]
+            return {"pid": job["pid"]}
 
-    def _drain(self, pipe: IO[bytes], buf: bytearray) -> None:
-        """Keep only the last ``LOG_KEEP`` bytes of the child's output."""
-        with pipe:
-            while chunk := os.read(pipe.fileno(), 65536):
-                with self._lock:
-                    buf += chunk
-                    if len(buf) > LOG_KEEP:
-                        del buf[: len(buf) - LOG_KEEP]
+    @property
+    def job_id(self) -> str | None:
+        return self._job
 
     def buffered_bytes(self) -> int:
         with self._lock:
-            return len(self._buf)
+            return 0 if self._job is None else self.jobs.buffered_bytes(self._job)
 
     def state(self) -> dict[str, Any]:
         with self._lock:
-            proc = self._proc
-            if proc is None:
+            if self._job is None:
                 return {"running": False, "pid": None, "exit_code": None, "log_tail": ""}
-            code = proc.poll()
+            job = self.jobs.get(self._job)
             return {
-                "running": code is None,
-                "pid": proc.pid,
-                "exit_code": code,
-                "log_tail": self._tail(),
+                "running": job["exit_code"] is None,
+                "pid": job["pid"],
+                "exit_code": job["exit_code"],
+                "log_tail": self.jobs.tail(self._job, LOG_TAIL),
             }
 
-    def _tail(self) -> str:
-        return bytes(self._buf[-LOG_TAIL:]).decode("utf-8", "replace")[-LOG_TAIL:]
-
     def stop(self) -> dict[str, Any]:
-        from ..development.processes import stop_group
-
         with self._lock:
-            proc = self._proc
-            if proc is None:
-                return {"exit_code": None}
-            if proc.poll() is not None:
-                # Reaped: its pid (and group id) may already belong to someone else.
-                return {"exit_code": proc.returncode}
-            code = stop_group(proc, grace=3.0)
-            return {"exit_code": code}
+            job_id = self._job
+        if job_id is None:
+            return {"exit_code": None}
+        # An ended job is returned as it is: its pid may belong to someone else.
+        return {"exit_code": self.jobs.cancel(job_id)["exit_code"]}
 
     def screenshot(self) -> dict[str, Any]:
         with self._lock:
-            proc = self._proc
-            if proc is None or proc.poll() is not None:
+            job = None if self._job is None else self.jobs.get(self._job)
+            if job is None or job["exit_code"] is not None:
                 raise RpcError("NOT_FOUND", "the project is not running")
-            pgid = proc.pid
+            pgid = int(job["pid"])
         if sys.platform != "linux" or not os.environ.get("DISPLAY"):
             raise RpcError("UNSUPPORTED", "screenshots of the app window need X11 (DISPLAY)")
         for tool in ("xprop", "xwininfo", "import"):
@@ -151,23 +123,6 @@ class AppRun:
     def close(self) -> None:
         """Stop the child (if any)."""
         self.stop()
-
-
-def spawn_logged(
-    spawn: Any, argv: list[str], cwd: Path, env: dict[str, str]
-) -> subprocess.Popen[bytes]:
-    """``processes.spawn`` with stdout and stderr into one pipe."""
-    if sys.platform == "win32":  # pragma: no cover - Windows deferred (owner, 2026-12-06)
-        return spawn(argv, cwd, env)
-    return subprocess.Popen(
-        argv,
-        cwd=cwd,
-        env=env,
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        start_new_session=True,
-    )
 
 
 # ---------------------------------------------------------------- X11 lookup
