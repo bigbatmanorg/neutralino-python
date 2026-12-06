@@ -353,7 +353,7 @@ class Prop(Generic[T]):
     def __get__(self, obj: Component | None, objtype: type | None = None) -> Prop[T] | T:
         if obj is None:
             return self
-        return cast("T", obj.get_prop(self.name))
+        return cast("T", obj._read_prop(self.name))  # pyright: ignore[reportPrivateUsage]
 
     def __set__(self, obj: Component, value: T) -> None:
         obj.set_prop(self.name, value)
@@ -553,6 +553,11 @@ class Component:
         with TREE_LOCK:
             v = self._props.get(name, UNSET)
         return v if v is UNSET else self._from_wire(name, v)
+
+    def _read_prop(self, name: str) -> Any:
+        """The typed attribute view of a property (``component.value``);
+        inputs override it to give an unset text value as ``""``."""
+        return self.get_prop(name)
 
     def _from_wire(self, name: str, wire_value: Any) -> Any:
         """Python view of a stored wire value (typed date components override it)."""

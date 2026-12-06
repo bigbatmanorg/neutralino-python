@@ -106,7 +106,32 @@ class ValueComponent(Component):
     @property
     def dirty(self) -> bool:
         """The committed value differs from the initial value."""
-        return self._props.get(self.VALUE_PROP, UNSET) != self._initial
+        return self._stored_value() != self._or_empty(self._initial)
+
+    def _empty_value(self) -> Any:
+        """The wire value of an input that has none: ``""`` for a text input
+        (its string value cannot be ``None``), otherwise ``None`` (no value)."""
+        spec = self.PROPS.get(self.VALUE_PROP)
+        if spec is not None and spec.kind == "string" and not spec.nullable:
+            return ""
+        return None
+
+    def _or_empty(self, wire: Any) -> Any:
+        """``wire``, or the text input's empty value for ``UNSET``."""
+        if wire is UNSET:
+            empty = self._empty_value()
+            return UNSET if empty is None else empty
+        return wire
+
+    def _stored_value(self) -> Any:
+        """The committed wire value; an untouched text input reads ``""``."""
+        with TREE_LOCK:
+            return self._or_empty(self._props.get(self.VALUE_PROP, UNSET))
+
+    def _read_prop(self, name: str) -> Any:
+        # ``get_prop`` keeps reporting UNSET (generated bindings rely on it).
+        v = self.get_prop(name)
+        return self._or_empty(v) if name == self.VALUE_PROP else v
 
     def _form(self) -> FormComponent | None:
         p = self.parent
@@ -353,15 +378,16 @@ class FormComponent(Container):
 
     def _committed(self, f: ValueComponent) -> Any:
         """Committed value, typed (dates as ``date``/``datetime`` ...)."""
-        v = f.get_prop(f.VALUE_PROP)
+        v = f._read_prop(f.VALUE_PROP)  # pyright: ignore[reportPrivateUsage]
         return None if v is UNSET else v
 
     @staticmethod
     def _wire(f: ValueComponent) -> Any:
-        """Committed value as stored on the wire (what submit converts/commits)."""
+        """Committed value as stored on the wire (what submit converts/commits);
+        an input without a value gives its empty value (``""`` or ``None``)."""
         with TREE_LOCK:
-            v = f._props.get(f.VALUE_PROP)  # pyright: ignore[reportPrivateUsage]
-        return v
+            v = f._props.get(f.VALUE_PROP, UNSET)  # pyright: ignore[reportPrivateUsage]
+        return f._empty_value() if v is UNSET else v  # pyright: ignore[reportPrivateUsage]
 
     @staticmethod
     def _typed(f: ValueComponent, wire: Any) -> Any:
@@ -536,6 +562,8 @@ class FormComponent(Container):
         converted: dict[str, Any] = {}
         for path, f in lay.fields.items():
             raw = snapshot[f.id] if f.id in snapshot else self._wire(f)
+            if raw is None:  # an untouched text input: "" (its natural empty value)
+                raw = f._empty_value()  # pyright: ignore[reportPrivateUsage]
             spec = f._spec(f.VALUE_PROP)  # pyright: ignore[reportPrivateUsage]
             try:
                 converted[path] = (

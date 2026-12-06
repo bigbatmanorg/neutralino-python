@@ -200,11 +200,14 @@ def test_fields_found_in_nested_containers() -> None:
     assert form.fields() == {"deep": a}
 
 
-def test_values_reports_committed_with_none_for_unset() -> None:
+def test_values_reports_committed_with_empty_value_for_unset() -> None:
+    """An unset text input reads "" (what a submission accepts, F10 S1);
+    an unset nullable input (Select) reads None."""
     with ui.Form() as form:
         ui.TextInput(name="a", value="1")
         ui.TextInput(name="b")
-    assert form.values() == {"a": "1", "b": None}
+        ui.Select(name="c", data=["x"])
+    assert form.values() == {"a": "1", "b": "", "c": None}
 
 
 async def test_busy_flag_prevents_concurrent_submit(window: FakeWindow) -> None:

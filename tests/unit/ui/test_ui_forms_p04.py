@@ -14,6 +14,7 @@ import pytest
 from neutralino import ui
 from neutralino.errors import ValidationError
 from neutralino.execution import ExecutionEngine
+from neutralino.types import UNSET
 from neutralino.ui import validators as v
 from neutralino.ui._forms import collect, flatten, nest
 
@@ -674,3 +675,58 @@ def test_nest_raises_validation_error_on_conflict(
 ) -> None:
     with pytest.raises(ValidationError, match="conflict"):
         nest(flat, lists)
+
+
+# ------------------------------------------- untouched text inputs (F10 S1)
+TEXT_INPUTS = [
+    ui.TextInput,
+    ui.Textarea,
+    ui.PasswordInput,
+    ui.SearchInput,
+    ui.JsonInput,
+    ui.MaskInput,
+    ui.PhoneInput,
+    ui.PinInput,
+    ui.Autocomplete,
+]
+
+
+@pytest.mark.parametrize("cls", TEXT_INPUTS)
+async def test_untouched_text_input_submits_an_empty_string(cls: Any, window: FakeWindow) -> None:
+    """S1: an untouched text input (no ``value=``) submitted None and the
+    form refused it ("None is not allowed"); its natural empty value is ""."""
+    got: list[Any] = []
+    with ui.Form(on_submit=lambda e: got.append(e.values)) as form:
+        field = cls(name="note")
+    assert field.value == ""
+    assert form.values() == {"note": ""}
+    res = await submit(form, window)
+    assert res["ok"], res
+    assert got == [{"note": ""}]
+    assert not form.dirty and not field.touched
+    # A page snapshot carrying null for the untouched field reads the same.
+    res = await submit(form, window, {field.id: None})
+    assert res["ok"], res
+    assert got[-1] == {"note": ""}
+
+
+async def test_untouched_required_text_input_reports_required(window: FakeWindow) -> None:
+    with ui.Form() as form:
+        title = ui.TextInput(name="title", required=True)
+    res = await submit(form, window)
+    assert not res["ok"]
+    assert res["errors"] == {title.id: "Required"}
+    assert form.errors["title"].code == "required"
+
+
+def test_untouched_text_input_value_outside_a_form_is_empty() -> None:
+    """D1: handlers outside a form read ``Unset`` from an untouched input."""
+    assert ui.TextInput().value == ""
+    assert ui.Textarea().value == ""
+    with pytest.raises(ValidationError, match="None is not allowed"):
+        ui.TextInput(value=None)  # type: ignore[arg-type]
+
+
+def test_nullable_inputs_keep_none_for_no_value() -> None:
+    assert ui.Select(data=["a"]).value is UNSET
+    assert ui.NumberInput().value is UNSET

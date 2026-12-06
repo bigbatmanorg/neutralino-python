@@ -338,3 +338,27 @@ async def test_async_submit_cancel_reset_dirty_snapshot_and_blur_validation(
         assert st["errors"] == [], st["errors"]
     finally:
         await app.shutdown()
+
+
+async def test_untouched_text_inputs_submit_empty_strings(
+    sandbox: native.Sandbox, runtime_bin: Path
+) -> None:
+    """F10 S1: text inputs without ``value=`` that the user never typed in
+    submit "" from the real page (the form refused None before)."""
+    app = make_app(sandbox, runtime_bin, "Forms S1 untouched")
+    submits: list[dict[str, Any]] = []
+    with app.page("/"), ui.Form(on_submit=lambda e: submits.append(e.values)) as form:
+        ui.TextInput(label="Name", name="name")
+        ui.Textarea(label="Notes", name="notes")
+        ui.PasswordInput(label="Secret", name="secret")
+        save = ui.Button("Save", type="submit")
+    s = await mount(app)
+    try:
+        await drive(s, "click", id=save.id)
+        await until(lambda: submits, timeout=10)
+        assert submits == [{"name": "", "notes": "", "secret": ""}]
+        assert form.errors == {}
+        st = await drive(s, "state")
+        assert st["errors"] == [], st["errors"]
+    finally:
+        await app.shutdown()
