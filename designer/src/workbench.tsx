@@ -29,6 +29,7 @@ import { outline, type Row } from './structure.ts';
 import { Docs, Inspector } from './inspector.tsx';
 import { AdoptWizard, AssetsPanel, DraftDialog, ExternalDialog, FragmentsPanel, PagesPanel } from './panels.tsx';
 import { InspectDialog, LogicView, QuickGuiWizard } from './functions.tsx';
+import { Launcher, NewWizard } from './launcher.tsx';
 import type { Json } from './types.ts';
 
 // Every renderer adapter module registers its adapters on import.
@@ -55,6 +56,7 @@ function Toolbar({ ctl, onRun }: { ctl: Controller; onRun: () => void }) {
   return (
     <Group className="dz-toolbar" gap="xs" wrap="wrap">
       <Button size="xs" variant="default" data-testid="btn-new" disabled={busy} onClick={() => void ctl.newProject()}>New</Button>
+      <Button size="xs" variant="default" data-testid="btn-wizard" disabled={busy} onClick={() => void ctl.tools.openWizard()}>New from template…</Button>
       <Button size="xs" variant="default" data-testid="btn-open" disabled={busy} onClick={() => void ctl.openProject()}>Open</Button>
       <Button size="xs" variant="default" data-testid="btn-save" disabled={busy || !open} onClick={() => void ctl.save()}>Save</Button>
       <Tooltip label="Undo (Ctrl+Z)"><Button size="xs" variant="default" data-testid="btn-undo" disabled={!open || !c?.can_undo} onClick={() => ctl.undo()}>Undo</Button></Tooltip>
@@ -330,7 +332,7 @@ function CanvasPane({ ctl }: { ctl: Controller }) {
         {ctl.wireError !== null && (
           <pre className="dz-wire-error" data-testid="wire-error">{JSON.stringify(ctl.wireError, null, 1)}</pre>
         )}
-        {!ctl.sync.confirmed?.project && <div className="dz-empty">Create a project with New or open one with Open.</div>}
+        {!ctl.sync.confirmed?.project && <Launcher ctl={ctl} />}
       </div>
     </div>
   );
@@ -466,6 +468,7 @@ function Dialogs({ ctl }: { ctl: Controller }) {
       <AdoptWizard ctl={ctl} />
       <InspectDialog ctl={ctl} />
       <QuickGuiWizard ctl={ctl} />
+      <NewWizard ctl={ctl} />
     </>
   );
 }

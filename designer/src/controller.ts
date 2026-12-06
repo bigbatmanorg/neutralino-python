@@ -31,6 +31,7 @@ import {
 } from './types.ts';
 import type { Canvas } from './canvas.tsx';
 import type { Mode } from './session.ts';
+import { Productivity } from './toolsctl.ts';
 
 export interface Screenshot {
   png_base64: string;
@@ -122,6 +123,8 @@ export class Controller {
   /** The binding being edited (new or existing). */
   bindingDraft: BindingDraft | null = null;
   quick: QuickState = { ...QUICK0 };
+  // ---- F06: launcher, wizard, jobs, settings, library (toolsctl.ts)
+  readonly tools: Productivity = new Productivity(this);
   private version = 0;
   private listeners = new Set<() => void>();
   private poll: number | null = null;
@@ -138,7 +141,7 @@ export class Controller {
     return () => void this.listeners.delete(fn);
   };
   snapshot = () => this.version;
-  private changed() {
+  changed() {
     this.version++;
     for (const fn of [...this.listeners]) fn();
   }
@@ -201,6 +204,22 @@ export class Controller {
         diagnostics: this.diagnostics,
         binding_draft: this.bindingDraft,
         quick: this.quick,
+        tools: {
+          recent: this.tools.recent,
+          wizard: this.tools.wizard,
+          plan: this.tools.plan,
+          wizard_error: this.tools.wizardError,
+          jobs: this.tools.jobs.jobs,
+          job: this.tools.jobs.selected,
+          job_lines: this.tools.jobs.lines.length,
+          job_error: this.tools.jobs.error,
+          artifacts: this.tools.jobs.artifacts,
+          settings: this.tools.settings,
+          diff: this.tools.diff,
+          data: this.tools.data,
+          library: this.tools.library,
+          favourites: this.tools.favourites,
+        },
       }),
     ) as Json;
   }
@@ -219,6 +238,8 @@ export class Controller {
     } catch (e) {
       this.say(`Could not load the Designer state: ${errText(e)}`);
     }
+    void this.tools.loadRecent();
+    void this.tools.jobs.refresh();
     this.startWatching();
   }
 
@@ -932,7 +953,7 @@ export class Controller {
   }
 
   // ------------------------------------------------------------ project
-  private async task(label: string, fn: () => Promise<void>) {
+  async task(label: string, fn: () => Promise<void>) {
     if (this.busy) return;
     this.busy = label;
     this.changed();
