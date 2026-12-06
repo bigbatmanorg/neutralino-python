@@ -33,7 +33,7 @@ export interface CatalogueEntry {
   family?: string;
   description?: string;
   children?: boolean;
-  slots?: string[];
+  slots?: (string | { name: string; multiple?: boolean })[];
   events?: { name: string; react?: string }[];
   examples?: { props?: JsonObject }[];
   /** Props the palette inserts with (checked by Python to insert into a page). */
