@@ -213,6 +213,7 @@ def test_build_of_a_uv_package_project(
     verify_checksums(dist)
 
 
+REPO_SRC = Path(__file__).resolve().parents[2] / "src" / "neutralino"
 # F07-02: the desktop payload is runtime-only. Paths below vendor/neutralino.
 DEV_PAYLOAD = (
     "_data/designer",
@@ -223,6 +224,7 @@ DEV_PAYLOAD = (
     "templates",
     "development",
     "designer",
+    "mcp",
     "cli.py",
     "__main__.py",
     "devtools.py",
@@ -243,7 +245,7 @@ def test_desktop_payload_is_runtime_only_and_lists_its_exclusions(
     sdk = dist / "vendor" / "neutralino"
     for rel in DEV_PAYLOAD:
         assert not (sdk / rel).exists(), rel
-    assert not (sdk / "mcp").exists()
+    assert (REPO_SRC / "mcp" / "server.py").is_file()  # the SDK has MCP; the build drops it
     for rel in ("_data/renderer/index.html", "_data/ui/emoji.json", "ui", "updates", "frontend"):
         assert (sdk / rel).exists(), rel
     manifest = json.loads((dist / "manifest.json").read_text(encoding="utf-8"))
@@ -1167,6 +1169,42 @@ def test_managed_build_of_a_uv_project_reads_uv_lock(
     monkeypatch.setenv("PATH", "/nonexistent")
     code, out = run(capsys, *base)
     assert code != 0 and "uv is not on PATH" in out
+
+
+@pytest.mark.slow
+def test_managed_build_of_a_generated_project_locked_to_a_local_sdk(
+    tmp_path: Path, pinned: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F00 finding / F07-03: a generated project whose uv.lock takes the SDK from
+    a local path (an SDK checkout or wheel: no hash) builds in managed mode; the
+    SDK is vendored, so the real ``uv export`` must not emit it."""
+    from tests.unit.test_apptemplates import _uv_env  # pyright: ignore[reportPrivateUsage]
+
+    uv = shutil.which("uv")
+    if uv is None:
+        pytest.skip("BLOCKED: uv is not installed")
+    proj = uv_project(tmp_path)
+    repo = Path(__file__).resolve().parents[2]
+    with (proj / "pyproject.toml").open("a", encoding="utf-8") as f:
+        f.write(f'\n[tool.uv.sources]\nneutralino-python = {{ path = "{repo.as_posix()}" }}\n')
+    env = _uv_env(tmp_path)
+    r = subprocess.run([uv, "lock"], cwd=proj, env=env, capture_output=True, text=True,
+                       encoding="utf-8", timeout=300, check=False)  # fmt: skip
+    if r.returncode != 0 and "offline" in r.stderr.lower():
+        pytest.skip(f"BLOCKED: the lock's packages are not in the uv cache ({r.stderr[-200:]})")
+    assert r.returncode == 0, r.stderr
+    house = tmp_path / "house"
+    house.mkdir()
+    code, out = run(capsys, "build", "--project", str(proj), "--mode", "managed",
+                    "--wheelhouse", str(house))  # fmt: skip
+    assert code == 0, out
+    assert "note: requirements: uv.lock" in out
+    assert "left out neutralino-python, websockets" in out
+    dist = proj / "dist" / "proj-managed"
+    manifest = json.loads((dist / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["wheels"] == [] and manifest["app"]["version"] == "0.1.0"
+    assert (dist / "requirements.lock.txt").read_text(encoding="utf-8") == ""
+    verify_checksums(dist)
 
 
 def test_requirements_markers_are_evaluated_for_the_target() -> None:

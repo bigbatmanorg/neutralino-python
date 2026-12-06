@@ -465,6 +465,10 @@ def _uv_export(project: Path, dest: Path) -> Path:
     out = dest / "uv-export.txt"
     cmd = [uv, "export", "--frozen", "--format", "requirements-txt", "--no-dev"]
     cmd += ["--no-emit-project", "--no-header", "--quiet", "--output-file", str(out)]
+    # The SDK is vendored into every build: it is never installed from the
+    # lock, which may take it from a local path or wheel (no hash to check).
+    for name in sorted(_VENDORED):
+        cmd += ["--no-emit-package", name]
     r = subprocess.run(
         cmd, cwd=project, capture_output=True, encoding="utf-8", errors="replace", check=False
     )
@@ -488,6 +492,9 @@ def _requirements_path(
         and (project / "pyproject.toml").is_file()  # a uv project, not a stray lock
     ):
         notes.append("requirements: uv.lock (uv export --frozen --no-dev --no-emit-project)")
+        notes.append(
+            f"left out {', '.join(sorted(_VENDORED))}: the build vendors the SDK it runs with"
+        )
         return _uv_export(project, scratch)
     if given is not None:
         path = Path(given)
