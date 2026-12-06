@@ -109,6 +109,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync
       - run: uv run pytest -q
+      - run: uv run neutralino runtime install
       - run: uv run neutralino build
       - uses: actions/upload-artifact@v4
         with:

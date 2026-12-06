@@ -142,8 +142,8 @@ Options:
     dependency group.
   * `agents`: `AGENTS.md` for coding agents.
   * `skills`: the SDK's portable agent skills in `.agents/skills/`.
-  * `ci`: a workflow that runs the tests and a portable build on push; it
-    never publishes. Requires `tests`.
+  * `ci`: a workflow that runs the tests, installs the pinned runtime and
+    makes a portable build on push; it never publishes. Requires `tests`.
   * App templates only (they change the running app):
     * `icons`: a generated tray icon in the package.
     * `tray`: a tray icon with a Quit item. Requires `icons`.

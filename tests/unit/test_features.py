@@ -135,6 +135,11 @@ def test_ci_never_publishes_and_updates_never_write_a_token() -> None:
     files = plan(*ALL, repo=REPO)
     ci = files[".github/workflows/ci.yml"].decode("utf-8").lower()
     assert "uv run pytest" in ci and "neutralino build" in ci
+    # the build needs the pinned runtime: it is installed (and verified) first
+    steps = [s.strip() for s in ci.splitlines() if s.strip().startswith("- run:")]
+    install = "- run: uv run neutralino runtime install"
+    assert install in steps
+    assert steps.index(install) < steps.index("- run: uv run neutralino build")
     for word in ("publish", "release", "pypi", "secrets.", "twine", "gh release"):
         assert word not in ci.replace("never publishes or releases", ""), word
     assert "permissions:\n  contents: read" in ci
