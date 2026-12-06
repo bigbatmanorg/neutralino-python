@@ -113,7 +113,7 @@ def test_import_set_has_no_eager_heavy_layer(module: str, banned: tuple[str, ...
 
 # ----------------------------------------------------------------- import time
 # Wall time of a fresh interpreter importing the module, minus one that imports
-# nothing, best of 5. Baseline: 87 ms (neutralino), 146 ms (neutralino.ui).
+# nothing, best of 5. Baseline: 87-98 ms (neutralino), 146-148 ms (neutralino.ui).
 IMPORT_BUDGET_S = {"neutralino": 0.35, "neutralino.ui": 0.5}
 
 
@@ -127,6 +127,41 @@ def test_import_time_budget(module: str) -> None:
     cost = best_of(5, run(f"import {module}")) - empty
     print(f"import {module}: {cost * 1000:.0f} ms (interpreter alone {empty * 1000:.0f} ms)")
     assert cost < IMPORT_BUDGET_S[module], cost
+
+
+# ------------------------------------------------------------------ import RSS
+# Peak resident memory (VmHWM, KiB) of a fresh interpreter after the import
+# (and, for the UI, after building a 1,000-node page without a window).
+# Baseline: interpreter alone 10,176; neutralino 30,140; neutralino.ui with
+# 1,000 nodes 39,064.
+RSS_PROBE = """
+import re
+{code}
+print(re.search(r"VmHWM:\\s+(\\d+)", open("/proc/self/status", encoding="ascii").read()).group(1))
+"""
+RSS_BUDGET_KIB = {
+    "import neutralino": 45_000,
+    "from neutralino import ui\n"
+    "app = ui.AsyncApplication(title='probe')\n"
+    "with app.page('/'):\n"
+    "    for i in range(1000): ui.Text(f'x{i}')": 60_000,
+}
+
+
+@pytest.mark.skipif(not Path("/proc/self/status").exists(), reason="Linux /proc (VmHWM)")
+@pytest.mark.parametrize("code", list(RSS_BUDGET_KIB), ids=["neutralino", "ui-1000-nodes"])
+def test_import_peak_rss_budget(code: str) -> None:
+    out = subprocess.run(
+        [sys.executable, "-c", RSS_PROBE.format(code=code)],
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=120,
+    )
+    kib = int(out.stdout.strip().splitlines()[-1])
+    print(f"peak RSS {kib} KiB: {code.splitlines()[0]}")
+    assert kib < RSS_BUDGET_KIB[code], kib
 
 
 # ------------------------------------------------------------------------ SSE
