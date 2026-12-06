@@ -417,6 +417,30 @@ def test_documented_example_dry_runs_then_commits(tmp_path: Path) -> None:
     assert ok(s.call("validate_project", project="board"))["valid"] is True
 
 
+def test_a_dry_run_needs_only_the_read_scope(tmp_path: Path) -> None:
+    # Review R9: dry_run writes nothing, yet needed --allow-write because the
+    # scope was checked before the arguments.
+    _, root = _board(tmp_path)
+    everything = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    ro = svc(tmp_path)
+    dry = ok(
+        ro.call(
+            "apply_commands", project="board", expected_revision=1, commands=_doc_batch(),
+            dry_run=True,
+        )
+    )  # fmt: skip
+    assert dry["dry_run"] is True and dry["revision"] == 1
+    for dry_run in (False, "true", None):
+        r = ro.call(
+            "apply_commands", project="board", expected_revision=1, commands=_doc_batch(),
+            dry_run=dry_run,
+        )  # fmt: skip
+        assert err(r) == "PERMISSION_DENIED" and "--allow-write" in r["error"]["message"]
+    r = ro.call("apply_commands", project="board", expected_revision=1, commands=_doc_batch())
+    assert err(r) == "PERMISSION_DENIED"
+    assert {p: p.read_bytes() for p in root.rglob("*") if p.is_file()} == everything
+
+
 def test_written_lists_only_files_whose_content_changed(tmp_path: Path) -> None:
     # M7: unchanged files were reported as written.
     s, root = _board(tmp_path)

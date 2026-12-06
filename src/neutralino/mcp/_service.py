@@ -165,6 +165,8 @@ class McpService:
         from ..development.project import ProjectError
 
         scope = TOOLS.get(name)
+        if name == "apply_commands" and args.get("dry_run") is True:
+            scope = "read"  # a dry run validates and plans; it writes nothing
         try:
             if scope is None:
                 raise ToolError("NOT_FOUND", f"no tool {name!r}")

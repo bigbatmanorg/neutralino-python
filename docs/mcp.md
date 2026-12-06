@@ -34,7 +34,7 @@ The user chooses them when starting the server; no tool call can grant more.
 
 | Option | Allows |
 |---|---|
-| (none) | read: skills, docs, components, templates, plans, designs, source, diagnostics |
+| (none) | read: skills, docs, components, templates, plans, designs, source, diagnostics, `apply_commands` dry runs |
 | `--allow-write` | create projects, apply design commands, generate, write source files |
 | `--allow-exec` | run, test and build projects as owned jobs (this runs the project's code and tools) |
 | `--allow-network` | lets a job's `uv run` resolve and download dependencies; without it jobs run with `UV_OFFLINE=1` |
@@ -75,7 +75,7 @@ Every tool returns `{"ok": true, ...}` or `{"ok": false, "error": {"code", "mess
 | `create_project` | write | a uv project in an empty folder; a changed `plan_id` is `STALE_REVISION` |
 | `get_project` | read | kind (`designer`, `code`), revision, files changed outside, file list |
 | `get_design` | read | a designer project's design document and revision |
-| `apply_commands` | write | an atomic batch at `expected_revision`; a retried `transaction_id` commits once; `dry_run` checks without committing |
+| `apply_commands` | write | an atomic batch at `expected_revision`; a retried `transaction_id` commits once; `dry_run` checks without committing and needs only the read scope |
 | `validate_project` | read | diagnostics; never imports project code |
 | `preview_generation` | read | what `generate_source` would write, conflicts included |
 | `generate_source` | write | regenerate; files changed by hand are conflicts unless named in `force` |

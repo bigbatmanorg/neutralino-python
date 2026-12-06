@@ -40,7 +40,8 @@ the schema neutralino://docs/contracts/commands.schema.json; dry_run=true checks
 batch without committing), then validate_project. Code-managed projects:
 read_project_source, then write_project_source with the sha256 you read.
 create_project/apply_commands/generate_source/write_project_source need a server
-started with --allow-write; run/test/build_application need --allow-exec and
+started with --allow-write (an apply_commands dry run does not);
+run/test/build_application need --allow-exec and
 return a job id for get_execution_status, get_logs and stop_application (jobs
 need uv on the server's PATH and, offline, a populated uv cache). Jobs and
 artifacts live as long as this server process.
@@ -291,7 +292,7 @@ def build_server(service: McpService, *, skills_extension: bool = False) -> "MCP
         the same transaction_id commits once. dry_run=true validates and plans exactly as a
         commit would and writes nothing (revision unchanged). Result: {revision, written:
         [paths whose content changed]}, plus {dry_run: true, design} for a dry run.
-        Needs --allow-write."""
+        Needs --allow-write; a dry run needs only the read scope."""
         return result(
             "apply_commands",
             project=project,
