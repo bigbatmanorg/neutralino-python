@@ -53,21 +53,30 @@ KINDS = ("run", "watch", "test", "build")
 INTERPRETERS = ("uv", "current")
 LOG_KEEP_LINES = 5000
 LOG_KEEP_BYTES = 64 * 1024
-LINE_MAX = 4096  # longer lines are split
+LINE_MAX = 4096  # longer lines are split (after redaction)
+LINE_CAP = 16 * LINE_MAX  # unterminated output is redacted and split at this size
+ENV_SECRET_MIN = 4  # shorter values would mask ordinary text
+_NOT_SECRET = frozenset({"true", "false", "none", "null", "unset"})  # flag values
 MAX_LOG_PAGE = 1000  # lines returned by one log() call
 MAX_FINISHED = 32  # finished jobs kept for their logs
 MAX_ARTIFACT_FILES = 10_000
 GRACE = 3.0
 LINGER = 10.0  # how long members that outlived the leader may hold the output
 
-_SECRET_ENV = re.compile(r"TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|CREDENTIAL", re.IGNORECASE)
+_SECRET_ENV = re.compile(
+    r"TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|PRIVATE_?KEY|CREDENTIAL|_KEY$", re.IGNORECASE
+)
+_SECRET_NAMES = r"token|secret|password|passwd|api[_-]?key|private[_-]?key"  # noqa: S105 - a pattern
+_SECRET_FLAG = re.compile(rf"(?i)--(?:[\w-]*-)?(?:{_SECRET_NAMES})")
 _PATTERNS = (
     re.compile(r"(?i)\b(bearer|basic)(\s+)([A-Za-z0-9._~+/=-]{8,})"),
-    # key=value / key: value with a secret-looking key
+    # key=value / key: value / "key": "value" with a secret-looking key
     re.compile(
-        r"(?i)\b([\w.-]*(?:token|secret|password|passwd|api[_-]?key|authorization)[\w.-]*)"
-        r"(\s*[=:]\s*)(\"[^\"]*\"|'[^']*'|\S+)"
+        rf"(?i)\b([\w.-]*(?:{_SECRET_NAMES}|authorization)[\w.-]*|[\w.-]*_key\b)"
+        r"([\"']?\s*[=:]\s*)(\"[^\"]*\"|'[^']*'|\S+)"
     ),
+    # --token VALUE / --api-key VALUE (the value as the next word)
+    re.compile(rf"(?i)(--(?:[\w-]*-)?(?:{_SECRET_NAMES}))(?![\w-])(\s+)(?!-)(\S+)"),
 )
 _TOKENS = re.compile(
     r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}"
@@ -77,9 +86,10 @@ MASK = "***"
 
 
 def redact(text: str, secrets: tuple[str, ...] = ()) -> str:
-    """``text`` without token-like values (``key=value`` with a secret key
-    name, ``Bearer x``, GitHub/OpenAI/Slack/AWS key shapes) and without any of
-    ``secrets`` (literal values)."""
+    """``text`` without token-like values (``key=value``, ``key: value`` and
+    ``"key": "value"`` with a secret key name, ``--token VALUE``, ``Bearer x``,
+    GitHub/OpenAI/Slack/AWS key shapes) and without any of ``secrets``
+    (literal values)."""
     for value in secrets:
         if value:
             text = text.replace(value, MASK)
@@ -88,9 +98,26 @@ def redact(text: str, secrets: tuple[str, ...] = ()) -> str:
     return _TOKENS.sub(MASK, text)
 
 
+def _redact_argv(argv: list[str], secrets: tuple[str, ...]) -> list[str]:
+    """``argv`` redacted item by item; the item after a secret flag such as
+    ``--token`` is masked whole."""
+    out: list[str] = []
+    for i, arg in enumerate(argv):
+        if i and _SECRET_FLAG.fullmatch(argv[i - 1]) and not arg.startswith("-"):
+            out.append(MASK)
+        else:
+            out.append(redact(arg, secrets))
+    return out
+
+
 def _env_secrets(env: Mapping[str, str]) -> tuple[str, ...]:
-    """Values (6+ characters) of secret-named variables, longest first."""
-    values = {v for k, v in env.items() if _SECRET_ENV.search(k) and len(v) >= 6}
+    """Values (:data:`ENV_SECRET_MIN`+ characters) of secret-named variables,
+    longest first."""
+    values = {
+        v
+        for k, v in env.items()
+        if _SECRET_ENV.search(k) and len(v) >= ENV_SECRET_MIN and v.lower() not in _NOT_SECRET
+    }
     return tuple(sorted(values, key=len, reverse=True))
 
 
@@ -163,7 +190,7 @@ class Job:
             "id": self.id,
             "kind": self.kind,
             "root": str(self.root),
-            "argv": [redact(a, self.secrets) for a in self.argv],
+            "argv": _redact_argv(self.argv, self.secrets),
             "pid": self.pid,
             "status": self.status,
             "exit_code": self.exit_code,
@@ -252,7 +279,6 @@ class JobManager:
 
     # ---------------------------------------------------------------- output
     def _append(self, job: Job, stream: str, text: str) -> None:
-        text = redact(text, job.secrets)
         with self._lock:
             job.lines.append({"seq": job.seq, "stream": stream, "text": text})
             job.seq += 1
@@ -268,14 +294,15 @@ class JobManager:
                 *done, partial = partial.split(b"\n")
                 for raw in done:
                     self._emit(job, stream, raw)
-                while len(partial) > LINE_MAX:
-                    self._emit(job, stream, partial[:LINE_MAX])
-                    partial = partial[LINE_MAX:]
+                while len(partial) > LINE_CAP:
+                    self._emit(job, stream, partial[:LINE_CAP])
+                    partial = partial[LINE_CAP:]
         if partial:
             self._emit(job, stream, partial)
 
     def _emit(self, job: Job, stream: str, raw: bytes) -> None:
-        text = raw.decode("utf-8", "replace").rstrip("\r")
+        # Redact the whole line first: a secret is never cut by the split.
+        text = redact(raw.decode("utf-8", "replace").rstrip("\r"), job.secrets)
         while len(text) > LINE_MAX:
             self._append(job, stream, text[:LINE_MAX])
             text = text[LINE_MAX:]

@@ -124,6 +124,70 @@ def test_secrets_are_redacted_from_the_log_and_argv(tmp_path: Path) -> None:
     assert redact("plain words stay") == "plain words stay"
 
 
+@pytest.mark.parametrize(
+    ("line", "secret"),
+    [
+        ('{"token": "tok-value-1"}', "tok-value-1"),
+        ("{'password': 'pw-value-2'}", "pw-value-2"),
+        ('"api_key":"ak-value-3"', "ak-value-3"),
+        ("run --token tok-value-4 now", "tok-value-4"),
+        ("run --password pw-value-5", "pw-value-5"),
+        ("run --api-key ak-value-6", "ak-value-6"),
+        ("STRIPE_KEY=sk-value-7", "sk-value-7"),
+        ("PRIVATE_KEY=pk-value-8", "pk-value-8"),
+        ("export AWS_SECRET_ACCESS_KEY=aws-value-9", "aws-value-9"),
+    ],
+)
+def test_redaction_shapes(line: str, secret: str) -> None:
+    out = redact(line)
+    assert secret not in out and jobs_mod.MASK in out, out
+
+
+def test_redaction_keeps_ordinary_words() -> None:
+    for text in ("keyboard=us", "the key = value of it", "--tokenizer fast", "monkey=1"):
+        assert redact(text) == text
+
+
+def test_short_env_secrets_of_four_characters_are_redacted(tmp_path: Path) -> None:
+    secrets = jobs_mod._env_secrets(  # pyright: ignore[reportPrivateUsage]
+        {
+            "APP_TOKEN": "abcd",
+            "DB_PASSWORD": "xyz",
+            "PATH": "/usr/bin",
+            "DEPLOY_KEY": "k3y9",
+            "USE_API_KEY": "true",
+        }
+    )
+    assert set(secrets) == {"abcd", "k3y9"}  # 3 characters would mask ordinary text
+
+
+def test_argv_secret_flag_values_are_masked(tmp_path: Path) -> None:
+    m = JobManager()
+    job = m.start("run", tmp_path, [PY, "-c", "pass", "--token", "tok-value-x", "--api-key", "kk1"])
+    m.wait(job["id"], 15)
+    argv = m.get(job["id"])["argv"]
+    assert "tok-value-x" not in argv and "kk1" not in argv
+    assert argv[-4:] == ["--token", jobs_mod.MASK, "--api-key", jobs_mod.MASK]
+
+
+def test_a_secret_is_never_split_by_the_line_limit(tmp_path: Path) -> None:
+    pad = jobs_mod.LINE_MAX - 3
+    code = f"import sys\nsys.stdout.write('x' * {pad} + 'token=SPLITSECRET99' + 'y' * 10)\n"
+    m = JobManager()
+    job = m.start("run", tmp_path, [PY, "-c", code], env={"MY_TOKEN": "zzENVSECRETzz"})
+    m.wait(job["id"], 15)
+    text = "".join(_texts(m, job["id"]))
+    assert "SPLITSECRET99"[:5] not in text and "ECRET99" not in text, text[-60:]
+    code2 = (
+        f"import os, sys\nsys.stdout.write('x' * {jobs_mod.LINE_MAX - 4}"
+        " + os.environ['MY_TOKEN'] + '\\n')\n"
+    )
+    job2 = m.start("run", tmp_path, [PY, "-c", code2], env={"MY_TOKEN": "zzENVSECRETzz"})
+    m.wait(job2["id"], 15)
+    text2 = "".join(_texts(m, job2["id"]))
+    assert "zzEN" not in text2 and "SECRETzz" not in text2
+
+
 def test_cancel_interrupts_the_whole_group_first(tmp_path: Path) -> None:
     (tmp_path / "app.py").write_text(
         "import subprocess, sys, time\n"
