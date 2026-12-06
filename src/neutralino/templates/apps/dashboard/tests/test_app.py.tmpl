@@ -1,0 +1,45 @@
+"""Tests of the app (template dashboard). Run: uv run pytest"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from neutralino import ui
+
+from __PACKAGE__ import app as main_module
+from __PACKAGE__ import data
+
+
+def texts(node: dict[str, Any]) -> list[str]:
+    props = node.get("props", {})
+    out = [str(props[k]) for k in ("text", "label", "title") if k in props]
+    for children in node.get("slots", {}).values():
+        for child in children:
+            out += texts(child)
+    return out
+
+
+def test_sample_data_is_deterministic() -> None:
+    assert data.load() == data.load()
+    assert len(data.load()) == 12 * len(data.REGIONS)
+
+
+def test_kpis_and_period_filter() -> None:
+    rows = data.load()
+    last3 = data.last_months(rows, 3)
+    assert {r["month"] for r in last3} == {"Oct", "Nov", "Dec"}
+    k = data.kpis(last3)
+    assert k["orders"] == sum(int(r["orders"]) for r in last3)
+    assert k["average"] == round(k["revenue"] / k["orders"], 2)
+    assert [m["month"] for m in data.by_month(last3)] == ["Oct", "Nov", "Dec"]
+    assert data.kpis([]) == {"revenue": 0, "orders": 0, "average": 0.0}
+
+
+def test_home_page_builds_with_cards_chart_and_table() -> None:
+    with ui.detached(), ui.Stack() as holder:
+        main_module.home()
+    node = holder.to_node()
+    shown = texts(node)
+    assert {"Revenue", "Orders", "Per order", "Period"} <= set(shown)
+    kinds = str(node)
+    assert "'BarChart'" in kinds and "'DataTable'" in kinds

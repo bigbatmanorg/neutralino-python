@@ -1,0 +1,100 @@
+"""Contacts in a SQLite file: validation, create, read, update, delete.
+
+One connection per call (safe from any thread); every write is one
+transaction. The first open seeds five sample contacts.
+"""
+
+from __future__ import annotations
+
+import re
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+
+EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+SEED = [
+    ("Ada Lovelace", "ada@example.test", "Analyst"),
+    ("Alan Turing", "alan@example.test", "Researcher"),
+    ("Grace Hopper", "grace@example.test", "Admiral"),
+    ("Linus Torvalds", "linus@example.test", "Maintainer"),
+    ("Margaret Hamilton", "margaret@example.test", "Director"),
+]
+
+
+class Invalid(ValueError):
+    def __init__(self, fields: dict[str, str]) -> None:
+        super().__init__("; ".join(fields.values()))
+        self.fields = fields
+
+
+def validate(name: str, email: str, role: str) -> tuple[str, str, str]:
+    name, email, role = name.strip(), email.strip(), role.strip()
+    errors: dict[str, str] = {}
+    if not 2 <= len(name) <= 80:
+        errors["name"] = "Name needs 2 to 80 characters"
+    if not EMAIL.fullmatch(email):
+        errors["email"] = "Enter an e-mail address"
+    if len(role) > 40:
+        errors["role"] = "Role has at most 40 characters"
+    if errors:
+        raise Invalid(errors)
+    return name, email, role
+
+
+class Store:
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(self._db()) as db, db:
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS contacts (id INTEGER PRIMARY KEY, "
+                "name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, role TEXT NOT NULL)"
+            )
+            if db.execute("SELECT COUNT(*) FROM contacts").fetchone()[0] == 0:
+                db.executemany(
+                    "INSERT INTO contacts (name, email, role) VALUES (?, ?, ?)", SEED
+                )
+
+    def _db(self) -> sqlite3.Connection:
+        return sqlite3.connect(self.path, timeout=5)
+
+    def list(self, search: str = "") -> list[dict[str, object]]:
+        like = f"%{search.strip()}%"
+        with closing(self._db()) as db:
+            cur = db.execute(
+                "SELECT id, name, email, role FROM contacts "
+                "WHERE name LIKE ? OR email LIKE ? OR role LIKE ? ORDER BY name",
+                (like, like, like),
+            )
+            keys = ("id", "name", "email", "role")
+            return [dict(zip(keys, row, strict=True)) for row in cur.fetchall()]
+
+    def add(self, name: str, email: str, role: str) -> int:
+        values = validate(name, email, role)
+        try:
+            with closing(self._db()) as db, db:
+                cur = db.execute(
+                    "INSERT INTO contacts (name, email, role) VALUES (?, ?, ?)", values
+                )
+                return int(cur.lastrowid or 0)
+        except sqlite3.IntegrityError:
+            raise Invalid({"email": "This e-mail address exists already"}) from None
+
+    def update(self, contact_id: int, name: str, email: str, role: str) -> None:
+        values = validate(name, email, role)
+        try:
+            with closing(self._db()) as db, db:
+                cur = db.execute(
+                    "UPDATE contacts SET name = ?, email = ?, role = ? WHERE id = ?",
+                    (*values, contact_id),
+                )
+        except sqlite3.IntegrityError:
+            raise Invalid({"email": "This e-mail address exists already"}) from None
+        if cur.rowcount == 0:
+            raise KeyError(contact_id)
+
+    def delete(self, contact_id: int) -> None:
+        with closing(self._db()) as db, db:
+            cur = db.execute("DELETE FROM contacts WHERE id = ?", (contact_id,))
+        if cur.rowcount == 0:
+            raise KeyError(contact_id)

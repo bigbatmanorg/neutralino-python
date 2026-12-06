@@ -1,0 +1,76 @@
+"""__NAME__: a read-only view of this machine (template sysadmin).
+
+Run: uv run __SLUG__    Test: uv run pytest    Build: uv run neutralino build
+
+Python reads load, memory, disks and processes (``system.py``); the app
+changes nothing on the machine.
+"""
+
+from __future__ import annotations
+
+from neutralino import app_metadata, ui
+
+from . import features, system
+
+META = app_metadata()
+app = ui.Application(
+    title=META.name,
+    app_id=META.id,
+    width=1000,
+    height=760,
+    **features.app_options("restricted"),
+)
+features.setup(app)
+
+DISK_COLUMNS = [
+    {"key": "mount", "title": "Mount"},
+    {"key": "total_gb", "title": "Size (GB)", "kind": "number"},
+    {"key": "used_pct", "title": "Used %", "kind": "number", "sortable": True},
+]
+PROCESS_COLUMNS = [
+    {"key": "id", "title": "PID", "kind": "number"},
+    {"key": "name", "title": "Name", "filter": "text"},
+    {"key": "state", "title": "State"},
+    {"key": "mb", "title": "Memory (MB)", "kind": "number", "sortable": True},
+]
+
+
+def memory_text() -> str:
+    mem = system.memory()
+    if mem is None:
+        return "Memory: unavailable on this system"
+    used = 100 * mem["used"] / mem["total"] if mem["total"] else 0
+    return (
+        f"Memory: {mem['used'] / 1e9:.1f} of {mem['total'] / 1e9:.1f} GB ({used:.0f}%)"
+    )
+
+
+@app.page("/")
+def home() -> None:
+    with ui.Stack(gap="md", p="lg"):
+        features.nav()
+        ui.Title(META.name, order=2)
+        facts = ui.Text("")
+        mem = ui.Text("")
+        disks = ui.DataTable(columns=DISK_COLUMNS, rows=[], row_key="mount")
+        procs = ui.DataTable(columns=PROCESS_COLUMNS, rows=[], page_size=15)
+
+        def refresh() -> None:
+            info = system.overview()
+            facts.text = " · ".join(f"{k}: {v}" for k, v in info.items())
+            mem.text = memory_text()
+            disks.update(rows=system.disks())
+            procs.update(rows=system.processes())
+
+        ui.Button("Refresh", on_click=refresh)
+        refresh()
+
+
+def main() -> None:
+    app.start()
+    features.started(app)
+    app.run()
+
+
+if __name__ == "__main__":
+    main()

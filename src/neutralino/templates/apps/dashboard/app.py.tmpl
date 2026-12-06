@@ -1,0 +1,95 @@
+"""__NAME__: KPI cards, a chart and a table (template dashboard).
+
+Run: uv run __SLUG__    Test: uv run pytest    Build: uv run neutralino build
+
+The numbers come from ``data.load()`` (deterministic sample data); the period
+filter recomputes cards, chart and table in Python.
+"""
+
+from __future__ import annotations
+
+from neutralino import app_metadata, ui
+
+from . import data, features
+
+META = app_metadata()
+app = ui.Application(
+    title=META.name,
+    app_id=META.id,
+    width=1100,
+    height=760,
+    **features.app_options("restricted"),
+)
+features.setup(app)
+
+ROWS = data.load()
+COLUMNS = [
+    {"key": "month", "title": "Month"},
+    {
+        "key": "region",
+        "title": "Region",
+        "filter": "select",
+        "options": list(data.REGIONS),
+    },
+    {"key": "orders", "title": "Orders", "kind": "number", "sortable": True},
+    {"key": "revenue", "title": "Revenue", "kind": "number", "sortable": True},
+]
+
+
+def view(months: int) -> dict[str, object]:
+    rows = data.last_months(ROWS, months)
+    return {"kpis": data.kpis(rows), "chart": data.by_month(rows), "rows": rows}
+
+
+@app.page("/")
+def home() -> None:
+    first = view(12)
+    with ui.Stack(gap="md", p="lg"):
+        features.nav()
+        ui.Title(META.name, order=2)
+        period = ui.Select(
+            label="Period",
+            data=["3", "6", "12"],
+            value="12",
+            description="last N months",
+        )
+        k = first["kpis"]
+        assert isinstance(k, dict)
+        with ui.SimpleGrid(cols=3):
+            cards = {}
+            for key, label in (
+                ("revenue", "Revenue"),
+                ("orders", "Orders"),
+                ("average", "Per order"),
+            ):
+                with ui.Card(with_border=True, padding="md"):
+                    ui.Text(label, size="sm", c="dimmed")
+                    cards[key] = ui.Title(str(k[key]), order=3)
+        chart = ui.BarChart(
+            data=first["chart"],
+            data_key="month",
+            series=[{"name": "revenue", "color": "indigo.6"}],
+            h=240,
+        )
+        table = ui.DataTable(columns=COLUMNS, rows=first["rows"], page_size=12)
+
+        def refresh() -> None:
+            v = view(int(period.value or "12"))
+            totals = v["kpis"]
+            assert isinstance(totals, dict)
+            for key, title in cards.items():
+                title.text = str(totals[key])
+            chart.update(data=v["chart"])
+            table.update(rows=v["rows"])
+
+        period.on("change", lambda _e: refresh())
+
+
+def main() -> None:
+    app.start()
+    features.started(app)
+    app.run()
+
+
+if __name__ == "__main__":
+    main()

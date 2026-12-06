@@ -1,0 +1,67 @@
+"""Transform text files: plain Python, no UI.
+
+``process`` writes ``<name>.<mode>.txt`` next to each input (or into
+``out_dir``) and never overwrites an existing file.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+MAX_BYTES = 10 * 1024 * 1024
+SAMPLES = Path(__file__).resolve().parent / "samples"
+
+
+def _number(text: str) -> str:
+    return "".join(f"{i:>4}  {line}" for i, line in enumerate(text.splitlines(True), 1))
+
+
+def _strip_blank(text: str) -> str:
+    return "".join(line for line in text.splitlines(True) if line.strip())
+
+
+MODES: dict[str, Callable[[str], str]] = {
+    "upper": str.upper,
+    "lower": str.lower,
+    "strip-blank-lines": _strip_blank,
+    "number-lines": _number,
+}
+
+
+@dataclass(frozen=True)
+class Result:
+    source: str
+    target: str | None
+    error: str | None = None
+
+
+def transform(text: str, mode: str) -> str:
+    if mode not in MODES:
+        raise ValueError(f"unknown mode {mode!r}: {', '.join(MODES)}")
+    return MODES[mode](text)
+
+
+def process(paths: list[Path], mode: str, out_dir: Path | None = None) -> list[Result]:
+    transform("", mode)  # refuse an unknown mode before touching anything
+    results: list[Result] = []
+    for src in paths:
+        target = (out_dir or src.parent) / f"{src.stem}.{mode}.txt"
+        try:
+            if src.stat().st_size > MAX_BYTES:
+                raise ValueError(f"larger than {MAX_BYTES} bytes")
+            text = src.read_text("utf-8")
+            with target.open("x", encoding="utf-8") as f:  # never overwrite
+                f.write(transform(text, mode))
+        except FileExistsError:
+            results.append(Result(str(src), None, f"{target.name} exists already"))
+        except (OSError, UnicodeDecodeError, ValueError) as e:
+            results.append(Result(str(src), None, str(e)))
+        else:
+            results.append(Result(str(src), str(target)))
+    return results
+
+
+def samples() -> list[Path]:
+    return sorted(SAMPLES.glob("*.txt"))

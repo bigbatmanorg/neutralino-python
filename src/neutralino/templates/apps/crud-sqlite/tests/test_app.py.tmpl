@@ -1,0 +1,56 @@
+"""Tests of the app (template crud-sqlite). Run: uv run pytest
+
+Each test uses its own database file; the app's data folder is not touched.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+from neutralino import ui
+
+from __PACKAGE__ import app as main_module
+from __PACKAGE__.store import Invalid, Store, validate
+
+
+def texts(node: dict[str, Any]) -> list[str]:
+    props = node.get("props", {})
+    out = [str(props[k]) for k in ("text", "label", "title") if k in props]
+    for children in node.get("slots", {}).values():
+        for child in children:
+            out += texts(child)
+    return out
+
+
+def test_validation() -> None:
+    with pytest.raises(Invalid) as e:
+        validate("A", "nope", "x" * 41)
+    assert set(e.value.fields) == {"name", "email", "role"}
+    assert validate(" Bo ", "bo@example.test", "") == ("Bo", "bo@example.test", "")
+
+
+def test_crud(tmp_path: Path) -> None:
+    db = Store(tmp_path / "c.db")
+    assert len(db.list()) == 5  # seeded once
+    assert len(Store(tmp_path / "c.db").list()) == 5
+    new = db.add("Bo Peep", "bo@example.test", "Shepherd")
+    assert [r["name"] for r in db.list("shep")] == ["Bo Peep"]
+    with pytest.raises(Invalid):
+        db.add("Other", "bo@example.test", "")  # unique e-mail
+    db.update(new, "Bo P.", "bo@example.test", "Lead")
+    assert db.list("Lead")[0]["name"] == "Bo P."
+    db.delete(new)
+    assert db.list("bo@") == []
+    with pytest.raises(KeyError):
+        db.delete(new)
+
+
+def test_home_page_builds(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(main_module, "DB_PATH", tmp_path / "page.db")
+    with ui.detached(), ui.Stack() as holder:
+        main_module.home()
+    shown = texts(holder.to_node())
+    assert {"Add", "Save", "Delete", "Search"} <= set(shown)
+    assert (tmp_path / "page.db").is_file()

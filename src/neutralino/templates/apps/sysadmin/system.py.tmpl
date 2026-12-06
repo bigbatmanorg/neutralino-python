@@ -1,0 +1,128 @@
+"""Read-only facts about this machine: load, memory, disks, processes.
+
+Linux reads ``/proc``; elsewhere the standard library gives what it can and
+the rest is reported as unavailable. Nothing here changes the system.
+"""
+
+from __future__ import annotations
+
+import os
+import platform
+import shutil
+import sys
+from pathlib import Path
+
+PROC = Path("/proc")
+
+
+def overview() -> dict[str, str]:
+    load = os.getloadavg() if hasattr(os, "getloadavg") else None
+    return {
+        "host": platform.node() or "unknown",
+        "system": f"{platform.system()} {platform.release()}",
+        "python": platform.python_version(),
+        "cpus": str(os.cpu_count() or "unknown"),
+        "load": " ".join(f"{x:.2f}" for x in load) if load else "unavailable",
+    }
+
+
+def parse_meminfo(text: str) -> dict[str, int]:
+    """``/proc/meminfo`` as bytes per key."""
+    out: dict[str, int] = {}
+    for line in text.splitlines():
+        key, _, rest = line.partition(":")
+        parts = rest.split()
+        if parts and parts[0].isdigit():
+            unit = 1024 if len(parts) > 1 and parts[1] == "kB" else 1
+            out[key.strip()] = int(parts[0]) * unit
+    return out
+
+
+def memory() -> dict[str, int] | None:
+    try:
+        info = parse_meminfo((PROC / "meminfo").read_text("utf-8"))
+    except OSError:
+        return None
+    total, available = info.get("MemTotal", 0), info.get("MemAvailable", 0)
+    return {"total": total, "available": available, "used": total - available}
+
+
+def parse_mounts(text: str) -> list[str]:
+    """Mount points of real file systems from ``/proc/mounts``."""
+    skip = {
+        "proc",
+        "sysfs",
+        "tmpfs",
+        "devtmpfs",
+        "devpts",
+        "cgroup",
+        "cgroup2",
+        "overlay",
+    }
+    points: list[str] = []
+    for line in text.splitlines():
+        fields = line.split()
+        if len(fields) >= 3 and fields[2] not in skip and fields[1].startswith("/"):
+            point = fields[1].replace("\\040", " ")
+            if point not in points:
+                points.append(point)
+    return points
+
+
+def disks() -> list[dict[str, object]]:
+    if sys.platform.startswith("linux"):
+        try:
+            points = parse_mounts((PROC / "mounts").read_text("utf-8"))[:20]
+        except OSError:
+            points = ["/"]
+    else:
+        points = [os.path.abspath(os.sep)]
+    rows: list[dict[str, object]] = []
+    for point in points:
+        try:
+            usage = shutil.disk_usage(point)
+        except OSError:
+            continue
+        rows.append(
+            {
+                "id": point,
+                "mount": point,
+                "total_gb": round(usage.total / 1e9, 1),
+                "used_pct": round(100 * usage.used / usage.total, 1)
+                if usage.total
+                else 0,
+            }
+        )
+    return rows
+
+
+def parse_stat(text: str) -> tuple[str, str, int]:
+    """(name, state, rss pages) from one ``/proc/<pid>/stat`` line."""
+    name = text[text.index("(") + 1 : text.rindex(")")]
+    fields = text[text.rindex(")") + 2 :].split()
+    return name, fields[0], int(fields[21])
+
+
+def processes(limit: int = 50) -> list[dict[str, object]]:
+    """The ``limit`` processes using the most memory (Linux), else []."""
+    if not PROC.is_dir():
+        return []
+    page = os.sysconf("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 4096
+    rows: list[dict[str, object]] = []
+    for entry in PROC.iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            name, state, rss = parse_stat((entry / "stat").read_text("utf-8"))
+        except (OSError, ValueError, IndexError):
+            continue  # ended meanwhile, or not readable
+        rows.append(
+            {
+                "id": int(entry.name),
+                "name": name,
+                "state": state,
+                "mb": round(rss * page / 1e6, 1),
+            }
+        )
+    rows.sort(key=lambda r: float(str(r["mb"])), reverse=True)
+    return rows[:limit]

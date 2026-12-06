@@ -1,0 +1,3 @@
+First line of the first sample.
+
+It has a blank line above.

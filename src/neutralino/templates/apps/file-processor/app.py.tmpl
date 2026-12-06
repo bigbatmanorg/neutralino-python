@@ -1,0 +1,98 @@
+"""__NAME__: pick text files, transform them, write the results (template
+file-processor).
+
+Run: uv run __SLUG__    Test: uv run pytest    Build: uv run neutralino build
+
+"Choose files" opens the system file dialog (profile "trusted": dialogs).
+Results are written next to the chosen files (the bundled samples: into
+``app.paths.data_dir / "output"``); existing files are never overwritten.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from neutralino import app_metadata, ui
+
+from . import features
+from .processor import MODES, process, samples
+
+META = app_metadata()
+app = ui.Application(
+    title=META.name,
+    app_id=META.id,
+    width=960,
+    height=700,
+    **features.app_options("trusted"),
+)
+features.setup(app)
+
+COLUMNS = [
+    {"key": "source", "title": "File"},
+    {"key": "target", "title": "Written to"},
+    {"key": "error", "title": "Problem"},
+]
+
+
+def run(paths: list[Path], mode: str, out_dir: Path | None) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
+    for i, r in enumerate(process(paths, mode, out_dir)):
+        rows.append(
+            {
+                "id": i,
+                "source": r.source,
+                "target": r.target or "",
+                "error": r.error or "",
+            }
+        )
+    return rows
+
+
+@app.page("/")
+def home() -> None:
+    chosen: dict[str, list[Path]] = {"files": []}
+    with ui.Stack(gap="md", p="lg"):
+        features.nav()
+        ui.Title(META.name, order=2)
+        files = ui.Text("No files chosen.")
+        mode = ui.Select(label="Transformation", data=list(MODES), value="upper")
+        table = ui.DataTable(
+            columns=COLUMNS, rows=[], empty_text="Nothing processed yet"
+        )
+
+        def choose() -> None:
+            picked = app.open_file(
+                "Choose text files", multiple=True, filters=[("Text", ["txt", "md"])]
+            )
+            chosen["files"] = [Path(p) for p in picked or []]
+            files.text = f"{len(chosen['files'])} file(s) chosen."
+
+        def use_samples() -> None:
+            chosen["files"] = samples()
+            files.text = f"{len(chosen['files'])} sample file(s)."
+
+        def go() -> None:
+            paths = chosen["files"]
+            if not paths:
+                files.text = "Choose files first."
+                return
+            out_dir = None
+            if all(p.parent == paths[0].parent for p in paths) and paths == samples():
+                out_dir = app.paths.data_dir / "output"
+                out_dir.mkdir(parents=True, exist_ok=True)
+            table.update(rows=run(paths, mode.value or "upper", out_dir))
+
+        with ui.Group():
+            ui.Button("Choose files", on_click=choose)
+            ui.Button("Use the samples", variant="light", on_click=use_samples)
+            ui.Button("Process", on_click=go)
+
+
+def main() -> None:
+    app.start()
+    features.started(app)
+    app.run()
+
+
+if __name__ == "__main__":
+    main()

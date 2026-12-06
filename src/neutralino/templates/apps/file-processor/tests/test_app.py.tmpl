@@ -1,0 +1,61 @@
+"""Tests of the app (template file-processor). Run: uv run pytest"""
+
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+from typing import Any
+
+import pytest
+from neutralino import ui
+
+from __PACKAGE__ import app as main_module
+from __PACKAGE__.processor import process, samples, transform
+
+
+def texts(node: dict[str, Any]) -> list[str]:
+    props = node.get("props", {})
+    out = [str(props[k]) for k in ("text", "label", "title") if k in props]
+    for children in node.get("slots", {}).values():
+        for child in children:
+            out += texts(child)
+    return out
+
+
+def test_transformations() -> None:
+    assert transform("a\n\nb\n", "strip-blank-lines") == "a\nb\n"
+    assert transform("x\ny", "number-lines") == "   1  x\n   2  y"
+    assert transform("Ab", "upper") == "AB"
+    with pytest.raises(ValueError):
+        transform("x", "reverse")
+
+
+def test_process_writes_new_files_and_never_overwrites(tmp_path: Path) -> None:
+    for p in samples():
+        shutil.copy(p, tmp_path / p.name)
+    inputs = sorted(tmp_path.glob("*.txt"))
+    assert len(inputs) == 2
+    first = process(inputs, "lower")
+    assert all(r.error is None for r in first)
+    assert (tmp_path / "list.lower.txt").read_text("utf-8").startswith("shopping list")
+    again = process(inputs, "lower")
+    assert all(r.error and "exists already" in r.error for r in again)
+    missing = process([tmp_path / "missing.txt"], "upper")
+    assert missing[0].error and missing[0].target is None
+
+
+def test_rows_for_the_table(tmp_path: Path) -> None:
+    src = tmp_path / "a.txt"
+    src.write_text("hi\n", encoding="utf-8")
+    rows = main_module.run([src], "upper", tmp_path / "out")
+    assert rows[0]["error"] == "" or "No such file" in str(rows[0]["error"])
+    (tmp_path / "out").mkdir()
+    rows = main_module.run([src], "upper", tmp_path / "out")
+    assert rows[0]["target"].endswith("a.upper.txt") and rows[0]["error"] == ""
+
+
+def test_home_page_builds() -> None:
+    with ui.detached(), ui.Stack() as holder:
+        main_module.home()
+    shown = texts(holder.to_node())
+    assert {"Choose files", "Use the samples", "Process"} <= set(shown)

@@ -1,0 +1,121 @@
+"""__NAME__: contacts in SQLite (template crud-sqlite).
+
+Run: uv run __SLUG__    Test: uv run pytest    Build: uv run neutralino build
+
+The database is ``contacts.db`` in the app's data folder (``app.paths.data_dir``);
+set ``DB_PATH`` to use another file (the tests do).
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from neutralino import app_metadata, ui
+
+from . import features
+from .store import Invalid, Store
+
+META = app_metadata()
+app = ui.Application(
+    title=META.name,
+    app_id=META.id,
+    width=1000,
+    height=720,
+    **features.app_options("restricted"),
+)
+features.setup(app)
+
+DB_PATH: Path | None = None
+COLUMNS = [
+    {"key": "name", "title": "Name", "sortable": True},
+    {"key": "email", "title": "E-mail"},
+    {"key": "role", "title": "Role", "sortable": True},
+]
+
+
+def store() -> Store:
+    return Store(DB_PATH or app.paths.data_dir / "contacts.db")
+
+
+@app.page("/")
+def home() -> None:
+    db = store()
+    selected: dict[str, int | None] = {"id": None}
+    with ui.Stack(gap="md", p="lg"):
+        features.nav()
+        ui.Title(META.name, order=2)
+        search = ui.TextInput(label="Search", placeholder="name, e-mail or role")
+        table = ui.DataTable(
+            columns=COLUMNS, rows=db.list(), selection="single", page_size=10
+        )
+        with ui.Group(grow=True):
+            name = ui.TextInput(label="Name")
+            email = ui.TextInput(label="E-mail")
+            role = ui.TextInput(label="Role")
+        status = ui.Text("")
+
+        def reload() -> None:
+            table.update(rows=db.list(search.value))
+
+        def fields() -> tuple[str, str, str]:
+            for field in (name, email, role):
+                field.update(error="")
+            return name.value, email.value, role.value
+
+        def show(error: Invalid) -> None:
+            for key, field in (("name", name), ("email", email), ("role", role)):
+                field.update(error=error.fields.get(key, ""))
+            status.text = "Not saved."
+
+        def pick(_event: object) -> None:
+            keys = table.selected_keys
+            row = next((r for r in db.list() if keys and r["id"] == keys[0]), None)
+            selected["id"] = int(str(row["id"])) if row else None
+            name.value = str(row["name"]) if row else ""
+            email.value = str(row["email"]) if row else ""
+            role.value = str(row["role"]) if row else ""
+
+        def add() -> None:
+            try:
+                db.add(*fields())
+            except Invalid as e:
+                show(e)
+                return
+            status.text = "Added."
+            reload()
+
+        def save() -> None:
+            if selected["id"] is None:
+                status.text = "Select a contact first."
+                return
+            try:
+                db.update(selected["id"], *fields())
+            except Invalid as e:
+                show(e)
+                return
+            status.text = "Saved."
+            reload()
+
+        def delete() -> None:
+            if selected["id"] is not None:
+                db.delete(selected["id"])
+                selected["id"] = None
+                status.text = "Deleted."
+                reload()
+
+        search.on("change", lambda _e: reload())
+        table.on("selection_change", pick)
+        with ui.Group():
+            ui.Button("Add", on_click=add)
+            ui.Button("Save", variant="light", on_click=save)
+            ui.Button("Delete", color="red", variant="light", on_click=delete)
+
+
+def main() -> None:
+    app.start()
+    features.started(app)
+    app.run()
+
+
+if __name__ == "__main__":
+    main()

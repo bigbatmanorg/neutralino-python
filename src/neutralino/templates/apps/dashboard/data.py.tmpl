@@ -1,0 +1,50 @@
+"""Sample data of the dashboard: 12 months of sales, generated from a fixed
+seed (the same numbers every run). Replace ``load()`` with your source."""
+
+from __future__ import annotations
+
+import random
+
+MONTHS = tuple("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())
+REGIONS = ("North", "South", "East", "West")
+
+
+def load(seed: int = 7) -> list[dict[str, object]]:
+    rng = random.Random(seed)
+    rows: list[dict[str, object]] = []
+    for i, month in enumerate(MONTHS):
+        for region in REGIONS:
+            orders = rng.randint(20, 60) + i * 2
+            rows.append(
+                {
+                    "id": f"{i + 1:02d}-{region}",
+                    "month": month,
+                    "region": region,
+                    "orders": orders,
+                    "revenue": round(orders * rng.uniform(80, 120), 2),
+                }
+            )
+    return rows
+
+
+def last_months(rows: list[dict[str, object]], months: int) -> list[dict[str, object]]:
+    keep = set(MONTHS[-months:])
+    return [r for r in rows if r["month"] in keep]
+
+
+def kpis(rows: list[dict[str, object]]) -> dict[str, float]:
+    revenue = sum(float(str(r["revenue"])) for r in rows)
+    orders = sum(int(str(r["orders"])) for r in rows)
+    return {
+        "revenue": round(revenue, 2),
+        "orders": orders,
+        "average": round(revenue / orders, 2) if orders else 0.0,
+    }
+
+
+def by_month(rows: list[dict[str, object]]) -> list[dict[str, object]]:
+    totals: dict[str, float] = {}
+    for r in rows:
+        month = str(r["month"])
+        totals[month] = totals.get(month, 0.0) + float(str(r["revenue"]))
+    return [{"month": m, "revenue": round(v, 2)} for m, v in totals.items()]

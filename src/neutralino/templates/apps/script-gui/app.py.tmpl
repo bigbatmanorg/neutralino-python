@@ -1,0 +1,66 @@
+"""__NAME__: a Python function with a form and an output panel (template script-gui).
+
+Run: uv run __SLUG__    Test: uv run pytest    Build: uv run neutralino build
+
+Change ``logic.word_count`` (or replace it): the form passes its fields as
+arguments and shows the result. Errors are shown, not raised.
+"""
+
+from __future__ import annotations
+
+import json
+
+from neutralino import app_metadata, ui
+
+from . import features
+from .logic import word_count
+
+META = app_metadata()
+app = ui.Application(
+    title=META.name,
+    app_id=META.id,
+    width=900,
+    height=680,
+    **features.app_options("restricted"),
+)
+features.setup(app)
+
+SAMPLE = "The quick brown fox jumps over the lazy dog. The dog sleeps."
+
+
+def run_script(text: str, top: float | None, ignore_case: bool) -> tuple[str, str]:
+    """(output, error) for the form's values."""
+    try:
+        result = word_count(text, int(top or 5), ignore_case)
+    except (TypeError, ValueError) as e:
+        return "", str(e)
+    return json.dumps(result, indent=2), ""
+
+
+@app.page("/")
+def home() -> None:
+    with ui.Stack(gap="md", p="lg"):
+        features.nav()
+        ui.Title(META.name, order=2)
+        ui.Text("Count the words of a text.")
+        text = ui.Textarea(label="Text", value=SAMPLE, autosize=True, min_rows=4)
+        top = ui.NumberInput(label="Top words", value=5, min=1, max=50)
+        ignore = ui.Switch(label="Ignore case", checked=True)
+        output = ui.Code("", block=True)
+        error = ui.Text("", c="red")
+
+        def run() -> None:
+            out, err = run_script(text.value, top.value, bool(ignore.checked))
+            output.text, error.text = out, err
+
+        ui.Button("Run", on_click=run)
+
+
+def main() -> None:
+    app.start()
+    features.started(app)
+    app.run()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,21 @@
+"""The script behind the GUI: plain Python, no UI. Replace it with yours."""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+
+WORD = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)?")
+
+
+def word_count(text: str, top: int = 5, ignore_case: bool = True) -> dict[str, object]:
+    """Count the words of ``text``: total, distinct and the ``top`` most common."""
+    if not 1 <= top <= 50:
+        raise ValueError("top must be between 1 and 50")
+    words = WORD.findall(text.lower() if ignore_case else text)
+    counts = Counter(words)
+    return {
+        "words": len(words),
+        "distinct": len(counts),
+        "top": [{"word": w, "count": n} for w, n in counts.most_common(top)],
+    }

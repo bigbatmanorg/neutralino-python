@@ -1,0 +1,43 @@
+"""Tests of the app (template script-gui). Run: uv run pytest"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import pytest
+from neutralino import ui
+
+from __PACKAGE__ import app as main_module
+from __PACKAGE__.logic import word_count
+
+
+def texts(node: dict[str, Any]) -> list[str]:
+    props = node.get("props", {})
+    out = [str(props[k]) for k in ("text", "label", "title") if k in props]
+    for children in node.get("slots", {}).values():
+        for child in children:
+            out += texts(child)
+    return out
+
+
+def test_word_count() -> None:
+    result = word_count("a b a A", top=1)
+    assert result == {"words": 4, "distinct": 2, "top": [{"word": "a", "count": 3}]}
+    assert word_count("Go go", ignore_case=False)["distinct"] == 2
+    with pytest.raises(ValueError):
+        word_count("x", top=0)
+
+
+def test_the_form_reports_results_and_errors() -> None:
+    out, err = main_module.run_script(main_module.SAMPLE, 2, True)
+    assert err == "" and json.loads(out)["top"][0] == {"word": "the", "count": 3}
+    out, err = main_module.run_script("x", 99, True)
+    assert out == "" and "between 1 and 50" in err
+
+
+def test_home_page_builds() -> None:
+    with ui.detached(), ui.Stack() as holder:
+        main_module.home()
+    shown = texts(holder.to_node())
+    assert {"Run", "Text", "Top words"} <= set(shown)

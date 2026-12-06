@@ -1,0 +1,78 @@
+"""__NAME__: send HTTP requests and inspect the JSON (template api-client).
+
+Run: uv run __SLUG__    Test: uv run pytest    Build: uv run neutralino build
+
+"Start the local mock" serves a small API on 127.0.0.1; any other URL is
+requested only when you press Send. Requests run in a worker thread.
+"""
+
+from __future__ import annotations
+
+import asyncio
+
+from neutralino import app_metadata, ui
+
+from . import features
+from .client import MockServer, request
+
+META = app_metadata()
+app = ui.Application(
+    title=META.name,
+    app_id=META.id,
+    width=1000,
+    height=760,
+    **features.app_options("restricted"),
+)
+features.setup(app)
+
+MOCK = MockServer()
+
+
+@app.page("/")
+def home() -> None:
+    with ui.Stack(gap="md", p="lg"):
+        features.nav()
+        ui.Title(META.name, order=2)
+        with ui.Group(grow=True):
+            method = ui.Select(
+                label="Method", data=["GET", "POST", "PUT", "DELETE"], value="GET"
+            )
+            url = ui.TextInput(
+                label="URL", placeholder="http://127.0.0.1:8000/api/items"
+            )
+        body = ui.Textarea(label="Body (JSON)", value="", min_rows=2, autosize=True)
+        status = ui.Text("Start the local mock, or type a URL.")
+        result = ui.JsonViewer({}, default_expand_depth=2)
+
+        def start_mock() -> None:
+            url.value = MOCK.start() + "/api/items"
+            status.text = "Local mock running on 127.0.0.1."
+
+        async def send() -> None:
+            status.text = "Sending..."
+            try:
+                out = await asyncio.to_thread(
+                    request, method.value or "GET", url.value.strip(), body.value
+                )
+            except (OSError, ValueError) as e:
+                status.text = f"Failed: {e}"
+                return
+            status.text = f"HTTP {out['status']} in {out['ms']} ms"
+            result.update(value=out["json"] if out["json"] is not None else out["text"])
+
+        with ui.Group():
+            ui.Button("Send", on_click=send)
+            ui.Button("Start the local mock", variant="light", on_click=start_mock)
+
+
+def main() -> None:
+    app.start()
+    features.started(app)
+    try:
+        app.run()
+    finally:
+        MOCK.stop()
+
+
+if __name__ == "__main__":
+    main()

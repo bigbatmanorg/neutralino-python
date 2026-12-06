@@ -1,0 +1,53 @@
+"""Tests of the app (template api-client). Run: uv run pytest
+
+Requests go to the local mock on 127.0.0.1 only.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from typing import Any
+
+import pytest
+from neutralino import ui
+
+from __PACKAGE__ import app as main_module
+from __PACKAGE__.client import ITEMS, MockServer, request
+
+
+def texts(node: dict[str, Any]) -> list[str]:
+    props = node.get("props", {})
+    out = [str(props[k]) for k in ("text", "label", "title") if k in props]
+    for children in node.get("slots", {}).values():
+        for child in children:
+            out += texts(child)
+    return out
+
+
+@pytest.fixture
+def mock() -> Iterator[str]:
+    server = MockServer()
+    yield server.start()
+    server.stop()
+
+
+def test_requests_against_the_local_mock(mock: str) -> None:
+    out = request("GET", mock + "/api/items")
+    assert out["status"] == 200 and out["json"] == ITEMS and out["ms"] >= 0
+    assert request("GET", mock + "/api/items/2")["json"]["name"] == "Mouse"
+    assert request("GET", mock + "/api/items/9")["status"] == 404
+    posted = request("POST", mock + "/api/items", '{"name": "Pen"}')
+    assert posted["status"] == 201 and posted["json"] == {"received": {"name": "Pen"}}
+    assert request("POST", mock + "/api/items", "{bad")["status"] == 400
+
+
+def test_only_http_urls() -> None:
+    with pytest.raises(ValueError):
+        request("GET", "file:///etc/passwd")
+
+
+def test_home_page_builds_and_starts_nothing() -> None:
+    with ui.detached(), ui.Stack() as holder:
+        main_module.home()
+    assert {"Send", "Start the local mock", "URL"} <= set(texts(holder.to_node()))
+    assert main_module.MOCK.url is None  # the mock starts only on request
