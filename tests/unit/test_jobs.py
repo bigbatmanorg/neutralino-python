@@ -57,6 +57,21 @@ def test_commands_use_uv_with_the_project_or_this_interpreter(tmp_path: Path) ->
         command("release", root)
 
 
+@pytest.mark.parametrize("kind", ["build", "watch"])
+def test_current_interpreter_jobs_reach_the_neutralino_cli(kind: str, tmp_path: Path) -> None:
+    """``python -m neutralino`` must be the CLI: a build or watch job in a
+    folder that is no project gets past argument parsing to the CLI's own
+    check of the entry point."""
+    m = JobManager(interpreter="current")
+    job = m.start(kind, tmp_path)
+    done = m.wait(job["id"], 60)
+    text = "\n".join(line["text"] for line in m.log(job["id"])["lines"])
+    assert done["exit_code"] not in (None, 0), text
+    assert "No module named" not in text and "__main__" not in text, text
+    assert "usage:" not in text, text  # not an argument error either
+    assert f"error: entry point {tmp_path.resolve() / 'app.py'} not found" in text, text
+
+
 def test_a_job_logs_both_streams_in_order_and_records_its_exit(tmp_path: Path) -> None:
     m = JobManager()
     code = "import sys\nprint('one')\nprint('two', file=sys.stderr)\nraise SystemExit(4)\n"
