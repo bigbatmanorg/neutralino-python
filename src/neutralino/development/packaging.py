@@ -241,23 +241,59 @@ def _license_of(dist_name: str) -> str:
     return text[0][:200] if text else "UNKNOWN"
 
 
-def _vendor_packages(dest: Path) -> list[str]:
+# The SDK's development payload, never part of a desktop build (paths below the
+# ``neutralino`` package): the Designer, Explorer, docs, examples, skills, the
+# init templates, the development services, MCP and the CLI. A desktop app runs
+# without them; an app importing one is refused by the import check.
+_SDK_DEV_PAYLOAD = (
+    "_data/designer",
+    "_data/docs",
+    "_data/examples",
+    "_data/explorer",
+    "_data/skills",
+    "templates",
+    "development",
+    "designer",
+    "mcp",
+    "cli.py",
+    "__main__.py",
+    "devtools.py",
+)
+_SDK_DEV_MODULES = tuple(
+    "neutralino." + p.removesuffix(".py") for p in _SDK_DEV_PAYLOAD if not p.startswith("_data/")
+)
+
+
+def _vendor_packages(dest: Path) -> tuple[list[str], list[dict[str, str]]]:
     """Copy the installed packages the app needs (neutralino, websockets) as pure
     Python: compiled speedups are left out (websockets falls back to Python),
-    so the build is not tied to this interpreter's ABI."""
+    so the build is not tied to this interpreter's ABI. The SDK's development
+    payload is left out; returns the package names and those exclusions."""
     import websockets
 
     import neutralino
 
     names: list[str] = []
+    left_out: list[dict[str, str]] = []
+    compiled = shutil.ignore_patterns("__pycache__", "*.pyc", "*.so", "*.pyd")
     for mod in (neutralino, websockets):
         src = Path(mod.__file__ or "").parent
-        target = dest / src.name
-        shutil.copytree(
-            src, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.so", "*.pyd")
-        )
+        root = src if mod is neutralino else None
+
+        def ignore(directory: str, entries: list[str], root: Path | None = root) -> set[str]:
+            skip = set(compiled(directory, entries))
+            if root is not None:
+                rel = Path(directory).relative_to(root).as_posix()
+                for name in entries:
+                    path = name if rel == "." else f"{rel}/{name}"
+                    if path in _SDK_DEV_PAYLOAD:
+                        skip.add(name)
+                        left_out.append({"path": path, "reason": "development"})
+            return skip
+
+        shutil.copytree(src, dest / src.name, ignore=ignore)
         names.append(src.name)
-    return names
+    return names, sorted(left_out, key=lambda e: e["path"])
 
 
 # ------------------------------------------------------------- build sources
@@ -266,6 +302,9 @@ class _Source:
     rel: PurePosixPath  # where it goes (relative to app/ or vendor/)
     path: Path  # the file read (an in-project link's target)
     st: os.stat_result  # its lstat, compared again when it is copied
+
+
+_DESIGN_DIR = PurePosixPath("design")  # a design project's source (design/project.json)
 
 
 def _collect_sources(
@@ -332,6 +371,13 @@ def _collect_sources(
             reason = exclusion(rel, frontend, is_dir=is_dir, patterns=patterns)
             if reason is None and is_dir and lstat_or_none(path / "pyvenv.cfg") is not None:
                 reason = "virtualenv"
+            if (
+                reason is None
+                and is_dir
+                and rel == _DESIGN_DIR
+                and (path / "project.json").is_file()
+            ):
+                reason = "design source"  # the generated code never reads it at run time
             if reason is not None:
                 leave_out(rel, reason)
             elif link:
@@ -434,8 +480,9 @@ def _condition_kind(test: ast.expr) -> str | None:
     return None
 
 
-def _imports(tree: ast.AST, *, module_level: bool) -> list[tuple[str, int]]:
-    """Absolute imports that must succeed: (top-level module, line).
+def _imports(tree: ast.AST, *, module_level: bool, full: bool = False) -> list[tuple[str, int]]:
+    """Absolute imports that must succeed: (top-level module, line); with
+    ``full`` the dotted names instead (``from a import b`` gives ``a.b``).
 
     Not counted: imports guarded by ``try/except ImportError`` (optional),
     under ``if TYPE_CHECKING`` or under version/platform conditions, relative
@@ -443,16 +490,23 @@ def _imports(tree: ast.AST, *, module_level: bool) -> list[tuple[str, int]]:
     ``importlib.import_module``/``__import__`` are not seen (dynamic)."""
     found: list[tuple[str, int]] = []
 
+    def name(dotted: str) -> str:
+        return dotted if full else dotted.partition(".")[0]
+
     def visit(node: ast.AST, guarded: bool) -> None:
         if module_level and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
             return
         if isinstance(node, ast.Import):
             if not guarded:
-                found.extend((a.name.partition(".")[0], node.lineno) for a in node.names)
+                found.extend((name(a.name), node.lineno) for a in node.names)
             return
         if isinstance(node, ast.ImportFrom):
             if not guarded and node.level == 0 and node.module:
-                found.append((node.module.partition(".")[0], node.lineno))
+                if full:
+                    found.append((node.module, node.lineno))
+                    found.extend((f"{node.module}.{a.name}", node.lineno) for a in node.names)
+                else:
+                    found.append((name(node.module), node.lineno))
             return
         if isinstance(node, (ast.Try, ast.TryStar)):
             optional = guarded or any(_catches_import_error(h) for h in node.handlers)
@@ -502,9 +556,16 @@ def _check_app_imports(
     by_rel = {s.rel: s for s in sources}
     queue, seen = [by_rel[entry]], {entry}
     missing: dict[tuple[str, PurePosixPath], int] = {}
+    development: dict[tuple[str, PurePosixPath], int] = {}
     while queue:
         src = queue.pop()
-        for name, line in _imports(_parse(src.path, src.rel), module_level=False):
+        for dotted, line in _imports(_parse(src.path, src.rel), module_level=False, full=True):
+            name = dotted.partition(".")[0]
+            dev = next(
+                (m for m in _SDK_DEV_MODULES if dotted == m or dotted.startswith(m + ".")), None
+            )
+            if dev is not None:
+                development.setdefault((dev, src.rel), line)
             if name in own:
                 for dep in own[name]:
                     if dep.rel not in seen:
@@ -512,6 +573,14 @@ def _check_app_imports(
                         queue.append(dep)
             elif name not in allowed:
                 missing.setdefault((name, src.rel), line)
+    if development:
+        found = ", ".join(f"{n} ({rel}:{line})" for (n, rel), line in sorted(development.items()))
+        raise ValidationError(
+            f"the app imports SDK development code the desktop build does not ship: {found}. "
+            "The Designer, the CLI, the development services and MCP are tools for building "
+            "the app, not part of it. Move that code out of the app, or guard an optional "
+            "import with try/except ImportError."
+        )
     if missing:
         found = ", ".join(f"{n} ({rel}:{line})" for (n, rel), line in sorted(missing.items()))
         raise ValidationError(
@@ -1327,7 +1396,7 @@ def _stage_build(
         _bundle_with_neu(project, frontend_files, app_dir, offline, tools, neu, app_cfg)
     vendor = out / "vendor"
     vendor.mkdir()
-    vendored = _vendor_packages(vendor)
+    vendored, sdk_excluded = _vendor_packages(vendor)
     for d in dists:
         for src in d.files:
             _copy_source(src, vendor.joinpath(*src.rel.parts))
@@ -1354,6 +1423,7 @@ def _stage_build(
         "vendored": vendored,
         "distributions": inventory,
         "excluded": list(excluded),
+        "sdk_excluded": sdk_excluded,
         "requires": "Python >= 3.11 on the target machine; no Node, no network",
         "built_at": _built_at(),
         "mode": "portable",

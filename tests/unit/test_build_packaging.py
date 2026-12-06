@@ -213,6 +213,85 @@ def test_build_of_a_uv_package_project(
     verify_checksums(dist)
 
 
+# F07-02: the desktop payload is runtime-only. Paths below vendor/neutralino.
+DEV_PAYLOAD = (
+    "_data/designer",
+    "_data/docs",
+    "_data/examples",
+    "_data/explorer",
+    "_data/skills",
+    "templates",
+    "development",
+    "designer",
+    "cli.py",
+    "__main__.py",
+    "devtools.py",
+)
+
+
+@pytest.mark.parametrize("mode", ["portable", "managed"])
+def test_desktop_payload_is_runtime_only_and_lists_its_exclusions(
+    mode: str, tmp_path: Path, pinned: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A-F07-02: no Designer, Explorer, docs, examples, skills, templates or
+    development code in vendor/neutralino; the manifest names what was left
+    out; the runtime parts, licences and checksums are complete."""
+    proj = uv_project(tmp_path, "designer")
+    code, out = run(capsys, "build", "--project", str(proj), "--mode", mode)
+    assert code == 0, out
+    dist = proj / "dist" / ("proj" if mode == "portable" else "proj-managed")
+    sdk = dist / "vendor" / "neutralino"
+    for rel in DEV_PAYLOAD:
+        assert not (sdk / rel).exists(), rel
+    assert not (sdk / "mcp").exists()
+    for rel in ("_data/renderer/index.html", "_data/ui/emoji.json", "ui", "updates", "frontend"):
+        assert (sdk / rel).exists(), rel
+    manifest = json.loads((dist / "manifest.json").read_text(encoding="utf-8"))
+    left_out = {e["path"]: e["reason"] for e in manifest["sdk_excluded"]}
+    assert set(DEV_PAYLOAD) <= set(left_out) and set(left_out.values()) == {"development"}
+    # the design project's design/ folder is not runtime either
+    shipped = {p.relative_to(dist / "app").as_posix() for p in (dist / "app").rglob("*")}
+    assert not any(s == "design" or s.startswith("design/") for s in shipped)
+    excluded = {e["path"]: e["reason"] for e in manifest["excluded"]}
+    assert excluded["design"] == "design source"
+    assert {"pack_test/app.py", "pack_test/ui/main.py"} <= shipped
+    names = {d["name"] for d in manifest["distributions"]}
+    assert {"neutralino-python", "websockets"} <= names
+    for d in manifest["distributions"]:
+        assert d["license_files"], d["name"]
+        for f in d["license_files"]:
+            assert (dist / f).stat().st_size > 0, f
+    verify_checksums(dist)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "from neutralino.development import generator",
+        "import neutralino.designer.app",
+        "from neutralino import devtools",
+        "from neutralino.cli import main",
+    ],
+)
+def test_an_app_importing_development_code_is_refused(
+    line: str, tmp_path: Path, pinned: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    proj = uv_project(tmp_path, "python-ui")
+    (proj / "pack_test" / "tools.py").write_text(f"{line}\n", encoding="utf-8")
+    with (proj / "pack_test" / "app.py").open("a", encoding="utf-8") as f:
+        f.write("\nfrom pack_test import tools  # noqa: E402\n")
+    code, out = run(capsys, "build", "--project", str(proj))
+    assert code == cli.EXIT_VALIDATION, out
+    assert "development code the desktop build does not ship" in out, out
+    assert "pack_test/tools.py:1" in out, out
+    # guarded (optional) imports stay allowed
+    (proj / "pack_test" / "tools.py").write_text(
+        f"try:\n    {line}\nexcept ImportError:\n    pass\n", encoding="utf-8"
+    )
+    code, out = run(capsys, "build", "--project", str(proj))
+    assert code == 0, out
+
+
 def test_build_refuses_unsafe_sources(
     tmp_path: Path, pinned: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
