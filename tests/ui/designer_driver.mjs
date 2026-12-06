@@ -79,6 +79,14 @@ const common = {
     return a ? { tag: a.tagName.toLowerCase(), testid: a.getAttribute('data-testid'), outline: a.getAttribute('data-outline') } : null;
   },
   viewport: () => ({ w: window.innerWidth, h: window.innerHeight }),
+  // Whether the element is (or wraps) a text field, and whether that field has
+  // the focus: typing after a click must wait for the focus to arrive.
+  field: ({ selector, index = 0 }) => {
+    const el = q(selector, index);
+    const editable = 'input,textarea,[contenteditable=""],[contenteditable="true"]';
+    const f = el && (el.matches(editable) ? el : el.querySelector(editable));
+    return f ? { focused: document.activeElement === f, value: f.value ?? f.textContent } : null;
+  },
 };
 
 function register(reg, ops) {

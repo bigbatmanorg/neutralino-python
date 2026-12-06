@@ -357,6 +357,8 @@ class Designer:
     # the gesture checks see exactly the calls a gesture makes
     polls: list[Call] = field(default_factory=list[Call])
     t0: float = field(default_factory=time.monotonic)
+    # the text field the last click focused (``type`` checks the text arrived)
+    typing_into: tuple[str, int] | None = None
 
     # ---------------------------------------------------- page probes
     async def op(self, name: str, /, **params: Any) -> Any:
@@ -405,6 +407,17 @@ class Designer:
     async def click(self, selector: str, index: int = 0) -> None:
         x, y = await self.center(selector, index)
         await asyncio.to_thread(self.click_at, x, y)
+        # A click on a text field: typing goes to whatever has the focus, so wait
+        # until the field has it (under load WebKit moves the focus late).
+        self.typing_into = None
+        if await self.op("field", selector=selector, index=index) is not None:
+
+            async def focused() -> bool:
+                f = await self.op("field", selector=selector, index=index)
+                return bool(f and f["focused"])
+
+            await until(focused, 10, f"the focus on {selector}")
+            self.typing_into = (selector, index)
 
     def click_at(self, x: int, y: int) -> None:
         self.x("windowfocus", "--sync", self.wid)
@@ -419,6 +432,16 @@ class Designer:
     async def type(self, text: str) -> None:
         await asyncio.to_thread(self.x, "windowfocus", "--sync", self.wid)
         await asyncio.to_thread(self.x, "type", "--delay", "30", text)
+        if self.typing_into is not None:
+            # XTEST input is queued; wait until the page's field holds the text,
+            # so the next gesture never overtakes the typing.
+            selector, index = self.typing_into
+
+            async def arrived() -> bool:
+                f = await self.op("field", selector=selector, index=index)
+                return bool(f and str(f["value"]).endswith(text))
+
+            await until(arrived, 10, f"{text!r} in {selector}")
 
     async def palette_item(self, type_: str) -> str:
         """Filter the palette with its search field (real typing) until the item
@@ -951,14 +974,23 @@ async def run_app(d: Designer) -> Running:
     await until(lambda: _equals(d.attr("run-state", "data-running"), "true"), 15, "running")
     wid = await until(lambda: toplevel(display, APP_TITLE), 60, "the app's own window")
     await asyncio.to_thread(d.x, "windowmove", "--sync", wid, "0", str(d.height + 20))
-    await asyncio.to_thread(d.x, "windowsize", "--sync", wid, *map(str, APP_SIZE))
-    await until(lambda: window_geometry(display, wid) == APP_SIZE, 10, "the app's size")
+
+    async def sized() -> bool:
+        # The runtime applies its own configured size once it has started, which
+        # under load can come after ours: resize again until it stays.
+        if await asyncio.to_thread(window_geometry, display, wid) == APP_SIZE:
+            return True
+        await asyncio.to_thread(d.x, "windowsize", "--sync", wid, *map(str, APP_SIZE))
+        return False
+
+    await until(sized, 10, "the app's size", interval=0.2)
     await until(
         lambda: asyncio.to_thread(settled, display, wid, d.out / "app-window-x11.png"),
         60,
         "the app's page to paint",
         interval=0.5,
     )
+    await until(sized, 10, "the app's size after it painted", interval=0.2)
     window_pid = int(x11_property(display, wid, "_NET_WM_PID").split("=")[1])
     started = descendants(pid)
     assert window_pid in started  # the window is the child's (its runtime)
