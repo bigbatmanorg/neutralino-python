@@ -28,6 +28,7 @@ import contextlib
 import ctypes
 import ctypes.util
 import filecmp
+import hashlib
 import importlib.util
 import inspect
 import json
@@ -47,6 +48,7 @@ import pytest
 from neutralino import AsyncApplication, ui
 from neutralino.designer._run import AppRun
 from neutralino.designer._service import DesignerService
+from neutralino.designer._tools import DesignerTools
 from neutralino.designer.app import designer_assets, expose_methods
 from tests.support import native
 from tests.support.apps import x11_property, x11_window_ids
@@ -59,6 +61,7 @@ BRIDGE = REPO / "src" / "neutralino" / "frontend" / "python-bridge.mjs"
 EVIDENCE = REPO / "reports" / "final-cycle" / "F03" / "evidence" / "linux"
 EVIDENCE_F04 = REPO / "reports" / "final-cycle" / "F04" / "evidence" / "linux"
 EVIDENCE_F05 = REPO / "reports" / "final-cycle" / "F05" / "evidence" / "linux"
+EVIDENCE_F06 = REPO / "reports" / "final-cycle" / "F06" / "evidence" / "linux" / "page"
 TITLE = "Designer under test"
 APP_TITLE = "Demo"  # the designed window title: the child app's window
 WIDTH, HEIGHT = 1260, 900  # inside the private 1280x1024 screen
@@ -481,6 +484,9 @@ class Designer:
         text = json.dumps(out).replace(json.dumps(str(self.project.resolve()))[1:-1], "<project>")
         for tmp in {str(self.project.resolve().parent), str(self.sandbox.home)}:
             text = text.replace(json.dumps(tmp)[1:-1], "<tmp>")
+        # job argv (F06): the interpreter and this checkout
+        text = text.replace(json.dumps(sys.executable)[1:-1], "<python>")
+        text = text.replace(json.dumps(str(REPO))[1:-1], "<repo>")
         return cast("list[dict[str, Any]]", json.loads(text))
 
 
@@ -527,18 +533,26 @@ def recorder(d: Designer, app: AsyncApplication) -> Callable[[str, Callable[...,
 async def designer(
     sandbox: native.Sandbox,
     runtime_bin: Path,
-    project: Path,
+    project: Path | None,
     tmp_path: Path,
     height: int = HEIGHT,
     evidence: Path = EVIDENCE,
     folder: Path | None = None,
+    folders: list[Path] | None = None,
 ) -> AsyncIterator[Designer]:
-    """The Designer page in a real window on ``project``, wired as
-    ``neutralino.designer.app._main`` wires it (every handler recorded)."""
+    """The Designer page in a real window on ``project`` (None: no project, the
+    launcher shows), wired as ``neutralino.designer.app._main`` wires it (every
+    handler recorded). The folder dialog answers ``folders`` in order, then
+    ``folder``; recent projects go to a settings file in ``tmp_path``."""
     res = staged_overlay(tmp_path)
     svc = DesignerService()
-    svc.open(str(project))
+    if project is not None:
+        svc.open(str(project))
     run = AppRun(interpreter="current")  # `uv run` would resolve the project on PyPI
+    tools = DesignerTools(svc, run.jobs, settings_path=tmp_path / "designer-settings.json")
+    if project is not None:
+        tools.remember(project)
+    queue = list(folders or [])
     app = AsyncApplication(
         resources=res,
         title=TITLE,
@@ -547,7 +561,8 @@ async def designer(
         runtime=runtime_bin,
         env=sandbox.env(),
     )
-    d = Designer(app, svc, run, sandbox, project, out_dir(tmp_path, evidence), height)
+    where = project if project is not None else tmp_path / "no-project"
+    d = Designer(app, svc, run, sandbox, where, out_dir(tmp_path, evidence), height)
     hello: asyncio.Future[str] = asyncio.get_running_loop().create_future()
 
     async def dz_hello(peer: str) -> bool:
@@ -558,10 +573,12 @@ async def designer(
     async def choose_folder(title: Any = "") -> dict[str, Any]:
         del title
         # no native dialog in these tests: the folder the test chose, or none
+        if queue:
+            return {"path": str(queue.pop(0))}
         return {"path": str(folder) if folder else None}
 
     app.register("dz_hello", dz_hello)
-    expose_methods(recorder(d, app), svc, run, choose_folder)
+    expose_methods(recorder(d, app), svc, run, choose_folder, tools)
     await app.start()
     try:
         d.peer = await asyncio.wait_for(hello, 60)
@@ -571,13 +588,16 @@ async def designer(
 
         async def loaded() -> bool:
             st = await d.state()
+            if project is None:
+                r = await d.tid("launcher")
+                return bool(st and r and r["w"] > 0)
             ids = await d.op("canvasIds")
             return bool(st and st["project"] and ids and "root" in ids)
 
         await until(loaded, 60, "the Designer page with the project on its canvas")
         yield d
     finally:
-        await asyncio.to_thread(run.close)
+        await asyncio.to_thread(run.jobs.close)  # the preview and every other job
         await app.shutdown()
 
 
@@ -2106,3 +2126,228 @@ async def test_designer_quick_gui(
         assert "count_lines" in code and "shout" in code
         assert await d.op("errors") == []
         merge_trace(tmp_path, "quickgui", d.trace(), EVIDENCE_F05)
+
+
+# ---------------------------------------------------------------- F06
+async def _job_status(d: Designer, job: str, want: set[str]) -> str | None:
+    s = await d.attr(f"job-{job}", "data-status")
+    return s if s in want else None
+
+
+async def _approve_job(d: Designer, kind: str) -> str:
+    """Start a ``kind`` job through the Jobs panel and its approval dialog;
+    returns the job id."""
+    if await d.tid("job-kind", "value") != kind:
+        await pick(d, "job-kind", kind)
+    n = len(d.designer_calls("designer_job_start"))
+    await d.click('[data-testid="btn-job-start"]')
+    await until(lambda: _equals(d.op("dialog", testid="job-confirm-text"), "open"), 10, "ask")
+    await d.click('[data-testid="btn-job-confirm"]')
+    call = await until(lambda: _call_done(d, "designer_job_start", n), 30, "job start")
+    assert call.ok, call.error
+    assert call.params == {"kind": kind, "approved": True}
+    return str(call.result["id"])
+
+
+async def test_designer_launcher_template_test_job_and_build(
+    sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F06 workflow: launcher (no project) -> New wizard (folder, name, the
+    designer template, features, a dry-run plan, approve) -> the project opens
+    -> an edit -> a favourite -> an approved test job -> the build-only
+    distribution wizard with artifacts and their sha256 on disk."""
+    child_environment(monkeypatch, sandbox, runtime_bin)  # jobs inherit the private display
+    dest = tmp_path / "newapp"
+    async with designer(
+        sandbox, runtime_bin, None, tmp_path, evidence=EVIDENCE_F06, folders=[dest]
+    ) as d:
+        st = await d.state()
+        assert st["project"] is None and st["tools"]["recent"] == []
+        await d.screenshot("f06-01-launcher-empty")
+
+        await d.click('[data-testid="launcher-new"]')
+        await until(lambda: _equals(d.op("dialog", testid="wizard-new"), "open"), 10, "wizard")
+        await d.click('[data-testid="wizard-folder"]')
+        await until(lambda: _contains(d.tid("wizard-path", "text"), "newapp"), 10, "folder")
+        assert await d.tid("wizard-name", "value") == "newapp"
+        await d.screenshot("f06-02-wizard-identity")
+        await d.click('[data-testid="wizard-next"]')
+        await until(lambda: _equals(d.attr("wizard-new", "data-step"), "template"), 10, "tmpl")
+        await d.click('[data-testid="template-designer"]')
+        await until(lambda: _equals(d.attr("template-designer", "aria-pressed"), "true"), 5, "t")
+        await d.screenshot("f06-03-wizard-template")
+        await d.click('[data-testid="wizard-next"]')
+        await until(lambda: _equals(d.attr("wizard-new", "data-step"), "features"), 10, "feat")
+        await d.screenshot("f06-04-wizard-features")
+        n = len(d.calls)
+        await d.click('[data-testid="wizard-next"]')
+        await until(lambda: d.tid("wizard-plan"), 30, "the plan")
+        assert [c.name for c in d.calls[n:]] == ["designer_create"]
+        plan_call = d.calls[n]
+        assert plan_call.params["dry_run"] is True and plan_call.params["template"] == "designer"
+        assert plan_call.params["path"] == str(dest) and plan_call.params["name"] == "newapp"
+        assert not dest.exists() or not any(dest.iterdir()), "a dry run wrote files"
+        rows = await d.op("count", selector='[data-testid="wizard-plan-row"]')
+        assert rows == len(plan_call.result["plan"]["files"]) > 0
+        await d.screenshot("f06-05-wizard-plan")
+
+        n = len(d.calls)
+        await d.click('[data-testid="wizard-approve"]')
+
+        async def opened() -> dict[str, Any] | None:
+            s = await d.state()
+            ids = await d.op("canvasIds")
+            return s if s["project"] and ids and "root" in ids else None
+
+        st = await until(opened, 60, "the new project on the canvas")
+        create = d.calls[n]
+        assert create.name == "designer_create" and create.params["dry_run"] is False
+        assert create.ok and create.result["created"] is True
+        assert (dest / "app.toml").is_file() and (dest / "design" / "project.json").is_file()
+        await until(lambda: _equals(d.op("dialog", testid="wizard-new"), "none"), 10, "closed")
+        await until(lambda: _recent_has(d, dest), 10, "the new project in the recent list")
+        await d.screenshot("f06-06-project-opened")
+
+        # an edit, saved
+        rev0 = st["revision"]
+        await d.click(await d.palette_item("Button"))
+        await until(lambda: _revision_above(d, rev0), 20, "the inserted button")
+        await d.click('[data-testid="btn-save"]')
+        await until(lambda: _call_done(d, "designer_save"), 20, "designer_save")
+        assert '"Button"' in (dest / "design" / "project.json").read_text("utf-8")
+
+        # favourites: the star puts the type into the palette's favourites group
+        await d.click('[data-testid="fav-Button"]')
+        await until(lambda: d.tid("palette-fav-Button"), 10, "the favourite")
+        assert (await d.state())["tools"]["favourites"] == ["Button"]
+        await d.screenshot("f06-07-edit-and-favourite")
+
+        # an approved test job: the project's own tests
+        job = await _approve_job(d, "test")
+        status = await until(lambda: _job_status(d, job, {"succeeded", "failed"}), 240, "tests")
+        lines = await d.op("count", selector='[data-testid="job-line"]')
+        await d.screenshot("f06-08-test-job")
+        assert status == "succeeded", (await d.state())["tools"]
+        assert lines > 0
+
+        # build-only distribution
+        await d.click('[data-testid="btn-distribute"]')
+        await until(lambda: _equals(d.op("dialog", testid="distribute-wizard"), "open"), 10, "dw")
+        await d.screenshot("f06-09-distribute-confirm")
+        n = len(d.designer_calls("designer_build"))
+        await d.click('[data-testid="distribute-build"]')
+        call = await until(lambda: _call_done(d, "designer_build", n), 30, "designer_build")
+        assert call.ok and call.params == {"approved": True}, call.error
+        await until(lambda: _equals(d.attr("distribute-wizard", "data-state"), "done"), 600, "b")
+        st = await d.state()
+        build = next(j for j in st["tools"]["jobs"] if j["id"] == call.result["id"])
+        await d.screenshot("f06-10-distribute-done")
+        assert build["status"] == "succeeded", build
+        artifacts = st["tools"]["artifacts"]
+        assert artifacts, build
+        assert await d.op("count", selector='[data-testid="artifact"]') == len(artifacts)
+        for a in artifacts:
+            p = Path(a["path"]) if Path(a["path"]).is_absolute() else dest / a["path"]
+            assert p.is_file(), a
+            if p.is_file():
+                assert hashlib.sha256(p.read_bytes()).hexdigest() == a["sha256"]
+        assert not [c for c in d.calls if "publish" in c.name or "release" in c.name]
+        assert await d.op("errors") == []
+        merge_trace(tmp_path, "launcher_template_test_build", d.trace(), EVIDENCE_F06)
+
+
+async def _recent_has(d: Designer, path: Path) -> bool:
+    st = await d.state()
+    return any(p["path"] == str(path) for p in st["tools"]["recent"])
+
+
+async def _revision_above(d: Designer, rev: int) -> bool:
+    st = await d.state()
+    return st["pending"] == 0 and st["revision"] > rev
+
+
+async def test_designer_settings_diff_data_library_and_cancel(
+    sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F06 panels on an open project: settings (name through app.toml), the
+    generation diff, the data inspector on pasted sample data, the user
+    fragment library (save, insert as a copy), docs with copyable source, and a
+    run job (the app's window) cancelled from the Jobs panel."""
+    child_environment(monkeypatch, sandbox, runtime_bin)  # jobs inherit the private display
+    project = seed_project(tmp_path / "proj")
+    lib = tmp_path / "library"
+    lib.mkdir()
+    async with designer(
+        sandbox, runtime_bin, project, tmp_path, evidence=EVIDENCE_F06, folders=[lib]
+    ) as d:
+        # settings
+        await d.click('[data-testid="tab-project"]')
+        await until(lambda: d.tid("setting-name"), 20, "the settings panel")
+        assert await d.tid("setting-name", "value") == APP_TITLE
+        await d.click('[data-testid="setting-name"]')
+        await d.key("ctrl+a")
+        await d.type("Renamed")
+        n = len(d.designer_calls("designer_project_settings"))
+        await d.click('[data-testid="btn-settings-save"]')
+        call = await until(lambda: _call_done(d, "designer_project_settings", n), 20, "save")
+        assert call.ok, call.error
+        assert call.params == {"changes": {"name": "Renamed"}}
+        assert 'name = "Renamed"' in (project / "app.toml").read_text("utf-8")
+        # the generation diff
+        await d.click('[data-testid="btn-diff"]')
+        await until(lambda: _call_done(d, "designer_plan_diff"), 20, "diff")
+        await until(lambda: d.attr("diff-panel", "data-count"), 10, "diff count")
+        await d.screenshot("f06-11-settings-and-diff")
+
+        # data inspector: pasted sample data only
+        await d.click('[data-testid="tab-data"]')
+        await d.click('[data-testid="data-input"]')
+        await d.type('[{"city": "Oslo", "n": 3}, {"city": "Lima", "n": 5}]')
+        await d.click('[data-testid="btn-data-preview"]')
+        await until(lambda: _equals(d.attr("data-preview", "data-kind"), "records"), 20, "pv")
+        assert await d.op("count", selector='[data-testid="data-row"]') == 2
+        await d.screenshot("f06-12-data-inspector")
+
+        # user library: save the selected button, insert a copy
+        await d.click('[data-testid="tab-library"]')
+        await d.click('[data-testid="btn-library-choose"]')
+        await until(lambda: _contains(d.tid("library-path", "text"), "fragments.json"), 10, "lib")
+        await d.click('[data-testid="outline-item-button1"]')
+        await d.click('[data-testid="library-name"]')
+        await d.type("press_button")
+        await d.click('[data-testid="btn-library-save"]')
+        await until(lambda: d.tid("library-item-press_button"), 20, "the library item")
+        saved = json.loads((lib / "neutralino-fragments.json").read_text("utf-8"))
+        assert saved["schema_version"] == 1
+        assert [f["name"] for f in saved["fragments"]] == ["press_button"]
+        assert saved["fragments"][0]["nodes"][0]["id"] == "button1"
+        rev = (await d.state())["revision"]
+        n = len(d.calls)
+        await d.click('[data-testid="library-item-press_button"]')
+        await until(lambda: _revision_above(d, rev), 20, "the inserted copy")
+        names = [c.name for c in d.calls[n:]]
+        assert names[0] == "designer_library_fragment", names
+        types = [c["type"] for c in page_root((await d.state())["doc"])["children"]]
+        assert types.count("Button") == 2
+        await d.screenshot("f06-13-library")
+
+        # docs: copyable source of an example
+        await d.click('[data-testid="tab-docs"]')
+        await until(lambda: _equals(d.attr("docs-panel", "data-type"), "Button"), 10, "docs")
+        assert await d.tid("docs-source-0", "text") == 'ui.Button(label="Save")'
+
+        # a run job (the app, a separate process) cancelled from the Jobs panel
+        job = await _approve_job(d, "run")
+        await until(lambda: _job_status(d, job, {"running"}), 30, "the run job")
+        await until(lambda: toplevel(sandbox.display, APP_TITLE), 60, "the app's window")
+        pid = next(j["pid"] for j in (await d.state())["tools"]["jobs"] if j["id"] == job)
+        assert alive([pid]) == [pid]
+        await d.screenshot("f06-14-job-running")
+        await d.click('[data-testid="btn-job-cancel"]')
+        call = await until(lambda: _call_done(d, "designer_job_cancel"), 20, "cancel")
+        assert call.params == {"id": job}
+        await until(lambda: _job_status(d, job, {"cancelled"}), 60, "cancelled")
+        await until(lambda: not alive([pid]), 10, "the app process gone")
+        await d.screenshot("f06-15-job-cancelled")
+        assert await d.op("errors") == []
+        merge_trace(tmp_path, "settings_diff_data_library_cancel", d.trace(), EVIDENCE_F06)

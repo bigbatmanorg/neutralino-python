@@ -1,0 +1,427 @@
+{
+ "settings_diff_data_library_cancel": [
+  {
+   "t": 0.584,
+   "method": "designer_catalogue",
+   "params": {},
+   "ok": true,
+   "result": {
+    "components": 249
+   }
+  },
+  {
+   "t": 0.589,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "0a6290f9-89b0-49e4-95c0-cbcaaad004dd"
+    },
+    "revision": 2,
+    "saved_revision": 2,
+    "dirty": false,
+    "can_undo": false,
+    "can_redo": false,
+    "draft": null,
+    "external": {
+     "changed": false,
+     "disk_revision": 2
+    }
+   }
+  },
+  {
+   "t": 0.863,
+   "method": "designer_fragments",
+   "params": {},
+   "ok": true,
+   "result": {
+    "fragments": []
+   }
+  },
+  {
+   "t": 0.864,
+   "method": "designer_jobs",
+   "params": {},
+   "ok": true,
+   "result": {
+    "jobs": []
+   }
+  },
+  {
+   "t": 0.864,
+   "method": "designer_recent",
+   "params": {},
+   "ok": true,
+   "result": {
+    "projects": [
+     {
+      "path": "<project>",
+      "name": "Demo",
+      "sdk_version": ">=0.3.0",
+      "exists": true
+     }
+    ]
+   }
+  },
+  {
+   "t": 1.123,
+   "method": "designer_project_settings",
+   "params": {},
+   "ok": true,
+   "result": {
+    "identity": {
+     "id": "org.example.demo",
+     "name": "Demo",
+     "version": "0.1.0",
+     "entry": "app.py"
+    },
+    "icon": {
+     "path": "demo/assets/icon.png",
+     "exists": true
+    },
+    "updates": null,
+    "dependencies": {
+     "requires_python": ">=3.11",
+     "packages": [
+      "neutralino-python>=0.3.0"
+     ]
+    }
+   }
+  },
+  {
+   "t": 1.778,
+   "method": "designer_project_settings",
+   "params": {
+    "changes": {
+     "name": "Renamed"
+    }
+   },
+   "ok": true,
+   "result": {
+    "identity": {
+     "id": "org.example.demo",
+     "name": "Renamed",
+     "version": "0.1.0",
+     "entry": "app.py"
+    },
+    "icon": {
+     "path": "demo/assets/icon.png",
+     "exists": true
+    },
+    "updates": null,
+    "dependencies": {
+     "requires_python": ">=3.11",
+     "packages": [
+      "neutralino-python>=0.3.0"
+     ]
+    }
+   }
+  },
+  {
+   "t": 1.997,
+   "method": "designer_plan_diff",
+   "params": {},
+   "ok": true,
+   "result": {
+    "files": [
+     {
+      "path": "demo/_app_metadata.json",
+      "action": "unchanged",
+      "owner": "generated",
+      "expected_sha256": "72d9aa72951ab47f3b2c85a2901e2dd07c0a4fcccbc1b5703f18d7bb2fc6e1e0",
+      "actual_sha256": "72d9aa72951ab47f3b2c85a2901e2dd07c0a4fcccbc1b5703f18d7bb2fc6e1e0"
+     },
+     {
+      "path": "demo/functions/__init__.py",
+      "action": "keep",
+      "owner": "starter",
+      "expected_sha256": null,
+      "actual_sha256": "cb8b9798fb58013287e2f955c4a7f8cb55a03941598383a5674820f19aa594f8"
+     },
+     {
+      "path": "demo/ui/__init__.py",
+      "action": "unchanged",
+      "owner": "generated",
+      "expected_sha256": "45c6447b6153c421a41a4554731e3fe99515f8b07b33c57e4e28ed00b17dde96",
+      "actual_sha256": "45c6447b6153c421a41a4554731e3fe99515f8b07b33c57e4e28ed00b17dde96"
+     },
+     {
+      "path": "demo/ui/main.py",
+      "action": "unchanged",
+      "owner": "generated",
+      "expected_sha256": "910306a8892dde0443ab8d6c354633d18737321a4f1d29bffa904a59c8c0932f",
+      "actual_sha256": "910306a8892dde0443ab8d6c354633d18737321a4f1d29bffa904a59c8c0932f"
+     },
+     {
+      "path": "design/project.json",
+      "action": "unchanged",
+      "owner": "design",
+      "expected_sha256": "51de8e1232761bb9ef35f630f8e902ef5af797100981838fb834affa2ca6a6c6",
+      "actual_sha256": "51de8e1232761bb9ef35f630f8e902ef5af797100981838fb834affa2ca6a6c6"
+     }
+    ],
+    "diagnostics": []
+   }
+  },
+  {
+   "t": 3.578,
+   "method": "designer_inspect_data",
+   "params": {
+    "value": [
+     {
+      "city": "Oslo",
+      "n": 3
+     },
+     {
+      "city": "Lima",
+      "n": 5
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "kind": "records",
+    "rows": [
+     {
+      "city": "Oslo",
+      "n": 3
+     },
+     {
+      "city": "Lima",
+      "n": 5
+     }
+    ],
+    "columns": [
+     "city",
+     "n"
+    ],
+    "total": 2,
+    "truncated": false
+   }
+  },
+  {
+   "t": 4.039,
+   "method": "designer_choose_folder",
+   "params": {
+    "title": "Choose a folder for your fragment library"
+   },
+   "ok": true,
+   "result": {
+    "path": "<tmp>/library"
+   }
+  },
+  {
+   "t": 4.085,
+   "method": "designer_library",
+   "params": {
+    "path": "<tmp>/library/neutralino-fragments.json"
+   },
+   "ok": true,
+   "result": {
+    "path": "<tmp>/library/neutralino-fragments.json",
+    "fragments": []
+   }
+  },
+  {
+   "t": 4.694,
+   "method": "designer_library_save",
+   "params": {
+    "name": "press_button",
+    "nodes": [
+     "button1"
+    ],
+    "page": "main",
+    "path": "<tmp>/library/neutralino-fragments.json"
+   },
+   "ok": true,
+   "result": {
+    "path": "<tmp>/library/neutralino-fragments.json",
+    "fragments": [
+     {
+      "name": "press_button",
+      "nodes": 1,
+      "description": ""
+     }
+    ]
+   }
+  },
+  {
+   "t": 4.741,
+   "method": "designer_library",
+   "params": {
+    "path": "<tmp>/library/neutralino-fragments.json"
+   },
+   "ok": true,
+   "result": {
+    "path": "<tmp>/library/neutralino-fragments.json",
+    "fragments": [
+     {
+      "name": "press_button",
+      "nodes": 1,
+      "description": ""
+     }
+    ]
+   }
+  },
+  {
+   "t": 4.95,
+   "method": "designer_library_fragment",
+   "params": {
+    "name": "press_button",
+    "path": "<tmp>/library/neutralino-fragments.json"
+   },
+   "ok": true,
+   "result": {
+    "name": "press_button",
+    "nodes": [
+     {
+      "id": "button1",
+      "props": {
+       "label": "Press"
+      },
+      "type": "Button"
+     }
+    ]
+   }
+  },
+  {
+   "t": 5.05,
+   "method": "designer_edit",
+   "params": {
+    "base": 2,
+    "commands": [
+     {
+      "index": 2,
+      "nodes": [
+       {
+        "id": "button1",
+        "props": {
+         "label": "Press"
+        },
+        "type": "Button"
+       }
+      ],
+      "op": "paste_nodes",
+      "page": "main",
+      "parent": "root",
+      "slot": "children"
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 3,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "diagnostics": [],
+    "ids": [
+     {
+      "command": 0,
+      "ids": {
+       "button1": "button1_2"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "t": 6.508,
+   "method": "designer_save",
+   "params": {},
+   "ok": true,
+   "result": {
+    "revision": 3,
+    "saved_revision": 3,
+    "written": [
+     "demo/functions/__init__.py",
+     "demo/ui/__init__.py",
+     "demo/ui/main.py",
+     "design/project.json"
+    ]
+   }
+  },
+  {
+   "t": 6.584,
+   "method": "designer_job_start",
+   "params": {
+    "approved": true,
+    "kind": "run"
+   },
+   "ok": true,
+   "result": {
+    "id": "j1",
+    "kind": "run",
+    "root": "<project>",
+    "argv": [
+     "<python>",
+     "app.py"
+    ],
+    "pid": 774961,
+    "status": "running",
+    "exit_code": null,
+    "started": 1796523528.6089373,
+    "duration": 0.0,
+    "next": 0
+   }
+  },
+  {
+   "t": 6.643,
+   "method": "designer_job_log",
+   "params": {
+    "id": "j1",
+    "since": 0
+   },
+   "ok": true,
+   "result": {
+    "lines": [],
+    "next": 0,
+    "dropped": 0,
+    "status": "running",
+    "exit_code": null
+   }
+  },
+  {
+   "t": 7.195,
+   "method": "designer_job_log",
+   "params": {
+    "id": "j1",
+    "since": 0
+   },
+   "ok": true,
+   "result": {
+    "lines": [],
+    "next": 0,
+    "dropped": 0,
+    "status": "running",
+    "exit_code": null
+   }
+  },
+  {
+   "t": 7.267,
+   "method": "designer_job_cancel",
+   "params": {
+    "id": "j1"
+   },
+   "ok": true,
+   "result": {
+    "id": "j1",
+    "kind": "run",
+    "root": "<project>",
+    "argv": [
+     "<python>",
+     "app.py"
+    ],
+    "pid": 774961,
+    "status": "cancelled",
+    "exit_code": 0,
+    "started": 1796523528.6089373,
+    "duration": 0.745,
+    "next": 0
+   }
+  }
+ ]
+}
