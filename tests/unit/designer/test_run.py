@@ -198,6 +198,33 @@ def test_a_covered_app_window_is_not_captured(monkeypatch: pytest.MonkeyPatch) -
     assert mod.covering_windows("0xa") == []
 
 
+def test_the_apps_main_window_is_its_largest_viewable_one(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Without a window manager the root's children come bottom to top: a small
+    # helper window of the runtime can come before the app window (seen on CI).
+    import neutralino.designer._run as mod
+
+    windows = {"0x1": 222, "0x2": 222, "0x3": 222, "0x4": 999}
+    geo = {"0x1": (0, 0, 10, 10), "0x2": (0, 0, 800, 600), "0x3": None, "0x4": (0, 0, 2000, 2000)}
+    parents = {222: 77, 77: 1, 999: 1}
+    monkeypatch.setattr(mod, "_top_windows", lambda: list(windows))
+    monkeypatch.setattr(mod, "_window_pid", lambda w: windows[w])
+    monkeypatch.setattr(mod, "_ppid", lambda pid: parents.get(pid))
+    monkeypatch.setattr(mod, "_geometry", lambda w: geo[w])
+    assert window_of_group(77) == "0x2"  # not the 10x10 helper, not unmapped, not another app
+
+
+def test_the_apps_own_windows_do_not_cover_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A popup or helper window of the same app above its window is part of what
+    # the app shows; only other programs' windows refuse the capture.
+    import neutralino.designer._run as mod
+
+    geo = {"0xa": (0, 0, 900, 400), "0xb": (0, 0, 10, 10), "0xc": (50, 50, 100, 100)}
+    monkeypatch.setattr(mod, "_stacking", lambda: ["0xa", "0xb", "0xc"])
+    monkeypatch.setattr(mod, "_geometry", lambda w: geo[w])
+    assert mod.covering_windows("0xa", ignore={"0xa", "0xb"}) == ["0xc"]
+    assert mod.covering_windows("0xa", ignore={"0xa", "0xb", "0xc"}) == []
+
+
 def test_top_windows_without_a_window_manager(monkeypatch: pytest.MonkeyPatch) -> None:
     import neutralino.designer._run as mod
 

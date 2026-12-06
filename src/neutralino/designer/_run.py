@@ -21,6 +21,7 @@ import struct
 import subprocess
 import sys
 import threading
+from collections.abc import Collection
 from pathlib import Path
 from typing import Any
 
@@ -106,10 +107,12 @@ class AppRun:
         wid = window_of_group(pgid)
         if wid is None:
             raise RpcError("NOT_FOUND", "the app has no window yet")
-        if covering_windows(wid):
+        covering = covering_windows(wid, ignore=set(windows_of_group(pgid)))
+        if covering:
             raise RpcError(
                 "CONFLICT",
                 "another window covers the app window; bring the app to the front and try again",
+                {"window": wid, "covering": covering},
             )
         out = subprocess.run(
             ["import", "-window", wid, "png:-"], capture_output=True, timeout=30, check=False
@@ -209,8 +212,9 @@ def _geometry(wid: str) -> tuple[int, int, int, int] | None:
     return vals["x"], vals["y"], vals["w"], vals["h"]
 
 
-def covering_windows(wid: str) -> list[str]:
-    """Viewable windows stacked above ``wid`` that overlap it."""
+def covering_windows(wid: str, ignore: Collection[str] = ()) -> list[str]:
+    """Viewable windows stacked above ``wid`` that overlap it, except those in
+    ``ignore`` (the app's own windows: a popup of the app is part of its look)."""
     order = _stacking()
     if wid not in order:
         return []
@@ -220,6 +224,8 @@ def covering_windows(wid: str) -> list[str]:
     x, y, w, h = mine
     out: list[str] = []
     for other in order[order.index(wid) + 1 :]:
+        if other in ignore:
+            continue
         g = _geometry(other)
         if g is None:
             continue
@@ -229,12 +235,28 @@ def covering_windows(wid: str) -> list[str]:
     return out
 
 
-def window_of_group(root_pid: int) -> str | None:
-    """The first top-level window whose process is ``root_pid`` or one of its
-    descendants (the SDK starts the runtime in its own session, so the window's
-    process is not in the child's process group)."""
+def windows_of_group(root_pid: int) -> list[str]:
+    """Top-level windows whose process is ``root_pid`` or one of its descendants
+    (the SDK starts the runtime in its own session, so the window's process is
+    not in the child's process group)."""
+    out: list[str] = []
     for wid in _top_windows():
         pid = _window_pid(wid)
         if pid is not None and _descends_from(pid, root_pid):
-            return wid
-    return None
+            out.append(wid)
+    return out
+
+
+def window_of_group(root_pid: int) -> str | None:
+    """The app's main window: its largest viewable top-level window (without a
+    window manager a small helper window of the runtime can come first), else
+    the first one."""
+    wins = windows_of_group(root_pid)
+    best: tuple[int, str] | None = None
+    for wid in wins:
+        g = _geometry(wid)
+        if g is not None and (best is None or g[2] * g[3] > best[0]):
+            best = (g[2] * g[3], wid)
+    if best is not None:
+        return best[1]
+    return wins[0] if wins else None
