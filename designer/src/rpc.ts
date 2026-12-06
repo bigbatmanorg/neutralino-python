@@ -16,6 +16,7 @@ import type {
   QuickGuiResult,
 } from './types.ts';
 import type { SyncRpc } from './sync.ts';
+import type { CreateParams, DataPreview, FeatureInfo, PlanFile, RecentProject, TemplateInfo, ToolsRpc } from './tools.ts';
 
 declare const NL_PYTHON_EXTENSION_ID: string;
 declare const Neutralino: { init(): void };
@@ -78,7 +79,42 @@ export const rpc = {
   inspect: (target: string) => call<Discovery>('designer_inspect', { target, approved: true }),
   quickgui: (file: string, functions: string[], dryRun: boolean) => call<QuickGuiResult>('designer_quickgui', { file, functions, dry_run: dryRun }),
   stale: () => call<{ diagnostics: PyDiagnostic[] }>('designer_stale'),
+  // F06 (reports/final-cycle/F06/DESIGN.md "Designer RPC additions")
+  recent: () => call<{ projects: RecentProject[] }>('designer_recent'),
+  forget: (path: string) => call<{ projects: RecentProject[] }>('designer_forget', { path }),
+  projectSettings: (changes?: JsonObject) => call<ProjectSettings>('designer_project_settings', changes ? { changes } : {}),
+  planDiff: () => call<{ files: PlanFile[] }>('designer_plan_diff'),
+  templates: () => call<{ templates: TemplateInfo[]; features: FeatureInfo[] }>('designer_templates'),
+  create: (p: CreateParams) => call<Json>('designer_create', { ...p }),
+  openEditor: (path: string, line?: number) => call<{ opened: boolean }>('designer_open_editor', line ? { path, line } : { path }),
+  inspectData: (params: JsonObject) => call<DataPreview>('designer_inspect_data', params),
+  library: (path: string) => call<LibraryInfo>('designer_library', { path }),
+  librarySave: (path: string, name: string, page: string, nodes: string[]) => call<Json>('designer_library_save', { path, name, page, nodes }),
+  libraryFragment: (path: string, name: string) => call<{ name: string; nodes: DesignNode[] }>('designer_library_fragment', { path, name }),
 };
+
+/** Only after the user approved in the page (`approved` is literal true). */
+export const toolsRpc: ToolsRpc = {
+  jobs: () => call('designer_jobs'),
+  jobStart: (kind) => call('designer_job_start', { kind, approved: true }),
+  jobLog: (id, since) => call('designer_job_log', { id, since }),
+  jobCancel: (id) => call('designer_job_cancel', { id }),
+  build: () => call('designer_build', { approved: true }),
+};
+
+export interface ProjectSettings {
+  identity: JsonObject;
+  icon?: Json;
+  updates?: Json;
+  dependencies?: Json;
+  [k: string]: Json | undefined;
+}
+
+export interface LibraryInfo {
+  path?: string;
+  schema_version?: number;
+  fragments: FragmentInfo[];
+}
 
 export interface FragmentInfo {
   name: string;
