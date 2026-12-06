@@ -389,6 +389,9 @@ class Designer:
 
     async def center(self, selector: str, index: int = 0) -> tuple[int, int]:
         r = await self.op("rect", selector=selector, index=index)
+        if r is not None and not (r["y"] >= 0 and r["y"] + r["h"] <= self.height):
+            await self.op("reveal", selector=selector, index=index)
+            r = await self.op("rect", selector=selector, index=index)
         assert r is not None and r["w"] > 0 and r["h"] > 0, f"{selector} is not shown: {r!r}"
         x, y = int(r["x"] + r["w"] / 2), int(r["y"] + r["h"] / 2)
         assert 0 <= x < WIDTH and 0 <= y < self.height, f"{selector} is outside the window: {r!r}"
@@ -1155,3 +1158,185 @@ async def test_designer_trusted_code_and_links(
         assert await d.op("opened") == []
         assert await d.op("location") == where
         assert await d.op("errors") == []
+
+
+COMPLEX = ("Grid", "SplitPane", "AppShell", "Tabs", "Accordion", "Stepper", "Modal")
+
+
+def complex_project(path: Path) -> tuple[Path, dict[str, str]]:
+    """A saved project built with DesignerService edits: the catalogue skeletons
+    of ``COMPLEX`` pasted on the main page (fresh ids), plus a Text ``loose``.
+    Returns the project and type -> id of each skeleton's root."""
+    from neutralino.designer._service import _palette  # pyright: ignore[reportPrivateUsage]
+
+    skeletons = {e["name"]: e["skeleton"] for e in _palette() if e["name"] in COMPLEX}
+    svc = DesignerService()
+    st = svc.new(str(path), APP_TITLE)
+    cmds: list[dict[str, Any]] = [
+        {"op": "paste_nodes", "page": "main", "parent": "root", "slot": "children"}
+        | {"index": i, "nodes": [skeletons[t]]}
+        for i, t in enumerate(COMPLEX)
+    ]
+    cmds.append(  # after the pastes: between the SplitPane and the AppShell
+        {"op": "insert_node", "page": "main", "parent": "root", "slot": "children", "index": 2}
+        | {"node": {"id": "loose", "type": "Text", "props": {"text": "move me"}}},
+    )
+    r = svc.edit(st["revision"], cmds)
+    roots = {t: r["ids"][i]["ids"][skeletons[t]["id"]] for i, t in enumerate(COMPLEX)}
+    svc.save()
+    return path, roots
+
+
+def slot_items(doc: dict[str, Any], nid: str, slot: str) -> list[str]:
+    node = find_node(page_root(doc), nid)
+    assert node is not None
+    items = node.get("children") if slot == "children" else (node.get("slots") or {}).get(slot)
+    return [str(c["id"]) for c in items or []]
+
+
+async def keyboard_drag(d: Designer, row: str, target: str) -> None:
+    """Outline keyboard drag: focus ``row``, Space, arrows until the dnd-kit
+    ``over`` row is ``target`` (data-testid), Space."""
+    await d.click(f'[data-testid="{row}"]')
+    await d.key("space")
+    await d.op("frames", n=5)
+
+    async def over() -> str | None:
+        return await d.op("attr", selector=".dz-outline-item.is-over", name="data-testid")
+
+    async def top(testid: str) -> float:
+        r = await d.op("rect", selector=f'[data-testid="{testid}"]')
+        return float(r["y"]) if r else 0.0
+
+    seen: list[str | None] = []
+    for _ in range(25):
+        cur = await over()
+        seen.append(cur)
+        if cur == target:
+            break
+        down = cur is None or await top(target) > await top(cur)
+        await d.key("Down" if down else "Up")
+        await d.op("frames", n=8)
+    assert await over() == target, f"keyboard drag did not reach {target}: {seen}"
+    await d.key("space")
+
+
+async def confirmed(d: Designer, rev: int) -> dict[str, Any] | None:
+    s = await d.state()
+    return s if s["revision"] > rev and s["pending"] == 0 else None
+
+
+async def test_designer_complex_structure(
+    sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
+) -> None:
+    """Complex fixture (Grid, SplitPane, AppShell, Tabs, Accordion, Stepper, Modal):
+    slot rows in the outline, keyboard move into a named slot, a refused move
+    shown in the outline, a resize gesture as one update_props, the overlay
+    toggle, and light and dark canvas screenshots (canvas-only, no Python call)."""
+    project, ids = complex_project(tmp_path / "proj")
+    shell, grid, modal = ids["AppShell"], ids["Grid"], ids["Modal"]
+    async with designer(sandbox, runtime_bin, project, tmp_path, evidence=EVIDENCE_F04) as d:
+        st = await d.state()
+        shown = set(await d.op("canvasIds"))
+        assert set(ids.values()) - {modal} <= shown and modal not in shown  # closed
+        for slot in ("header", "navbar", "aside", "footer", "main"):
+            assert await d.tid(f"slot-row-{shell}-{slot}") is not None, slot
+        assert await d.op("errors") == []
+        await d.screenshot("f04-01-complex-light")
+
+        # 1. keyboard move of "loose" into the AppShell's navbar slot: one move_node
+        n, rev = len(d.calls), st["revision"]
+        await keyboard_drag(d, "outline-item-loose", f"slot-row-{shell}-navbar")
+        st = await until(lambda: confirmed(d, rev), 15, "the move into the navbar slot")
+        await d.quiet()
+        assert [c.name for c in d.calls[n:]] == ["designer_edit"]
+        (cmd,) = d.calls[n].params["commands"]
+        assert cmd | {"index": 0} == {
+            "op": "move_node",
+            "page": "main",
+            "node": "loose",
+            "parent": shell,
+            "slot": "navbar",
+            "index": 0,
+        }
+        assert slot_items(st["doc"], shell, "navbar")[-1] == "loose"
+        assert "loose" in await d.op("canvasIds")
+
+        # 2. a GridColumn moved out of its Grid is refused in the page: nothing sent
+        col = slot_items(st["doc"], grid, "children")[0]
+        n = len(d.calls)
+        await keyboard_drag(d, f"outline-item-{col}", f"outline-item-{grid}")
+        await until(lambda: d.tid("outline-rejected", "text"), 10, "the refusal in the outline")
+        assert "must stand inside Grid" in await d.tid("outline-rejected", "text")
+        assert await d.op("count", selector="[data-rejected]") == 1
+        await d.quiet()
+        assert d.calls[n:] == []
+        await d.screenshot("f04-02-refused-move")
+
+        # 3. resize: the GridColumn's handle dragged left -> one update_props {span}
+        await d.click(f'[data-testid="outline-item-{col}"]')
+        await until(lambda: d.tid("resize-handle"), 10, "the resize handle")
+        h = await d.tid("resize-handle")
+        assert h["w"] > 0, h
+        colr = await d.op("rect", selector=f'[data-testid="canvas"] [data-ui-id="{col}"]')
+        gridr = await d.op("rect", selector=f'[data-testid="canvas"] [data-ui-id="{grid}"]')
+        dx = -int(gridr["w"] * 2 / 12)  # 6 of 12 -> 4 of 12
+        n, rev = len(d.calls), (await d.state())["revision"]
+        x0, y0 = int(h["x"] + h["w"] / 2), int(h["y"] + h["h"] / 2)
+        await asyncio.to_thread(d.x, "windowfocus", "--sync", d.wid)
+        await asyncio.to_thread(d.x, "mousemove", "--window", d.wid, str(x0), str(y0))
+        await asyncio.to_thread(d.x, "mousedown", "1")
+        for k in range(1, 11):
+            await asyncio.to_thread(
+                d.x, "mousemove", "--window", d.wid, str(x0 + dx * k // 10), str(y0)
+            )
+            await d.op("frames", n=1)
+        await asyncio.to_thread(d.x, "mouseup", "1")
+        st = await until(lambda: confirmed(d, rev), 15, "the resize edit")
+        await d.quiet()
+        assert [c.name for c in d.calls[n:]] == ["designer_edit"]
+        assert d.calls[n].params["commands"] == [
+            {"op": "update_props", "page": "main", "node": col, "props": {"span": 4}}
+        ], (colr, gridr, dx)
+        node = find_node(page_root(st["doc"]), col)
+        assert node is not None and node["props"]["span"] == 4
+        await d.screenshot("f04-03-resized-column")
+
+        # 4. overlay toggle: the Modal shows open on the canvas only
+        n = len(d.calls)
+        await d.click(f'[data-testid="outline-item-{modal}"]')
+        await until(lambda: d.tid("btn-overlay"), 10, "the overlay toggle")
+        await d.click('[data-testid="btn-overlay"]')
+        content = '[data-testid="canvas"] .mantine-Modal-content'
+        await until(lambda: d.op("rect", selector=content), 10, "the open Modal on the canvas")
+        assert (await d.op("rect", selector=content))["h"] > 0
+        await d.screenshot("f04-04-modal-open")
+        await d.click('[data-testid="btn-overlay"]')
+        await until(lambda: _equals(d.op("count", selector=content), 0), 10, "the Modal closed")
+
+        # 5. light / dark canvas: the workbench stays light, nothing reaches Python
+        frame = '[data-testid="canvas"]'
+        light = await d.op("style", selector=frame, name="background-color")
+        await d.click('[data-testid="theme-scheme"] label', index=2)  # Dark
+        await until(
+            lambda: _equals(d.attr("theme-scheme", "data-value"), "dark"), 10, "dark scheme"
+        )
+        await until(
+            lambda: _differs(d.op("style", selector=frame, name="background-color"), light),
+            10,
+            "the dark canvas",
+        )
+        assert await d.op("style", selector=".dz-toolbar", name="background-color") in (
+            "rgba(0, 0, 0, 0)",
+            "rgb(255, 255, 255)",
+        )
+        await d.screenshot("f04-05-complex-dark")
+        await d.quiet()
+        assert d.calls[n:] == []
+        assert (await d.state())["doc"] == st["doc"]
+        assert await d.op("errors") == []
+        merge_trace(tmp_path, "complex_structure", d.trace(), EVIDENCE_F04)
+
+
+async def _differs(v: Awaitable[Any], other: Any) -> bool:
+    return await v != other

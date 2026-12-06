@@ -133,6 +133,20 @@ if (window.NeutralinoUI) {
       if (!img || !img.complete) return null;
       return { naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, srcLength: img.src.length };
     },
+    // Scroll an element into view inside its scroll container (outline rows of a long page).
+    reveal: async ({ selector, index = 0 }) => {
+      const el = q(selector, index);
+      if (!el) return false;
+      // only the element's own scroll viewport (scrollIntoView would also
+      // scroll overflow:hidden layout boxes of the workbench)
+      const vp = el.closest('.mantine-ScrollArea-viewport');
+      if (!vp) return false;
+      const r = el.getBoundingClientRect();
+      const v = vp.getBoundingClientRect();
+      vp.scrollTop += r.top + r.height / 2 - (v.top + v.height / 2);
+      await frame();
+      return true;
+    },
     // Test spy: records Neutralino.os.open calls instead of opening a browser.
     spyOpen: () => {
       const os = globalThis.Neutralino?.os;
