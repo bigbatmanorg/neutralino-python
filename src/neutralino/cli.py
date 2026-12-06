@@ -389,6 +389,70 @@ def cmd_adopt(a: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _signature(fn: dict[str, Any]) -> str:
+    """``name(a: int, /, b: str = 'x', *, c: bool = False) -> T`` of a descriptor."""
+    parts: list[str] = []
+    params = fn["parameters"]
+    star = any(p["kind"] == "var_positional" for p in params)
+    for i, p in enumerate(params):
+        kind = p["kind"]
+        if kind == "keyword_only" and not star:
+            parts.append("*")
+            star = True
+        text = {"var_positional": "*", "var_keyword": "**"}.get(kind, "") + p["name"]
+        if p.get("type"):
+            text += f": {p['type']}"
+        if not p.get("required") and kind not in ("var_positional", "var_keyword"):
+            text += f" = {p['default']!r}" if p.get("default_known") else " = ..."
+        parts.append(text)
+        later = params[i + 1]["kind"] if i + 1 < len(params) else None
+        if kind == "positional_only" and later != "positional_only":
+            parts.append("/")
+    out = f"{fn['callable']}({', '.join(parts)})"
+    return f"{out} -> {fn['returns']}" if fn.get("returns") else out
+
+
+def cmd_discover(a: argparse.Namespace) -> int:
+    from .development.discovery import discover
+
+    path = Path(a.path).expanduser().resolve()
+    cwd = Path.cwd().resolve()
+    root = cwd if path.is_relative_to(cwd) else path.parent  # module names from the cwd
+    result = discover(root, path.relative_to(root).as_posix())
+    failed = any(d["severity"] == "error" for d in result["diagnostics"])
+    if a.json:
+        _json_out(result)
+        return EXIT_VALIDATION if failed else EXIT_OK
+    print(f"{result['path']} (module {result['module']})")
+    for fn in result["functions"]:
+        print(f"  {_signature(fn)}  [{fn['execution']}]")
+    for d in result["diagnostics"]:
+        print(f"{result['path']}:{d['line']}: {d['severity']} {d['code']}: {d['message']}")
+    print(f"{len(result['functions'])} function(s); nothing was imported or run")
+    return EXIT_VALIDATION if failed else EXIT_OK
+
+
+def cmd_quickgui(a: argparse.Namespace) -> int:
+    import tomllib
+
+    from .development.quickgui import create
+
+    result = create(Path(a.out), Path(a.file), a.function or None, copy=a.copy)
+    root = Path(result["root"])
+    how = "copied" if result["copied"] else f"loads {Path(a.file).expanduser().resolve()}"
+    print(f"created {root}")
+    print(f"module  {result['module']} ({how})")
+    print("pages:")
+    for route, fn in zip(result["routes"], result["functions"], strict=False):
+        print(f"  {route}  {fn}")
+    for d in result["diagnostics"]:
+        print(f"{result['module']}:{d['line']}: {d['severity']} {d['code']}: {d['message']}")
+    meta = tomllib.loads((root / "pyproject.toml").read_text("utf-8"))
+    script = next(iter(meta.get("project", {}).get("scripts", {})), result["package"])
+    print(f"run it: cd {shlex.quote(str(root))} && uv run {script}")
+    return EXIT_OK
+
+
 def cmd_explorer(a: argparse.Namespace) -> int:
     from .development import catalogue as _catalog
 
@@ -709,6 +773,33 @@ def build_parser() -> argparse.ArgumentParser:
     ad.add_argument("--dry-run", action="store_true", help="report only, write nothing")
     ad.add_argument("--json", action="store_true", help="machine-readable result")
     ad.set_defaults(fn=cmd_adopt)
+
+    dv = sub.add_parser(
+        "discover",
+        help="list the top-level functions of a Python file (reads it, never runs it)",
+    )
+    dv.add_argument("path", help="a .py file (module names count from the current folder)")
+    dv.add_argument("--json", action="store_true", help="machine-readable result")
+    dv.set_defaults(fn=cmd_discover)
+
+    qg = sub.add_parser(
+        "quickgui",
+        help="make a designer project with a page per function of a Python file",
+    )
+    qg.add_argument("file", help="the .py file whose functions the pages call")
+    qg.add_argument(
+        "--function",
+        action="append",
+        metavar="NAME",
+        help="a function to include (repeatable; default: every public top-level function)",
+    )
+    qg.add_argument("--out", required=True, help="the new project folder (missing or empty)")
+    qg.add_argument(
+        "--copy",
+        action="store_true",
+        help="copy the file into the project (default: the project loads it where it is)",
+    )
+    qg.set_defaults(fn=cmd_quickgui)
 
     r = sub.add_parser("runtime", help="manage the pinned Neutralino runtime")
     rsub = r.add_subparsers(dest="runtime_command", required=True)

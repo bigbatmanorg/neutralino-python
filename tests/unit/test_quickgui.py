@@ -462,3 +462,54 @@ def test_dynamic_inspection_of_a_shim_imports_the_referenced_file(
     assert sorted(fns) == ["count", "follow", "summarize"]
     assert fns["summarize"]["returns"] == "list[FileInfo]"
     assert fns["count"]["module"] == "fp_app.functions.file_processor"
+
+
+# ---------------------------------------------------------------- CLI
+def test_cli_discover(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from neutralino import cli
+
+    src = tmp_path / "pkg" / "file_processor.py"
+    src.parent.mkdir()
+    shutil.copy(PROCESSOR, src)
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["discover", "pkg/file_processor.py", "--json"]) == cli.EXIT_OK
+    data = json.loads(capsys.readouterr().out)
+    assert data["module"] == "pkg.file_processor"
+    assert [f["id"] for f in data["functions"]] == ["summarize", "follow", "count"]
+    assert cli.main(["discover", str(src)]) == cli.EXIT_OK  # absolute, inside the cwd
+    out = capsys.readouterr().out
+    assert "summarize(folder: Path, pattern: str = '*.txt', *, min_size: int = 0, ctx: Any" in out
+    assert "-> list[FileInfo]  [sync]" in out
+    assert "follow(path: Path, delay: float = 0.0) -> Iterator[str]  [generator]" in out
+    assert "PATH_INTENT" in out and "3 function(s)" in out
+    # a file outside the cwd: discovered from its own folder
+    monkeypatch.chdir(tmp_path / "pkg")
+    assert cli.main(["discover", str(FIXTURES / "side_effects.py"), "--json"]) == cli.EXIT_OK
+    assert json.loads(capsys.readouterr().out)["module"] == "side_effects"
+    bad = tmp_path / "bad.py"
+    bad.write_text("def f(:\n", "utf-8")
+    assert cli.main(["discover", str(bad)]) == cli.EXIT_VALIDATION
+    assert "SYNTAX_ERROR" in capsys.readouterr().out
+    assert cli.main(["discover", str(tmp_path / "missing.py")]) == cli.EXIT_VALIDATION
+
+
+def test_cli_quickgui(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from neutralino import cli
+
+    out = tmp_path / "counter"
+    argv = ["quickgui", str(PROCESSOR), "--function", "count", "--out", str(out), "--copy"]
+    assert cli.main(argv) == cli.EXIT_OK
+    text = capsys.readouterr().out
+    assert "counter/functions/file_processor.py (copied)" in text
+    assert "/  count" in text and "uv run counter" in text
+    assert (out / "counter" / "ui" / "main.py").is_file()
+    assert (out / "counter" / "functions" / "file_processor.py").read_bytes() == (
+        PROCESSOR.read_bytes()
+    )
+    assert cli.main(argv) == cli.EXIT_VALIDATION  # not empty any more
+    assert "not an empty folder" in capsys.readouterr().err
+    missing = ["quickgui", str(PROCESSOR), "--function", "nope", "--out", str(tmp_path / "x")]
+    assert cli.main(missing) == cli.EXIT_VALIDATION
+    assert not (tmp_path / "x").exists()

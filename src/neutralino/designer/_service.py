@@ -672,6 +672,112 @@ class DesignerService:
         except ValidationError as e:
             raise RpcError("INVALID_PARAMS", str(e)) from None
 
+    # ------------------------------------------------------------- functions (F05)
+    def _functions_context(self) -> tuple[Any, list[dict[str, Any]]]:
+        """(open project, the working document's function descriptors)."""
+        with self._lock:
+            project = self._open_project()
+            assert self._doc is not None
+            return project, copy.deepcopy(self._doc.get("functions") or [])
+
+    @staticmethod
+    def _target(value: Any, what: str = "target") -> str:
+        if not isinstance(value, str) or not value.strip():
+            raise _params(f"{what} must be a project-relative .py path")
+        return value
+
+    def discover(self, target: Any) -> dict[str, Any]:
+        """``discovery.discover`` on a module of the open project (static:
+        nothing is imported); descriptors the design marks ``override`` keep
+        their parameter metadata."""
+        from ..development.discovery import discover
+
+        rel = self._target(target)
+        project, known = self._functions_context()
+        try:
+            return discover(project.root, rel, known=known)
+        except (ValidationError, OSError) as e:
+            raise RpcError("INVALID_PARAMS", str(e)) from None
+
+    def inspect(self, target: Any, approved: Any, *, interpreter: str = "uv") -> dict[str, Any]:
+        """``discovery.inspect_dynamic``: imports the module in a separate,
+        killable process. Runs the user's code: only with ``approved: true``."""
+        from ..development.discovery import inspect_dynamic
+
+        if approved is not True:
+            raise RpcError(
+                "NOT_ALLOWED", "inspecting by running imports the module: it needs approval"
+            )
+        rel = self._target(target)
+        project, _known = self._functions_context()
+        try:
+            return inspect_dynamic(project.root, rel, approved=True, interpreter=interpreter)
+        except (ValidationError, OSError) as e:
+            raise RpcError("INVALID_PARAMS", str(e)) from None
+
+    def quickgui(self, file: Any, functions: Any = None, dry_run: Any = True) -> dict[str, Any]:
+        """Quick GUI on a module of the open project's package: a page per
+        function (``quickgui.plan``). ``dry_run`` returns ``{commands, design,
+        diagnostics}`` and changes nothing; otherwise the commands are one
+        edit (one undo step) and the result is :meth:`edit`'s plus
+        ``commands``, ``design`` and ``diagnostics``."""
+        from ..development.design import DesignError, apply_commands
+        from ..development.discovery import discover
+        from ..development.quickgui import plan
+
+        rel = self._target(file, "file")
+        if functions is not None and (
+            not isinstance(functions, list)
+            or not all(isinstance(f, str) for f in cast("list[Any]", functions))
+        ):
+            raise _params("functions must be a list of function names (or null for all)")
+        if not isinstance(dry_run, bool):
+            raise _params("dry_run must be true or false")
+        with self._lock:
+            project = self._open_project()
+            if not rel.startswith(f"{project.package_dir}/"):
+                raise _params(
+                    f"Quick GUI calls modules of the package: put {rel} under "
+                    f"{project.package_dir}/ (for example {project.package_dir}/functions/)"
+                )
+            assert self._doc is not None
+            try:
+                commands = plan(
+                    project.root, rel, cast("list[str] | None", functions), doc=self._doc
+                )
+                found = discover(project.root, rel)
+                if dry_run:
+                    doc = apply_commands(
+                        self._doc, commands, asset_root=project.root / project.package_dir
+                    )
+                    return {
+                        "commands": commands,
+                        "design": doc,
+                        "diagnostics": found["diagnostics"],
+                    }
+            except DesignError as e:
+                raise _invalid(e) from None
+            except (ValidationError, OSError) as e:
+                raise RpcError("INVALID_PARAMS", str(e)) from None
+            result = self.edit(self._revision, commands)
+            return {
+                **result,
+                "commands": commands,
+                "design": result["doc"],
+                "diagnostics": found["diagnostics"],
+            }
+
+    def stale(self) -> dict[str, Any]:
+        """``{diagnostics}``: STALE_FUNCTION / MISSING_FUNCTION warnings for
+        the working document's discovered functions."""
+        from ..development.discovery import stale
+
+        with self._lock:
+            project = self._open_project()
+            assert self._doc is not None
+            doc = copy.deepcopy(self._doc)
+        return {"diagnostics": stale(doc, project.root)}
+
     @property
     def root(self) -> Path | None:
         with self._lock:

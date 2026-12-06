@@ -42,6 +42,10 @@ METHODS = (
     "designer_fragment",
     "designer_save_fragment",
     "designer_adopt",
+    "designer_discover",
+    "designer_inspect",
+    "designer_quickgui",
+    "designer_stale",
 )
 
 
@@ -91,6 +95,10 @@ def expose_methods(
         run.stop()
         return state
 
+    # Inspection imports the module with the interpreter that runs the project.
+    def inspect(target: Any, approved: Any = None) -> dict[str, Any]:
+        return svc.inspect(target, approved, interpreter=run.interpreter)
+
     handlers: dict[str, Callable[..., Any]] = {
         "designer_catalogue": svc.catalogue,
         "designer_state": svc.state,
@@ -112,6 +120,10 @@ def expose_methods(
         "designer_fragment": svc.fragment,
         "designer_save_fragment": svc.save_fragment,
         "designer_adopt": svc.adopt,
+        "designer_discover": svc.discover,
+        "designer_inspect": inspect,
+        "designer_quickgui": svc.quickgui,
+        "designer_stale": svc.stale,
     }
     assert tuple(handlers) == METHODS
     for name, fn in handlers.items():
