@@ -39,6 +39,8 @@ def hold(point):
 for i in range(3):
     rev = svc.edit(rev, [insert(f"n{i}", i)])["revision"]
     print(f"edited n{i}", flush=True)
+    if mode == "edits" and kill_at == f"n{i}":
+        sys.stdin.readline()  # killed here, before the next edit
 if mode == "save":
     txn._STEP = hold
     svc.save()
@@ -111,7 +113,7 @@ def _recover(root: Path) -> list[str]:
 
 @pytest.mark.parametrize("after", [1, 2, 3])
 def test_killed_between_edits_loses_nothing(root: Path, after: int) -> None:
-    _run_until(root, "edits", "-", f"edited n{after - 1}")
+    _run_until(root, "edits", f"n{after - 1}", f"edited n{after - 1}")
     assert _recover(root) == EDITS[:after]
 
 
