@@ -18,6 +18,15 @@ PyPI) and, before it, a decision on Windows (below).
 | Build | `tools/build_dist.py` at `ebed8ac` (same product code as `625fdfb`): `build_dist: OK` (content checks, SHA256SUMS); also built at `f3305bc`. The release workflow rebuilds from the tag; these hashes identify the local build |
 | Fresh install | wheel installed offline into a new venv outside the checkout (Python 3.13): `neutralino --version` = 0.4.0 (runtime 6.11.0); installed `designer/_run.py` byte-identical to the checkout; `neutralino doctor --json --smoke` on a private Xvfb display: runtime answered |
 
+## Released (2026-12-06)
+
+Tag `v0.4.0` on `d933a47`; release workflow run 47637739377: build and PyPI jobs
+succeeded. PyPI serves `neutralino_python-0.4.0-py3-none-any.whl` sha256 `d8c15744…b759`
+and `neutralino_python-0.4.0.tar.gz` sha256 `117d2bde…bb93`, byte-identical to the local
+build above (reproducible). Installed from PyPI into a fresh venv outside the checkout
+with an empty uv cache: `neutralino --version` = 0.4.0 (runtime 6.11.0), installed
+`designer/_run.py` identical to the tag, doctor smoke on a private Xvfb display passed.
+
 ## Owner decision (2026-12-06): release 0.4.0 now
 
 The owner chose option 2 below: release 0.4.0 with the Windows/macOS unit jobs and the
