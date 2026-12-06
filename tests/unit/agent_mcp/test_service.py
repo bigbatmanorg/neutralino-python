@@ -182,6 +182,38 @@ def test_project_paths_stay_in_the_workspace(tmp_path: Path, project: str) -> No
     assert list(outside.rglob("*")) == [outside / "inner"]
 
 
+@pytest.mark.parametrize(
+    ("path", "tool"),
+    [("design/manifest.json", "apply_commands"), ("design/project.json", "apply_commands")],
+)
+@pytest.mark.parametrize("template", ["designer", "blank"])
+def test_write_project_source_refuses_the_design_and_its_manifest(
+    tmp_path: Path, path: str, tool: str, template: str
+) -> None:
+    # Review R3: an agent could overwrite design/manifest.json (the commit
+    # record) with write_project_source; design/project.json was refused only
+    # by accident (an INVALID_ARGUMENT from the manifest check).
+    s = svc(tmp_path, allow_write=True)
+    ok(s.call("create_project", project="p", name="P", template=template))
+    target = tmp_path / "ws" / "p" / path
+    before = target.read_bytes() if target.exists() else None
+    sha = hashlib.sha256(before).hexdigest() if before is not None else None
+    r = s.call("write_project_source", project="p", path=path, content="{}", expected_sha256=sha)
+    assert err(r) == "NOT_ALLOWED" and tool in r["error"]["message"], r
+    assert r["error"]["details"] == {"path": path}
+    assert (target.read_bytes() if target.exists() else None) == before
+    if template == "designer":
+        ok(s.call("get_design", project="p"))
+
+
+def test_the_refused_design_paths_are_the_engine_constants() -> None:
+    from neutralino.development.design_project import DESIGN_FILE
+    from neutralino.development.project import MANIFEST
+    from neutralino.mcp._service import _DESIGN_STATE  # pyright: ignore[reportPrivateUsage]
+
+    assert set(_DESIGN_STATE) == {DESIGN_FILE, MANIFEST}
+
+
 def test_source_read_write_is_scoped_and_hash_checked(tmp_path: Path) -> None:
     s = svc(tmp_path, allow_write=True)
     ok(s.call("create_project", project="p", name="P", template="blank"))

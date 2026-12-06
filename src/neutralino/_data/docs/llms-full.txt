@@ -1744,7 +1744,7 @@ Every tool returns `{"ok": true, ...}` or `{"ok": false, "error": {"code", "mess
 | `generate_source` | write | regenerate; files changed by hand are conflicts unless named in `force` |
 | `detach_file` | write | make generated files your own: kept as they are, never regenerated (`neutralino generate --detach`) |
 | `read_project_source` | read | one UTF-8 file with its SHA-256, in pages |
-| `write_project_source` | write | replace a user file given the SHA-256 you read; generated files are refused |
+| `write_project_source` | write | replace a user file given the SHA-256 you read; generated files, `design/project.json` and `design/manifest.json` are refused (`NOT_ALLOWED`) |
 | `discover_functions` | read | a module's functions, parsed, not imported; a Quick GUI module's file only if it is inside the project (no link on the way) |
 | `run_application` | exec | start the app as a job (needs a desktop to show a window) |
 | `test_application` | exec | `pytest -q` in the project as a job |

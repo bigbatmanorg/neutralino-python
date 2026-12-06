@@ -72,6 +72,16 @@ _SKIP_DIRS = frozenset(
     {".git", ".venv", ".neutralino", "__pycache__", "node_modules", "dist", "build"}
 )
 _FLAG = {"write": "--allow-write", "exec": "--allow-exec"}
+#: Files write_project_source never writes, and the tools that change them
+#: (paths are project.MANIFEST and design_project.DESIGN_FILE; a test pins them).
+_DESIGN_STATE = {
+    "design/project.json": (
+        "is the design document: change it with apply_commands (get_design reads it)"
+    ),
+    "design/manifest.json": (
+        "is the project's commit record: apply_commands, generate_source and detach_file write it"
+    ),
+}
 
 
 class ToolError(Exception):
@@ -573,6 +583,10 @@ class McpService:
 
         root = self._root(project)
         rel = self._source_path(root, path)
+        if rel.as_posix() in _DESIGN_STATE:
+            raise ToolError(
+                "NOT_ALLOWED", f"{path} {_DESIGN_STATE[rel.as_posix()]}", {"path": path}
+            )
         data = content.encode("utf-8")
         if len(data) > MAX_WRITE_BYTES:
             raise ToolError("LIMIT", f"content is larger than {MAX_WRITE_BYTES} bytes")
