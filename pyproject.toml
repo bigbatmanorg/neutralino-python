@@ -33,6 +33,8 @@ terminal = ["pywinpty==3.1.2; sys_platform == 'win32'"]
 # neutralino.streaming clients (SSE, NDJSON, text, raw over HTTP); the decoders need
 # nothing. httpx2 is the single HTTP stack (owner decision, F00).
 streaming = ["httpx2==2.18.0"]
+# `neutralino mcp`: the local STDIO MCP server (official Python SDK, F00 decision).
+mcp = ["mcp>=2.3,<3"]
 
 [project.scripts]
 neutralino = "neutralino.cli:main"
@@ -51,6 +53,7 @@ dev = [
     "pytest-xdist>=3.6",
     "pywinpty==3.1.2; sys_platform == 'win32'",  # the [terminal] extra, for the Windows tests
     "httpx2==2.18.0",  # the [streaming] extra, for its tests
+    "mcp>=2.3,<3",  # the [mcp] extra, for its tests
 ]
 
 [build-system]
