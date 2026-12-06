@@ -1,0 +1,505 @@
+{
+ "edits_save_parity": [
+  {
+   "t": 0.48,
+   "method": "designer_catalogue",
+   "params": {},
+   "ok": true,
+   "result": {
+    "components": 249
+   }
+  },
+  {
+   "t": 0.481,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "620f7e3a-b429-47bc-bbfd-0af177ba5c82"
+    },
+    "revision": 2,
+    "saved_revision": 2,
+    "dirty": false
+   }
+  },
+  {
+   "t": 3.039,
+   "method": "designer_edit",
+   "params": {
+    "base": 2,
+    "commands": [
+     {
+      "index": 2,
+      "node": {
+       "id": "badge1",
+       "props": {
+        "color": "teal",
+        "text": "New",
+        "variant": "light"
+       },
+       "type": "Badge"
+      },
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children"
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 3
+   }
+  },
+  {
+   "t": 5.036,
+   "method": "designer_edit",
+   "params": {
+    "base": 3,
+    "commands": [
+     {
+      "index": 3,
+      "node": {
+       "id": "text1",
+       "props": {
+        "text": "Hello"
+       },
+       "type": "Text"
+      },
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children"
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 4
+   }
+  },
+  {
+   "t": 6.126,
+   "method": "designer_edit",
+   "params": {
+    "base": 4,
+    "commands": [
+     {
+      "index": 1,
+      "node": "title1",
+      "op": "move_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children"
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 5
+   }
+  },
+  {
+   "t": 7.23,
+   "method": "designer_edit",
+   "params": {
+    "base": 5,
+    "commands": [
+     {
+      "node": "title1",
+      "op": "update_props",
+      "page": "main",
+      "props": {
+       "text": "Hello designer"
+      }
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 6
+   }
+  },
+  {
+   "t": 7.782,
+   "method": "designer_save",
+   "params": {},
+   "ok": true,
+   "result": {
+    "revision": 3,
+    "saved_revision": 3,
+    "written": [
+     "demo/functions/__init__.py",
+     "demo/ui/__init__.py",
+     "demo/ui/main.py",
+     "design/project.json"
+    ]
+   }
+  }
+ ],
+ "parity": {
+  "canvas": {
+   "badge1": {
+    "h": 20,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "NEW",
+    "type": "Badge",
+    "value": null,
+    "w": 48
+   },
+   "button1": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Press",
+    "type": "Button",
+    "value": null,
+    "w": 690
+   },
+   "root": {
+    "h": 273,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Press Hello designer NEW Hello Name",
+    "type": "Stack",
+    "value": "Ada",
+    "w": 722
+   },
+   "text1": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Hello",
+    "type": "Text",
+    "value": null,
+    "w": 690
+   },
+   "textinput1": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "TextInput",
+    "value": "Ada",
+    "w": 690
+   },
+   "title1": {
+    "h": 35,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "h2",
+    "text": "Hello designer",
+    "type": "Title",
+    "value": null,
+    "w": 690
+   }
+  },
+  "runtime": {
+   "root": {
+    "h": 273,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "Press Hello designer NEW Hello Name",
+    "type": "Stack",
+    "value": "Ada",
+    "w": 690
+   },
+   "button1": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "button",
+    "text": "Press",
+    "type": "Button",
+    "value": null,
+    "w": 658
+   },
+   "title1": {
+    "h": 35,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "h2",
+    "text": "Hello designer",
+    "type": "Title",
+    "value": null,
+    "w": 658
+   },
+   "badge1": {
+    "h": 20,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "div",
+    "text": "NEW",
+    "type": "Badge",
+    "value": null,
+    "w": 48
+   },
+   "text1": {
+    "h": 25,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "p",
+    "text": "Hello",
+    "type": "Text",
+    "value": null,
+    "w": 658
+   },
+   "textinput1": {
+    "h": 36,
+    "inPortal": false,
+    "role": null,
+    "shown": true,
+    "tag": "input",
+    "text": "",
+    "type": "TextInput",
+    "value": "Ada",
+    "w": 658
+   }
+  },
+  "diffs": {}
+ },
+ "simulate": [
+  {
+   "t": 0.459,
+   "method": "designer_catalogue",
+   "params": {},
+   "ok": true,
+   "result": {
+    "components": 249
+   }
+  },
+  {
+   "t": 0.46,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "561868e8-553c-4619-8cfe-f65068761b6d"
+    },
+    "revision": 2,
+    "saved_revision": 2,
+    "dirty": false
+   }
+  }
+ ],
+ "run": [
+  {
+   "t": 0.485,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "dbb64ae8-e5e0-4e7f-a7ca-39d65020ff50"
+    },
+    "revision": 2,
+    "saved_revision": 2,
+    "dirty": false
+   }
+  },
+  {
+   "t": 0.486,
+   "method": "designer_catalogue",
+   "params": {},
+   "ok": true,
+   "result": {
+    "components": 249
+   }
+  },
+  {
+   "t": 2.267,
+   "method": "designer_run",
+   "params": {
+    "approved": true
+   },
+   "ok": true,
+   "result": {
+    "pid": 526148
+   }
+  },
+  {
+   "t": 2.311,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "dbb64ae8-e5e0-4e7f-a7ca-39d65020ff50"
+    },
+    "revision": 2,
+    "saved_revision": 2,
+    "dirty": false
+   }
+  },
+  {
+   "t": 2.362,
+   "method": "designer_run_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "running": true,
+    "pid": 526148,
+    "exit_code": null,
+    "log_tail": ""
+   }
+  },
+  {
+   "t": 3.412,
+   "method": "designer_run_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "running": true,
+    "pid": 526148,
+    "exit_code": null,
+    "log_tail": ""
+   }
+  },
+  {
+   "t": 4.248,
+   "method": "designer_stop",
+   "params": {},
+   "ok": true,
+   "result": {
+    "exit_code": -15
+   }
+  },
+  {
+   "t": 4.311,
+   "method": "designer_run_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "running": false,
+    "pid": 526148,
+    "exit_code": -15,
+    "log_tail": ""
+   }
+  },
+  {
+   "t": 4.42,
+   "method": "designer_run_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "running": false,
+    "pid": 526148,
+    "exit_code": -15,
+    "log_tail": ""
+   }
+  }
+ ],
+ "screenshot": [
+  {
+   "t": 0.48,
+   "method": "designer_catalogue",
+   "params": {},
+   "ok": true,
+   "result": {
+    "components": 249
+   }
+  },
+  {
+   "t": 0.481,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "3c3d43a5-1830-4672-9c80-5d36df0f4852"
+    },
+    "revision": 2,
+    "saved_revision": 2,
+    "dirty": false
+   }
+  },
+  {
+   "t": 1.205,
+   "method": "designer_run",
+   "params": {
+    "approved": true
+   },
+   "ok": true,
+   "result": {
+    "pid": 526451
+   }
+  },
+  {
+   "t": 1.252,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "3c3d43a5-1830-4672-9c80-5d36df0f4852"
+    },
+    "revision": 2,
+    "saved_revision": 2,
+    "dirty": false
+   }
+  },
+  {
+   "t": 1.339,
+   "method": "designer_run_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "running": true,
+    "pid": 526451,
+    "exit_code": null,
+    "log_tail": ""
+   }
+  },
+  {
+   "t": 2.355,
+   "method": "designer_run_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "running": true,
+    "pid": 526451,
+    "exit_code": null,
+    "log_tail": ""
+   }
+  },
+  {
+   "t": 2.712,
+   "method": "designer_screenshot",
+   "params": {},
+   "ok": false,
+   "error": "NOT_FOUND: NOT_FOUND: the app has no window yet"
+  }
+ ]
+}

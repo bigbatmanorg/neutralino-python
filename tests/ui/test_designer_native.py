@@ -1,0 +1,1087 @@
+"""F03 Designer on the real runtime (private Xvfb, WebKitGTK, X11): acceptance evidence.
+
+The staged Designer page (``src/neutralino/_data/designer``) runs in a real runtime
+window on a designer project made by ``DesignerService.new``, with the Python side
+wired by ``neutralino.designer.app.expose_methods`` (every ``designer_*`` handler is
+wrapped to record the call). Gestures use real X11 input (xdotool, XTEST): canvas
+pick, palette click and drag, outline keyboard move, inspector typing, simulate
+clicks and typing, Run / Screenshot / Stop. The checks read the page through
+``designer_driver.mjs`` (its own bridge peer) and the project files on disk; the
+canvas is compared with the generated app's page in the stock runtime renderer.
+
+To load the driver, the tests serve a copy of the staged Designer with one extra
+``<script type="module">`` line and the stock ``python-bridge.mjs`` next to it; every
+other file is byte-identical to the staged build (checked).
+``test_designer_main_closes_cleanly`` runs ``neutralino.designer.app.main`` itself
+on the unmodified staged build and closes its window as a window manager does
+(``WM_DELETE_WINDOW``).
+
+Screenshots and ``rpc_trace.json`` go to ``reports/final-cycle/F03/evidence/linux/``
+when ``NEUTRALINO_DESIGNER_EVIDENCE=1``, otherwise to the test's temporary directory.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import contextlib
+import ctypes
+import ctypes.util
+import filecmp
+import importlib.util
+import inspect
+import json
+import logging
+import os
+import shutil
+import subprocess
+import sys
+import time
+from collections.abc import AsyncIterator, Awaitable, Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, cast
+
+import pytest
+
+from neutralino import AsyncApplication, ui
+from neutralino.designer._run import AppRun
+from neutralino.designer._service import DesignerService
+from neutralino.designer.app import designer_assets, expose_methods
+from tests.support import native
+from tests.support.apps import x11_property, x11_window_ids
+
+pytestmark = [pytest.mark.native, pytest.mark.e2e]
+
+REPO = Path(__file__).resolve().parents[2]
+DRIVER = Path(__file__).with_name("designer_driver.mjs")
+BRIDGE = REPO / "src" / "neutralino" / "frontend" / "python-bridge.mjs"
+EVIDENCE = REPO / "reports" / "final-cycle" / "F03" / "evidence" / "linux"
+TITLE = "Designer under test"
+APP_TITLE = "Demo"  # the designed window title: the child app's window
+WIDTH, HEIGHT = 1260, 900  # inside the private 1280x1024 screen
+RUN_HEIGHT, APP_SIZE = 600, (900, 380)  # the run test: Designer above, the app below
+DRIVER_TAG = '<script type="module" src="./designer_driver.mjs"></script>'
+
+SEED = [
+    {"id": "title1", "type": "Title", "props": {"text": "Designer native", "order": 2}},
+    {"id": "button1", "type": "Button", "props": {"label": "Press"}},
+    {"id": "textinput1", "type": "TextInput", "props": {"label": "Name", "value": "Ada"}},
+]
+
+
+# ---------------------------------------------------------------- output
+def out_dir(tmp_path: Path) -> Path:
+    if os.environ.get("NEUTRALINO_DESIGNER_EVIDENCE") == "1":
+        EVIDENCE.mkdir(parents=True, exist_ok=True)
+        return EVIDENCE
+    return tmp_path
+
+
+def merge_trace(tmp_path: Path, name: str, value: Any) -> None:
+    """Merge one test's RPC trace into ``rpc_trace.json`` (keyed by test)."""
+    path = out_dir(tmp_path) / "rpc_trace.json"
+    data: dict[str, Any] = json.loads(path.read_text("utf-8")) if path.exists() else {}
+    data[name] = value
+    path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", "utf-8")
+
+
+# ---------------------------------------------------------------- X11 helpers
+def xdo(sandbox: native.Sandbox, *args: str) -> str:
+    return subprocess.run(
+        ["xdotool", *args],
+        env=sandbox.env(),
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=15,
+    ).stdout
+
+
+def window_geometry(display: str, wid: str) -> tuple[int, int]:
+    out = subprocess.run(
+        ["xwininfo", "-root"] if wid == "root" else ["xwininfo", "-id", wid],
+        env={"DISPLAY": display, "PATH": os.environ.get("PATH", "/usr/bin:/bin")},
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=True,
+    ).stdout
+    fields = dict(
+        (k.strip(), v.strip()) for k, _, v in (ln.partition(":") for ln in out.splitlines())
+    )
+    return int(fields["Width"]), int(fields["Height"])
+
+
+def x_screenshot(display: str, wid: str, path: Path, *, blank_ok: bool = False) -> None:
+    subprocess.run(
+        ["import", "-display", display, "-window", wid, str(path)],
+        check=True,
+        timeout=30,
+        capture_output=True,
+    )
+    assert blank_ok or path.stat().st_size > 2000, f"{path} is a blank image"
+
+
+_last_capture: dict[str, bytes] = {}
+
+
+def settled(display: str, wid: str, path: Path) -> bool:
+    """Capture ``wid`` into ``path``; true once two captures in a row are equal and
+    not blank (a window shows its page only after WebKit painted it). Poll it
+    with a deadline."""
+    x_screenshot(display, wid, path, blank_ok=True)
+    cur = path.read_bytes()
+    same = _last_capture.get(wid) == cur and len(cur) > 2000
+    _last_capture[wid] = cur
+    return same
+
+
+def toplevel(display: str, title: str) -> str | None:
+    """The window named ``title`` that speaks WM_DELETE_WINDOW (GTK's toplevel)."""
+    for wid in x11_window_ids(display, title):
+        if "WM_DELETE_WINDOW" in x11_property(display, wid, "WM_PROTOCOLS"):
+            return wid
+    return None
+
+
+def x11_delete_window(display: str, wid: str) -> None:
+    """Send WM_DELETE_WINDOW to ``wid``: what a window manager's close button does
+    (the private display has no window manager)."""
+    name = ctypes.util.find_library("X11")
+    assert name, "libX11 not found"
+    x = ctypes.CDLL(name)
+    x.XOpenDisplay.restype = ctypes.c_void_p
+    x.XOpenDisplay.argtypes = [ctypes.c_char_p]
+    x.XInternAtom.restype = ctypes.c_ulong
+    x.XInternAtom.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+
+    class ClientMessage(ctypes.Structure):
+        _fields_ = [
+            ("type", ctypes.c_int),
+            ("serial", ctypes.c_ulong),
+            ("send_event", ctypes.c_int),
+            ("display", ctypes.c_void_p),
+            ("window", ctypes.c_ulong),
+            ("message_type", ctypes.c_ulong),
+            ("format", ctypes.c_int),
+            ("data", ctypes.c_long * 5),
+        ]
+
+    class XEvent(ctypes.Union):
+        _fields_ = [("xclient", ClientMessage), ("pad", ctypes.c_long * 24)]
+
+    x.XSendEvent.argtypes = [
+        ctypes.c_void_p,
+        ctypes.c_ulong,
+        ctypes.c_int,
+        ctypes.c_long,
+        ctypes.POINTER(XEvent),
+    ]
+    x.XFlush.argtypes = [ctypes.c_void_p]
+    x.XCloseDisplay.argtypes = [ctypes.c_void_p]
+    dpy = x.XOpenDisplay(display.encode())
+    assert dpy, f"cannot open {display}"
+    try:
+        ev = XEvent()
+        ev.xclient.type = 33  # ClientMessage
+        ev.xclient.window = int(wid, 16)
+        ev.xclient.message_type = x.XInternAtom(dpy, b"WM_PROTOCOLS", 0)
+        ev.xclient.format = 32
+        ev.xclient.data[0] = x.XInternAtom(dpy, b"WM_DELETE_WINDOW", 0)
+        ev.xclient.data[1] = 0  # CurrentTime
+        assert x.XSendEvent(dpy, int(wid, 16), 0, 0, ctypes.byref(ev)) != 0
+        x.XFlush(dpy)
+    finally:
+        x.XCloseDisplay(dpy)
+
+
+def proc_table() -> dict[int, tuple[int, int]]:
+    """pid -> (ppid, pgid) of every live (non-zombie) process."""
+    out: dict[int, tuple[int, int]] = {}
+    for d in Path("/proc").iterdir():
+        if not d.name.isdigit():
+            continue
+        try:
+            fields = (d / "stat").read_text().rsplit(")", 1)[1].split()
+        except OSError:
+            continue
+        if fields[0] != "Z":
+            out[int(d.name)] = (int(fields[1]), int(fields[2]))
+    return out
+
+
+def group_members(pgid: int) -> list[int]:
+    """Live processes in process group ``pgid``."""
+    return [pid for pid, (_, g) in proc_table().items() if g == pgid]
+
+
+def descendants(root: int) -> list[int]:
+    """``root`` and its live descendants (by parent pid)."""
+    table = proc_table()
+    out = [root] if root in table else []
+    frontier = list(out)
+    while frontier:
+        parent = frontier.pop()
+        kids = [pid for pid, (ppid, _) in table.items() if ppid == parent]
+        out += kids
+        frontier += kids
+    return out
+
+
+def alive(pids: list[int]) -> list[int]:
+    table = proc_table()
+    return [p for p in pids if p in table]
+
+
+async def until(fn: Callable[[], Any], timeout: float, what: str, interval: float = 0.05) -> Any:
+    """Wait for a condition with a deadline (``fn`` may be a coroutine function)."""
+    deadline = time.monotonic() + timeout
+    last: Any = None
+    while True:
+        last = fn()
+        if inspect.isawaitable(last):
+            last = await last
+        if last:
+            return last
+        if time.monotonic() > deadline:
+            raise AssertionError(f"timed out after {timeout}s waiting for {what} (last: {last!r})")
+        await asyncio.sleep(interval)
+
+
+# ---------------------------------------------------------------- project
+def design_ids(node: dict[str, Any]) -> list[str]:
+    out = [str(node["id"])]
+    for c in node.get("children") or []:
+        out += design_ids(c)
+    for items in (node.get("slots") or {}).values():
+        for c in items:
+            out += design_ids(c)
+    return out
+
+
+def seed_project(path: Path) -> Path:
+    """A designer project (``DesignerService.new``) with a title, a button and a
+    text input saved in it."""
+    svc = DesignerService()
+    st = svc.new(str(path), APP_TITLE)
+    cmds = [
+        {
+            "op": "insert_node",
+            "page": "main",
+            "parent": "root",
+            "slot": "children",
+            "index": i,
+            "node": node,
+        }
+        for i, node in enumerate(SEED)
+    ]
+    svc.edit(st["revision"], cmds)
+    svc.save()
+    return path
+
+
+def disk_doc(project: Path) -> dict[str, Any]:
+    return json.loads((project / "design" / "project.json").read_text("utf-8"))
+
+
+def page_root(doc: dict[str, Any]) -> dict[str, Any]:
+    return cast("dict[str, Any]", doc["pages"][0]["root"])
+
+
+def find_node(node: dict[str, Any], nid: str) -> dict[str, Any] | None:
+    if node["id"] == nid:
+        return node
+    kids = list(node.get("children") or [])
+    for items in (node.get("slots") or {}).values():
+        kids += items
+    for c in kids:
+        if (got := find_node(c, nid)) is not None:
+            return got
+    return None
+
+
+def child_ids(doc: dict[str, Any]) -> list[str]:
+    return [str(c["id"]) for c in page_root(doc).get("children") or []]
+
+
+def staged_overlay(tmp_path: Path) -> Path:
+    """A copy of the staged Designer plus the driver (one extra script line)."""
+    src = designer_assets()
+    dst = tmp_path / "designer-res"
+    shutil.copytree(src, dst)
+    shutil.copy(DRIVER, dst / DRIVER.name)
+    shutil.copy(BRIDGE, dst / BRIDGE.name)
+    index = (dst / "index.html").read_text("utf-8")
+    assert index.count("</head>") == 1
+    (dst / "index.html").write_text(index.replace("</head>", f"  {DRIVER_TAG}\n</head>"), "utf-8")
+    cmp = filecmp.dircmp(src, dst)
+    assert cmp.left_only == [] and set(cmp.right_only) == {DRIVER.name, BRIDGE.name}
+    _, mismatch, errors = filecmp.cmpfiles(
+        src, dst, [p.relative_to(src).as_posix() for p in src.rglob("*") if p.is_file()], False
+    )
+    assert mismatch == ["index.html"] and errors == []
+    return dst
+
+
+# ---------------------------------------------------------------- the Designer
+@dataclass
+class Call:
+    name: str
+    params: dict[str, Any]
+    t: float
+    ok: bool = True
+    error: str | None = None
+    result: Any = None
+
+
+@dataclass
+class Designer:
+    app: AsyncApplication
+    svc: DesignerService
+    run: AppRun
+    sandbox: native.Sandbox
+    project: Path
+    out: Path
+    height: int = HEIGHT
+    peer: str = ""
+    wid: str = ""
+    calls: list[Call] = field(default_factory=list[Call])
+    t0: float = field(default_factory=time.monotonic)
+
+    # ---------------------------------------------------- page probes
+    async def op(self, name: str, /, **params: Any) -> Any:
+        return await self.app.frontend.invoke(f"dz.{name}", params, peer=self.peer, timeout=20)
+
+    async def state(self) -> dict[str, Any]:
+        return cast("dict[str, Any]", await self.op("state"))
+
+    async def tid(self, testid: str, what: str = "rect") -> Any:
+        return await self.op(what, selector=f'[data-testid="{testid}"]')
+
+    async def attr(self, testid: str, name: str) -> str | None:
+        return await self.op("attr", selector=f'[data-testid="{testid}"]', name=name)
+
+    def designer_calls(self, name: str | None = None) -> list[Call]:
+        return [c for c in self.calls if name is None or c.name == name]
+
+    async def idle(self) -> dict[str, Any]:
+        """The page has no edit in flight; returns its state."""
+
+        async def check() -> dict[str, Any] | None:
+            st = await self.state()
+            return st if st["pending"] == 0 else None
+
+        return await until(check, 20, "no pending edit")
+
+    async def quiet(self) -> None:
+        """Let anything the last gesture queued reach Python: a page round trip
+        over 10 animation frames (bounded), so a stray call would be recorded."""
+        await self.op("frames", n=10)
+
+    # ---------------------------------------------------- real input
+    def x(self, *args: str) -> str:
+        return xdo(self.sandbox, *args)
+
+    async def center(self, selector: str, index: int = 0) -> tuple[int, int]:
+        r = await self.op("rect", selector=selector, index=index)
+        assert r is not None and r["w"] > 0 and r["h"] > 0, f"{selector} is not shown: {r!r}"
+        x, y = int(r["x"] + r["w"] / 2), int(r["y"] + r["h"] / 2)
+        assert 0 <= x < WIDTH and 0 <= y < self.height, f"{selector} is outside the window: {r!r}"
+        return x, y
+
+    async def click(self, selector: str, index: int = 0) -> None:
+        x, y = await self.center(selector, index)
+        await asyncio.to_thread(self.click_at, x, y)
+
+    def click_at(self, x: int, y: int) -> None:
+        self.x("windowfocus", "--sync", self.wid)
+        self.x("mousemove", "--window", self.wid, str(x), str(y), "click", "1")
+
+    # Keys and text go through XTEST to the focused window (``--window`` would
+    # send synthetic XSendEvent events instead).
+    async def key(self, *names: str) -> None:
+        await asyncio.to_thread(self.x, "windowfocus", "--sync", self.wid)
+        await asyncio.to_thread(self.x, "key", "--delay", "60", *names)
+
+    async def type(self, text: str) -> None:
+        await asyncio.to_thread(self.x, "windowfocus", "--sync", self.wid)
+        await asyncio.to_thread(self.x, "type", "--delay", "30", text)
+
+    async def palette_item(self, type_: str) -> str:
+        """Filter the palette with its search field (real typing) until the item
+        ``type_`` is in view; returns its selector."""
+        await self.click('[data-testid="palette-search"]')
+        await self.key("ctrl+a")
+        await self.type(type_)
+        sel = f'[data-testid="palette-item-{type_}"]'
+
+        async def in_view() -> bool:
+            r = await self.op("rect", selector=sel)
+            return bool(r and r["h"] > 0 and r["y"] >= 0 and r["y"] + r["h"] <= self.height)
+
+        await until(in_view, 10, f"palette item {type_} in view")
+        return sel
+
+    async def drag(self, src: str, dst: str) -> None:
+        """Press on ``src``, move in 20 steps to ``dst``, release (dnd-kit needs
+        moves past its 5 px activation distance and a frame between moves)."""
+        (x0, y0), (x1, y1) = await self.center(src), await self.center(dst)
+        await asyncio.to_thread(self.x, "windowfocus", "--sync", self.wid)
+        await asyncio.to_thread(self.x, "mousemove", "--window", self.wid, str(x0), str(y0))
+        await asyncio.to_thread(self.x, "mousedown", "1")
+        for k in range(1, 21):
+            xk, yk = x0 + (x1 - x0) * k / 20, y0 + (y1 - y0) * k / 20
+            await asyncio.to_thread(
+                self.x, "mousemove", "--window", self.wid, str(int(xk)), str(int(yk))
+            )
+            await self.op("frames", n=1)
+        await self.op("frames", n=2)
+        await asyncio.to_thread(self.x, "mouseup", "1")
+
+    async def screenshot(self, name: str) -> Path:
+        await self.op("frames", n=3)
+        path = self.out / f"designer-{name}.png"
+        await asyncio.to_thread(x_screenshot, self.sandbox.display, self.wid, path)
+        return path
+
+    def trace(self) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        for c in self.calls:
+            entry: dict[str, Any] = {
+                "t": round(c.t - self.t0, 3),
+                "method": c.name,
+                "params": c.params,
+                "ok": c.ok,
+            }
+            if c.error:
+                entry["error"] = c.error
+            if isinstance(c.result, dict):
+                r = cast("dict[str, Any]", c.result)
+                short: dict[str, Any] = {
+                    k: v for k, v in r.items() if k not in ("doc", "wires", "png_base64")
+                }
+                if "png_base64" in r:
+                    short["png_bytes"] = len(base64.b64decode(r["png_base64"]))
+                if "components" in r:
+                    short["components"] = len(r["components"])
+                entry["result"] = short
+            out.append(entry)
+        # no local paths in the evidence: the temporary project is "<project>"
+        text = json.dumps(out).replace(json.dumps(str(self.project.resolve()))[1:-1], "<project>")
+        return cast("list[dict[str, Any]]", json.loads(text))
+
+
+def recorder(d: Designer, app: AsyncApplication) -> Callable[[str, Callable[..., Any]], None]:
+    """``expose(name, fn)`` that registers ``fn`` wrapped to record each call."""
+
+    def expose(name: str, fn: Callable[..., Any]) -> None:
+        def note(kw: dict[str, Any]) -> Call:
+            c = Call(name, json.loads(json.dumps(kw)), time.monotonic())
+            d.calls.append(c)
+            return c
+
+        def done(c: Call, result: Any) -> Any:
+            c.result = result
+            return result
+
+        if inspect.iscoroutinefunction(fn):
+
+            async def awrapped(**kw: Any) -> Any:
+                c = note(kw)
+                try:
+                    return done(c, await fn(**kw))
+                except Exception as e:
+                    c.ok, c.error = False, f"{getattr(e, 'code', type(e).__name__)}: {e}"
+                    raise
+
+            app.register(name, awrapped)
+        else:
+
+            def wrapped(**kw: Any) -> Any:
+                c = note(kw)
+                try:
+                    return done(c, fn(**kw))
+                except Exception as e:
+                    c.ok, c.error = False, f"{getattr(e, 'code', type(e).__name__)}: {e}"
+                    raise
+
+            app.register(name, wrapped)
+
+    return expose
+
+
+@contextlib.asynccontextmanager
+async def designer(
+    sandbox: native.Sandbox,
+    runtime_bin: Path,
+    project: Path,
+    tmp_path: Path,
+    height: int = HEIGHT,
+) -> AsyncIterator[Designer]:
+    """The Designer page in a real window on ``project``, wired as
+    ``neutralino.designer.app._main`` wires it (every handler recorded)."""
+    res = staged_overlay(tmp_path)
+    svc = DesignerService()
+    svc.open(str(project))
+    run = AppRun(interpreter="current")  # `uv run` would resolve the project on PyPI
+    app = AsyncApplication(
+        resources=res,
+        title=TITLE,
+        width=WIDTH,
+        height=height,
+        runtime=runtime_bin,
+        env=sandbox.env(),
+    )
+    d = Designer(app, svc, run, sandbox, project, out_dir(tmp_path), height)
+    hello: asyncio.Future[str] = asyncio.get_running_loop().create_future()
+
+    async def dz_hello(peer: str) -> bool:
+        if not hello.done():
+            hello.set_result(peer)
+        return True
+
+    async def choose_folder(title: Any = "") -> dict[str, Any]:
+        del title
+        return {"path": None}  # no native dialog in this test
+
+    app.register("dz_hello", dz_hello)
+    expose_methods(recorder(d, app), svc, run, choose_folder)
+    await app.start()
+    try:
+        d.peer = await asyncio.wait_for(hello, 60)
+        d.wid = await until(
+            lambda: toplevel(sandbox.display, TITLE), 30, "the Designer's X11 window"
+        )
+
+        async def loaded() -> bool:
+            st = await d.state()
+            ids = await d.op("canvasIds")
+            return bool(st and st["project"] and ids and "root" in ids)
+
+        await until(loaded, 60, "the Designer page with the project on its canvas")
+        yield d
+    finally:
+        await asyncio.to_thread(run.close)
+        await app.shutdown()
+
+
+async def capture_runtime_page(
+    sandbox: native.Sandbox, runtime_bin: Path, project: Path, width: int, height: int
+) -> dict[str, Any]:
+    """The generated app's page (``<pkg>/ui/main.py`` from the saved design) in the
+    stock runtime renderer: its wire tree and DOM semantics."""
+    mains = sorted(project.glob("*/ui/main.py"))
+    assert len(mains) == 1, mains
+    spec = importlib.util.spec_from_file_location("designer_native_generated_main", mains[0])
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    app = ui.AsyncApplication(
+        title="Designer parity", width=width, height=height, runtime=runtime_bin, env=sandbox.env()
+    )
+    app.add_js_module(DRIVER)
+    app.page(mod.ROUTE)(mod.build)
+    await app.start()
+    try:
+        w = await app.wait_for_window()
+        s = w.session
+
+        async def capture() -> dict[str, Any] | None:
+            if not s.live or s.endpoint is None or s.peer is None:
+                return None
+            try:
+                got = await s.endpoint.invoke("dz.capture", {}, peer=s.peer, timeout=5)
+            except Exception:
+                return None  # the module registers after the renderer started
+            got = cast("dict[str, Any]", got)
+            return got if got["root"] and got["semantics"] else None
+
+        await until(capture, 30, "the runtime page's driver")
+        await s.drain()  # every tree update reached the page
+        return cast("dict[str, Any]", await until(capture, 10, "the drained runtime page"))
+    finally:
+        await app.shutdown()
+
+
+def runtime_to_design(wire: dict[str, Any], design: dict[str, Any]) -> dict[str, str]:
+    """Runtime id -> design id, by walking both trees in the same order (the
+    generated code builds the design's tree)."""
+    while wire["type"] != design["type"]:  # a page wrapper around the designed root
+        kids = wire["slots"].get("children") or []
+        assert len(kids) == 1, (wire["type"], design["type"])
+        wire = kids[0]
+    out = {wire["id"]: design["id"]}
+    parts = [("children", design.get("children") or [])]
+    parts += list((design.get("slots") or {}).items())
+    for slot, items in parts:
+        got = wire["slots"].get(slot) or []
+        assert len(got) == len(items), (wire["id"], slot)
+        for w, n in zip(got, items, strict=True):
+            assert w["type"] == n["type"], (w, n)
+            out |= runtime_to_design(w, n)
+    return out
+
+
+# ---------------------------------------------------------------- tests
+async def test_designer_edits_save_and_parity(
+    sandbox: native.Sandbox,
+    runtime_bin: Path,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Launch, canvas ids, pick without Python, palette click and drag, outline
+    keyboard move, inspector edit, save to disk with its transaction, and parity of
+    the canvas with the generated page in the stock runtime."""
+    caplog.set_level(logging.INFO, logger="neutralino.designer")
+    project = seed_project(tmp_path / "proj")
+    rev0 = int(json.loads((project / "design" / "manifest.json").read_text("utf-8"))["revision"])
+    async with designer(sandbox, runtime_bin, project, tmp_path) as d:
+        # 1. the canvas renders the page; its data-ui-ids are the design ids
+        st = await d.state()
+        assert st["project"]["root"] == str(project.resolve())
+        assert st["mode"] == "design" and st["dirty"] is False
+        want = design_ids(page_root(st["doc"]))
+        assert set(want) == {"root", "title1", "button1", "textinput1"}
+        assert sorted(await d.op("canvasIds")) == sorted(want)
+        assert [c.name for c in d.calls[:2]] in (
+            ["designer_catalogue", "designer_state"],
+            ["designer_state", "designer_catalogue"],
+        )
+        assert await d.op("errors") == []
+        await d.screenshot("01-initial")
+
+        # 2. a click on a canvas node selects it; no Python call
+        n = len(d.calls)
+        await d.click('[data-testid="canvas"] [data-ui-id="button1"]')
+        await until(lambda: d.attr("inspector", "data-node"), 10, "the inspector to show a node")
+        assert await d.attr("inspector", "data-node") == "button1"
+        assert (await d.state())["selected"] == "button1"
+        sel = await d.tid("selection")
+        btn = await d.op("rect", selector='[data-testid="canvas"] [data-ui-id="button1"]')
+        assert sel is not None and abs(sel["w"] - btn["w"]) <= 2 and abs(sel["h"] - btn["h"]) <= 2
+        await d.quiet()
+        assert d.calls[n:] == [], [c.name for c in d.calls[n:]]
+
+        # 3a. palette click inserts (one designer_edit, one insert_node)
+        n = len(d.calls)
+        rev = (await d.state())["revision"]
+        await d.click(await d.palette_item("Badge"))
+
+        async def confirmed_after(rev: int) -> dict[str, Any] | None:
+            s = await d.state()
+            return s if s["revision"] > rev and s["pending"] == 0 else None
+
+        st = await until(lambda: confirmed_after(rev), 15, "the palette insert")
+        await d.quiet()
+        edits = d.designer_calls("designer_edit")[-1:]
+        assert [c.name for c in d.calls[n:]] == ["designer_edit"]
+        cmds = edits[0].params["commands"]
+        assert len(cmds) == 1 and cmds[0]["op"] == "insert_node"
+        badge = cmds[0]["node"]["id"]
+        assert cmds[0]["node"]["type"] == "Badge"
+        assert badge in child_ids(st["doc"]) and st["selected"] == badge
+        assert badge in await d.op("canvasIds")
+
+        # 3b. palette drag that ends over the canvas inserts once and ends cleanly
+        n, rev = len(d.calls), st["revision"]
+        await d.drag(await d.palette_item("Text"), '[data-testid="canvas"]')
+        st = await until(lambda: confirmed_after(rev), 15, "the palette drop on the canvas")
+        await d.quiet()
+        assert [c.name for c in d.calls[n:]] == ["designer_edit"]
+        cmds = d.calls[n].params["commands"]
+        assert len(cmds) == 1 and cmds[0]["op"] == "insert_node"
+        assert cmds[0]["node"]["type"] == "Text"
+        text_id = cmds[0]["node"]["id"]
+        assert text_id in child_ids(st["doc"]) and text_id in await d.op("canvasIds")
+        # the drag ended: the palette item is opaque again, no drag in progress
+        item = '[data-testid="palette-item-Text"]'
+        assert await d.op("style", selector=item, name="opacity") == "1"
+        assert await d.op("attr", selector=item, name="aria-pressed") in (None, "false")
+        assert await d.op("errors") == []
+
+        # 3c. outline keyboard move: Space, Down, Space -> one designer_edit (move_node)
+        n, rev = len(d.calls), st["revision"]
+        before = child_ids(st["doc"])
+        moved = before[0]
+        await d.click(f'[data-testid="outline-item-{moved}"]')
+        await until(lambda: d.op("active"), 5, "focus on the outline row")
+        active = await d.op("active")
+        assert active["outline"] == moved, active
+        await d.key("space")
+        await d.op("frames", n=5)
+        await d.key("Down")
+        await d.op("frames", n=10)  # dnd-kit animates the sorted rows
+        await d.key("space")
+        st = await until(lambda: confirmed_after(rev), 15, "the outline move")
+        await d.quiet()
+        assert [c.name for c in d.calls[n:]] == ["designer_edit"]
+        cmds = d.calls[n].params["commands"]
+        assert len(cmds) == 1 and cmds[0]["op"] == "move_node" and cmds[0]["node"] == moved
+        after = child_ids(st["doc"])
+        assert sorted(after) == sorted(before) and after.index(moved) == 1, (before, after)
+
+        # 3d. inspector text edit -> one designer_edit (update_props)
+        await d.click('[data-testid="outline-item-title1"]')
+        await until(
+            lambda: d.op("attr", selector='[data-testid="inspector"]', name="data-node"),
+            10,
+            "the inspector",
+        )
+        assert await d.attr("inspector", "data-node") == "title1"
+        n, rev = len(d.calls), st["revision"]
+        field_sel = 'input[data-testid="inspector-prop-text"]'
+        await d.click(field_sel)
+        await d.key("ctrl+a")
+        await d.type("Hello designer")
+        await d.key("Return")
+        st = await until(lambda: confirmed_after(rev), 15, "the inspector edit")
+        await d.quiet()
+        assert [c.name for c in d.calls[n:]] == ["designer_edit"]
+        cmds = d.calls[n].params["commands"]
+        assert cmds == [
+            {
+                "op": "update_props",
+                "page": "main",
+                "node": "title1",
+                "props": {"text": "Hello designer"},
+            }
+        ]
+        title_sel = '[data-testid="canvas"] [data-ui-id="title1"]'
+        await until(
+            lambda: _contains(d.op("text", selector=title_sel), "Hello designer"),
+            10,
+            "the canvas title text",
+        )
+        assert await d.attr("status-dirty", "data-dirty") == "true"
+        await d.screenshot("02-after-edits")
+
+        # 4. save: one designer_save; the file on disk has the changes
+        n = len(d.calls)
+        await d.click('[data-testid="btn-save"]')
+        await until(lambda: _equals(d.attr("status-dirty", "data-dirty"), "false"), 15, "saved")
+        await d.quiet()
+        assert [c.name for c in d.calls[n:]] == ["designer_save"]
+        saved = d.calls[n].result
+        doc = disk_doc(project)
+        root = page_root(doc)
+        assert child_ids(doc) == child_ids(st["doc"])
+        assert {badge, text_id} <= set(design_ids(root))
+        title = find_node(root, "title1")
+        assert title is not None and title["props"]["text"] == "Hello designer"
+        manifest = json.loads((project / "design" / "manifest.json").read_text("utf-8"))
+        assert manifest["revision"] == saved["saved_revision"] == doc["revision"] > rev0
+        assert await d.tid("status-revision", "text") == str(saved["saved_revision"])
+        assert "design/project.json" in saved["written"]
+        # the transaction trace: the project's journal holds this transaction
+        journal = json.loads((project / ".neutralino" / "local.json").read_text("utf-8"))
+        assert journal["tokens"][-1]["result"]["revision"] == saved["saved_revision"]
+        assert sorted(journal["tokens"][-1]["result"]["written"]) == saved["written"]
+        logged = [r.getMessage() for r in caplog.records if r.name == "neutralino.designer"]
+        assert (
+            f"save rev {rev0}->{saved['saved_revision']}, 4 commands, {saved['written']}" in logged
+        )
+        # the generated page follows the design
+        gen = (project / "demo" / "ui" / "main.py").read_text("utf-8")
+        assert "Hello designer" in gen and "ui.Badge(" in gen
+        await d.screenshot("03-saved")
+
+        # 5. parity: the canvas against the generated page in the stock runtime
+        canvas = (await d.op("capture"))["semantics"]
+        frame = await d.tid("canvas")
+        merge_trace(tmp_path, "edits_save_parity", d.trace())
+
+    rt = await capture_runtime_page(sandbox, runtime_bin, project, int(frame["w"]), int(frame["h"]))
+    ids = runtime_to_design(rt["root"], root)
+    runtime = {ids[k]: v for k, v in rt["semantics"].items() if k in ids}
+    assert set(runtime) == set(canvas) == set(design_ids(root))
+    diffs = {
+        nid: {
+            k: (runtime[nid][k], canvas[nid][k])
+            for k in ("type", "tag", "role", "text", "value", "shown", "inPortal")
+            if runtime[nid][k] != canvas[nid][k]
+        }
+        for nid in canvas
+    }
+    merge_trace(
+        tmp_path,
+        "parity",
+        {"canvas": canvas, "runtime": runtime, "diffs": {k: v for k, v in diffs.items() if v}},
+    )
+    assert {k: v for k, v in diffs.items() if v} == {}
+
+
+async def _contains(v: Awaitable[Any], text: str) -> bool:
+    return text in str(await v)
+
+
+async def _equals(v: Awaitable[Any], want: Any) -> bool:
+    return await v == want
+
+
+async def test_designer_simulate_mode(
+    sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
+) -> None:
+    """Simulate: real clicks and typing reach the adapters and the page log, no
+    Python call; back in design mode the canvas shows Python's tree again."""
+    project = seed_project(tmp_path / "proj")
+    async with designer(sandbox, runtime_bin, project, tmp_path) as d:
+        n = len(d.calls)
+        await d.click('[data-testid="btn-mode"]')
+        await until(lambda: _equals(d.attr("btn-mode", "data-mode"), "simulate"), 10, "simulate")
+        assert (await d.state())["mode"] == "simulate"
+        assert await d.attr("sim-log", "data-count") == "0"
+
+        # a real click on the canvas button reaches its adapter: logged in the page
+        await d.click('[data-testid="canvas"] [data-ui-id="button1"]')
+        await until(
+            lambda: _equals(d.attr("sim-log", "data-count"), "1"), 10, "the click in the log"
+        )
+        log = await d.op("log")
+        assert [(e["kind"], e["id"], e["name"]) for e in log] == [("event", "button1", "click")]
+        assert (await d.state())["selected"] is None  # simulate input does not select
+
+        # real typing into the canvas text input
+        inp = '[data-testid="canvas"] [data-ui-id="textinput1"] input, [data-testid="canvas"] input[data-ui-id="textinput1"]'
+        await d.click(inp)
+        await d.key("ctrl+a")
+        await d.type("typed")
+        await until(
+            lambda: _equals(d.op("canvasValue", id="textinput1"), "typed"), 10, "typed value"
+        )
+        await until(lambda: _more(d.attr("sim-log", "data-count"), 1), 10, "the change in the log")
+        log = await d.op("log")
+        assert any(e["id"] == "textinput1" for e in log), log
+        await d.screenshot("04-simulate")
+        await d.quiet()
+        assert d.calls[n:] == [], [c.name for c in d.calls[n:]]
+
+        # back to design: the typed value is gone, the canvas shows Python's tree
+        await d.click('[data-testid="btn-mode"]')
+        await until(lambda: _equals(d.attr("btn-mode", "data-mode"), "design"), 10, "design")
+        await until(
+            lambda: _equals(d.op("canvasValue", id="textinput1"), "Ada"), 10, "the reset value"
+        )
+        # and design-mode input selects again instead of reaching adapters
+        count = await d.attr("sim-log", "data-count")
+        await d.click('[data-testid="canvas"] [data-ui-id="button1"]')
+        await until(lambda: _equals(d.attr("inspector", "data-node"), "button1"), 10, "pick")
+        assert await d.attr("sim-log", "data-count") == count
+        await d.quiet()
+        assert d.calls[n:] == [], [c.name for c in d.calls[n:]]
+        assert await d.op("errors") == []
+        merge_trace(tmp_path, "simulate", d.trace())
+
+
+async def _more(v: Awaitable[Any], than: int) -> bool:
+    got = await v
+    return got is not None and int(got) > than
+
+
+@dataclass
+class Running:
+    pid: int  # the child, leader of its own process group
+    wid: str  # the app's X11 window
+    size: tuple[int, int]
+    started: list[int]  # the child and its descendants (its runtime has its own session)
+
+
+def child_environment(
+    monkeypatch: pytest.MonkeyPatch, sandbox: native.Sandbox, runtime_bin: Path
+) -> None:
+    """The child inherits this process's environment: the private display and runtime."""
+    for k, v in sandbox.env({"NEUTRALINO_RUNTIME": str(runtime_bin)}).items():
+        monkeypatch.setenv(k, v)
+
+
+async def run_app(d: Designer) -> Running:
+    """Run app, approved in the page's dialog: one ``designer_run`` with
+    ``approved: true``; the child's window appears.
+
+    No window manager: windows open at 0,0 and overlap. The Designer takes the
+    top of the 1280x1024 screen and the app's window is moved below it (as a user
+    arranges windows), so clicks reach the Designer and X11 holds the app's pixels.
+    """
+    display = d.sandbox.display
+    await d.click('[data-testid="btn-run"]')
+    await until(lambda: _equals(d.op("modal"), "open"), 10, "the run confirmation")
+    await d.click('[data-testid="btn-run-confirm"]')
+    await until(lambda: d.designer_calls("designer_run"), 15, "designer_run")
+    call = d.designer_calls("designer_run")[0]
+    assert call.params == {"approved": True}
+    await until(lambda: call.result is not None or not call.ok, 30, "designer_run result")
+    assert call.ok, call.error
+    pid = int(call.result["pid"])
+    assert os.getpgid(pid) == pid != os.getpgid(0)  # its own process group
+    await until(lambda: _equals(d.attr("run-state", "data-running"), "true"), 15, "running")
+    wid = await until(lambda: toplevel(display, APP_TITLE), 60, "the app's own window")
+    await asyncio.to_thread(d.x, "windowmove", "--sync", wid, "0", str(d.height + 20))
+    await asyncio.to_thread(d.x, "windowsize", "--sync", wid, *map(str, APP_SIZE))
+    await until(lambda: window_geometry(display, wid) == APP_SIZE, 10, "the app's size")
+    await until(
+        lambda: asyncio.to_thread(settled, display, wid, d.out / "app-window-x11.png"),
+        60,
+        "the app's page to paint",
+        interval=0.5,
+    )
+    window_pid = int(x11_property(display, wid, "_NET_WM_PID").split("=")[1])
+    started = descendants(pid)
+    assert window_pid in started  # the window is the child's (its runtime)
+    return Running(pid, wid, APP_SIZE, started)
+
+
+async def stop_app(d: Designer, r: Running) -> None:
+    """Stop: the child's group ends, and with it everything the child started."""
+    await d.click('[data-testid="btn-stop"]')
+    await until(lambda: d.designer_calls("designer_stop"), 15, "designer_stop")
+    await until(lambda: _equals(d.attr("run-state", "data-running"), "false"), 20, "stopped")
+    assert group_members(r.pid) == []
+    await until(lambda: toplevel(d.sandbox.display, APP_TITLE) is None, 20, "the window to close")
+    await until(lambda: alive(r.started) == [], 20, "the child's processes to end")
+    assert d.run.state()["running"] is False
+
+
+async def test_designer_run_cancel_and_stop(
+    sandbox: native.Sandbox,
+    runtime_bin: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Run app: Cancel starts nothing; Run starts the project as its own process
+    group with its own window; Stop ends the whole group."""
+    child_environment(monkeypatch, sandbox, runtime_bin)
+    project = seed_project(tmp_path / "proj")
+    assert x11_window_ids(sandbox.display, APP_TITLE) == []
+    async with designer(sandbox, runtime_bin, project, tmp_path, height=RUN_HEIGHT) as d:
+        # Cancel: nothing starts
+        await d.click('[data-testid="btn-run"]')
+        await until(lambda: _equals(d.op("modal"), "open"), 10, "the run confirmation")
+        await d.screenshot("05-run-confirm")
+        await d.click('[data-testid="btn-run-cancel"]')
+        await until(lambda: _equals(d.op("modal"), "none"), 10, "the dialog to close")
+        await d.quiet()
+        assert d.designer_calls("designer_run") == []
+        assert d.run.state()["running"] is False
+        assert x11_window_ids(sandbox.display, APP_TITLE) == []
+
+        r = await run_app(d)
+        assert await d.attr("btn-screenshot", "disabled") is None
+        assert window_geometry(sandbox.display, r.wid) != window_geometry(sandbox.display, "root")
+        await d.screenshot("06-running")
+        await asyncio.to_thread(
+            x_screenshot, sandbox.display, "root", d.out / "desktop-06-running.png"
+        )
+        await stop_app(d, r)
+        await d.screenshot("07-stopped")
+        assert await d.op("errors") == []
+        merge_trace(tmp_path, "run", d.trace())
+    assert group_members(r.pid) == [] and alive(r.started) == []
+
+
+async def test_designer_screenshot_shows_the_app_window(
+    sandbox: native.Sandbox,
+    runtime_bin: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Screenshot: an image of the running app's window only (its size, not the
+    screen's), shown in the page."""
+    child_environment(monkeypatch, sandbox, runtime_bin)
+    project = seed_project(tmp_path / "proj")
+    async with designer(sandbox, runtime_bin, project, tmp_path, height=RUN_HEIGHT) as d:
+        r = await run_app(d)
+        n = len(d.calls)
+        await d.click('[data-testid="btn-screenshot"]')
+        shot = await until(
+            lambda: [c for c in d.designer_calls("designer_screenshot") if c.result or not c.ok],
+            30,
+            "designer_screenshot to answer",
+        )
+        merge_trace(tmp_path, "screenshot", d.trace())
+        assert [c.name for c in d.calls[n:] if c.name != "designer_run_state"] == [
+            "designer_screenshot"
+        ]
+        assert shot[0].ok, shot[0].error
+        img = await until(lambda: d.op("image"), 15, "the screenshot image in the page")
+        res = shot[0].result
+        assert (res["width"], res["height"]) == r.size
+        assert (img["naturalWidth"], img["naturalHeight"]) == r.size
+        (d.out / "app-window-screenshot.png").write_bytes(base64.b64decode(res["png_base64"]))
+        await d.screenshot("08-run-screenshot")
+        await stop_app(d, r)
+
+
+async def test_designer_main_closes_cleanly(
+    sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
+) -> None:
+    """``neutralino.designer.app.main`` on the unmodified staged build: the window
+    opens on the project; closing it (WM_DELETE_WINDOW) exits 0 and leaves no
+    process of its group."""
+    project = seed_project(tmp_path / "proj")
+    # Observation only: the two startup calls of the page leave a marker file once
+    # they returned (main() itself is unchanged).
+    marks = tmp_path / "answered"
+    marks.mkdir()
+    code = (
+        "import sys, pathlib\n"
+        "from neutralino.designer import _service\n"
+        "def mark(name):\n"
+        "    orig = getattr(_service.DesignerService, name)\n"
+        "    def wrapped(self):\n"
+        "        out = orig(self)\n"
+        f"        (pathlib.Path({str(marks)!r}) / name).touch()\n"
+        "        return out\n"
+        "    setattr(_service.DesignerService, name, wrapped)\n"
+        "mark('state')\n"
+        "mark('catalogue')\n"
+        "from neutralino.designer.app import main\n"
+        f"sys.exit(main({str(project)!r}, interpreter='current'))\n"
+    )
+    env = sandbox.env(
+        {
+            "NEUTRALINO_RUNTIME": str(runtime_bin),
+            "NEUTRALINO_PYTHON_CACHE": os.environ["NEUTRALINO_PYTHON_CACHE"],
+        }
+    )
+    log = (tmp_path / "designer.log").open("wb")
+    proc = subprocess.Popen(
+        [sys.executable, "-c", code],
+        env=env,
+        cwd=tmp_path,
+        stdin=subprocess.DEVNULL,
+        stdout=log,
+        stderr=log,
+        start_new_session=True,
+        preexec_fn=native.child_preexec(),
+    )
+    log.close()
+    try:
+        wid = await until(
+            lambda: toplevel(sandbox.display, "Neutralino Designer"), 60, "the Designer window"
+        )
+        await until(
+            lambda: (marks / "state").exists() and (marks / "catalogue").exists(),
+            60,
+            "designer_state and designer_catalogue to answer the page",
+        )
+        shot = out_dir(tmp_path) / "designer-00-main-installed.png"
+        await until(
+            lambda: asyncio.to_thread(settled, sandbox.display, wid, shot),
+            30,
+            "a settled frame",
+            interval=0.5,
+        )
+        assert proc.poll() is None
+        started = descendants(proc.pid)  # Python and its runtime (a session of its own)
+        assert len(started) >= 2, started
+        x11_delete_window(sandbox.display, wid)
+        await until(lambda: proc.poll() is not None, 30, "the Designer to exit")
+        assert proc.returncode == 0, (tmp_path / "designer.log").read_text(errors="replace")
+        await until(lambda: alive(started) == [], 10, "no process of the Designer left")
+        assert group_members(proc.pid) == []
+        assert toplevel(sandbox.display, "Neutralino Designer") is None
+    finally:
+        if proc.poll() is None:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(proc.pid, 9)
+            proc.wait(10)
