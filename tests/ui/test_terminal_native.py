@@ -758,8 +758,11 @@ async def test_process_output_shows_stderr_and_exit_code(
         await screenshot(s, sandbox, out_dir(tmp_path) / "07-exit.png")
         # each line of the pipe output starts in column 0, as in the program's
         # own terminal (a pipe carries "\n" only; nothing adds the "\r")
+        # stdout and stderr are separate pipes: each keeps its own order, but
+        # the interleaving of the two is not defined (ProcessSession)
         got = await rows(s, t)
-        assert got[:3] == ["out-line", "out-two", "err-line"], got
+        assert sorted(got[:3]) == ["err-line", "out-line", "out-two"], got
+        assert got.index("out-line") < got.index("out-two"), got
 
 
 # --------------------------------------------------------- 8. reset after exit
