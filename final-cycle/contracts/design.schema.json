@@ -42,7 +42,7 @@
       "type": "object"
     },
     "theme": {
-      "type": "object"
+      "$ref": "commands.schema.json#/$defs/theme"
     },
     "windows": {
       "type": "array",
@@ -53,7 +53,7 @@
     "assets": {
       "type": "array",
       "items": {
-        "type": "object"
+        "$ref": "commands.schema.json#/$defs/asset"
       }
     }
   },

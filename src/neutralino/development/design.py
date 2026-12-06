@@ -22,17 +22,22 @@ import re
 import uuid
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, cast
 
 from ..errors import ValidationError
 
 __all__ = [
+    "ASSET_KINDS",
     "LIMITS",
     "SCHEMA_VERSION",
     "DesignError",
     "Diagnostic",
     "apply_commands",
+    "asset_name",
+    "asset_refs",
     "build_page",
+    "check_asset_files",
     "contract_digest",
     "contracts",
     "errors",
@@ -68,7 +73,8 @@ _TOP = {
 }
 _NODE = {"id", "type", "alias", "props", "children", "slots"}
 _PAGE = {"id", "route", "title", "root"}
-_THEME = {"color_scheme", "primary_color", "font_family", "radius"}
+# Theme keys a design may set: the SDK theme's (ui.theme), checked by normalize_theme.
+_THEME = {"color_scheme", "primary_color", "font_family", "radius", "spacing", "font_sizes"}
 
 
 @dataclass(frozen=True)
@@ -306,6 +312,8 @@ def validate_design(doc: Any, *, check_values: bool = True) -> list[Diagnostic]:
     for key in ("functions", "bindings", "assets"):
         if key in d and not isinstance(d[key], list):
             err("INVALID_ARGUMENT", f"$.{key}", f"{key} must be a list")
+    if isinstance(d.get("assets", []), list):
+        _check_assets(d, err)
     if "state" in d and not _is_obj(d["state"]):
         err("INVALID_ARGUMENT", "$.state", "state must be an object")
     if not diags:
@@ -497,6 +505,107 @@ def _check_theme(theme: dict[str, Any], err: Callable[..., None]) -> None:
     for k in ("primary_color", "font_family", "radius"):
         if k in theme and not isinstance(theme[k], str):
             err("INVALID_ARGUMENT", f"$.theme.{k}", f"{k} must be a string")
+    known = {k: v for k, v in theme.items() if k in _THEME}
+    if cs == "auto":
+        known["color_scheme"] = "system"  # the design's "auto" is the SDK's "system"
+    from ..ui._theme import normalize_theme  # the SDK checks the values (one validator)
+
+    try:
+        normalize_theme(known, partial=True)
+    except ValidationError as e:
+        err("INVALID_VALUE", "$.theme", str(e))
+
+
+ASSET_KINDS = ("image", "icon", "font", "file")
+ASSET_PREFIX = "asset:"
+_ASSET_KEYS = {"id", "path", "kind"}
+_ASSET_PATH = re.compile(r"[A-Za-z0-9_. -]+(?:/[A-Za-z0-9_. -]+)*")
+_ASSET_SUFFIX = re.compile(r"\.[A-Za-z0-9]{1,10}")
+
+
+def asset_name(asset: Mapping[str, Any]) -> str:
+    """The name an asset is shipped under (``app.add_asset(path, name)``):
+    its id plus the file's suffix, so the page URL is
+    ``custom/files/<name>``."""
+    suffix = re.search(r"\.[^./]*$", str(asset["path"]))
+    ext = suffix.group(0) if suffix and _ASSET_SUFFIX.fullmatch(suffix.group(0)) else ""
+    return f"{asset['id']}{ext}"
+
+
+def asset_refs(node: Mapping[str, Any]) -> Iterator[tuple[str, str, str]]:
+    """(node id, prop, asset id) of every ``"asset:<id>"`` prop value in a subtree."""
+    for n, _, _ in walk(node):
+        props = n.get("props") if isinstance(n, dict) else None
+        if isinstance(props, dict):
+            for k, v in cast("dict[str, Any]", props).items():
+                if isinstance(v, str) and v.startswith(ASSET_PREFIX):
+                    yield str(n.get("id")), str(k), v[len(ASSET_PREFIX) :]
+
+
+def _check_assets(d: dict[str, Any], err: Callable[..., None]) -> None:
+    seen: set[str] = set()
+    for i, a in enumerate(cast("list[Any]", d.get("assets") or [])):
+        ap = f"$.assets[{i}]"
+        if not _is_obj(a):
+            err("INVALID_ARGUMENT", ap, "an asset must be an object")
+            continue
+        a = cast("dict[str, Any]", a)
+        for k in sorted(set(a) - _ASSET_KEYS):
+            err("UNKNOWN_KEY", f"{ap}.{k}", f"unknown key {k!r}")
+        aid = a.get("id")
+        if not isinstance(aid, str) or not _ID.fullmatch(aid):
+            err("INVALID_ARGUMENT", f"{ap}.id", "asset id must match [A-Za-z][A-Za-z0-9_-]{0,63}")
+        elif aid in seen:
+            err("DUPLICATE", f"{ap}.id", f"asset id {aid!r} is used twice")
+        else:
+            seen.add(aid)
+        path = a.get("path")
+        if (
+            not isinstance(path, str)
+            or len(path) > 500
+            or not _ASSET_PATH.fullmatch(path)
+            or ".." in path.split("/")
+        ):
+            err(
+                "INVALID_ARGUMENT",
+                f"{ap}.path",
+                "path must be relative to the package, with / separators and no '..'",
+            )
+        if a.get("kind") not in ASSET_KINDS:
+            err("INVALID_ARGUMENT", f"{ap}.kind", f"kind is one of {', '.join(ASSET_KINDS)}")
+    for pi, page in enumerate(_objs(d.get("pages"))):
+        for nid, prop, ref in asset_refs(cast("dict[str, Any]", page.get("root") or {})):
+            if ref not in seen:
+                err(
+                    "NOT_FOUND",
+                    f"$.pages[{pi}]",
+                    f"prop {prop!r} names asset {ref!r}, which the design does not list",
+                    nid,
+                )
+
+
+def check_asset_files(doc: Mapping[str, Any], package_dir: Path) -> list[Diagnostic]:
+    """The design's asset files on disk, by ``ui._assets.check_app_path``
+    rules (relative to the package, inside it, existing) and no symlink on
+    the way: what ``app.add_asset`` will accept at run time."""
+    from ..ui._assets import check_app_path
+
+    out: list[Diagnostic] = []
+    for i, a in enumerate(_objs(doc.get("assets"))):
+        at = f"$.assets[{i}].path"
+        rel = str(a.get("path", ""))
+        try:
+            real = check_app_path(rel, [package_dir], "asset")
+            p = package_dir
+            for part in rel.split("/"):
+                p = p / part
+                if p.is_symlink():
+                    raise ValidationError(f"asset {rel!r}: {part!r} is a symbolic link")
+            if not real.is_file():
+                raise ValidationError(f"asset {rel!r} is not a regular file")
+        except ValidationError as e:
+            out.append(Diagnostic("INVALID_VALUE", at, str(e)))
+    return out
 
 
 # ------------------------------------------------------------------ commands
@@ -509,6 +618,8 @@ class _Doc:
 
     data: dict[str, Any]
     touched: set[str] = field(default_factory=set[str])
+    id_maps: list[dict[str, str]] = field(default_factory=list[dict[str, str]])
+    assets_changed: bool = False
 
     def page(self, pid: Any, at: str) -> dict[str, Any]:
         for p in self.data["pages"]:
@@ -748,8 +859,114 @@ def _op_duplicate(d: _Doc, cmd: Command, at: str) -> None:
             ]
         )
     clone = copy.deepcopy(node)
-    remap_ids(clone, _ids(page["root"]))
+    mapping = remap_ids(clone, _ids(page["root"]))
     _container(parent, slot).insert(index + 1, clone)
+    _copy_bindings(d, str(page["id"]), mapping)
+    d.id_maps.append(mapping)
+
+
+def _copy_bindings(d: _Doc, page: str, mapping: dict[str, str]) -> None:
+    """Copy the bindings triggered inside a copied subtree (``mapping``: old
+    node id -> new) so they follow the copies: node references inside the
+    subtree point to the copies, references outside it stay."""
+    bindings = _objs(d.data.get("bindings"))
+    taken = {str(b.get("id")) for b in bindings}
+    copies: list[dict[str, Any]] = []
+    for b in bindings:
+        trigger = b.get("trigger")
+        if b.get("page") != page or not _is_obj(trigger):
+            continue
+        if cast("dict[str, Any]", trigger).get("node") not in mapping:
+            continue
+        new = copy.deepcopy(b)
+        for part in (new.get("trigger"), new.get("result")):
+            if isinstance(part, dict):
+                ref = cast("dict[str, Any]", part)
+                old = str(ref.get("node"))
+                ref["node"] = mapping.get(old, ref.get("node"))
+        args = new.get("arguments")
+        for src in _objs(list(cast("dict[str, Any]", args).values()) if _is_obj(args) else []):
+            if "node" in src:
+                src["node"] = mapping.get(src["node"], src["node"])
+        base = re.sub(r"(_\d+)$", "", str(b.get("id")))[:56] or "binding"
+        i = 2
+        while f"{base}_{i}" in taken:
+            i += 1
+        new["id"] = f"{base}_{i}"
+        taken.add(new["id"])
+        copies.append(new)
+    if copies:
+        d.data["bindings"] = [*bindings, *copies]
+
+
+def _op_paste(d: _Doc, cmd: Command, at: str) -> None:
+    _require(cmd, at, "page", "parent", "slot", "index", "nodes")
+    page = d.page(cmd["page"], f"{at}.page")
+    parent, *_ = d.find(page, cmd["parent"], f"{at}.parent")
+    nodes = cmd["nodes"]
+    if not isinstance(nodes, list) or not nodes or not all(map(_is_obj, cast("list[Any]", nodes))):
+        raise DesignError(
+            [Diagnostic("INVALID_ARGUMENT", f"{at}.nodes", "nodes must be a non-empty node list")]
+        )
+    items = _container(parent, str(cmd["slot"]))
+    index = _index(cmd["index"], len(items), at)
+    taken = _ids(page["root"])
+    mapping: dict[str, str] = {}
+    copies: list[dict[str, Any]] = []
+    for i, raw in enumerate(cast("list[dict[str, Any]]", nodes)):
+        node = copy.deepcopy(dict(raw))
+        for n, p, _ in walk(node, f"{at}.nodes[{i}]"):
+            if not _is_obj(n) or not isinstance(n.get("id"), str):
+                raise DesignError([Diagnostic("INVALID_ARGUMENT", f"{p}.id", "a node needs an id")])
+        part = remap_ids(node, taken | set(mapping.values()))
+        if set(part) & set(mapping):
+            raise DesignError(
+                [Diagnostic("DUPLICATE", f"{at}.nodes[{i}]", "a node id is used twice in nodes")]
+            )
+        mapping.update(part)
+        copies.append(node)
+    items[index:index] = copies
+    _copy_bindings(d, str(page["id"]), mapping)
+    d.id_maps.append(mapping)
+
+
+def _op_set_asset(d: _Doc, cmd: Command, at: str) -> None:
+    _require(cmd, at, "asset")
+    a = copy.deepcopy(dict(cmd["asset"])) if _is_obj(cmd["asset"]) else None
+    if a is None:
+        raise DesignError(
+            [Diagnostic("INVALID_ARGUMENT", f"{at}.asset", "asset must be an object")]
+        )
+    rest = [x for x in d.data.setdefault("assets", []) if x.get("id") != a.get("id")]
+    d.data["assets"] = [*rest, a]
+    d.assets_changed = True
+
+
+def _op_remove_asset(d: _Doc, cmd: Command, at: str) -> None:
+    _require(cmd, at, "id")
+    assets = _objs(d.data.get("assets"))
+    if not any(a.get("id") == cmd["id"] for a in assets):
+        raise DesignError(
+            [Diagnostic("NOT_FOUND", f"{at}.id", f"no asset {cmd['id']!r}")], "NOT_FOUND"
+        )
+    users = [
+        f"{p['id']}/{nid}.{prop}"
+        for p in _objs(d.data.get("pages"))
+        for nid, prop, ref in asset_refs(cast("dict[str, Any]", p["root"]))
+        if ref == cmd["id"]
+    ]
+    if users:
+        raise DesignError(
+            [
+                Diagnostic(
+                    "REFERENCED",
+                    f"{at}.id",
+                    f"asset {cmd['id']!r} is used by {', '.join(users)}; change those props first",
+                )
+            ],
+            "CONFLICT",
+        )
+    d.data["assets"] = [a for a in assets if a.get("id") != cmd["id"]]
 
 
 def _op_add_page(d: _Doc, cmd: Command, at: str) -> None:
@@ -908,6 +1125,9 @@ OPS: dict[str, Callable[[_Doc, Command, str], None]] = {
     "set_state": _op_set_state,
     "set_window": _op_set_window,
     "remove_window": _op_remove_window,
+    "paste_nodes": _op_paste,
+    "set_asset": _op_set_asset,
+    "remove_asset": _op_remove_asset,
 }
 # The keys each command may carry (besides "op"); anything else is an error.
 OP_KEYS: dict[str, frozenset[str]] = {
@@ -929,12 +1149,26 @@ OP_KEYS: dict[str, frozenset[str]] = {
     "set_state": frozenset({"name", "value", "remove"}),
     "set_window": frozenset({"window"}),
     "remove_window": frozenset({"id"}),
+    "paste_nodes": frozenset({"page", "parent", "slot", "index", "nodes"}),
+    "set_asset": frozenset({"asset"}),
+    "remove_asset": frozenset({"id"}),
 }
 
 
-def apply_commands(doc: Mapping[str, Any], commands: Any) -> dict[str, Any]:
+def apply_commands(
+    doc: Mapping[str, Any],
+    commands: Any,
+    *,
+    asset_root: Path | None = None,
+    report: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """The document after ``commands`` (all or nothing), validated. The input
-    is not modified; ``revision`` is left to the caller."""
+    is not modified; ``revision`` is left to the caller.
+
+    ``asset_root`` (the package directory): when the commands set an asset,
+    the asset files are checked on disk too (:func:`check_asset_files`).
+    ``report`` receives ``{"command": i, "ids": {old: new}}`` for every
+    command that copied nodes (paste_nodes, duplicate_node)."""
     if not isinstance(commands, list) or not commands:
         raise DesignError(
             [Diagnostic("INVALID_ARGUMENT", "$.commands", "commands must be a non-empty list")]
@@ -945,6 +1179,7 @@ def apply_commands(doc: Mapping[str, Any], commands: Any) -> dict[str, Any]:
             [Diagnostic("LIMIT", "$.commands", f"more than {LIMITS['commands']} commands")]
         )
     work = _Doc(copy.deepcopy(dict(doc)))
+    ids: list[dict[str, Any]] = []
     for i, cmd in enumerate(commands):
         at = f"$.commands[{i}]"
         if not _is_obj(cmd):
@@ -975,7 +1210,13 @@ def apply_commands(doc: Mapping[str, Any], commands: Any) -> dict[str, Any]:
             raise DesignError(
                 [Diagnostic("INVALID_ARGUMENT", at, f"malformed command: {e}")]
             ) from None
+        if report is not None and len(work.id_maps) > len(ids):
+            ids.extend({"command": i, "ids": m} for m in work.id_maps[len(ids) :])
     problems = errors(validate_design(work.data))
+    if not problems and asset_root is not None and work.assets_changed:
+        problems = check_asset_files(work.data, asset_root)
     if problems:
         raise DesignError(problems)
+    if report is not None:
+        report.extend(ids)
     return work.data

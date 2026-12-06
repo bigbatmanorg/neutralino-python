@@ -68,7 +68,7 @@ def _palette() -> list[dict[str, Any]]:
         entry["parents"] = allowed_parents(entry["name"])
         entry["slots_info"] = slot_rules(entry["name"])
         examples = cast("list[dict[str, Any]]", entry.get("examples") or [])
-        candidates: list[dict[str, Any]] = [ex.get("props") or {} for ex in examples] + [{}]
+        candidates = [cast("dict[str, Any]", ex.get("props") or {}) for ex in examples] + [{}]
         entry["insert_props"], entry["insertable"] = {}, False
         for props in candidates:
             cmd = {

@@ -24,245 +24,257 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "op": {
-                "const": "insert_node"
-              },
-              "page": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              },
-              "parent": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              },
-              "slot": {
-                "type": "string"
-              },
-              "index": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "node": {
-                "type": "object"
-              }
+              "op": { "const": "insert_node" },
+              "page": { "$ref": "#/$defs/id" },
+              "parent": { "$ref": "#/$defs/id" },
+              "slot": { "type": "string" },
+              "index": { "type": "integer", "minimum": 0 },
+              "node": { "type": "object" }
             },
-            "required": [
-              "op",
-              "page",
-              "parent",
-              "slot",
-              "index",
-              "node"
-            ]
+            "required": ["op", "page", "parent", "slot", "index", "node"]
           },
           {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "op": {
-                "const": "move_node"
-              },
-              "page": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              },
-              "node": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              },
-              "parent": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              },
-              "slot": {
-                "type": "string"
-              },
-              "index": {
-                "type": "integer",
-                "minimum": 0
-              }
+              "op": { "const": "paste_nodes" },
+              "page": { "$ref": "#/$defs/id" },
+              "parent": { "$ref": "#/$defs/id" },
+              "slot": { "type": "string" },
+              "index": { "type": "integer", "minimum": 0 },
+              "nodes": { "type": "array", "minItems": 1, "items": { "type": "object" } }
             },
-            "required": [
-              "op",
-              "page",
-              "node",
-              "parent",
-              "slot",
-              "index"
-            ]
+            "required": ["op", "page", "parent", "slot", "index", "nodes"]
           },
           {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "op": {
-                "const": "update_props"
-              },
-              "page": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              },
-              "node": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              },
-              "props": {
-                "type": "object"
-              }
+              "op": { "const": "move_node" },
+              "page": { "$ref": "#/$defs/id" },
+              "node": { "$ref": "#/$defs/id" },
+              "parent": { "$ref": "#/$defs/id" },
+              "slot": { "type": "string" },
+              "index": { "type": "integer", "minimum": 0 }
             },
-            "required": [
-              "op",
-              "page",
-              "node",
-              "props"
-            ]
+            "required": ["op", "page", "node", "parent", "slot", "index"]
           },
           {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "op": {
-                "const": "unset_props"
-              },
-              "page": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              },
-              "node": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              },
-              "properties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
+              "op": { "const": "update_props" },
+              "page": { "$ref": "#/$defs/id" },
+              "node": { "$ref": "#/$defs/id" },
+              "props": { "type": "object" }
             },
-            "required": [
-              "op",
-              "page",
-              "node",
-              "properties"
-            ]
+            "required": ["op", "page", "node", "props"]
           },
           {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "op": {
-                "const": "remove_node"
-              },
-              "page": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              },
-              "node": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              },
-              "remove_references": {
-                "type": "boolean"
-              }
+              "op": { "const": "unset_props" },
+              "page": { "$ref": "#/$defs/id" },
+              "node": { "$ref": "#/$defs/id" },
+              "properties": { "type": "array", "items": { "type": "string" } }
             },
-            "required": [
-              "op",
-              "page",
-              "node"
-            ]
+            "required": ["op", "page", "node", "properties"]
           },
           {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "op": {
-                "const": "set_binding"
-              },
-              "binding": {
-                "type": "object"
-              }
+              "op": { "const": "set_alias" },
+              "page": { "$ref": "#/$defs/id" },
+              "node": { "$ref": "#/$defs/id" },
+              "alias": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] }
             },
-            "required": [
-              "op",
-              "binding"
-            ]
+            "required": ["op", "page", "node"]
           },
           {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "op": {
-                "const": "remove_binding"
-              },
-              "id": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              }
+              "op": { "const": "remove_node" },
+              "page": { "$ref": "#/$defs/id" },
+              "node": { "$ref": "#/$defs/id" },
+              "remove_references": { "type": "boolean" }
             },
-            "required": [
-              "op",
-              "id"
-            ]
+            "required": ["op", "page", "node"]
           },
           {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "op": {
-                "const": "add_page"
-              },
-              "page": {
-                "type": "object"
-              }
+              "op": { "const": "duplicate_node" },
+              "page": { "$ref": "#/$defs/id" },
+              "node": { "$ref": "#/$defs/id" }
             },
-            "required": [
-              "op",
-              "page"
-            ]
+            "required": ["op", "page", "node"]
           },
           {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "op": {
-                "const": "remove_page"
-              },
-              "page": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              }
+              "op": { "const": "add_page" },
+              "page": { "type": "object" },
+              "window": { "$ref": "#/$defs/id" }
             },
-            "required": [
-              "op",
-              "page"
-            ]
+            "required": ["op", "page"]
           },
           {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "op": {
-                "const": "set_theme"
-              },
-              "theme": {
-                "type": "object"
-              }
+              "op": { "const": "update_page" },
+              "page": { "$ref": "#/$defs/id" },
+              "title": { "type": "string" },
+              "route": { "type": "string" }
             },
-            "required": [
-              "op",
-              "theme"
-            ]
+            "required": ["op", "page"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": { "const": "remove_page" },
+              "page": { "$ref": "#/$defs/id" },
+              "remove_references": { "type": "boolean" }
+            },
+            "required": ["op", "page"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": { "const": "set_binding" },
+              "binding": { "type": "object" }
+            },
+            "required": ["op", "binding"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": { "const": "remove_binding" },
+              "id": { "$ref": "#/$defs/id" }
+            },
+            "required": ["op", "id"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": { "const": "set_function" },
+              "function": { "type": "object" }
+            },
+            "required": ["op", "function"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": { "const": "remove_function" },
+              "id": { "$ref": "#/$defs/id" },
+              "remove_references": { "type": "boolean" }
+            },
+            "required": ["op", "id"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": { "const": "set_theme" },
+              "theme": { "$ref": "#/$defs/theme" }
+            },
+            "required": ["op", "theme"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": { "const": "set_state" },
+              "name": { "type": "string" },
+              "value": {},
+              "remove": { "type": "boolean" }
+            },
+            "required": ["op", "name"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": { "const": "set_window" },
+              "window": { "type": "object" }
+            },
+            "required": ["op", "window"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": { "const": "remove_window" },
+              "id": { "$ref": "#/$defs/id" }
+            },
+            "required": ["op", "id"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": { "const": "set_asset" },
+              "asset": { "$ref": "#/$defs/asset" }
+            },
+            "required": ["op", "asset"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": { "const": "remove_asset" },
+              "id": { "$ref": "#/$defs/id" }
+            },
+            "required": ["op", "id"]
           }
         ]
       }
     }
   },
-  "required": [
-    "project_id",
-    "expected_revision",
-    "transaction_id",
-    "commands"
-  ],
+  "required": ["project_id", "expected_revision", "transaction_id", "commands"],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "path": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Relative to the package, / separators, no '..'; must exist and not be a symlink."
+        },
+        "kind": { "enum": ["image", "icon", "font", "file"] }
+      },
+      "required": ["id", "path", "kind"]
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The SDK theme's keys (ui.theme); values are checked by the SDK's normalize_theme.",
+      "properties": {
+        "color_scheme": { "enum": ["light", "dark", "auto"] },
+        "primary_color": { "type": "string" },
+        "font_family": { "type": "string" },
+        "radius": { "type": "string" },
+        "spacing": { "type": "object" },
+        "font_sizes": { "type": "object" }
+      }
+    }
+  },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Draft command envelope; extend for full operation inventory in spec 04"
+  "title": "Command envelope: every op of neutralino.development.design.OPS (pinned by tests/unit/test_design_ops.py)"
 }

@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import ast
 import builtins
+import copy
 import keyword
 import math
 import re
@@ -50,6 +51,7 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 from ..errors import ValidationError
+from .design import ASSET_PREFIX, asset_name, asset_refs, walk
 
 __all__ = [
     "Emitted",
@@ -364,6 +366,7 @@ def emit_project(doc: Mapping[str, Any], *, package: str) -> Emitted:
     module_names = Names({"annotations", "ui", "Any", "register", "SETTINGS"})
     module_names.allocate_all((str(p["id"]), str(p["id"])) for p in pages)
 
+    pages = [_with_asset_urls(p, doc) for p in pages]
     generated: dict[str, bytes] = {}
     for page in pages:
         pid = str(page["id"])
@@ -377,6 +380,25 @@ def emit_project(doc: Mapping[str, Any], *, package: str) -> Emitted:
     for path, data in {**generated, **starters}.items():
         check_compiles(data.decode(), path)
     return Emitted(dict(sorted(generated.items())), dict(sorted(starters.items())))
+
+
+def _with_asset_urls(page: Mapping[str, Any], doc: Mapping[str, Any]) -> Mapping[str, Any]:
+    """The page with every ``"asset:<id>"`` prop value replaced by the URL
+    ``app.add_asset`` gives that asset (``custom/files/<name>``)."""
+    assets = {str(a["id"]): a for a in cast("list[Mapping[str, Any]]", doc.get("assets") or [])}
+    refs = list(asset_refs(cast("Mapping[str, Any]", page["root"])))
+    if not refs:
+        return page
+    out = copy.deepcopy(dict(page))
+    for node, _, _ in walk(out["root"]):
+        props = cast("dict[str, Any]", node.get("props") or {})
+        for k, v in props.items():
+            if isinstance(v, str) and v.startswith(ASSET_PREFIX):
+                asset = assets.get(v[len(ASSET_PREFIX) :])
+                if asset is None:
+                    raise ValidationError(f"node {node['id']!r}: {k} names unknown {v!r}")
+                props[k] = f"custom/files/{asset_name(asset)}"
+    return out
 
 
 def _nodes(root: Mapping[str, Any]) -> list[tuple[Mapping[str, Any], str | None, str]]:
@@ -764,6 +786,14 @@ def _ui_package(doc: Mapping[str, Any], pages: list[Mapping[str, Any]], module_n
     src.blank(2)
     with src.block("def register(app: ui.Application) -> None:"):
         src.line('"""Register every designed page with ``app`` and open the extra windows."""')
+        for a in cast("list[Mapping[str, Any]]", doc.get("assets") or []):
+            # path relative to the package (the directory of the application module)
+            src.expr(
+                _Call(
+                    "app.add_asset",
+                    ((None, _string(str(a["path"]))), (None, _string(asset_name(a)))),
+                )
+            )
         for p in sorted(pages, key=lambda p: str(p["route"])):
             mod = module_names[str(p["id"])]
             src.line(f"app.page({mod}.ROUTE)({mod}.build)")

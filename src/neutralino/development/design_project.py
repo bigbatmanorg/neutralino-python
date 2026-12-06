@@ -22,7 +22,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol, cast
 
-from .design import DesignError, apply_commands, contract_digest, errors, validate_design
+from .design import (
+    DesignError,
+    apply_commands,
+    check_asset_files,
+    contract_digest,
+    errors,
+    validate_design,
+)
 from .project import (
     MANIFEST,
     Project,
@@ -154,6 +161,9 @@ class DesignProject:
         if doc is None:
             return [*out, {"code": "NOT_FOUND", "path": DESIGN_FILE, "message": "missing"}]
         out += [{**d.as_dict(), "file": DESIGN_FILE} for d in validate_design(doc)]
+        if isinstance(doc, dict):
+            files = check_asset_files(cast("dict[str, Any]", doc), self.root / self.package_dir)
+            out += [{**d.as_dict(), "file": DESIGN_FILE} for d in files]
         manifest = self.project.manifest()
         if (
             isinstance(doc, dict)
@@ -319,7 +329,8 @@ class DesignProject:
                     f"the request is for project {request['project_id']}, "
                     f"this is {doc['project_id']}",
                 )
-            new = {**apply_commands(doc, request["commands"]), "revision": manifest["revision"] + 1}
+            new = apply_commands(doc, request["commands"], asset_root=self.root / self.package_dir)
+            new = {**new, "revision": manifest["revision"] + 1}
             writes, _ = self._outputs(new)
             writes = self._finish(writes, manifest)
             return writes, {"written": sorted(writes)}
