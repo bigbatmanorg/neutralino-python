@@ -47,3 +47,27 @@ html, body, #root { height: 100%; margin: 0; }
 .dz-hover { outline: 1px dashed #339af0; }
 .dz-sel { outline: 2px solid #f03e3e; }
 .dz-frame[data-mode="design"] .dz-content { cursor: default; }
+.dz-sel-extra { position: absolute; box-sizing: border-box; outline: 2px dashed #f03e3e; }
+.dz-handle { position: absolute; display: none; width: 12px; height: 12px; box-sizing: border-box; background: #f03e3e;
+  border: 2px solid #fff; border-radius: 2px; cursor: nwse-resize; pointer-events: auto; touch-action: none; }
+.dz-prop { margin-bottom: 8px; }
+.dz-link { border: none; background: none; padding: 0; font: inherit; font-size: 11px; color: var(--mantine-color-blue-7); cursor: pointer; }
+.dz-grid { overflow-x: auto; }
+.dz-grid table { border-collapse: collapse; font-size: 11px; }
+.dz-grid th { text-align: left; font-weight: 600; padding: 0 2px; }
+.dz-cell { width: 72px; font: inherit; font-size: 11px; padding: 1px 3px; border: 1px solid var(--mantine-color-gray-4); border-radius: 2px; }
+.dz-cell-x { border: none; background: none; cursor: pointer; color: var(--mantine-color-red-7); }
+.dz-docs-props { font-size: 11px; border-collapse: collapse; width: 100%; }
+.dz-docs-props td { border-top: 1px solid var(--mantine-color-gray-2); padding: 2px; vertical-align: top; }
+.dz-docs-example { font-size: 10px; background: var(--mantine-color-gray-0); padding: 4px; margin: 2px 0; white-space: pre-wrap; }
+.dz-tabs { display: flex; flex-direction: column; min-height: 0; }
+.dz-tabs > [role="tabpanel"] { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.dz-tabs > [role="tabpanel"] > .dz-pane { flex: 1; min-height: 0; }
+.dz-palette { padding: 0; }
+.dz-palette-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 6px; box-sizing: border-box; }
+.dz-canvas-bar { flex: none; }
+.dz-canvas-wrap { overflow: auto; }
+.dz-outline-item.is-primary { background: var(--mantine-color-blue-2); }
+.dz-outline-item.is-rejected { outline: 1px solid var(--mantine-color-red-6); background: var(--mantine-color-red-0); }
+.dz-slot-row { cursor: default; font-style: italic; color: var(--mantine-color-dimmed); }
+.dz-link.is-current { font-weight: 700; }

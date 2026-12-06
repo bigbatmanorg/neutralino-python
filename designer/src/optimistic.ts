@@ -90,10 +90,19 @@ export function placeholder(n: WireNode): WireNode {
   };
 }
 
+/** A project asset (`asset:<id>`) is a file of the application package, which
+ * the Designer page does not serve: the canvas shows a labelled image instead. */
+export function assetPlaceholder(id: string): string {
+  const label = id.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="#e9ecef" stroke="#adb5bd"/><text x="80" y="50" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#495057">asset ${label}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
 /** `openOverlays`: Modal/Drawer/Popover ids the workbench shows open on the canvas. */
 export function designPolicy(n: WireNode, openOverlays: ReadonlySet<string> = new Set()): WireNode {
   if (isTrustedCode(n)) return placeholder(n);
   const props = { ...(n.props ?? {}) };
+  for (const [k, v] of Object.entries(props)) if (typeof v === 'string' && v.startsWith('asset:')) props[k] = assetPlaceholder(v.slice(6));
   if (OVERLAYS.has(n.type)) Object.assign(props, { lockScroll: false, trapFocus: false, returnFocus: false });
   if (openOverlays.has(n.id)) props.opened = true;
   const slots: Record<string, WireNode[]> = {};

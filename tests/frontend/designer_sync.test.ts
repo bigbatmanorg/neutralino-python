@@ -318,3 +318,11 @@ test('editFull resolves with the id maps of copying commands', async () => {
   assert.deepEqual(done.result!.ids, [{ command: 0, ids: { a: 'a_2' } }]);
   assert.equal((await sync.editFull([])).outcome, 'rejected');
 });
+
+test('asset references show a labelled placeholder image on the canvas', () => {
+  const wire: WireNode = { id: 'img', type: 'Image', props: { src: 'asset:logo', alt: 'asset:not-really' }, slots: {}, events: [] };
+  const shown = designPolicy(wire);
+  assert.match(String(shown.props!.src), /^data:image\/svg\+xml,/);
+  assert.match(decodeURIComponent(String(shown.props!.src)), /asset logo/);
+  assert.equal(wire.props!.src, 'asset:logo');
+});

@@ -10,6 +10,7 @@ import { Store, type Op, type Props, type WireNode } from '@renderer/runtime/sto
 import { buildTheme } from '@renderer/runtime/theme';
 import { NodeView, SessionCtx } from '@renderer/runtime/node';
 import type { NotifyArgs } from '@renderer/runtime/host';
+import type { Box } from './resize.ts';
 import { DesignerSession, type Mode } from './session.ts';
 import { designPolicy, withContractEvents } from './optimistic.ts';
 import { CONTRACTS } from '@renderer/generated/contracts';
@@ -54,7 +55,14 @@ export class Canvas {
   openOverlays: ReadonlySet<string> = new Set();
   private log: SimLog;
   /** Called with the node id picked on the canvas in design mode (null: none). */
-  onPick: (id: string | null) => void = () => {};
+  onPick: (id: string | null, how: 'replace' | 'toggle' | 'range') => void = () => {};
+  /** Whether the selected node gets a resize handle (design mode). */
+  resizable: (id: string) => boolean = () => false;
+  /** One finished resize gesture of (dx, dy) CSS px on node `id`. */
+  onResize: (id: string, dx: number, dy: number, measured: { box: Box; parentBox: Box | null; paneBoxes?: Box[] }) => void = () => {};
+  private extra: HTMLDivElement[] = [];
+  private handle: HTMLDivElement;
+  private selection: string[] = [];
   private offs: (() => void)[] = [];
 
   constructor(host: HTMLElement, log: SimLog) {
@@ -74,6 +82,9 @@ export class Canvas {
     this.hover = mk('dz-hover', this.overlay);
     this.sel = mk('dz-sel', this.overlay);
     this.sel.dataset.testid = 'selection';
+    this.handle = mk('dz-handle', this.overlay);
+    this.handle.dataset.testid = 'resize-handle';
+    this.handle.title = 'Drag to resize';
     this.log = log;
     this.session = new DesignerSession(this.store, () => this.frame, log);
     this.session.notify = (a: NotifyArgs) => showNotification({ ...a, autoClose: false }, this.notifStore);
@@ -110,7 +121,7 @@ export class Canvas {
     this.store.drafts.clear();
     this.store.load(this.session.mode === 'simulate' ? withContractEvents(shown, contractEvents) : shown, route, theme);
     if (!this.root) this.mount();
-    requestAnimationFrame(() => this.select(this.selected));
+    requestAnimationFrame(() => this.select(this.selected, this.selection));
   }
 
   clear() {
@@ -129,7 +140,7 @@ export class Canvas {
       } catch {
         // the canvas waits for Python's wire tree
       }
-    requestAnimationFrame(() => this.select(this.selected));
+    requestAnimationFrame(() => this.select(this.selected, this.selection));
   }
 
   private mount() {
@@ -198,9 +209,67 @@ export class Canvas {
     return id && this.store.get(id) ? id : null;
   }
 
-  select(id: string | null) {
+  /** Primary selection `id` (red box, resize handle) plus the other selected nodes (dashed boxes). */
+  select(id: string | null, all: string[] = id ? [id] : []) {
     this.selected = id && this.store.get(id) ? id : null;
-    this.place(this.sel, this.selected ? this.el(this.selected) : null);
+    this.selection = all.filter((x) => this.store.get(x));
+    const el = this.selected ? this.el(this.selected) : null;
+    this.place(this.sel, el);
+    const others = this.selection.filter((x) => x !== this.selected);
+    while (this.extra.length < others.length) {
+      const d = document.createElement('div');
+      d.className = 'dz-sel-extra';
+      d.dataset.testid = 'selection-extra';
+      this.overlay.appendChild(d);
+      this.extra.push(d);
+    }
+    this.extra.forEach((d, i) => (i < others.length ? this.place(d, this.el(others[i])) : d.remove()));
+    this.extra.length = Math.min(this.extra.length, others.length);
+    if (el && this.session.mode === 'design' && this.resizable(this.selected!)) {
+      const r = this.local(el);
+      Object.assign(this.handle.style, { display: 'block', left: `${r.x + r.w - 6}px`, top: `${r.y + r.h - 6}px` });
+    } else this.handle.style.display = 'none';
+  }
+
+  private parentEl(id: string): HTMLElement | null {
+    const n = this.store.get(id);
+    const parent = n?.parent ? this.el(n.parent) : null;
+    return parent;
+  }
+
+  private startResize(e: PointerEvent) {
+    const id = this.selected;
+    const el = id ? this.el(id) : null;
+    if (!id || !el) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const box0 = this.local(el);
+    const pe = this.parentEl(id);
+    const parentBox = pe ? this.local(pe) : null;
+    const n = this.store.get(id);
+    const siblings = n?.parent ? (this.store.get(n.parent)?.slots.children ?? []) : [];
+    const paneBoxes = siblings.map((s) => this.el(s)).filter((x): x is HTMLElement => !!x).map((x) => this.local(x));
+    const x0 = e.clientX;
+    const y0 = e.clientY;
+    this.handle.setPointerCapture(e.pointerId);
+    const move = (ev: PointerEvent) => {
+      Object.assign(this.sel.style, { width: `${Math.max(4, box0.w + ev.clientX - x0)}px`, height: `${Math.max(4, box0.h + ev.clientY - y0)}px` });
+      Object.assign(this.handle.style, { left: `${box0.x + box0.w + ev.clientX - x0 - 6}px`, top: `${box0.y + box0.h + ev.clientY - y0 - 6}px` });
+    };
+    const up = (ev: PointerEvent) => {
+      this.handle.removeEventListener('pointermove', move);
+      this.handle.removeEventListener('pointerup', up);
+      this.handle.removeEventListener('pointercancel', up);
+      if (ev.type === 'pointercancel') return this.select(this.selected, this.selection);
+      this.onResize(id, ev.clientX - x0, ev.clientY - y0, {
+        box: { w: box0.w, h: box0.h },
+        parentBox: parentBox ? { w: parentBox.w, h: parentBox.h } : null,
+        paneBoxes: paneBoxes.map((b) => ({ w: b.w, h: b.h })),
+      });
+    };
+    this.handle.addEventListener('pointermove', move);
+    this.handle.addEventListener('pointerup', up);
+    this.handle.addEventListener('pointercancel', up);
   }
 
   private installInteraction() {
@@ -226,13 +295,16 @@ export class Canvas {
     };
     on(this.frame, 'click', link);
     on(this.frame, 'auxclick', link);
+    on(this.handle, 'pointerdown', (e) => this.startResize(e as PointerEvent));
     on(this.frame, 'pointerdown', (e) => {
-      if (this.session.mode !== 'design') return;
+      if (this.session.mode !== 'design' || e.target === this.handle) return;
       e.preventDefault();
       e.stopPropagation();
       const id = this.hit(e.target);
-      this.select(id);
-      this.onPick(id);
+      const pe = e as PointerEvent;
+      const how = pe.ctrlKey || pe.metaKey ? 'toggle' : pe.shiftKey ? 'range' : 'replace';
+      if (how === 'replace') this.select(id);
+      this.onPick(id, how);
     });
     // Mantine's outside-click handlers listen on the document: remember where
     // the latest press was, so a close caused by a press elsewhere is dropped.
@@ -250,9 +322,9 @@ export class Canvas {
       });
     });
     on(this.frame, 'pointerleave', () => this.place(this.hover, null));
-    const ro = new ResizeObserver(() => this.select(this.selected));
+    const ro = new ResizeObserver(() => this.select(this.selected, this.selection));
     ro.observe(this.content);
     this.offs.push(() => ro.disconnect());
-    on(this.content, 'scroll', () => this.select(this.selected));
+    on(this.content, 'scroll', () => this.select(this.selected, this.selection));
   }
 }

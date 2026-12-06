@@ -34,6 +34,34 @@ export type Kind = (typeof KINDS)[number];
  * `json` props whose items have a known set of keys. */
 export type Editor = Kind | 'series' | 'columns';
 
+/** Editor names (Python designer_meta.KIND_EDITORS; the coverage ledger):
+ * the page's test ids are `editor-<name>`. */
+export const EDITOR_NAMES: Record<Editor, string> = {
+  boolean: 'switch',
+  string: 'text',
+  size: 'size',
+  enum: 'select',
+  integer: 'integer',
+  number: 'number',
+  color: 'color',
+  json: 'json',
+  date: 'date',
+  records: 'records',
+  string_list: 'string_list',
+  time: 'time',
+  dates: 'dates',
+  number_list: 'number_list',
+  schedule_events: 'schedule_events',
+  icon: 'icon',
+  any_scalar: 'scalar',
+  options: 'options',
+  datetime: 'datetime',
+  datetimes: 'datetimes',
+  url: 'url',
+  series: 'series',
+  columns: 'columns',
+};
+
 export const isKind = (k: string): k is Kind => (KINDS as readonly string[]).includes(k);
 
 /** Keys offered as columns by the table editors (the contract docs' item keys). */

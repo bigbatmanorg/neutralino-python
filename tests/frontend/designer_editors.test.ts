@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  EDITOR_NAMES,
   KINDS,
   check,
   editorFor,
@@ -152,4 +153,11 @@ test('list kinds show one item per line and keep None', () => {
   assert.equal(toText(p, ['2026-01-01', null]), '2026-01-01\nnull');
   assert.equal(toText(prop('Calendar', 'weekend_days'), [0, 6]), '0, 6');
   assert.equal(toText(prop('Accordion', 'value'), ['a']), '[\n "a"\n]');
+});
+
+test('editor names match the Python coverage ledger (designer_meta.KIND_EDITORS)', () => {
+  const ledger = JSON.parse(readFileSync(new URL('../../reports/final-cycle/F04/coverage.json', import.meta.url), 'utf-8'));
+  const kinds: Record<string, { editor: string }> = ledger.kinds;
+  assert.deepEqual(Object.keys(kinds).sort(), [...KINDS].sort());
+  for (const k of KINDS) assert.equal(EDITOR_NAMES[k], kinds[k].editor, k);
 });

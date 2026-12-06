@@ -2,7 +2,7 @@
 // the methods `neutralino.designer.app` exposes (DESIGN.md RPC table). This is
 // the only module of designer/src that imports the bridge; canvases never see it.
 import { PythonBackend } from '@bridge';
-import type { CatalogueEntry, Command, DesignerState, EditResult, JsonObject } from './types.ts';
+import type { CatalogueEntry, Command, DesignNode, DesignerState, EditResult, External, Json, JsonObject } from './types.ts';
 import type { SyncRpc } from './sync.ts';
 
 declare const NL_PYTHON_EXTENSION_ID: string;
@@ -48,7 +48,39 @@ export const rpc = {
   runState: () => call<RunState>('designer_run_state'),
   screenshot: () => call<{ png_base64: string; width: number; height: number }>('designer_screenshot'),
   stop: () => call<{ exit_code: number | null }>('designer_stop'),
+  // F04 (reports/final-cycle/F04/DESIGN.md "RPC additions")
+  undo: (base: number) => call<EditResult>('designer_undo', { base }),
+  redo: (base: number) => call<EditResult>('designer_redo', { base }),
+  restoreDraft: (accept: boolean) => call<DesignerState>('designer_restore_draft', { accept }),
+  external: () => call<External>('designer_external'),
+  reload: (discard: boolean) => call<DesignerState>('designer_reload', { discard }),
+  fragments: () => call<{ fragments: FragmentInfo[] }>('designer_fragments'),
+  fragment: (name: string) => call<{ name: string; nodes: DesignNode[] }>('designer_fragment', { name }),
+  saveFragment: (name: string, page: string, nodes: string[]) =>
+    call<{ name: string; nodes: number; path: string }>('designer_save_fragment', { name, page, nodes }),
+  adopt: (path: string, dryRun: boolean) => call<AdoptResult>('designer_adopt', { path, dry_run: dryRun }),
 };
+
+export interface FragmentInfo {
+  name: string;
+  nodes?: number;
+  error?: string;
+}
+
+export interface AdoptDiagnostic {
+  code: string;
+  file: string;
+  line: number;
+  message: string;
+}
+
+/** `adopt.adopt(...)`: pages found in the code and whether each was adopted. */
+export interface AdoptResult {
+  pages: { route: string; title?: string | null; file: string; adopted: boolean; diagnostics: AdoptDiagnostic[] }[];
+  design?: Json;
+  diagnostics?: AdoptDiagnostic[];
+  written?: Json;
+}
 
 export type Rpc = typeof rpc;
 export const syncRpc: SyncRpc = { state: rpc.state, edit: rpc.edit };

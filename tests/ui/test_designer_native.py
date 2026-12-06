@@ -348,6 +348,9 @@ class Designer:
     peer: str = ""
     wid: str = ""
     calls: list[Call] = field(default_factory=list[Call])
+    # the page's 2 s ``designer_external`` poll (F04), kept out of ``calls`` so
+    # the gesture checks see exactly the calls a gesture makes
+    polls: list[Call] = field(default_factory=list[Call])
     t0: float = field(default_factory=time.monotonic)
 
     # ---------------------------------------------------- page probes
@@ -479,7 +482,7 @@ def recorder(d: Designer, app: AsyncApplication) -> Callable[[str, Callable[...,
     def expose(name: str, fn: Callable[..., Any]) -> None:
         def note(kw: dict[str, Any]) -> Call:
             c = Call(name, json.loads(json.dumps(kw)), time.monotonic())
-            d.calls.append(c)
+            (d.polls if name == "designer_external" else d.calls).append(c)
             return c
 
         def done(c: Call, result: Any) -> Any:

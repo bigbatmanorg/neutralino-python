@@ -1,13 +1,28 @@
 // The workbench's state and actions (no React): catalogue, the open project
-// through EditSync, the selected page and node, design/simulate mode, the
-// canvas, and the run/screenshot/stop service. React views subscribe to it.
+// through EditSync, the selected page and nodes, design/simulate mode, the
+// canvas and its preview settings, clipboard, undo/redo, draft and external
+// change handling, fragments, adoption and the run/screenshot/stop service.
+// React views subscribe to it.
 import type { WireNode } from '@renderer/runtime/store';
-import { rpc, syncRpc, type RunState } from './rpc.ts';
-import { EditSync, type SyncEvent } from './sync.ts';
+import { rpc, syncRpc, type AdoptResult, type FragmentInfo, type RunState } from './rpc.ts';
+import { EditSync, type EditDone, type SyncEvent } from './sync.ts';
 import { SimLog, type LogEntry } from './simlog.ts';
-import { find, freshId, insertTarget, moveTarget, paletteNode, type DropTarget } from './doc.ts';
+import { find, freshId, insertTarget, paletteNode, type DropTarget } from './doc.ts';
 import { previewOps, type Catalogue } from './optimistic.ts';
-import { isWireError, type CatalogueEntry, type Command, type DesignNode, type DesignPage, type Json } from './types.ts';
+import { moveOnto, placementError } from './structure.ts';
+import { copiedIds, deleteCommands, duplicateCommands, parse as parseClip, pasteCommand, pasteTarget, serialize, topLevel } from './clipboard.ts';
+import { resizeCommand, resizeKind, type ResizeContext } from './resize.ts';
+import {
+  isWireError,
+  type CatalogueEntry,
+  type Command,
+  type DesignAsset,
+  type DesignNode,
+  type DesignPage,
+  type DesignWindow,
+  type Json,
+  type JsonObject,
+} from './types.ts';
 import type { Canvas } from './canvas.tsx';
 import type { Mode } from './session.ts';
 
@@ -17,6 +32,18 @@ export interface Screenshot {
   height: number;
 }
 
+/** Canvas viewport presets, in CSS px of the canvas (not device pixels). */
+export const VIEWPORTS: Record<string, { label: string; w: number; h: number } | null> = {
+  fit: null,
+  desktop: { label: 'Desktop 1280 x 800 px', w: 1280, h: 800 },
+  laptop: { label: 'Laptop 1024 x 640 px', w: 1024, h: 640 },
+  tablet: { label: 'Tablet 768 x 1024 px', w: 768, h: 1024 },
+  mobile: { label: 'Mobile 375 x 667 px', w: 375, h: 667 },
+};
+
+export const OVERLAY_TYPES = new Set(['Modal', 'Drawer', 'Popover']);
+const RESIZE_PROPS = new Set(['w', 'h', 'span', 'sizes']);
+
 const errText = (e: unknown) => {
   const x = e as { code?: string; message?: string };
   return x?.code ? `${x.code}: ${x.message ?? ''}` : String(x?.message ?? e);
@@ -24,21 +51,45 @@ const errText = (e: unknown) => {
 
 const basename = (p: string) => p.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || 'App';
 
+/** Design theme (SDK names) -> the canvas wire theme (renderer names). */
+function wireTheme(t: JsonObject): JsonObject {
+  const map: Record<string, string> = { primary_color: 'primaryColor', font_family: 'fontFamily', font_sizes: 'fontSizes', color_scheme: 'colorScheme' };
+  const out: JsonObject = {};
+  for (const [k, v] of Object.entries(t)) out[map[k] ?? k] = v;
+  return out;
+}
+
 export class Controller {
   catalogue: Catalogue = new Map();
   readonly sync = new EditSync(syncRpc);
   readonly log = new SimLog();
   canvas: Canvas | null = null;
   pageId: string | null = null;
+  /** The primary selection (inspector, docs); `selection` has every selected node. */
   selected: string | null = null;
+  selection: string[] = [];
   mode: Mode = 'design';
   message = '';
   busy = '';
   runState: RunState | null = null;
   screenshot: Screenshot | null = null;
+  /** In-page clipboard (also put on the system clipboard by copy events). */
+  clip: string | null = null;
+  /** An outline row whose drop was refused (shown until the next gesture). */
+  rejected: { row: string; reason: string } | null = null;
+  /** Canvas-only preview settings: never saved into the design. */
+  scheme: 'design' | 'light' | 'dark' = 'design';
+  primary: string | null = null;
+  viewport = 'fit';
+  overlays = new Set<string>();
+  fragments: FragmentInfo[] = [];
+  /** The external change the user chose to keep their version over. */
+  externalKept: number | null | undefined = undefined;
+  adopt: { open: boolean; path: string | null; result: AdoptResult | null; error: string | null } = { open: false, path: null, result: null, error: null };
   private version = 0;
   private listeners = new Set<() => void>();
   private poll: number | null = null;
+  private watch: number | null = null;
 
   constructor() {
     this.sync.subscribe((e) => this.onSync(e));
@@ -70,6 +121,15 @@ export class Controller {
 
   takesChildren = (type: string) => this.catalogue.get(type)?.children === true;
 
+  get draft() {
+    return this.sync.confirmed?.draft ?? null;
+  }
+
+  get external() {
+    const x = this.sync.confirmed?.external;
+    return x?.changed && x.disk_revision !== this.externalKept ? x : null;
+  }
+
   /** Read-only snapshot for test drivers (`window.__designer.state()`). */
   inspect(): Json {
     const c = this.sync.confirmed;
@@ -82,11 +142,22 @@ export class Controller {
         pending: this.sync.pendingCount,
         page: this.pageId,
         selected: this.selected,
+        selection: this.selection,
         mode: this.mode,
         message: this.message,
         doc: this.sync.view,
         run: this.runState,
         dropped: this.canvas?.session.droppedCount ?? 0,
+        can_undo: c?.can_undo ?? false,
+        can_redo: c?.can_redo ?? false,
+        draft: c?.draft ?? null,
+        external: c?.external ?? null,
+        clip: this.clip !== null,
+        rejected: this.rejected,
+        scheme: this.scheme,
+        primary: this.primary,
+        viewport: this.viewport,
+        overlays: [...this.overlays],
       }),
     ) as Json;
   }
@@ -101,26 +172,57 @@ export class Controller {
       const [cat, state] = await Promise.all([rpc.catalogue(), rpc.state()]);
       this.catalogue = new Map(cat.components.map((c: CatalogueEntry) => [c.name, c]));
       this.sync.load(state);
+      if (state.project) void this.refreshFragments();
     } catch (e) {
       this.say(`Could not load the Designer state: ${errText(e)}`);
     }
+    this.startWatching();
   }
 
   attach(canvas: Canvas) {
     this.canvas = canvas;
     canvas.mode = this.mode;
-    canvas.onPick = (id) => this.select(id, false);
+    canvas.onPick = (id, how) => this.select(id, false, how);
+    canvas.resizable = (id) => this.resizable(id);
+    canvas.onResize = (id, dx, dy, ctx) => this.resize(id, dx, dy, ctx);
     this.showCanvas();
+  }
+
+  stopWatching() {
+    if (this.watch !== null) clearInterval(this.watch);
+    this.watch = null;
+  }
+
+  /** Poll `designer_external` every 2 s while a project is open. */
+  private startWatching() {
+    if (this.watch !== null) return;
+    this.watch = window.setInterval(() => {
+      const c = this.sync.confirmed;
+      if (!c?.project || this.busy) return;
+      rpc.external().then(
+        (x) => {
+          const cur = this.sync.confirmed;
+          if (!cur?.project) return;
+          const before = JSON.stringify(cur.external ?? null);
+          if (before === JSON.stringify(x)) return;
+          this.sync.confirmed = { ...cur, external: x };
+          this.changed();
+        },
+        () => {
+          // the next poll tries again; errors of real gestures are shown
+        },
+      );
+    }, 2000);
   }
 
   private onSync(e: SyncEvent) {
     if (e.kind === 'reload') {
       const doc = this.sync.view;
       if (!doc || !doc.pages.some((p) => p.id === this.pageId)) this.pageId = doc?.pages[0]?.id ?? null;
-      if (this.selected && !this.node(this.selected)) this.selected = null;
+      this.pruneSelection();
       this.showCanvas();
     } else if (e.kind === 'reconcile') {
-      if (this.selected && !this.node(this.selected)) this.selected = null;
+      this.pruneSelection();
       this.showCanvas();
     } else if (e.kind === 'optimistic' && this.canvas && this.pageId) {
       const c = this.canvas;
@@ -129,6 +231,12 @@ export class Controller {
       this.say(e.error ?? 'error');
     }
     this.changed();
+  }
+
+  private pruneSelection() {
+    this.selection = this.selection.filter((id) => this.node(id));
+    if (this.selected && !this.node(this.selected)) this.selected = this.selection.at(-1) ?? null;
+    for (const id of [...this.overlays]) if (!this.node(id)) this.overlays.delete(id);
   }
 
   /** Python's wire tree of the current page (or its build error) on the canvas. */
@@ -144,11 +252,13 @@ export class Controller {
       return;
     }
     const doc = this.sync.view;
-    const theme = (doc?.theme ?? {}) as Record<string, Json>;
-    const scheme = theme.colorScheme ?? theme.color_scheme;
+    const theme = wireTheme((doc?.theme ?? {}) as JsonObject);
+    if (this.primary) theme.primaryColor = this.primary;
+    const scheme = this.scheme === 'design' ? theme.colorScheme : this.scheme;
     c.setScheme(scheme === 'dark' ? 'dark' : 'light');
+    c.openOverlays = new Set(this.overlays);
     c.load(wire as WireNode, this.page?.route ?? '/', theme);
-    c.select(this.selected);
+    c.select(this.selected, this.selection);
   }
 
   say(msg: string) {
@@ -156,16 +266,33 @@ export class Controller {
     this.changed();
   }
 
-  // ------------------------------------------------------------ editing
-  select(id: string | null, toCanvas = true) {
-    this.selected = id;
-    if (toCanvas) this.canvas?.select(id);
+  // ------------------------------------------------------------ selection
+  /** `how`: replace (click), toggle (Ctrl), range (Shift: outline order). */
+  select(id: string | null, toCanvas = true, how: 'replace' | 'toggle' | 'range' = 'replace') {
+    this.rejected = null;
+    if (id === null) this.selection = [];
+    else if (how === 'toggle') this.selection = this.selection.includes(id) ? this.selection.filter((x) => x !== id) : [...this.selection, id];
+    else if (how === 'range' && this.selected && this.page) {
+      const order: string[] = [];
+      const walk = (n: DesignNode) => {
+        order.push(n.id);
+        for (const k of n.children ?? []) walk(k);
+        for (const v of Object.values(n.slots ?? {})) for (const k of v) walk(k);
+      };
+      walk(this.page.root);
+      const [a, b] = [order.indexOf(this.selected), order.indexOf(id)].sort((x, y) => x - y);
+      this.selection = a < 0 ? [id] : order.slice(a, b + 1);
+    } else this.selection = [id];
+    this.selected = id !== null && this.selection.includes(id) ? id : (this.selection.at(-1) ?? null);
+    if (toCanvas) this.canvas?.select(this.selected, this.selection);
+    else this.canvas?.select(this.selected, this.selection);
     this.changed();
   }
 
   setPage(id: string) {
     this.pageId = id;
     this.selected = null;
+    this.selection = [];
     this.showCanvas();
     this.changed();
   }
@@ -179,35 +306,89 @@ export class Controller {
     this.changed();
   }
 
+  // ------------------------------------------------------------ canvas preview
+  setScheme(s: 'design' | 'light' | 'dark') {
+    this.scheme = s;
+    this.showCanvas();
+    this.changed();
+  }
+
+  setPrimary(color: string | null) {
+    this.primary = color;
+    this.showCanvas();
+    this.changed();
+  }
+
+  setViewport(v: string) {
+    if (!(v in VIEWPORTS)) return;
+    this.viewport = v;
+    this.changed();
+    requestAnimationFrame(() => this.canvas?.select(this.selected, this.selection));
+  }
+
+  /** Show or hide an overlay (Modal, Drawer, Popover) open on the canvas only. */
+  toggleOverlay(id: string) {
+    if (this.overlays.has(id)) this.overlays.delete(id);
+    else this.overlays.add(id);
+    this.showCanvas();
+    this.changed();
+  }
+
+  // ------------------------------------------------------------ editing
   edit(commands: Command[]) {
     if (!this.pageId) return Promise.resolve('rejected' as const);
+    this.rejected = null;
     return this.sync.edit(commands);
+  }
+
+  private editFull(commands: Command[]): Promise<EditDone> {
+    this.rejected = null;
+    return this.sync.editFull(commands);
   }
 
   insert(type: string, at?: DropTarget) {
     const p = this.page;
     const entry = this.catalogue.get(type);
     if (!p || !entry) return;
-    const id = freshId(p.root, type);
     const t = at ?? insertTarget(p.root, this.selected, this.takesChildren);
-    void this.edit([{ op: 'insert_node', page: p.id, parent: t.parent, slot: t.slot, index: t.index, node: paletteNode(entry, id) as unknown as Json }]).then(
-      (o) => o === 'ok' && this.select(id),
+    const node: DesignNode = entry.skeleton ? structuredClone(entry.skeleton) : paletteNode(entry, freshId(p.root, type));
+    const err = placementError(this.catalogue, p.root, node, t.parent, t.slot);
+    if (err) return this.say(`Cannot insert ${type} there: ${err}`);
+    if (entry.skeleton) {
+      // a ready structure (Tabs with a list and panels): Python gives it free ids
+      void this.editFull([pasteCommand(p.id, t, [node])]).then((d) => {
+        const [id] = copiedIds(d.result, [node.id]);
+        if (d.outcome === 'ok' && id) this.select(id);
+      });
+      return;
+    }
+    void this.edit([{ op: 'insert_node', page: p.id, parent: t.parent, slot: t.slot, index: t.index, node: node as unknown as Json }]).then(
+      (o) => o === 'ok' && this.select(node.id),
     );
   }
 
-  /** Palette item dropped on outline row `over` (null: on the canvas). */
+  /** Palette item dropped on an outline row (a node id or a slot key) or the canvas (null). */
   dropNew(type: string, over: string | null) {
     const p = this.page;
     if (!p) return;
+    if (over?.startsWith('s:')) {
+      const [, parent, slot] = over.split(':');
+      const n = find(p.root, parent)?.node;
+      const count = (slot === 'children' ? n?.children : n?.slots?.[slot])?.length ?? 0;
+      return this.insert(type, { parent, slot, index: count });
+    }
     this.insert(type, insertTarget(p.root, over ?? this.selected, this.takesChildren));
   }
 
+  /** Outline move of `active` onto row `over` (node id or slot key). */
   move(active: string, over: string): boolean {
     const p = this.page;
     if (!p) return false;
-    const t = moveTarget(p.root, active, over, this.takesChildren);
-    if (!t) {
-      this.say(`Cannot move ${active} there`);
+    const t = moveOnto(p.root, this.catalogue, active, over, this.takesChildren);
+    if (!t) return false;
+    if ('error' in t) {
+      this.rejected = { row: over, reason: t.error };
+      this.say(`Cannot move ${active} there: ${t.error}`);
       return false;
     }
     void this.edit([{ op: 'move_node', page: p.id, node: active, parent: t.parent, slot: t.slot, index: t.index }]);
@@ -230,7 +411,228 @@ export class Controller {
     const p = this.page;
     if (!p || id === p.root.id) return;
     this.selected = null;
+    this.selection = [];
     void this.edit([{ op: 'remove_node', page: p.id, node: id }]);
+  }
+
+  // ------------------------------------------------------------ resize
+  resizable(id: string): boolean {
+    const p = this.page;
+    const at = p ? find(p.root, id) : null;
+    return !!at && this.mode === 'design' && resizeKind(this.catalogue, at.node, at.parent) !== null;
+  }
+
+  /** One resize gesture -> one update_props. */
+  resize(id: string, dx: number, dy: number, measured: Omit<ResizeContext, 'node' | 'parent'>) {
+    const p = this.page;
+    const at = p ? find(p.root, id) : null;
+    if (!p || !at) return;
+    const cmd = resizeCommand(this.catalogue, p.id, { ...measured, node: at.node, parent: at.parent }, dx, dy);
+    if (!cmd) return this.select(this.selected, true);
+    const props = Object.keys(cmd.props as JsonObject);
+    if (!props.every((k) => RESIZE_PROPS.has(k))) return;
+    void this.edit([cmd]);
+  }
+
+  // ------------------------------------------------------------ clipboard, multi-select
+  copy(): string | null {
+    const p = this.page;
+    if (!p) return null;
+    const text = serialize(p.root, p.id, this.selection);
+    if (!text) {
+      this.say('Select components to copy');
+      return null;
+    }
+    this.clip = text;
+    this.say(`Copied ${topLevel(p.root, this.selection).length} component(s)`);
+    return text;
+  }
+
+  paste(text: string | null = this.clip) {
+    const p = this.page;
+    if (!p || !text) return;
+    const got = parseClip(text);
+    if ('error' in got) return this.say(got.error);
+    const t = pasteTarget(p.root, this.selection, this.takesChildren);
+    for (const n of got.nodes) {
+      const err = placementError(this.catalogue, p.root, n, t.parent, t.slot);
+      if (err) return this.say(`Cannot paste ${n.type} there: ${err}`);
+    }
+    const originals = got.nodes.map((n) => n.id);
+    void this.editFull([pasteCommand(p.id, t, got.nodes)]).then((d) => {
+      const fresh = copiedIds(d.result, originals);
+      if (d.outcome === 'ok' && fresh.length) {
+        this.selection = fresh;
+        this.selected = fresh.at(-1)!;
+        this.say(`Pasted ${fresh.length} component(s)`);
+        this.select(this.selected, true, 'toggle');
+        this.select(this.selected, true, 'toggle');
+      }
+    });
+  }
+
+  duplicate() {
+    const p = this.page;
+    if (!p) return;
+    const cmds = duplicateCommands(p.root, p.id, this.selection);
+    if (!cmds.length) return this.say('Select components to duplicate');
+    const originals = cmds.map((c) => String(c.node));
+    void this.editFull(cmds).then((d) => {
+      const fresh = copiedIds(d.result, originals);
+      if (d.outcome === 'ok' && fresh.length) {
+        this.selection = fresh;
+        this.selected = fresh.at(-1)!;
+        this.canvas?.select(this.selected, this.selection);
+        this.changed();
+      }
+    });
+  }
+
+  deleteSelected() {
+    const p = this.page;
+    if (!p) return;
+    const cmds = deleteCommands(p.root, p.id, this.selection);
+    if (!cmds.length) return;
+    this.selected = null;
+    this.selection = [];
+    void this.edit(cmds);
+  }
+
+  undo() {
+    if (!this.sync.confirmed?.can_undo && !this.sync.pendingCount) return;
+    void this.sync.remote((base) => rpc.undo(base));
+  }
+
+  redo() {
+    if (!this.sync.confirmed?.can_redo) return;
+    void this.sync.remote((base) => rpc.redo(base));
+  }
+
+  // ------------------------------------------------------------ pages, windows, theme, assets
+  addPage(id: string, route: string, title: string) {
+    const window = this.sync.view?.windows?.[0]?.id ?? 'main';
+    const page = { id, route, title, root: { id: 'root', type: 'Stack', props: { gap: 'md', p: 'md' } } };
+    return this.sync.edit([{ op: 'add_page', page: page as unknown as Json, window }]).then((o) => {
+      if (o === 'ok') this.setPage(id);
+      return o;
+    });
+  }
+
+  updatePage(id: string, fields: { title?: string; route?: string }) {
+    return this.sync.edit([{ op: 'update_page', page: id, ...fields }]);
+  }
+
+  removePage(id: string) {
+    return this.sync.edit([{ op: 'remove_page', page: id }]);
+  }
+
+  setWindow(w: DesignWindow) {
+    return this.sync.edit([{ op: 'set_window', window: w as unknown as Json }]);
+  }
+
+  setAsset(a: DesignAsset) {
+    return this.sync.edit([{ op: 'set_asset', asset: a as unknown as Json }]);
+  }
+
+  removeAsset(id: string) {
+    return this.sync.edit([{ op: 'remove_asset', id }]);
+  }
+
+  // ------------------------------------------------------------ fragments
+  async refreshFragments() {
+    try {
+      this.fragments = (await rpc.fragments()).fragments;
+    } catch (e) {
+      this.fragments = [];
+      this.say(`Fragments: ${errText(e)}`);
+    }
+    this.changed();
+  }
+
+  saveFragment(name: string) {
+    const p = this.page;
+    if (!p) return Promise.resolve();
+    const nodes = topLevel(p.root, this.selection);
+    if (!nodes.length) {
+      this.say('Select components to save as a fragment');
+      return Promise.resolve();
+    }
+    return this.task('Save fragment', async () => {
+      await this.sync.whenIdle();
+      const r = await rpc.saveFragment(name, p.id, nodes);
+      this.message = `Saved fragment ${r.name} (${r.nodes} component(s))`;
+      await this.refreshFragments();
+    });
+  }
+
+  insertFragment(name: string) {
+    return this.task('Insert fragment', async () => {
+      const f = await rpc.fragment(name);
+      this.paste(JSON.stringify({ format: 'neutralino-designer/nodes', version: 1, page: this.pageId, nodes: f.nodes }));
+    });
+  }
+
+  // ------------------------------------------------------------ draft, external changes
+  restoreDraft(accept: boolean) {
+    return this.task(accept ? 'Restore' : 'Discard', async () => {
+      this.sync.load(await rpc.restoreDraft(accept));
+      this.message = accept ? 'Restored the unsaved changes' : 'Discarded the unsaved changes';
+    });
+  }
+
+  reloadFromDisk() {
+    return this.task('Reload', async () => {
+      this.sync.load(await rpc.reload(true));
+      this.externalKept = undefined;
+      this.message = 'Reloaded the design from disk';
+    });
+  }
+
+  keepMine() {
+    this.externalKept = this.sync.confirmed?.external?.disk_revision ?? null;
+    this.say('Kept your version; saving will report the conflict with the file on disk');
+  }
+
+  // ------------------------------------------------------------ adoption
+  openAdopt() {
+    this.adopt = { open: true, path: null, result: null, error: null };
+    this.changed();
+  }
+
+  closeAdopt() {
+    this.adopt = { open: false, path: null, result: null, error: null };
+    this.changed();
+  }
+
+  adoptCheck(path?: string) {
+    return this.task('Adopt check', async () => {
+      let where = path ?? null;
+      if (!where) where = (await rpc.chooseFolder('Choose a code-managed project to adopt')).path;
+      if (!where) return;
+      this.adopt = { open: true, path: where, result: null, error: null };
+      try {
+        this.adopt = { ...this.adopt, result: await rpc.adopt(where, true) };
+      } catch (e) {
+        this.adopt = { ...this.adopt, error: errText(e) };
+      }
+    });
+  }
+
+  adoptApply() {
+    const where = this.adopt.path;
+    if (!where) return Promise.resolve();
+    return this.task('Adopt', async () => {
+      try {
+        await rpc.adopt(where, false);
+      } catch (e) {
+        this.adopt = { ...this.adopt, error: errText(e) };
+        return;
+      }
+      this.sync.load(await rpc.open(where));
+      this.closeAdopt();
+      this.message = `Adopted ${where}`;
+      await this.refreshFragments();
+    });
   }
 
   // ------------------------------------------------------------ project
@@ -255,6 +657,7 @@ export class Controller {
       this.sync.load(await rpc.newProject(path, basename(path)));
       this.log.clear();
       this.message = `Created ${path}`;
+      await this.refreshFragments();
     });
   }
 
@@ -265,6 +668,7 @@ export class Controller {
       this.sync.load(await rpc.open(path));
       this.log.clear();
       this.message = `Opened ${path}`;
+      await this.refreshFragments();
     });
   }
 
@@ -273,6 +677,9 @@ export class Controller {
       await this.sync.whenIdle();
       const r = await rpc.save();
       this.sync.saved(r.revision, r.saved_revision);
+      this.externalKept = undefined;
+      const c = this.sync.confirmed;
+      if (c) this.sync.confirmed = { ...c, external: { changed: false, disk_revision: r.saved_revision } };
       this.message = `Saved revision ${r.saved_revision}`;
     });
   }
