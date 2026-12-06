@@ -17,6 +17,7 @@ import json
 import logging
 import os
 import re
+import stat
 import tempfile
 import threading
 from pathlib import Path
@@ -666,13 +667,26 @@ def _cell(v: Any) -> Any:
     return text if len(text) <= 500 else text[:500] + "…"
 
 
-def preview_file(path: Path) -> dict[str, Any]:
-    from ..development.files import read_regular
+def _read_bounded(path: Path, limit: int) -> bytes:
+    """At most ``limit`` bytes of the regular file ``path`` (no link, no
+    FIFO); LIMIT when it holds more, even if it grew after a size check."""
+    from ..development.files import O_BINARY, O_NOFOLLOW, O_NONBLOCK
 
+    fd = os.open(path, os.O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_BINARY)
+    with os.fdopen(fd, "rb") as f:
+        if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
+            raise ValidationError(f"{path} is not a regular file")
+        data = f.read(limit + 1)
+    if len(data) > limit:
+        raise RpcError("LIMIT", f"{path.name} is larger than {limit} bytes")
+    return data
+
+
+def preview_file(path: Path) -> dict[str, Any]:
     try:
         if path.stat().st_size > MAX_DATA_BYTES:
             raise RpcError("LIMIT", f"{path.name} is larger than {MAX_DATA_BYTES} bytes")
-        raw = read_regular(path).decode("utf-8-sig")
+        raw = _read_bounded(path, MAX_DATA_BYTES).decode("utf-8-sig")
     except FileNotFoundError:
         raise RpcError("NOT_FOUND", f"{path} does not exist") from None
     except (OSError, UnicodeDecodeError, ValidationError) as e:
@@ -683,6 +697,8 @@ def preview_file(path: Path) -> dict[str, Any]:
             return preview(json.loads(raw))
         if suffix == ".jsonl":
             return preview([json.loads(line) for line in raw.splitlines() if line.strip()])
+    except RecursionError:
+        raise _params(f"{path.name} is nested too deeply to preview") from None
     except ValueError as e:
         raise _params(f"{path.name} is not valid JSON: {e}") from None
     if suffix == ".csv":

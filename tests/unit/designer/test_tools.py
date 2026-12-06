@@ -328,6 +328,36 @@ def test_inspect_data_previews_are_bounded(env: Any) -> None:
     assert _code(got["designer_inspect_data"], path="data.csv", job="j77") == "NOT_FOUND"
 
 
+def test_inspect_file_reads_are_bounded_and_deep_nesting_is_refused(
+    env: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from neutralino.designer import _tools
+
+    got, tmp = env
+    got["designer_new"](str(tmp / "p"), "P")
+    deep = "[" * 100_000 + "]" * 100_000
+    (tmp / "p" / "deep.jsonl").write_text(deep + "\n", encoding="utf-8")
+    (tmp / "p" / "deep.json").write_text(deep, encoding="utf-8")
+    for name in ("deep.jsonl", "deep.json"):
+        err = _message(got["designer_inspect_data"], path=name)
+        assert err.code == "INVALID_PARAMS" and "nested" in err.message, err.message
+    # the file grows between the size check and the read: still bounded
+    (tmp / "p" / "big.json").write_text("[" + "1," * 500 + "1]", encoding="utf-8")
+    monkeypatch.setattr(_tools, "MAX_DATA_BYTES", 100)
+    real_stat = Path.stat
+
+    def small_stat(self: Path, **kw: Any) -> Any:
+        st = real_stat(self, **kw)
+        if self.name == "big.json":
+            import os
+
+            return os.stat_result((st.st_mode, *([0] * 5), 10, *([0] * 3)))
+        return st
+
+    monkeypatch.setattr(Path, "stat", small_stat)
+    assert _code(got["designer_inspect_data"], path="big.json") == "LIMIT"
+
+
 def test_user_library_saves_and_returns_copies(env: Any) -> None:
     got, tmp = env
     got["designer_new"](str(tmp / "p"), "P")

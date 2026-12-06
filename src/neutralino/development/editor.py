@@ -12,6 +12,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 from ..errors import ValidationError
@@ -64,7 +65,7 @@ def open_in_editor(root: Path, path: str | Path, line: object = None) -> list[st
         raise FileNotFoundError(
             f"{argv[0]} is not on PATH; set VISUAL or EDITOR to your editor's command"
         )
-    subprocess.Popen(
+    proc = subprocess.Popen(
         argv,
         cwd=root,
         stdin=subprocess.DEVNULL,
@@ -72,4 +73,6 @@ def open_in_editor(root: Path, path: str | Path, line: object = None) -> list[st
         stderr=subprocess.DEVNULL,
         start_new_session=sys.platform != "win32",
     )
+    # Never waited for by the caller; a daemon thread reaps it (no zombie).
+    threading.Thread(target=proc.wait, name="editor-reaper", daemon=True).start()
     return argv

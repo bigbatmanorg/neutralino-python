@@ -63,7 +63,11 @@ def uv_check(project: Path | None = None, uv: str | None = None) -> dict[str, An
             parts.append("no uv.lock (uv sync writes it)")
         pin = project / ".python-version"
         if pin.is_file():
-            parts.append(f"Python pin {pin.read_text('utf-8').strip()}")
+            try:
+                parts.append(f"Python pin {pin.read_text('utf-8').strip()}")
+            except (OSError, UnicodeDecodeError) as e:
+                ok = None
+                parts.append(f".python-version is not readable ({e})")
         else:
             ok = None
             parts.append("no .python-version (uv picks any Python in the range)")
