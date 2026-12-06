@@ -69,17 +69,7 @@ jobs:
         # uv sync caches the locked wheels but not the index pages an offline
         # `uv pip install` resolves from; a developer cache has both.
         if: runner.os == 'Linux'
-        run: |
-          uv venv -q "$RUNNER_TEMP/warm" --python .venv/bin/python
-          uv pip install -q --python "$RUNNER_TEMP/warm/bin/python" -r pyproject.toml
-          # generated projects (tests run them offline): their dev group and build
-          # backend, as src/neutralino/development/generator.py writes them
-          uv pip install -q --python "$RUNNER_TEMP/warm/bin/python" "pytest>=8" "uv_build>=0.13,<0.14"
-          # `uv run` in a generated project locks for every platform: cache the index
-          # data of the platform-specific dependencies too (tzdata on Windows)
-          mkdir "$RUNNER_TEMP/lockwarm"
-          uv run --no-project python tools/warm_lock_project.py > "$RUNNER_TEMP/lockwarm/pyproject.toml"
-          uv lock -q --project "$RUNNER_TEMP/lockwarm"
+        run: sh tools/warm_uv_cache.sh "$RUNNER_TEMP"
       - run: uv run --python ${{ matrix.python }} pytest -m "not native" -q -rs
 
   native-linux:
@@ -110,23 +100,18 @@ jobs:
       - name: warm the uv cache for the offline wheel-install tests
         # uv sync caches the locked wheels but not the index pages an offline
         # `uv pip install` resolves from; a developer cache has both.
-        run: |
-          uv venv -q "$RUNNER_TEMP/warm" --python .venv/bin/python
-          uv pip install -q --python "$RUNNER_TEMP/warm/bin/python" -r pyproject.toml
-          # generated projects (tests run them offline): their dev group and build
-          # backend, as src/neutralino/development/generator.py writes them
-          uv pip install -q --python "$RUNNER_TEMP/warm/bin/python" "pytest>=8" "uv_build>=0.13,<0.14"
-          # `uv run` in a generated project locks for every platform: cache the index
-          # data of the platform-specific dependencies too (tzdata on Windows)
-          mkdir "$RUNNER_TEMP/lockwarm"
-          uv run --no-project python tools/warm_lock_project.py > "$RUNNER_TEMP/lockwarm/pyproject.toml"
-          uv lock -q --project "$RUNNER_TEMP/lockwarm"
+        run: sh tools/warm_uv_cache.sh "$RUNNER_TEMP"
       - run: uv run python tools/fetch_upstream.py --no-source
       - name: cache the pinned neu (bundle-mode tests run npx strictly offline)
         run: npx --yes @neutralinojs/neu@11.8.0 version
       - name: cache the pinned TypeScript (tests/frontend/test_types.py runs npx offline)
         run: npx --yes -p typescript@5.9.3 tsc --version
       - name: full local gate (tools/check_all.sh, parallel then serial pass)
+        # 2 workers, not one per core: each native test drives a real WebKit window,
+        # and 4 of them on the 4-core runner produced a different timing failure in
+        # every run of 2026-12-06. Every test still runs.
+        env:
+          NEUTRALINO_TEST_WORKERS: "2"
         run: NEUTRALINO_RECORD_RESULTS=reports/test-results/ci-linux.json sh tools/check_all.sh -rs
       - uses: actions/upload-artifact@v4
         if: always()

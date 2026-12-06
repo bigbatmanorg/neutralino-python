@@ -9,6 +9,7 @@ keep it that way.
 ```sh
 uv run --no-project python tools/build_dist.py --prepare-only   # generated files + renderer (needs Node from .nvmrc)
 nice -n 10 sh tools/check_all.sh                                # full gate: lint, types, generators, tests
+UV_CACHE_DIR=fresh nice -n 10 sh tools/check_all.sh             # same on a new uv cache warmed like CI (before a push)
 uv run pytest -q tests/unit/<area>                              # while working
 uv run --no-project python tools/build_dist.py                  # wheel + sdist, verified, SHA256SUMS
 ```

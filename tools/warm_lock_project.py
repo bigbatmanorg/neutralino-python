@@ -6,7 +6,7 @@ of every dependency a generated project can have, including platform-specific on
 (``tzdata`` on Windows). Locking a project with the SDK's dependencies, the generated
 projects' dev group (``pytest>=8``) and the SDK's ``requires-python`` caches that data.
 
-Usage (CI, network on)::
+Usage (tools/warm_uv_cache.sh runs it; network on)::
 
     uv run --no-project python tools/warm_lock_project.py > "$DIR/pyproject.toml"
     uv lock --project "$DIR"

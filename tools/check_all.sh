@@ -1,7 +1,17 @@
 #!/bin/sh
-# Release gate used before every commit. Fails on the first problem.
+# Release gate used before every commit. The checks stop at the first problem;
+# the two test passes both run (see below).
+# UV_CACHE_DIR=fresh: run the gate against a new uv cache warmed exactly as CI warms
+# it (tools/warm_uv_cache.sh), so tests that only pass with a developer's warm cache
+# fail here, not on CI. Needs the network for the warm step.
 set -eu
 cd "$(dirname "$0")/.."
+if [ "${UV_CACHE_DIR:-}" = fresh ]; then
+  fresh=$(mktemp -d "${TMPDIR:-/tmp}/neu-gate-uv.XXXXXX")
+  trap 'rm -rf "$fresh"' EXIT
+  export UV_CACHE_DIR="$fresh/cache"
+  sh tools/warm_uv_cache.sh "$fresh"
+fi
 if [ ! -f src/neutralino/_data/renderer/manifest.json ]; then
   echo "renderer not built: run uv run --no-project python tools/build_dist.py --prepare-only" >&2
   exit 1
@@ -39,5 +49,9 @@ fi
 # Text I/O in the package that relies on the locale encoding (cp1252 on
 # Windows) emits EncodingWarning here, which pyproject turns into an error.
 export PYTHONWARNDEFAULTENCODING=1
-uv run pytest -q -n "${NEUTRALINO_TEST_WORKERS:-auto}" -m "not serial" "$@"
-NEUTRALINO_RECORD_MERGE=1 uv run pytest -q -m serial "$@"
+# Both passes always run, so one gate run (on CI: one 25-minute run) reports every
+# failing test, not only the first pass's; the gate fails if either pass failed.
+status=0
+uv run pytest -q -n "${NEUTRALINO_TEST_WORKERS:-auto}" -m "not serial" "$@" || status=1
+NEUTRALINO_RECORD_MERGE=1 uv run pytest -q -m serial "$@" || status=1
+exit "$status"
