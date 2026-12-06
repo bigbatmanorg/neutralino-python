@@ -50,6 +50,23 @@ def _params(message: str) -> RpcError:
     return RpcError("INVALID_PARAMS", message)
 
 
+_CLI_WORDS = (
+    ("--app-id ", "id "),
+    ("--repo ", "updates_repo "),
+    ("--name ", "name "),
+    ("--template ", "template "),
+)
+
+
+def _rpc_message(e: ValidationError) -> str:
+    """A validation message in the Designer's parameter names, not the CLI's
+    flags (the validators are shared with ``neutralino init``)."""
+    text = str(e)
+    for cli, rpc in _CLI_WORDS:
+        text = text.replace(cli, rpc)
+    return text
+
+
 def _path(value: Any, what: str = "path") -> Path:
     if not isinstance(value, str) or not value.strip():
         raise _params(f"{what} must be a non-empty path")
@@ -207,16 +224,34 @@ class DesignerTools:
         return _settings_of(root)
 
     def _apply_settings(self, root: Path, changes: Any) -> None:
-        from .._appconfig import load_app_toml
+        from .._appconfig import check_name, load_app_toml, validate_app_id, validate_repository
         from ..development.generator import apply_project, plan_project
         from ..development.templates import render_app_toml
 
         if not isinstance(changes, dict) or not changes:
             raise _params("changes must be an object with name, id or updates_repo")
-        ch = cast("dict[str, Any]", changes)
+        ch = dict(cast("dict[str, Any]", changes))
         unknown = sorted(set(ch) - {"name", "id", "updates_repo"})
         if unknown:
             raise _params(f"unknown setting {unknown[0]!r}: name, id or updates_repo")
+        for key in ("name", "id"):
+            if key in ch and not isinstance(ch[key], str):
+                raise _params(f"{key} must be a string")
+        repo_change = ch.get("updates_repo")
+        if repo_change is not None and not isinstance(repo_change, str):
+            raise _params("updates_repo must be OWNER/NAME, or empty to remove updates")
+        if "updates_repo" in ch and not (repo_change or "").strip():
+            ch["updates_repo"] = None  # "" removes [updates], as None does
+        try:
+            if "name" in ch:
+                check_name(ch["name"])
+            if "id" in ch:
+                validate_app_id(ch["id"])
+            new_repo = ch.get("updates_repo")
+            if isinstance(new_repo, str):
+                validate_repository(new_repo)
+        except ValidationError as e:
+            raise _params(_rpc_message(e)) from None
         toml = root / "app.toml"
         try:
             cfg = load_app_toml(toml)
@@ -242,7 +277,9 @@ class DesignerTools:
             new = render(
                 ch.get("id", cfg.id), ch.get("name", cfg.name), ch.get("updates_repo", repo)
             )
-        except (OSError, ValidationError) as e:
+        except ValidationError as e:
+            raise _params(_rpc_message(e)) from None
+        except OSError as e:
             raise _params(str(e)) from None
         from pathlib import PurePosixPath
 
@@ -328,6 +365,8 @@ class DesignerTools:
             raise _params("features must be a list of feature names")
         if updates_repo is not None and not isinstance(updates_repo, str):
             raise _params("updates_repo must be OWNER/NAME")
+        if isinstance(updates_repo, str) and not updates_repo.strip():
+            updates_repo = None  # empty: no updates, as None
         if not isinstance(dry_run, bool):
             raise _params("dry_run must be true or false")
         if template == "vanilla":
@@ -339,7 +378,7 @@ class DesignerTools:
             )
             entries = plan_package(spec)
         except ValidationError as e:
-            raise _params(str(e)) from None
+            raise _params(_rpc_message(e)) from None
         if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
             raise RpcError("CONFLICT", f"{dest} is not an empty folder; nothing was written")
         plan = {
@@ -357,7 +396,7 @@ class DesignerTools:
                 dest, template, name=name.strip(), features=feats, updates_repo=updates_repo
             )
         except ValidationError as e:
-            raise _params(str(e)) from None
+            raise _params(_rpc_message(e)) from None
         self.remember(dest)
         state = None
         if is_design_project(dest):

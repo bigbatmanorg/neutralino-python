@@ -221,6 +221,37 @@ def test_project_settings_and_plan_diff(env: Any) -> None:
     )
 
 
+def _message(fn: Any, *args: Any, **kw: Any) -> RpcError:
+    with pytest.raises(RpcError) as e:
+        fn(*args, **kw)
+    return e.value
+
+
+def test_project_settings_empty_repo_removes_updates_and_errors_use_rpc_names(env: Any) -> None:
+    got, tmp = env
+    got["designer_new"](str(tmp / "p"), "P")
+    s = got["designer_project_settings"]({"updates_repo": "octo/p"})
+    assert s["updates"]["repository"] == "octo/p"
+    s = got["designer_project_settings"]({"updates_repo": ""})
+    assert s["updates"] is None
+    assert "[updates]" not in (tmp / "p" / "app.toml").read_text("utf-8")
+    got["designer_project_settings"]({"updates_repo": "octo/p"})
+    assert got["designer_project_settings"]({"updates_repo": None})["updates"] is None
+    before = (tmp / "p" / "app.toml").read_text("utf-8")
+    for change, field in (
+        ({"id": "-bad id"}, "id"),
+        ({"updates_repo": "not a repo"}, "updates_repo"),
+        ({"name": "a\x00b"}, "name"),
+        ({"id": 5}, "id"),
+    ):
+        err = _message(got["designer_project_settings"], change)
+        assert err.code == "INVALID_PARAMS", change
+        assert "--" not in err.message and field in err.message, err.message
+    assert (tmp / "p" / "app.toml").read_text("utf-8") == before  # nothing written
+    err = _message(got["designer_create"], str(tmp / "q"), "Q", "blank", None, "bad repo", True)
+    assert err.code == "INVALID_PARAMS" and "--" not in err.message, err.message
+
+
 def test_inspect_data_previews_are_bounded(env: Any) -> None:
     got, tmp = env
     rows = [{"id": i, "name": f"n{i}", "nested": {"a": i}} for i in range(500)]
