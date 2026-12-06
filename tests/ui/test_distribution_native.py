@@ -443,9 +443,10 @@ async def test_designer_preview_runs_a_generated_project_with_uv_offline(
             "a painted frame",
             0.5,
         )
-        # The Designer's capture of the child's own window. CONFLICT ("another window
-        # covers the app window; ... try again") is a documented transient state: seen
-        # once on CI right after the first frame; wait for it to clear, with a deadline.
+        # The Designer's capture of the child's own window. CONFLICT says "another
+        # window covers the app window; bring the app to the front and try again": the
+        # worker's Xvfb has no window manager, so a window of an earlier test can lie
+        # on top (seen on CI). Do what the message says, as a user would, then retry.
         shots_taken: list[dict[str, Any]] = []
 
         def captured() -> bool:
@@ -454,6 +455,13 @@ async def test_designer_preview_runs_a_generated_project_with_uv_offline(
             except RpcError as e:
                 if e.code != "CONFLICT":
                     raise
+                subprocess.run(
+                    ["xdotool", "windowraise", str(wid)],
+                    env={**os.environ, "DISPLAY": sandbox.display},
+                    capture_output=True,
+                    timeout=10,
+                    check=False,
+                )
                 return False
             return True
 
