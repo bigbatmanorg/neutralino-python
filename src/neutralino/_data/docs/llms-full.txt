@@ -645,6 +645,91 @@ until you decide. When `design/project.json` changes on disk (another Designer, 
 `git pull`), the Designer says so; reload, or save your changes, which is refused
 if they would overwrite the other change.
 
+## Functions, bindings and Quick GUI
+
+The pages call ordinary Python functions. **Discovery** reads a module and
+describes its public top-level functions (parameters, annotations, literal
+defaults, sync/async/generator). It only parses the file: nothing is imported
+or run. Enums and dataclasses of the same module become options and nested
+fields. Decorated functions, methods and star imports are reported.
+
+```sh
+neutralino discover myapp/myapp/functions/files.py          # signatures and notes
+neutralino discover myapp/myapp/functions/files.py --json   # the descriptors
+```
+
+"Inspect by running" in the Designer imports the module in a separate process
+that is killed after 20 seconds. That process runs your code with your rights;
+it is not a sandbox, so the Designer asks for approval first.
+
+A **binding** connects a trigger (a button click, any component event, or the
+page being built) to a function. Each parameter takes its value from a
+component property, a literal (`null` means unset), page state, the event, the
+selected table rows, or the fields of a dataclass. A transform takes a field
+(`path`) and converts the value (`int`, `float`, `str`, `bool`, `date`, `path`,
+`json`). Transforms never evaluate expressions.
+
+The result goes to its outputs: a component property (`log` appends to a
+`LogViewer`), page state, a notification, or navigation to another route.
+Optional parts of a binding:
+
+* `loading`: a button shows it is busy while the call runs.
+* `progress`: generator items or `(done, total)` tuples drive a progress bar.
+* `error`: show the exception as a notification or in a component.
+* `cancel`: an event that cancels the call.
+
+`concurrency` decides what a new trigger does while a call runs:
+`single_flight` ignores it, `latest_wins` cancels the running call, and
+`parallel` starts another call.
+
+Cancelling works differently for each kind of function:
+
+* An async function is cancelled.
+* A generator is closed between items.
+* A synchronous function cannot be stopped. Its late result is dropped, and a
+  function with a `ctx` parameter can check `ctx.cancelled`
+  (`neutralino.ui.CallContext`).
+
+A cancelled or superseded call never writes its result. When a function's
+signature changes, the Designer marks it stale. Review its bindings then.
+
+**Quick GUI** makes a working app from a file of functions. Each function gets
+its own page with a form for its parameters, Run and Cancel buttons, and an
+output. When there are several functions, every page links to the others.
+
+```sh
+neutralino quickgui tools/files.py --out filetool                 # all functions
+neutralino quickgui tools/files.py --function summarize --out filetool --copy
+```
+
+The form follows each parameter's type:
+
+| Parameter type | Input |
+|---|---|
+| `str` | text input |
+| numbers | number input |
+| `bool` | switch |
+| `Literal` or `Enum` | select |
+| `Path` | text input; the path is typed, because the generated app does not allow the native file dialogs |
+| dates | date picker |
+| `list[str]` | tags input |
+| dataclass | a fieldset of its fields |
+| anything else | JSON input |
+
+The output follows the return type:
+
+| Return type | Output |
+|---|---|
+| text and numbers | text |
+| a list of records | a table |
+| `dict` | a JSON viewer |
+| a generator | a log that shows one line per item |
+
+By default the project loads the file from where it is: the module
+`<package>/functions/<name>.py` names it in `QUICKGUI_SOURCE`. With `--copy`, the
+file is copied into the package instead. In the Designer, Quick GUI works on a
+module inside the project's package and is one undoable edit.
+
 ## Adopting existing code: `neutralino adopt`
 
 `neutralino adopt` reads the pages of a code-managed project into a design. It
