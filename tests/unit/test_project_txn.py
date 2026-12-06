@@ -192,6 +192,28 @@ def test_links_are_never_followed(proj: Project, tmp_path: Path) -> None:
     assert list(outside.iterdir()) == []
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="symlinks need privileges on Windows")
+def test_state_files_are_never_read_through_a_link(proj: Project, tmp_path: Path) -> None:
+    # Review R10: the token cache and journals were read following links, so a
+    # planted .neutralino/local.json link could replay a fake result.
+    fake = tmp_path / "fake.json"
+    record = {"token": "t9", "request_digest": "d", "result": {"label": "fake", "revision": 99}}
+    fake.write_text(json.dumps({"schema": 1, "tokens": [record]}))
+    local = proj.root / txn.LOCAL
+    local.unlink(missing_ok=True)
+    local.symlink_to(fake)
+    r = proj.commit(writer("two"), expected_revision=1, token="t9", request_digest="d")
+    assert r == {"label": "two", "base": 1, "revision": 2}
+    assert json.loads(fake.read_text())["tokens"] == [record]  # the link target is untouched
+    assert not local.is_symlink()
+    # A linked journal is not trusted either: the interrupted staging is discarded.
+    txdir = proj.root / txn.TXN / "x1"
+    txdir.mkdir(parents=True)
+    (txdir / "journal.json").symlink_to(fake)
+    assert proj.recover() == [{"txid": "x1", "phase": None, "action": "discarded_staging"}]
+    assert fake.exists()
+
+
 def test_invalid_manifest_is_reported(proj: Project) -> None:
     (proj.root / MANIFEST).write_text("[]")
     with pytest.raises(ProjectError, match="not a valid manifest"):

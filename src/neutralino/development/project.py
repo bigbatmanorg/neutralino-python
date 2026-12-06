@@ -51,7 +51,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, cast
 
 from ..errors import ValidationError
-from .files import check_parents, check_target, read_regular
+from .files import check_parents, check_target, read_inside, read_regular
 
 __all__ = [
     "LOCAL",
@@ -119,10 +119,12 @@ def _owner_record() -> dict[str, Any]:
     return {"pid": os.getpid(), "host": socket.gethostname(), "acquired": time.time()}
 
 
-def _read_json(path: Path) -> dict[str, Any] | None:
+def _read_json(root: Path, rel: str) -> dict[str, Any] | None:
+    """A JSON object below ``root``, read without following a link (the file
+    or a parent: ``read_inside``); None when absent, a link or not an object."""
     try:
-        data = json.loads(path.read_bytes())
-    except (OSError, ValueError):
+        data = json.loads(read_inside(root, PurePosixPath(rel)))
+    except (OSError, ValueError):  # ValidationError (a linked parent) is a ValueError
         return None
     return cast("dict[str, Any]", data) if isinstance(data, dict) else None
 
@@ -347,7 +349,7 @@ class Project:
         if not path.exists():
             return empty_manifest()
         file_digest(self.root, MANIFEST)  # refuses a link
-        data = _read_json(path)
+        data = _read_json(self.root, MANIFEST)
         if data is None or data.get("schema") != 1 or not isinstance(data.get("files"), dict):
             raise ProjectError(
                 "INVALID_ARGUMENT",
@@ -376,7 +378,7 @@ class Project:
         return out
 
     def _local(self) -> dict[str, Any]:
-        data = _read_json(self.root / LOCAL)
+        data = _read_json(self.root, LOCAL)
         if data is None or not isinstance(data.get("tokens"), list):
             return {"schema": 1, "tokens": []}
         return data
@@ -400,7 +402,7 @@ class Project:
 
     def _recover_one(self, txdir: Path) -> dict[str, Any]:
         jpath = txdir / "journal.json"
-        journal = _read_json(jpath)
+        journal = _read_json(self.root, f"{TXN}/{txdir.name}/journal.json")
         if journal is None:
             shutil.rmtree(txdir)  # died while staging: nothing was applied
             return {"txid": txdir.name, "phase": None, "action": "discarded_staging"}
