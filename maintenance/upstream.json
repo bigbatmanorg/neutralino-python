@@ -41,8 +41,53 @@
       "latest_seen": "no newer versions (uv lock --upgrade --dry-run)",
       "checked": "2026-12-04",
       "advisories": "not scanned"
+    },
+    {
+      "project": "Streaming extra: httpx2",
+      "pin": "2.18.0",
+      "source": "pyproject.toml [streaming]; uv.lock",
+      "url": "https://pypi.org/project/httpx2/",
+      "latest_seen": "not checked (F09 review was offline)",
+      "checked": "2026-12-06",
+      "advisories": "not scanned (offline); see DEP-001",
+      "issues": ["STREAM-001", "DEP-001"]
+    },
+    {
+      "project": "MCP extra: mcp (official Python SDK)",
+      "pin": "range >=2.3,<3 (uv.lock: 2.3.0)",
+      "source": "pyproject.toml [mcp]; uv.lock",
+      "url": "https://pypi.org/project/mcp/",
+      "latest_seen": "not checked (F09 review was offline)",
+      "checked": "2026-12-06",
+      "advisories": "not scanned (offline); see DEP-001",
+      "issues": ["MCP-SKILLS-001", "EXEC-001", "DEP-001"]
+    },
+    {
+      "project": "Terminal extra: pywinpty (Windows only)",
+      "pin": "3.1.2",
+      "source": "pyproject.toml [terminal]; uv.lock",
+      "url": "https://pypi.org/project/pywinpty/",
+      "latest_seen": "not checked (F09 review was offline; Windows deferred)",
+      "checked": "2026-12-06",
+      "advisories": "not scanned (offline)",
+      "issues": ["TERM-CONPTY-001"]
+    },
+    {
+      "project": "Untrusted-content frontend: dompurify, marked, @xterm/xterm",
+      "pin": "dompurify 3.5.1, marked 18.4.0, @xterm/xterm 6.0.0",
+      "source": "package-lock.json",
+      "url": "https://github.com/cure53/DOMPurify",
+      "latest_seen": "not checked (F09 review was offline)",
+      "checked": "2026-12-06",
+      "advisories": "not scanned (offline; npm audit needs the network); see DEP-001",
+      "issues": ["UI-MARKUP-001", "DEP-001"]
     }
   ],
+  "f09_offline_check": {
+    "date": "2026-12-06",
+    "kind": "offline revalidation (Linux): pins read from upstream-lock.json, uv.lock and package-lock.json; register evidence tests re-run; no upstream query, no advisory scan",
+    "record": "reports/final-cycle/F09/README-security.md"
+  },
   "last_review": {
     "date": "2026-12-04",
     "kind": "dry rehearsal, no pins changed",

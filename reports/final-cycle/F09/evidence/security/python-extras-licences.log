@@ -1,0 +1,18 @@
+# F09 2026-12-06, Linux, revision 4f58e22: licences of the optional extras' Python dependencies from installed metadata (uv.lock resolution; not bundled in the wheel)
+httpx2 2.18.0 BSD-3-Clause
+httpcore2 2.18.0 BSD-3-Clause
+truststore 0.10.5 MIT
+mcp 2.3.0 ['License :: OSI Approved :: MIT License']
+mcp-types 2.3.0 ['License :: OSI Approved :: MIT License']
+anyio 4.16.0 MIT
+jsonschema 4.26.0 MIT
+opentelemetry-api 1.46.1 Apache-2.0
+pydantic 2.14.4 MIT
+pyjwt 2.15.1 MIT
+python-multipart 0.0.34 Apache-2.0
+sse-starlette 3.7.1 BSD-3-Clause
+starlette 1.10.0 BSD-3-Clause
+uvicorn 0.55.0 BSD-3-Clause
+idna 3.21 BSD-3-Clause
+h11 0.16.0 ['License :: OSI Approved :: MIT License']
+# pywinpty 3.1.2 ([terminal] extra, Windows only): not installed on Linux, not checked here.

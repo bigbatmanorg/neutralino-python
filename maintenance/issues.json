@@ -8,10 +8,10 @@
       "severity": "high",
       "status": "accepted-risk",
       "source": "decisions/ADR-016-upstream-http-server-exposure.md",
-      "mitigation_or_action": "Re-measured 2026-12-04 on pinned v6.11.0 (P05.04) and re-run in P09.01: directory-mode apps (every ui.Application) serve files outside the document root for ..%2f, %2e%2e%2f, %2e%2e/ and raw ../ targets with any Host, also to page fetch() despite the native profile; WebSocket checks Host (400) but not Origin (101); one-time token not re-served after the window page loaded; browser mode serves the token to the first requester; bundle mode (resources.neu) is not traversable. Mitigations in place: loopback + port 0, tokenSecurity one-time enforced, window mode default, cloud never chosen, UI templates profile=\"restricted\" (token holder/XSS limited to 5 routes), per-app staging with only app-owned files, CSP + sanitising (injected data does not become script), redacted logs. Remaining impact: while the app runs any local user (and page script) can read every file the app user can read; in explicit browser mode the first local requester gets the token and the restricted routes (stop the app, send events, call exposed Python functions); Origin unchecked. No fork without owner approval. Upstream status checked 2026-12-04 (gh api, read only): issue #1846 open (last update 2026-09-26), fix PRs #1847, #1854, #1855, #1856 open and unmerged, 0 published security advisories, v6.11.0 (the pin) is the latest release, server/neuserver.cpp and resources.cpp unchanged on the default branch since 2026-05-18.",
+      "mitigation_or_action": "Re-measured 2026-12-04 on pinned v6.11.0 (P05.04) and re-run in P09.01: directory-mode apps (every ui.Application) serve files outside the document root for ..%2f, %2e%2e%2f, %2e%2e/ and raw ../ targets with any Host, also to page fetch() despite the native profile; WebSocket checks Host (400) but not Origin (101); one-time token not re-served after the window page loaded; browser mode serves the token to the first requester; bundle mode (resources.neu) is not traversable. Mitigations in place: loopback + port 0, tokenSecurity one-time enforced, window mode default, cloud never chosen, UI templates profile=\"restricted\" (token holder/XSS limited to 5 routes), per-app staging with only app-owned files, CSP + sanitising (injected data does not become script), redacted logs. Remaining impact: while the app runs any local user (and page script) can read every file the app user can read; in explicit browser mode the first local requester gets the token and the restricted routes (stop the app, send events, call exposed Python functions); Origin unchecked. No fork without owner approval. Upstream status checked 2026-12-04 (gh api, read only): issue #1846 open (last update 2026-09-26), fix PRs #1847, #1854, #1855, #1856 open and unmerged, 0 published security advisories, v6.11.0 (the pin) is the latest release, server/neuserver.cpp and resources.cpp unchanged on the default branch since 2026-05-18. F09 (2026-12-06, Linux): pin unchanged (upstream-lock.json v6.11.0); the three adr016 tests re-run and pass, so the measured exposure is unchanged. Upstream issue/PR status not re-checked in F09 (no network in this run; last check 2026-12-04). The F03-F08 development tools add no new listener: the Designer is a ui.Application window, the MCP server is STDIO only.",
       "review_trigger": "next upstream Neutralinojs core release or a merge of #1847/#1854/#1855/#1856; re-run tests/ui/test_security_native.py -k adr016 (asserts the measured behaviour, fails when it changes)",
       "target_phase": "P09",
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-06",
       "acceptance_reason": "Accepted only for trusted single-user local environments with no data other local users must not read; anything else needs an owner decision (fork/patched runtime requires owner approval).",
       "evidence": [
         "reports/consolidation/p05/security/adr016-investigation.md",
@@ -21,7 +21,8 @@
         "tests/ui/test_security_native.py::test_adr016_bundle_mode_does_not_serve_files_outside_the_bundle",
         "decisions/ADR-016-upstream-http-server-exposure.md (Amendment 1)",
         "reports/consolidation/p09/triage/pytest-security-native.log",
-        "reports/consolidation/p09/triage/upstream-status.log"
+        "reports/consolidation/p09/triage/upstream-status.log",
+        "reports/final-cycle/F09/evidence/security/pytest-register-revalidation.log"
       ]
     },
     {
@@ -30,10 +31,10 @@
       "severity": "high",
       "status": "accepted-risk",
       "source": "decisions/ADR-006-extension-permission-policy.md; decisions/ADR-017-no-default-native-allow-list.md",
-      "mitigation_or_action": "Core default is least privilege (SDK_NATIVE_ALLOW_LIST: app.broadcast, app.exit, extensions.dispatch, extensions.getStats) since a132a08; docs corrected. UI facade profiles (P05.04): restricted (+window.setTitle; template default), trusted (+typed desktop helper routes), custom (explicit list or '*'); profile=None keeps core rules. One policy for page and Python extension (ADR-006): measured NE_RT_NATPRME for 10 non-listed routes from page script and for Python os.getEnv under restricted (re-run 2026-12-04). Remaining impact: the list is not a sandbox for Python (full process privileges); '*' or broad custom lists give page script the full native API; HTTP reads through the runtime are outside the profile (SEC-001).",
+      "mitigation_or_action": "Core default is least privilege (SDK_NATIVE_ALLOW_LIST: app.broadcast, app.exit, extensions.dispatch, extensions.getStats) since a132a08; docs corrected. UI facade profiles (P05.04): restricted (+window.setTitle; template default), trusted (+typed desktop helper routes), custom (explicit list or '*'); profile=None keeps core rules. One policy for page and Python extension (ADR-006): measured NE_RT_NATPRME for 10 non-listed routes from page script and for Python os.getEnv under restricted (re-run 2026-12-04). Remaining impact: the list is not a sandbox for Python (full process privileges); '*' or broad custom lists give page script the full native API; HTTP reads through the runtime are outside the profile (SEC-001). F09 (2026-12-06, Linux): restricted-profile native test re-run and passes. The Designer window's own allow list was not re-audited route by route in F09.",
       "review_trigger": "core/client release or permission change",
       "target_phase": "P05",
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-06",
       "acceptance_reason": "Upstream has a single permission policy per runtime; separate backend privileges are impossible without a runtime change. Documented in docs/security.md and ADR-006/017.",
       "evidence": [
         "tests/unit/ui/test_ui_security.py",
@@ -42,7 +43,8 @@
         "decisions/ADR-006-extension-permission-policy.md (Amendment 2)",
         "docs/security.md#native-permission-profiles-neutralinoui",
         "reports/consolidation/p09/triage/pytest-security-native.log",
-        "reports/consolidation/p09/triage/pytest-unit-cited.log"
+        "reports/consolidation/p09/triage/pytest-unit-cited.log",
+        "reports/final-cycle/F09/evidence/security/pytest-register-revalidation.log"
       ]
     },
     {
@@ -51,17 +53,18 @@
       "severity": "medium",
       "status": "accepted-risk",
       "source": "reports/release-readiness.md; decisions/ADR-006-extension-permission-policy.md",
-      "mitigation_or_action": "Reproduced 2026-12-04 on pinned v6.11.0 with marker files in the test's own temporary directory: with commandAllowList [\"echo\"], `echo \"$(touch M)\"` passes the list and /bin/sh -c runs the substitution; unquoted `$(...)` and programs not on the list are refused (NE_OS_CMDNALW); single quotes stay literal. Upstream: issue #1835 (this bypass) open, fix PR #1836 open and unmerged, tokenizeCommand on the default branch identical to the pin; #1829 (single-quote backslash bypass) was fixed upstream (PR #1830, merged 2026-09-11, before the pinned release). Mitigations: no SDK profile grants os.execCommand or os.spawnProcess (the core default list, \"restricted\" and \"trusted\" exclude them); docs/security.md and the generated os.exec_command/spawn_process docstrings state the first-token semantics and forbid command strings built from untrusted input. Remaining impact: an app that grants os.execCommand/os.spawnProcess (custom profile, '*', or its own allow list) and builds a command string from untrusted input runs arbitrary shell commands with the user's privileges whatever commandAllowList says; page script that obtains those routes can do the same. commandAllowList is not a sandbox.",
+      "mitigation_or_action": "Reproduced 2026-12-04 on pinned v6.11.0 with marker files in the test's own temporary directory: with commandAllowList [\"echo\"], `echo \"$(touch M)\"` passes the list and /bin/sh -c runs the substitution; unquoted `$(...)` and programs not on the list are refused (NE_OS_CMDNALW); single quotes stay literal. Upstream: issue #1835 (this bypass) open, fix PR #1836 open and unmerged, tokenizeCommand on the default branch identical to the pin; #1829 (single-quote backslash bypass) was fixed upstream (PR #1830, merged 2026-09-11, before the pinned release). Mitigations: no SDK profile grants os.execCommand or os.spawnProcess (the core default list, \"restricted\" and \"trusted\" exclude them); docs/security.md and the generated os.exec_command/spawn_process docstrings state the first-token semantics and forbid command strings built from untrusted input. Remaining impact: an app that grants os.execCommand/os.spawnProcess (custom profile, '*', or its own allow list) and builds a command string from untrusted input runs arbitrary shell commands with the user's privileges whatever commandAllowList says; page script that obtains those routes can do the same. commandAllowList is not a sandbox. F09 (2026-12-06, Linux): both tests re-run and pass (behaviour unchanged at the pin); upstream #1835/#1836 status not re-checked (no network in this run). The F03-F08 job runners (Designer, MCP) build argv lists, never shell strings.",
       "review_trigger": "next upstream core release or a merge of neutralinojs PR #1836; re-run tests/unit/maintenance/test_command_allow_list_native.py (asserts the measured behaviour, fails when it changes)",
       "target_phase": "P09",
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-06",
       "acceptance_reason": "The filter is upstream code; changing it needs a runtime fork (owner approval). Accepted for trusted local single-user apps that do not grant command routes, or grant them only for fixed command strings the app controls; never for command strings built from untrusted input.",
       "evidence": [
         "tests/unit/maintenance/test_command_allow_list_native.py::test_command_allow_list_checks_the_first_token_only",
         "tests/unit/test_api_mapping.py::test_command_allow_list_note_states_real_semantics",
         "docs/security.md",
         "reports/consolidation/p09/triage/pytest-maintenance.log",
-        "reports/consolidation/p09/triage/upstream-status.log"
+        "reports/consolidation/p09/triage/upstream-status.log",
+        "reports/final-cycle/F09/evidence/security/pytest-register-revalidation.log"
       ]
     },
     {
@@ -70,10 +73,10 @@
       "severity": "medium",
       "status": "mitigated",
       "source": "decisions/ADR-005-exit-semantics.md; decisions/ADR-011-window-readiness-gate.md; decisions/ADR-012-extension-window-gate.md",
-      "mitigation_or_action": "Upstream behaviour of pinned v6.11.0 (reports/p00-probe-exit.json, ADR-005/011/012): a window.* call before the window exists crashes the runtime (SIGSEGV); app.exit in window mode on Linux crashes it (SIGSEGV/SIGABRT, requested exit code lost). Mitigations: window-readiness gate on every window.* wrapper, also for runtime-spawned extensions (ADR-011/012); SDK shutdown sends SIGTERM and SIGKILL after shutdown_grace, never app.exit (ADR-005); the runtime runs in its own session and dies with its owner; cancel during spawn leaves no orphan. Re-run 2026-12-04: the listed tests pass. Remaining impact: the raw invoke_native escape hatch is not gated; calling client.app.exit() in window mode on Linux still crashes the stock runtime (warned in docs/guide.md); useSavedState geometry is not saved on SDK shutdown. Upstream: no Linux issue for the exit crash found by search on 2026-12-04 (macOS exit crashes #1824 and #1779 are open).",
+      "mitigation_or_action": "Upstream behaviour of pinned v6.11.0 (reports/p00-probe-exit.json, ADR-005/011/012): a window.* call before the window exists crashes the runtime (SIGSEGV); app.exit in window mode on Linux crashes it (SIGSEGV/SIGABRT, requested exit code lost). Mitigations: window-readiness gate on every window.* wrapper, also for runtime-spawned extensions (ADR-011/012); SDK shutdown sends SIGTERM and SIGKILL after shutdown_grace, never app.exit (ADR-005); the runtime runs in its own session and dies with its owner; cancel during spawn leaves no orphan. Re-run 2026-12-04: the listed tests pass. Remaining impact: the raw invoke_native escape hatch is not gated; calling client.app.exit() in window mode on Linux still crashes the stock runtime (warned in docs/guide.md); useSavedState geometry is not saved on SDK shutdown. Upstream: no Linux issue for the exit crash found by search on 2026-12-04 (macOS exit crashes #1824 and #1779 are open). F09 (2026-12-06, Linux): the listed tests re-run and pass; the F03-F08 child processes (Designer preview and jobs, MCP jobs) are owned process groups that cancel/close end with SIGKILL escalation, and a leak test shows no descriptor, child or thread left (tests/unit/security/test_cleanup_leaks.py).",
       "review_trigger": "runtime release; re-run tests/integration/test_extension_window_gate.py and tests/integration/test_lifecycle_native.py",
       "target_phase": "P09",
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-06",
       "acceptance_reason": null,
       "evidence": [
         "tests/integration/test_extension_window_gate.py::test_early_window_call_from_spawned_extension",
@@ -84,7 +87,10 @@
         "tests/unit/test_supervisor_lifecycle.py::test_runtime_dies_with_a_sigkilled_owner",
         "reports/p00-probe-exit.json",
         "reports/consolidation/p09/triage/pytest-lifecycle-rpc-perf-native.log",
-        "reports/consolidation/p09/triage/pytest-unit-cited.log"
+        "reports/consolidation/p09/triage/pytest-unit-cited.log",
+        "tests/unit/security/test_cleanup_leaks.py::test_job_cancel_and_close_leave_no_descriptor_child_or_thread",
+        "tests/unit/security/test_cleanup_leaks.py::test_preview_stop_leaves_no_descriptor_child_or_thread",
+        "reports/final-cycle/F09/evidence/security/pytest-register-revalidation.log"
       ]
     },
     {
@@ -719,30 +725,39 @@
       "id": "STREAM-001",
       "title": "Compressed SSE bodies, proxy and TLS streaming not tested",
       "severity": "low",
-      "status": "blocked",
+      "status": "fixed",
       "source": "F00-05 streaming probe, 2026-12-05",
-      "mitigation_or_action": "The httpx2 + own decoder prototype passed the decoder, mutation and client suites on Linux and Windows over plain HTTP. gzip/deflate-encoded event streams, HTTP proxies and TLS were not exercised. F02B adds fixtures for them or documents the limit.",
-      "review_trigger": "F02B streaming client",
+      "mitigation_or_action": "The httpx2 + own decoder prototype passed the decoder, mutation and client suites on Linux and Windows over plain HTTP. gzip/deflate-encoded event streams, HTTP proxies and TLS were not exercised. F02B (a1c40c5) added local fixtures for them: a compressed body is bounded after decompression, requests go through an HTTP proxy, TLS refuses an unknown certificate by default and works with a trusted CA. Revalidated in F09 (2026-12-06, Linux): the streaming suite re-runs and passes. Remaining: TLS against the Windows OS store with a real public site is WIN-TLS-001; a real remote API is not part of the tests (no network).",
+      "review_trigger": "a change of httpx2 (pinned 2.18.0) or of the streaming client",
       "target_phase": "F02B",
-      "last_verified": "2026-12-05",
+      "last_verified": "2026-12-06",
       "acceptance_reason": null,
       "evidence": [
         "reports/final-cycle/F00/logs/streaming-client-tests-httpx2.log",
-        "reports/final-cycle/F00/DECISION.md"
+        "reports/final-cycle/F00/DECISION.md",
+        "commit a1c40c5",
+        "tests/unit/streaming/test_client.py::test_compressed_body_is_bounded_after_decompression",
+        "tests/unit/streaming/test_client.py::test_requests_go_through_the_proxy",
+        "tests/unit/streaming/test_client.py::test_tls_unknown_certificate_is_refused_by_default",
+        "tests/unit/streaming/test_client.py::test_tls_with_a_trusted_ca",
+        "reports/final-cycle/F09/evidence/security/pytest-register-revalidation.log"
       ]
     },
     {
       "id": "MCP-SKILLS-001",
       "title": "Beta MCP Skills extension depends on an unreleased mcp",
       "severity": "low",
-      "status": "blocked",
+      "status": "mitigated",
       "source": "F00-06 MCP probe, 2026-12-05",
-      "mitigation_or_action": "No released mcp package (2.3.x) contains the Skills extension. Decision: the supported path is the fallback (skill resources plus list_skills/get_skill tools), verified on Linux and Windows; the extension is opt-in on protocol 2026-07-28 only and is not claimed until a released mcp ships it.",
-      "review_trigger": "an mcp release with the Skills extension, or F08",
+      "mitigation_or_action": "No released mcp package (2.3.x) contains the Skills extension. Decision: the supported path is the fallback (skill resources plus list_skills/get_skill tools), verified on Linux and Windows; the extension is opt-in on protocol 2026-07-28 only and is not claimed until a released mcp ships it. F08: the extension is advertised only with --skills-extension to a client on 2026-07-28; a legacy or tools-only host gets the same skill bytes through get_skill (tests below). F09 (2026-12-06, Linux): uv.lock still resolves mcp 2.3.0; the tests re-run and pass. Remaining impact: the extension was tested only against our own client request types (no independent implementation exists); real agent hosts are not verified (F08 README).",
+      "review_trigger": "an mcp release with the Skills extension, or an independent client implementing it",
       "target_phase": "F08",
-      "last_verified": "2026-12-05",
+      "last_verified": "2026-12-06",
       "acceptance_reason": null,
       "evidence": [
+        "tests/unit/agent_mcp/test_stdio.py::test_skills_extension_is_negotiated_only_where_supported",
+        "tests/unit/agent_mcp/test_stdio.py::test_tools_only_fallback_gives_the_same_bytes",
+        "reports/final-cycle/F08/README.md",
         "reports/final-cycle/F00/logs/mcp-skills-ext-grep.log",
         "reports/final-cycle/F00/logs/mcp-client-linux.log",
         "reports/final-cycle/F00/DECISION.md"
@@ -786,13 +801,125 @@
       "severity": "medium",
       "status": "blocked",
       "source": "F00 platform record, 2026-12-05",
-      "mitigation_or_action": "The lab Windows VM used so far is Server 2022; 0.3.0 Windows 11 evidence came from another machine. Desktop scripts (clipboard, dialogs, tray) must run on a dedicated Windows 11 VM cloned from the template before release (owner decision Q4), never in the owner's session.",
-      "review_trigger": "a dedicated Windows 11 VM with an interactive logon",
+      "mitigation_or_action": "The lab Windows VM used so far is Server 2022; 0.3.0 Windows 11 evidence came from another machine. Desktop scripts (clipboard, dialogs, tray) must run on a dedicated Windows 11 VM cloned from the template before release (owner decision Q4), never in the owner's session. 2026-12-06: owner decision, F09 qualifies Linux only; Windows and macOS are deferred, so this stays open (not run in F09).",
+      "review_trigger": "the owner lifts the Windows deferral, and a dedicated Windows 11 VM with an interactive logon",
       "target_phase": "F09",
-      "last_verified": "2026-12-05",
+      "last_verified": "2026-12-06",
       "acceptance_reason": null,
       "evidence": [
         "reports/final-cycle/F00/DECISION.md"
+      ]
+    },
+    {
+      "id": "EXEC-001",
+      "title": "Designer and MCP execution run project code with the user's full rights; an MCP client with --allow-write and --allow-exec can write code and run it",
+      "severity": "high",
+      "status": "blocked",
+      "source": "F09-01 review of the F05-F08 execution surfaces, 2026-12-06",
+      "mitigation_or_action": "The Designer preview (AppRun) and its run/test/build jobs, and the MCP tools run_application/test_application/build_application, start the project's own code (uv run app.py, pytest, neutralino build) as child processes of the user. Mitigations in place: the Designer starts a run only with a literal approval; the MCP server exposes no write or exec tool unless started with --allow-write / --allow-exec (a call cannot grant them; every scoped tool is refused before its arguments are read, tested for each flag combination); no shell, eval or URL tool; argv lists, never shell strings; jobs get UV_OFFLINE=1 without --allow-network; logs redact token-like values; each job is an owned process group that cancel/close end (SIGKILL after the grace) without leaking descriptors, children or threads; only jobs a server started are signalled. Remaining impact: the process group is lifecycle, not isolation: project code can read, write and send anything the user can; UV_OFFLINE stops uv from downloading but the code itself can still use the network; with both MCP flags an agent (or a prompt injection reaching it) can write arbitrary code into a project and run it, i.e. arbitrary code execution as the user; a child that leaves its process group or session escapes the cleanup. Recommendation to the owner: accept for trusted single-user use with the flags off by default (as documented in docs/security.md and docs/mcp.md), and do not add a sandbox in this cycle. Status blocked: residual high risk needs the owner's approval; not accepted by an agent.",
+      "review_trigger": "owner decision on the residual risk; any new MCP tool or scope, or a change of the job runner",
+      "target_phase": "F09",
+      "last_verified": "2026-12-06",
+      "acceptance_reason": null,
+      "evidence": [
+        "tests/unit/designer/test_run.py::test_run_needs_literal_approval_and_starts_nothing_without_it",
+        "tests/unit/agent_mcp/test_service.py::test_tool_scopes_have_no_generic_shell",
+        "tests/unit/security/test_adversarial_paths.py::test_every_scoped_tool_is_refused_before_its_arguments_are_read",
+        "tests/unit/test_jobs.py::test_secrets_are_redacted_from_the_log_and_argv",
+        "tests/unit/test_jobs.py::test_cancel_kills_a_grandchild_that_outlives_the_leader",
+        "tests/unit/security/test_cleanup_leaks.py::test_job_cancel_and_close_leave_no_descriptor_child_or_thread",
+        "docs/security.md#designer-mcp-streams-and-terminal",
+        "docs/mcp.md"
+      ]
+    },
+    {
+      "id": "PATH-001",
+      "title": "Designer read its draft and fragments through planted links and removed a clean draft below a linked folder",
+      "severity": "medium",
+      "status": "fixed",
+      "source": "F09-04 adversarial tests, 2026-12-06",
+      "mitigation_or_action": "Writes refused links already, reads did not: a link at design/fragments (or at a fragment file read through it) made the Designer load a fragment from outside the project; a linked .neutralino/designer/draft.json or a linked folder above it made it offer that draft for restore; and when nothing was unsaved, the draft below a linked folder was unlinked, deleting the file outside. Fix (af7670b): files.read_inside checks every parent below the project for links and opens the file with O_NOFOLLOW; draft reads and fragment reads use it; draft removal is skipped (logged) below a linked folder. Tested first (3 failing tests, then green).",
+      "review_trigger": "a new Designer file read or delete path",
+      "target_phase": "F09",
+      "last_verified": "2026-12-06",
+      "acceptance_reason": null,
+      "evidence": [
+        "commit af7670b",
+        "tests/unit/security/test_adversarial_paths.py::test_fragments_are_not_read_through_a_symlinked_fragments_folder",
+        "tests/unit/security/test_adversarial_paths.py::test_a_symlinked_draft_is_not_offered",
+        "tests/unit/security/test_adversarial_paths.py::test_a_draft_below_a_symlinked_folder_is_not_offered"
+      ]
+    },
+    {
+      "id": "PATH-002",
+      "title": "The project lock wrote its owner record through a link planted at a guessable temporary name",
+      "severity": "low",
+      "status": "fixed",
+      "source": "F09-04 adversarial tests, 2026-12-06",
+      "mitigation_or_action": "ProjectLock.acquire wrote .neutralino/lock.owner.<pid>.tmp with write_text, which follows a link at that name: the owner record (pid, host, time) overwrote the link's target outside the project. Fix (4f58e22): an exclusive mkstemp file renamed over lock.owner (a link there is replaced, not followed); on failure the lock is released. The lock file itself is opened with O_NOFOLLOW (a linked lock is refused, tested).",
+      "review_trigger": "a change of ProjectLock",
+      "target_phase": "F09",
+      "last_verified": "2026-12-06",
+      "acceptance_reason": null,
+      "evidence": [
+        "commit 4f58e22",
+        "tests/unit/security/test_adversarial_paths.py::test_project_lock_owner_record_is_never_written_through_a_link",
+        "tests/unit/security/test_adversarial_paths.py::test_project_lock_refuses_a_linked_lock_file"
+      ]
+    },
+    {
+      "id": "PATH-003",
+      "title": "Project path checks are lstat-then-act; some private-directory writes use guessable temporary names",
+      "severity": "low",
+      "status": "mitigated",
+      "source": "F09-04 review of development/files.py and temp-file sites, 2026-12-06",
+      "mitigation_or_action": "Project writes (scaffold, generator, Designer, MCP, exports) refuse links and non-regular files on the way and write through an exclusive temp file plus rename (files.safe_write); reads use O_NOFOLLOW and, since PATH-001, a parent check. The checks are lstat-then-act, so a process of the same user renaming entries at that moment can still race them (documented in files.py and docs/security.md). Not changed in F09: three writes into the user's own private directories use a pid-based temporary name with O_CREAT without O_EXCL (icon cache in _icon.py, instance icons in ui/_behaviours.py under the 0700 instance root, updates/_layout.atomic_write in the managed install). Remaining impact: only a process that already runs as the user (and could change those files directly) can exploit either; not a defence against a hostile local user, which the threat model excludes.",
+      "review_trigger": "multi-user or shared-directory use, or any project write that bypasses files.safe_write",
+      "target_phase": "F09",
+      "last_verified": "2026-12-06",
+      "acceptance_reason": null,
+      "evidence": [
+        "tests/unit/test_development_files.py::test_a_link_anywhere_refuses_the_whole_write",
+        "tests/unit/agent_mcp/test_service.py::test_source_read_write_is_scoped_and_hash_checked",
+        "tests/unit/security/test_adversarial_paths.py::test_inspect_data_refuses_links_and_absolute_paths_out_of_the_project",
+        "tests/unit/security/test_adversarial_paths.py::test_mcp_reads_refuse_a_symlinked_source_file"
+      ]
+    },
+    {
+      "id": "UI-MARKUP-001",
+      "title": "Untrusted markup, model output and terminal/log escapes in the UI",
+      "severity": "medium",
+      "status": "mitigated",
+      "source": "F09-01 review of F02C/F03 rendering surfaces, 2026-12-06",
+      "mitigation_or_action": "ui.Html (not trusted), ui.Markdown, ui.RichTextEditor and ui.StreamingMarkdown sanitise with a private DOMPurify 3.5.1 configuration (no script, handlers, forms, svg/math, iframes; links http(s)/mailto/# only; images relative only), also for every partial state of a stream; the packaged CSP blocks inline script even in trusted Html. ui.LogViewer and ui.StreamingText render messages as text nodes (HTML and ANSI/OSC not interpreted; native test added in F09). ui.Terminal (xterm.js 6.0.0) claims and ignores OSC 52 and never activates links itself. Remaining impact: ui.Html(trusted=True) and CustomComponent render developer markup as-is (only the CSP limits it); a DOMPurify or xterm.js bypass found upstream would apply until the frontend dependency is updated; the Designer renders design documents with the same adapters (a hostile design file gets the same sanitising, not more).",
+      "review_trigger": "a DOMPurify, marked or xterm.js advisory or version change; a new component that renders HTML",
+      "target_phase": "F09",
+      "last_verified": "2026-12-06",
+      "acceptance_reason": null,
+      "evidence": [
+        "tests/ui/test_security_native.py::test_untrusted_markup_is_sanitised",
+        "tests/ui/test_security_native.py::test_log_viewer_shows_hostile_messages_as_inert_text",
+        "tests/ui/test_streaming_native.py::test_hostile_model_text_is_sanitized_during_and_after_the_stream",
+        "tests/ui/test_terminal_native.py::test_untrusted_osc_sequences_have_no_effect_outside_the_terminal",
+        "commit 8dfccfd"
+      ]
+    },
+    {
+      "id": "DEP-001",
+      "title": "Dependency review in F09 was offline: no advisory scan; the [mcp] extra is a version range",
+      "severity": "low",
+      "status": "blocked",
+      "source": "F09-01 dependency review, 2026-12-06",
+      "mitigation_or_action": "Checked offline on 2026-12-06: runtime pin v6.11.0 with SHA-256 values in upstream-lock.json; uv.lock resolves httpx2 2.18.0 (pinned ==), mcp 2.3.0, pywinpty 3.1.2 (pinned ==, Windows only); package-lock.json: @mantine/core 9.8.3, dompurify 3.5.1, marked 18.4.0, @xterm/xterm 6.0.0, react 19.3.1. Licences: the 145 bundled frontend packages have licence texts and pass the allow list (tests/unit/test_licences.py); the extras' Python dependencies are MIT, BSD-3-Clause or Apache-2.0 by their installed metadata (they are installed by pip, not bundled). Not done: no vulnerability scan (pip-audit and npm audit need the network; no advisory is claimed or ruled out), upstream release status not re-checked. The [mcp] extra declares mcp>=2.3,<3, so an install can resolve a newer mcp and a newer transitive set (starlette, uvicorn, pydantic, jsonschema, sse-starlette, pyjwt, python-multipart, opentelemetry-api) than the tested one. Needs: a networked advisory scan before release, and an owner decision whether to pin mcp like httpx2.",
+      "review_trigger": "release candidate (run pip-audit / npm audit --omit=dev with network), or an mcp 2.x release",
+      "target_phase": "F11",
+      "last_verified": "2026-12-06",
+      "acceptance_reason": null,
+      "evidence": [
+        "reports/final-cycle/F09/evidence/security/python-extras-licences.log",
+        "tests/unit/test_licences.py::test_packaged_licence_manifest_is_complete_and_allowed",
+        "uv.lock",
+        "package-lock.json"
       ]
     }
   ]
