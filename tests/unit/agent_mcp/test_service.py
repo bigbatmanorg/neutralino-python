@@ -205,3 +205,20 @@ def test_source_read_write_is_scoped_and_hash_checked(tmp_path: Path) -> None:
     os.symlink(tmp_path / "ws", tmp_path / "ws" / "p" / "loop")
     r = s.call("write_project_source", project="p", path="loop/x.py", content="x")
     assert err(r) == "PERMISSION_DENIED"
+
+
+def test_discover_functions_follows_a_shim_only_inside_the_project(tmp_path: Path) -> None:
+    s = svc(tmp_path, allow_write=True)
+    ok(s.call("create_project", project="p", name="P", template="blank"))
+    root = tmp_path / "ws" / "p"
+    (root / "tools").mkdir()
+    (root / "tools" / "calc.py").write_text("def add(a: int = 1) -> int:\n    return a\n", "utf-8")
+    (root / "p" / "shim.py").write_text('QUICKGUI_SOURCE = "../tools/calc.py"\n', "utf-8")
+    found = ok(s.call("discover_functions", project="p", target="p/shim.py"))
+    assert [f["callable"] for f in found["functions"]] == ["add"]
+    assert found["reference"] == str((root / "tools" / "calc.py").resolve())
+    (tmp_path / "elsewhere.py").write_text("def other() -> None: ...\n", "utf-8")
+    (root / "p" / "shim.py").write_text('QUICKGUI_SOURCE = "../../../elsewhere.py"\n', "utf-8")
+    r = s.call("discover_functions", project="p", target="p/shim.py")
+    assert err(r) == "PERMISSION_DENIED" and "outside the project" in r["error"]["message"]
+    assert "other" not in str(r)

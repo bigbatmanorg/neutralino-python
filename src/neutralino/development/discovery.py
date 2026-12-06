@@ -568,7 +568,38 @@ def _read_source(path: Path, label: str) -> str:
         raise ValidationError(f"{label} is not UTF-8 text: {e}") from None
 
 
-def discover(root: Path, target: str, *, known: Iterable[Mapping[str, Any]] = ()) -> dict[str, Any]:
+class ReferenceOutsideProject(ValidationError):
+    """A Quick GUI shim names a file outside the project (or through a link)
+    and the caller asked for containment (``discover(..., contain=True)``)."""
+
+
+def _contained_reference(root: Path, shim: Path, ref: str) -> Path:
+    """The file ``ref`` names, relative to ``shim``, only if it lies below
+    ``root`` with no link on the way (lexical ``..`` inside the project is
+    fine). Raises :class:`ReferenceOutsideProject` otherwise."""
+    candidate = Path(os.path.normpath(shim.parent / ref))
+    try:
+        rel = candidate.relative_to(root)
+    except ValueError:
+        raise ReferenceOutsideProject(
+            f"{shim.relative_to(root).as_posix()} refers to {ref!r}, which is outside the project"
+        ) from None
+    try:
+        path, _ = module_path(root, rel.as_posix())
+    except ValidationError as e:
+        raise ReferenceOutsideProject(
+            f"{shim.relative_to(root).as_posix()} refers to {ref!r}: {e}"
+        ) from None
+    return path
+
+
+def discover(
+    root: Path,
+    target: str,
+    *,
+    known: Iterable[Mapping[str, Any]] = (),
+    contain: bool = False,
+) -> dict[str, Any]:
     """Describe the top-level functions of ``target`` (a project-relative
     ``.py`` path below ``root``): ``{module, path, functions: [descriptor],
     records: {dataclass: [field names]}, diagnostics: [{code, message, line,
@@ -577,12 +608,18 @@ def discover(root: Path, target: str, *, known: Iterable[Mapping[str, Any]] = ()
     loads (``reference``: that file's absolute path); origins name the shim,
     so :func:`stale` follows the reference too. ``known`` descriptors (the design's) with
     ``override: true`` keep the user's parameter metadata
-    (:func:`merge_descriptor`)."""
+    (:func:`merge_descriptor`). With ``contain`` (the MCP server), a shim's
+    file must lie inside ``root`` with no link on the way
+    (:class:`ReferenceOutsideProject`); local callers follow it where the
+    shim's own loader would (Quick GUI leaves the user's file where it is)."""
     path, rel = module_path(Path(root), target)
     text = _read_source(path, str(rel))
     ref = reference_of(text)
     source: Path | None = None
-    if ref is not None:
+    if ref is not None and contain:
+        source = _contained_reference(Path(root), path, ref).resolve()
+        text = _read_source(source, str(source))
+    elif ref is not None:
         # A Quick GUI shim: describe the file it loads, under the shim's name.
         source = (path.parent / ref).resolve()
         if source.suffix != ".py" or not source.is_file():

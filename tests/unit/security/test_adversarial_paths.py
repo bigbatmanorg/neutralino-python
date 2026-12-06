@@ -200,6 +200,33 @@ def test_mcp_reads_refuse_a_symlinked_source_file(tmp_path: Path, outside: Path)
         s.close()
 
 
+@pytest.mark.parametrize("how", ["dotdot", "absolute", "link"])
+def test_mcp_discovery_refuses_a_quickgui_shim_target_outside_the_project(
+    tmp_path: Path, outside: Path, how: str
+) -> None:
+    # Review F07-F09 (PATH-004): a shim's QUICKGUI_SOURCE was resolved and read
+    # with no containment, so the read-scope discover_functions leaked names and
+    # defaults of any .py file the user can read.
+    (outside / "leak.py").write_text(f'def leaked(token: str = "{SECRET}") -> None: ...\n', "utf-8")
+    s = _mcp(tmp_path, allow_write=True)
+    try:
+        assert s.call("create_project", project="p", name="P", template="blank")["ok"]
+        root = tmp_path / "ws" / "p"
+        ref = {
+            "dotdot": "../../../outside/leak.py",
+            "absolute": (outside / "leak.py").as_posix(),
+            "link": "linked/leak.py",
+        }[how]
+        if how == "link":
+            os.symlink(outside, root / "p" / "linked")
+        (root / "p" / "shim.py").write_text(f"QUICKGUI_SOURCE = {ref!r}\n", "utf-8")
+        r = s.call("discover_functions", project="p", target="p/shim.py")
+        assert r["ok"] is False, r
+        assert SECRET not in json.dumps(r) and "leaked" not in json.dumps(r)
+    finally:
+        s.close()
+
+
 # ------------------------------------------------------------- project lock
 def test_project_lock_refuses_a_linked_lock_file(tmp_path: Path, outside: Path) -> None:
     from neutralino.development.project import ProjectError, ProjectLock

@@ -557,9 +557,13 @@ class McpService:
         return {"path": path, "sha256": _sha(data), "size": len(data)}
 
     def _t_discover_functions(self, project: str, target: str) -> dict[str, Any]:
-        from ..development.discovery import discover
+        from ..development.discovery import ReferenceOutsideProject, discover
 
-        return discover(self._root(project), target)
+        try:
+            # A Quick GUI shim is followed only inside the project (PATH-004).
+            return discover(self._root(project), target, contain=True)
+        except ReferenceOutsideProject as e:
+            raise ToolError("PERMISSION_DENIED", str(e), {"target": target}) from None
 
     # ---------------------------------------------------------------- jobs
     def _start(self, kind: str, project: str) -> dict[str, Any]:
