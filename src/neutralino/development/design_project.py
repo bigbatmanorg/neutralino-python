@@ -203,6 +203,12 @@ class DesignProject:
             starters.add(rel)
         return writes, starters
 
+    def generated_paths(self, doc: Mapping[str, Any]) -> list[str]:
+        """The files a design writes and owns (starters excluded: they are
+        written only when absent)."""
+        writes, starters = self._outputs(doc)
+        return sorted(set(writes) - starters)
+
     def _place(self, name: str, prefix: str) -> str:
         if not name.startswith(prefix):
             raise ProjectError(

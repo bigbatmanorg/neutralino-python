@@ -41,6 +41,7 @@ METHODS = (
     "designer_fragments",
     "designer_fragment",
     "designer_save_fragment",
+    "designer_adopt",
 )
 
 
@@ -110,6 +111,7 @@ def expose_methods(
         "designer_fragments": svc.fragments,
         "designer_fragment": svc.fragment,
         "designer_save_fragment": svc.save_fragment,
+        "designer_adopt": svc.adopt,
     }
     assert tuple(handlers) == METHODS
     for name, fn in handlers.items():

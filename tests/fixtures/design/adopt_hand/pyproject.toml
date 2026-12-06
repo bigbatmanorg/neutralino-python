@@ -1,0 +1,8 @@
+[project]
+name = "handapp"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[tool.uv.build-backend]
+module-name = "handapp"
+module-root = ""

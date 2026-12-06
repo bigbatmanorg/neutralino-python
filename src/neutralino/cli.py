@@ -361,6 +361,34 @@ def cmd_designer(a: argparse.Namespace) -> int:
     return designer.main(a.project, interpreter=a.interpreter)
 
 
+def cmd_adopt(a: argparse.Namespace) -> int:
+    from .development.adopt import adopt
+
+    try:
+        result = adopt(Path(a.project), dry_run=a.dry_run)
+    except ValidationError as e:  # also ProjectError: nothing was written
+        print(f"error: {e}", file=sys.stderr)
+        return EXIT_VALIDATION
+    if a.json:
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return EXIT_OK
+    for page in result["pages"]:
+        state = "adopted " if page["adopted"] else "code-managed"
+        print(f"{state:12} {page['route']:20} {page['file']}")
+        for d in page["diagnostics"]:
+            print(f"    {d['file']}:{d['line']}: {d['code']}: {d['message']}")
+    for d in result["diagnostics"]:
+        print(f"{d['file']}:{d['line']}: {d['code']}: {d['message']}")
+    adopted = sum(1 for p in result["pages"] if p["adopted"])
+    print(f"{adopted} of {len(result['pages'])} page(s) adopted")
+    if a.dry_run:
+        print("dry run: nothing was written")
+    else:
+        for rel in result.get("written", []):
+            print(f"wrote {rel}")
+    return EXIT_OK
+
+
 def cmd_explorer(a: argparse.Namespace) -> int:
     from .development import catalogue as _catalog
 
@@ -672,6 +700,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="how 'Run app' starts the project: uv run (default) or this Python",
     )
     dz.set_defaults(fn=cmd_designer)
+
+    ad = sub.add_parser(
+        "adopt",
+        help="read the static UI code of a project into a design (never runs the code)",
+    )
+    ad.add_argument("--project", default=".", help="the project folder (default: .)")
+    ad.add_argument("--dry-run", action="store_true", help="report only, write nothing")
+    ad.add_argument("--json", action="store_true", help="machine-readable result")
+    ad.set_defaults(fn=cmd_adopt)
 
     r = sub.add_parser("runtime", help="manage the pinned Neutralino runtime")
     rsub = r.add_subparsers(dest="runtime_command", required=True)

@@ -652,6 +652,26 @@ class DesignerService:
                 raise RpcError("PERMISSION_DENIED", f"could not write {rel}: {e}") from None
             return {"name": name, "nodes": len(wanted), "path": rel.as_posix()}
 
+    # -------------------------------------------------------------- adoption
+    def adopt(self, path: Any, dry_run: Any = True) -> dict[str, Any]:
+        """``adopt.adopt``: the static pages of a code-managed project as a
+        design; ``dry_run`` false writes it into the project (no ``design/``
+        yet). Never imports or runs the project's code."""
+        from ..development.adopt import adopt
+        from ..development.project import ProjectError
+
+        root = _path(path, "path")
+        if not isinstance(dry_run, bool):
+            raise _params("dry_run must be true or false")
+        if not root.is_dir():
+            raise RpcError("NOT_FOUND", f"{root} is not a folder")
+        try:
+            return adopt(root, dry_run=dry_run)
+        except ProjectError as e:
+            raise RpcError(e.code, e.message, e.details) from None
+        except ValidationError as e:
+            raise RpcError("INVALID_PARAMS", str(e)) from None
+
     @property
     def root(self) -> Path | None:
         with self._lock:
