@@ -25,9 +25,9 @@ export function JobsPane({ ctl }: { ctl: Controller }) {
   useEffect(() => end.current?.scrollIntoView({ block: 'end' }), [j.lines.length]);
   return (
     <div className="dz-pane dz-jobs" data-testid="jobs-panel">
-      <Group gap={4} wrap="nowrap" className="dz-title">
+      <Group gap={4} wrap="wrap" className="dz-title">
         <span>Jobs</span>
-        <Select size="xs" w={90} data-testid="job-kind" data={[...JOB_KINDS]} value={kind} onChange={(v) => v && setKind(v)} allowDeselect={false} comboboxProps={{ withinPortal: true }} />
+        <Select size="xs" w={90} searchable data-testid="job-kind" data={[...JOB_KINDS]} value={kind} onChange={(v) => v && setKind(v)} allowDeselect={false} comboboxProps={{ withinPortal: true }} />
         <Button size="compact-xs" data-testid="btn-job-start" disabled={!open} onClick={() => t.askJob(kind)}>Start…</Button>
         <Button size="compact-xs" color="red" variant="light" data-testid="btn-job-cancel" disabled={!cur || finished(cur.status)} onClick={() => void t.cancelJob()}>Cancel</Button>
         <Button size="compact-xs" variant="default" data-testid="btn-job-copy" disabled={!j.lines.length} onClick={() => void t.copyLog()}>Copy log</Button>

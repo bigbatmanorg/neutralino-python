@@ -147,8 +147,8 @@ export function LibraryPanel({ ctl }: { ctl: Controller }) {
         {lib.error && <Text size="xs" c="red" data-testid="library-error">{lib.error}</Text>}
         {lib.path && (
           <Group gap={4} align="flex-end" wrap="nowrap">
-            <TextInput size="xs" label="Save selection as" data-testid="library-name" value={name} onChange={(e) => setName(e.currentTarget.value)} error={name && !FRAGMENT_RE.test(name) ? 'a-z, 0-9, _ -' : undefined} />
-            <Button size="xs" data-testid="btn-library-save" disabled={!FRAGMENT_RE.test(name) || !ctl.selection.length} onClick={() => void t.saveToLibrary(name).then(() => setName(''))}>Save</Button>
+            <TextInput size="xs" style={{ flex: 1, minWidth: 0 }} label="Save selection as" data-testid="library-name" value={name} onChange={(e) => setName(e.currentTarget.value)} error={name && !FRAGMENT_RE.test(name) ? 'a-z, 0-9, _ -' : undefined} />
+            <Button size="xs" style={{ flex: 'none' }} data-testid="btn-library-save" disabled={!FRAGMENT_RE.test(name) || !ctl.selection.length} onClick={() => void t.saveToLibrary(name).then(() => setName(''))}>Save</Button>
           </Group>
         )}
       </Stack>

@@ -52,12 +52,15 @@ html, body, #root { height: 100%; margin: 0; }
 .dz-star.is-on { color: var(--mantine-color-yellow-7); }
 .dz-star:focus-visible { outline: 2px solid var(--mantine-color-blue-6); border-radius: 3px; }
 .dz-tabs .mantine-Tabs-tab { padding: 6px 6px; font-size: 12px; }
+/* the side columns keep their width: content scrolls or wraps inside them */
+.dz-right > *, .dz-palette { min-width: 0; overflow: hidden; }
+.dz-tabs [role="tablist"] { flex-wrap: wrap; }
 .dz-jobs { border-left: 1px solid var(--mantine-color-gray-3); }
 .dz-job-list { flex: none; margin-bottom: 4px; }
 .dz-log-entry.is-stderr { color: var(--mantine-color-red-8); }
 .dz-link { font: inherit; font-size: 11px; margin-left: 6px; padding: 0; border: none; background: none; color: var(--mantine-color-blue-7); text-decoration: underline; cursor: pointer; }
 .dz-mono { font-family: var(--mantine-font-family-monospace); word-break: break-all; }
-.dz-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 280px; height: 200px; flex: none; border-top: 1px solid var(--mantine-color-gray-3); }
+.dz-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.9fr); height: 200px; flex: none; border-top: 1px solid var(--mantine-color-gray-3); }
 .dz-log-entry { font-family: var(--mantine-font-family-monospace); font-size: 11px; white-space: pre-wrap; word-break: break-all; }
 .dz-run { border-left: 1px solid var(--mantine-color-gray-3); overflow: auto; }
 .dz-run-log { font-size: 10px; max-height: 80px; overflow: auto; margin: 4px 0; }

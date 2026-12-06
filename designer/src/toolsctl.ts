@@ -26,6 +26,8 @@ import type { Controller } from './controller.ts';
 import type { DesignerState, JsonObject } from './types.ts';
 import { topLevel } from './clipboard.ts';
 
+export const LIBRARY_FILE = 'neutralino-fragments.json';
+
 const storage = (): Storage | null => {
   try {
     return window.localStorage;
@@ -308,8 +310,11 @@ export class Productivity {
   // ------------------------------------------------------------ user library and favourites
   chooseLibrary() {
     return this.ctl.task('Library', async () => {
-      const { path } = await rpc.chooseFolder('Choose a fragment library folder');
-      if (!path) return;
+      // the library is one JSON file; the only native picker the Designer has
+      // chooses folders, so the file lives in the chosen folder
+      const { path: folder } = await rpc.chooseFolder('Choose a folder for your fragment library');
+      if (!folder) return;
+      const path = `${folder.replace(/[\\/]+$/, '')}/${LIBRARY_FILE}`;
       this.library = { path, info: null, error: null };
       await this.loadLibrary();
     });
