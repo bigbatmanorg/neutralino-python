@@ -22,6 +22,7 @@ import base64
 import contextlib
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -455,6 +456,7 @@ async def test_designer_preview_runs_a_generated_project_with_uv_offline(
             except RpcError as e:
                 if e.code != "CONFLICT":
                     raise
+                conflicts.append(e.details)
                 subprocess.run(
                     ["xdotool", "windowraise", str(wid)],
                     env={**os.environ, "DISPLAY": sandbox.display},
@@ -465,7 +467,32 @@ async def test_designer_preview_runs_a_generated_project_with_uv_offline(
                 return False
             return True
 
-        await until(captured, 30, "the app window uncovered for a screenshot", 0.5)
+        conflicts: list[Any] = []
+        try:
+            await until(captured, 30, "the app window uncovered for a screenshot", 0.5)
+        except AssertionError:
+            # name what covers it: title, owning pid and its command line
+            seen: list[str] = []
+            for wid_ in (conflicts[-1] or {}).get("covering", []) if conflicts else []:
+                info = subprocess.run(
+                    ["xprop", "-id", wid_, "WM_NAME", "_NET_WM_PID", "WM_CLASS"],
+                    env={**os.environ, "DISPLAY": sandbox.display},
+                    capture_output=True, text=True, timeout=10, check=False,
+                ).stdout  # fmt: skip
+                m = re.search(r"_NET_WM_PID\(CARDINAL\) = (\d+)", info)
+                cmd = ""
+                if m:
+                    with contextlib.suppress(OSError):
+                        cmd = (
+                            Path(f"/proc/{m.group(1)}/cmdline")
+                            .read_bytes()
+                            .replace(b"\0", b" ")[:300]
+                            .decode(errors="replace")
+                        )
+                seen.append(f"{wid_}: {info.strip()!r} cmd={cmd!r}")
+            raise AssertionError(
+                f"app window {conflicts[-1] if conflicts else None} covered by {seen}"
+            ) from None
         shot = shots_taken[-1]
         png = base64.b64decode(shot["png_base64"])
         assert png[:8] == b"\x89PNG\r\n\x1a\n" and shot["width"] > 100 and shot["height"] > 100

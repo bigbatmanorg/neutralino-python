@@ -180,6 +180,7 @@ def test_window_of_the_childs_descendants(monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.setattr(mod, "_top_windows", lambda: list(windows))
     monkeypatch.setattr(mod, "_window_pid", lambda w: windows[w])
     monkeypatch.setattr(mod, "_ppid", lambda pid: parents.get(pid))
+    monkeypatch.setattr(mod, "_geometry", lambda w: None)  # none viewable: the first one
     assert window_of_group(77) == "0x2"
     assert window_of_group(99) is None
 
