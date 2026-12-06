@@ -1055,7 +1055,7 @@
       "depends_on": [
         "F10"
       ],
-      "status": "blocked",
+      "status": "passed",
       "owner_approval_required": false,
       "tasks": [
         {
@@ -1088,7 +1088,7 @@
         {
           "id": "F11-03",
           "title": "Release gates and artifacts",
-          "status": "blocked",
+          "status": "accepted-risk",
           "note": "Linux gate, Linux CI, artifacts and fresh install done; Windows CI red (CI-OTHER-001), Windows deferred by the owner 2026-12-06.",
           "spec": "specs/12-migration-roadmap.md",
           "requirement": "Full regression/generator/lint/type gates, Linux/Windows CI green, build wheel/sdist/checksums and fresh install.",
@@ -1103,8 +1103,8 @@
         {
           "id": "F11-04",
           "title": "Final acceptance and owner handoff",
-          "status": "blocked",
-          "note": "Handed to the owner: release approval and a Windows decision (FINAL.md).",
+          "status": "passed",
+          "note": "Owner approved the 0.4.0 release on 2026-12-06 with CI-OTHER-001 and CI-NATIVE-001 as a one-time exception (FINAL.md).",
           "spec": "specs/00-scope.md",
           "requirement": "All mandatory acceptance IDs satisfied or owner-approved exception, platform claims honest; no publishing/tagging.",
           "acceptance_ids": [

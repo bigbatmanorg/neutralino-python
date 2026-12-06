@@ -43,6 +43,10 @@ uv run --no-project python tools/build_dist.py                  # wheel + sdist,
   fixed for 0.2.1. Rule kept: check that CI is green on `main` before tagging. CI is the
   only place the gate runs on a loaded 4-core runner, and GitHub mixes runner hardware
   (some hosts have `dm-0`/`zram0`).
+- 2026-12-06 (0.4.0): owner approved releasing with CI not green, as a one-time
+  exception: Windows/macOS unit jobs red (`CI-OTHER-001`) and one intermittent native
+  GUI failure per run on Linux (`CI-NATIVE-001`). The rule above holds again for the
+  next release.
 - Windows checkouts: generated files are compared byte for byte; work in an LF checkout
   (`git -c core.autocrlf=false clone`).
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 (release candidate, 2026-12-06)
+## 0.4.0 (2026-12-06)
 
 A visual Designer, an MCP server for coding agents, terminal and streaming components, and
 one generator for every way to start an app. Verified on Linux x86_64 (Debian 13, Python

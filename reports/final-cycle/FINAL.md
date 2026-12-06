@@ -18,7 +18,14 @@ PyPI) and, before it, a decision on Windows (below).
 | Build | `tools/build_dist.py` at `ebed8ac` (same product code as `625fdfb`): `build_dist: OK` (content checks, SHA256SUMS); also built at `f3305bc`. The release workflow rebuilds from the tag; these hashes identify the local build |
 | Fresh install | wheel installed offline into a new venv outside the checkout (Python 3.13): `neutralino --version` = 0.4.0 (runtime 6.11.0); installed `designer/_run.py` byte-identical to the checkout; `neutralino doctor --json --smoke` on a private Xvfb display: runtime answered |
 
-## Decision needed from the owner
+## Owner decision (2026-12-06): release 0.4.0 now
+
+The owner chose option 2 below: release 0.4.0 with the Windows/macOS unit jobs and the
+intermittent native-linux failures as a one-time exception (AGENTS.md; register
+`CI-OTHER-001` and `CI-NATIVE-001`, now accepted-risk). A-F11-04 is met by this
+owner-approved exception.
+
+## The decision as it was put to the owner
 
 AGENTS.md: "Linux x86_64 and Windows x64 are supported; their CI jobs must pass", and
 "check that CI is green on main before tagging". The owner deferred Windows and macOS on
@@ -114,7 +121,7 @@ gate logs under `F0x/logs/`, and `PROGRESS.md`.
 | A-F11-01 | Pass | `F11/README.md`; A3, A5–A7, A9, A10 deferred (documentation and naming) |
 | A-F11-02 | Pass | independent review: 2 blockers, 4 important, 3 minor, 1 backlog; all fixed except R5 (`WIN-PROC-002`, Windows) |
 | A-F11-03 | **Fail** | Linux gate green locally, artifacts and fresh install verified; CI native-linux intermittent (`CI-NATIVE-001`); Windows CI red (`CI-OTHER-001`) |
-| A-F11-04 | **Pending owner** | needs the owner's exception or the Windows work for the Partial/Fail rows |
+| A-F11-04 | Pass (owner exception) | owner approved the release with the Partial/Fail rows as a one-time exception, 2026-12-06 |
 
 ## Risks and limits (register `maintenance/issues.json`)
 
