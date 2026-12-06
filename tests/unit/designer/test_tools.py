@@ -221,6 +221,20 @@ def test_project_settings_and_plan_diff(env: Any) -> None:
     )
 
 
+@pytest.mark.parametrize("template", ["designer", "blank", "python-ui"])
+def test_the_create_plan_lists_every_file_that_is_written(env: Any, template: str) -> None:
+    got, tmp = env
+    dest = tmp / f"app-{template}"
+    plan = got["designer_create"](str(dest), "Plan App", template, None, None, True)["plan"]
+    got["designer_create"](str(dest), "Plan App", template, None, None, False)
+    written = {
+        p.relative_to(dest).as_posix()
+        for p in dest.rglob("*")
+        if p.is_file() and "__pycache__" not in p.parts
+    }
+    assert written == {f["path"] for f in plan["files"]}
+
+
 def _message(fn: Any, *args: Any, **kw: Any) -> RpcError:
     with pytest.raises(RpcError) as e:
         fn(*args, **kw)

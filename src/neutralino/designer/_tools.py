@@ -389,6 +389,8 @@ class DesignerTools:
                 for e in entries
             ],
         }
+        if template == "designer":
+            plan["files"] += _design_files(name.strip(), {e.path for e in entries})
         if dry_run:
             return {"plan": plan, "created": False}
         try:
@@ -522,6 +524,39 @@ class DesignerTools:
 
 
 # ------------------------------------------------------------- helpers
+def _design_files(name: str, planned: set[str]) -> list[dict[str, Any]]:
+    """The files a ``designer`` project gets beyond the package plan (the
+    design, its manifest, the generated ui/ modules, function starters and
+    the project lock): the template is written into a scratch folder and
+    listed, so the plan names exactly what creation writes."""
+    from ..development.files import read_regular
+    from ..development.project import sha256
+    from ..development.templates import scaffold_template
+
+    with tempfile.TemporaryDirectory(prefix="neutralino-plan-") as tmp:
+        dest = Path(tmp) / "app"
+        scaffold_template(dest, "designer", name=name)
+        manifest = json.loads((dest / "design" / "manifest.json").read_text("utf-8"))
+        generated = set(cast("dict[str, str]", manifest.get("files", {})))
+        out: list[dict[str, Any]] = []
+        for p in sorted(dest.rglob("*")):
+            rel = p.relative_to(dest).as_posix()
+            if not p.is_file() or p.is_symlink() or rel in planned or "__pycache__" in p.parts:
+                continue
+            data = read_regular(p)
+            owner = (
+                "design"
+                if rel.startswith("design/")
+                else "generated"
+                if rel in generated
+                else "project"
+                if rel.startswith(".neutralino/")
+                else "starter"
+            )
+            out.append({"path": rel, "owner": owner, "sha256": sha256(data), "bytes": len(data)})
+    return out
+
+
 def _project_info(root: Path) -> dict[str, Any]:
     import tomllib
 
