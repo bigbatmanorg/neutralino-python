@@ -207,6 +207,43 @@ def test_source_read_write_is_scoped_and_hash_checked(tmp_path: Path) -> None:
     assert err(r) == "PERMISSION_DENIED"
 
 
+def test_write_project_source_takes_the_project_lock(tmp_path: Path) -> None:
+    # Review F07-F09: write_project_source wrote without the project lock, so a
+    # concurrent Designer/MCP transaction could interleave with it.
+    from neutralino.development.project import ProjectLock
+
+    s = svc(tmp_path, allow_write=True)
+    s.lock_timeout = 0.05
+    ok(s.call("create_project", project="p", name="P", template="blank"))
+    root = tmp_path / "ws" / "p"
+    src = ok(s.call("read_project_source", project="p", path="p/app.py"))
+    before = (root / "p" / "app.py").read_bytes()
+    with ProjectLock(root):
+        r = s.call(
+            "write_project_source",
+            project="p",
+            path="p/app.py",
+            content="# changed\n",
+            expected_sha256=src["sha256"],
+        )
+        assert err(r) == "TIMEOUT"
+        assert (root / "p" / "app.py").read_bytes() == before
+        assert err(s.call("write_project_source", project="p", path="p/new.py", content="")) == (
+            "TIMEOUT"
+        )
+        assert not (root / "p" / "new.py").exists()
+    ok(
+        s.call(
+            "write_project_source",
+            project="p",
+            path="p/app.py",
+            content="# changed\n",
+            expected_sha256=src["sha256"],
+        )
+    )
+    assert (root / "p" / "app.py").read_text("utf-8") == "# changed\n"
+
+
 def test_discover_functions_follows_a_shim_only_inside_the_project(tmp_path: Path) -> None:
     s = svc(tmp_path, allow_write=True)
     ok(s.call("create_project", project="p", name="P", template="blank"))

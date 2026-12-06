@@ -123,7 +123,10 @@ class McpService:
 
     def __init__(self, policy: Policy) -> None:
         from ..development.jobs import JobManager
+        from ..development.project import LOCK_TIMEOUT
 
+        #: Seconds a source write waits for the project lock (then TIMEOUT).
+        self.lock_timeout = LOCK_TIMEOUT
         ws = policy.workspace
         if not ws.is_dir():
             raise ValidationError(f"--workspace {ws} is not a folder")
@@ -529,7 +532,7 @@ class McpService:
         from ..development.design_project import DesignProject, is_design_project
         from ..development.files import safe_write
         from ..development.generator import plan_project
-        from ..development.project import file_digest
+        from ..development.project import ProjectLock, file_digest
 
         root = self._root(project)
         rel = self._source_path(root, path)
@@ -545,15 +548,18 @@ class McpService:
             how = "it is generated from app.toml (edit app.toml, then generate_source)"
         if rel.as_posix() in generated:
             raise ToolError("NOT_ALLOWED", f"{path} is a generated file: {how}", {"path": path})
-        current = file_digest(root, rel.as_posix())
-        if current != expected_sha256:
-            raise ToolError(
-                "STALE_REVISION",
-                f"{path} is not the file you read (expected_sha256 is the sha256 from "
-                "read_project_source; omit it only for a new file); nothing was written",
-                {"path": path, "sha256": current},
-            )
-        safe_write(root, rel, data, replace=True)
+        # Like every other project write: under the project lock, so the hash
+        # check and the write are one step against Designer/MCP transactions.
+        with ProjectLock(root, self.lock_timeout):
+            current = file_digest(root, rel.as_posix())
+            if current != expected_sha256:
+                raise ToolError(
+                    "STALE_REVISION",
+                    f"{path} is not the file you read (expected_sha256 is the sha256 from "
+                    "read_project_source; omit it only for a new file); nothing was written",
+                    {"path": path, "sha256": current},
+                )
+            safe_write(root, rel, data, replace=True)
         return {"path": path, "sha256": _sha(data), "size": len(data)}
 
     def _t_discover_functions(self, project: str, target: str) -> dict[str, Any]:
