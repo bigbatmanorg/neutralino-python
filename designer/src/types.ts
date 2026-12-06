@@ -14,6 +14,17 @@ export interface CatalogueProp {
   values?: JSONValue[];
   default?: JSONValue;
   required?: boolean;
+  min?: number;
+  max?: number;
+  /** Lists: most items; text: most characters. */
+  max_items?: number;
+  doc?: string;
+}
+
+/** `structure.slot_rules`: `accepts` lists the only types a slot takes. */
+export interface SlotInfo {
+  multiple: boolean;
+  accepts: string[] | null;
 }
 
 /** `neutralino.development.catalogue.describe_component(name)`. */
@@ -31,6 +42,15 @@ export interface CatalogueEntry {
   insertable?: boolean;
   props: CatalogueProp[];
   keywords?: string[];
+  /** designer_meta.classify (F04). */
+  class?: 'visual' | 'structural' | 'behavior' | 'trusted_code_only' | 'unsupported';
+  category?: string;
+  reason?: string;
+  /** A ready structure (Tabs with a list and panels...): inserted with paste_nodes. */
+  skeleton?: DesignNode;
+  /** One of these must stand above the node (an ancestor); null: anywhere. */
+  parents?: string[] | null;
+  slots_info?: Record<string, SlotInfo>;
 }
 
 /** A design node: `{id, type, props, children?, slots?}`. */
@@ -49,9 +69,26 @@ export interface DesignPage {
   root: DesignNode;
 }
 
+export interface DesignWindow {
+  id: string;
+  title?: string;
+  pages?: string[];
+  width?: number;
+  height?: number;
+  [k: string]: unknown;
+}
+
+export interface DesignAsset {
+  id: string;
+  path: string;
+  kind: 'image' | 'icon' | 'font' | 'file';
+}
+
 export interface DesignDoc {
   pages: DesignPage[];
   theme?: JsonObject;
+  windows?: DesignWindow[];
+  assets?: DesignAsset[];
   [k: string]: unknown;
 }
 
@@ -71,13 +108,28 @@ export interface DesignerState {
   dirty: boolean;
   doc: DesignDoc | null;
   wires: Record<string, PageWire>;
+  /** F04 additions (absent from an F03 Python). */
+  can_undo?: boolean;
+  can_redo?: boolean;
+  draft?: { commands: number; base_revision: number } | null;
+  external?: External;
 }
 
-/** `designer_edit` result. */
+export interface External {
+  changed: boolean;
+  disk_revision: number | null;
+}
+
+/** `designer_edit` / `designer_undo` / `designer_redo` result. */
 export interface EditResult {
   revision: number;
   doc: DesignDoc;
   wires: Record<string, PageWire>;
+  dirty?: boolean;
+  can_undo?: boolean;
+  can_redo?: boolean;
+  /** Id maps of copying commands: `{command: i, ids: {old: new}}`. */
+  ids?: { command: number; ids: Record<string, string> }[];
 }
 
 /** A design command (`commands.schema.json` item). */
