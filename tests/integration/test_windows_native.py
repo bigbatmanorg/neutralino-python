@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import os
 import signal
+import time
 from pathlib import Path
 from typing import Any
 
@@ -196,10 +197,15 @@ async def test_raw_window_create_spawns_independent_runtime(
                 for d in Path("/proc").iterdir():
                     if d.name.isdigit() and d.name != str(app.process.pid):
                         try:
-                            c = (d / "cmdline").read_bytes().replace(b"\0", b" ").decode()
+                            argv = (d / "cmdline").read_bytes().split(b"\0")
                         except OSError:
                             continue
-                        if "--window-title=" in c and f"--path={root}" in c:
+                        c = b" ".join(argv).decode(errors="replace")
+                        # the runtime itself, not the shell that started it (its
+                        # command line has the same words; CI killed the shell and
+                        # the raw child's window outlived the test)
+                        is_runtime = Path(argv[0].decode(errors="replace")).name == runtime_bin.name
+                        if is_runtime and "--window-title=" in c and f"--path={root}" in c:
                             cmd, child = c, int(d.name)
                 if cmd:
                     break
@@ -210,6 +216,12 @@ async def test_raw_window_create_spawns_independent_runtime(
         finally:
             if cmd and alive(child) and root in Path(f"/proc/{child}/cmdline").read_text():
                 os.kill(child, signal.SIGTERM)  # the raw child is not SDK-owned
+                deadline = time.monotonic() + 10
+                while alive(child) and time.monotonic() < deadline:
+                    await asyncio.sleep(0.05)
+                if alive(child):
+                    os.kill(child, signal.SIGKILL)
+            assert not cmd or not alive(child), "the raw child runtime outlived the test"
 
 
 @pytest.mark.covers("app.restartProcess")
