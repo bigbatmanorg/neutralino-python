@@ -1,0 +1,2390 @@
+{
+ "functions_bindings": [
+  {
+   "t": 0.609,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "f7daa6bd-11c3-4262-b6ca-00a7f3734ecb"
+    },
+    "revision": 2,
+    "saved_revision": 2,
+    "dirty": false,
+    "can_undo": false,
+    "can_redo": false,
+    "draft": null,
+    "external": {
+     "changed": false,
+     "disk_revision": 2
+    }
+   }
+  },
+  {
+   "t": 0.61,
+   "method": "designer_catalogue",
+   "params": {},
+   "ok": true,
+   "result": {
+    "components": 249
+   }
+  },
+  {
+   "t": 1.926,
+   "method": "designer_fragments",
+   "params": {},
+   "ok": true,
+   "result": {
+    "fragments": []
+   }
+  },
+  {
+   "t": 2.106,
+   "method": "designer_stale",
+   "params": {},
+   "ok": true,
+   "result": {
+    "diagnostics": []
+   }
+  },
+  {
+   "t": 3.063,
+   "method": "designer_discover",
+   "params": {
+    "target": "demo/functions/greet.py"
+   },
+   "ok": true,
+   "result": {
+    "module": "demo.functions.greet",
+    "path": "demo/functions/greet.py",
+    "functions": [
+     {
+      "id": "greet",
+      "module": "demo.functions.greet",
+      "callable": "greet",
+      "execution": "sync",
+      "parameters": [
+       {
+        "name": "name",
+        "kind": "positional_or_keyword",
+        "type": "str",
+        "required": true
+       },
+       {
+        "name": "punctuation",
+        "kind": "positional_or_keyword",
+        "type": "str",
+        "required": false,
+        "default_known": true,
+        "default": "!"
+       }
+      ],
+      "returns": "str",
+      "origin": {
+       "path": "demo/functions/greet.py",
+       "line": 9
+      },
+      "source_digest": "9a4b20bb102fa35156e92440e11b0c23a7cc19553dbf29fb41f0340937e98dbf",
+      "discovery": "static",
+      "description": "Greet someone by name.",
+      "signature_fingerprint": "c66db001434e4138bf8fbfebefe7bbeb8e8caa3a3d02b567b2a8cec4b86ef4a3"
+     }
+    ],
+    "records": {},
+    "diagnostics": []
+   }
+  },
+  {
+   "t": 3.616,
+   "method": "designer_edit",
+   "params": {
+    "base": 2,
+    "commands": [
+     {
+      "function": {
+       "callable": "greet",
+       "description": "Greet someone by name.",
+       "discovery": "static",
+       "execution": "sync",
+       "id": "greet",
+       "module": "demo.functions.greet",
+       "origin": {
+        "line": 9,
+        "path": "demo/functions/greet.py"
+       },
+       "parameters": [
+        {
+         "kind": "positional_or_keyword",
+         "name": "name",
+         "required": true,
+         "type": "str"
+        },
+        {
+         "default": "!",
+         "default_known": true,
+         "kind": "positional_or_keyword",
+         "name": "punctuation",
+         "required": false,
+         "type": "str"
+        }
+       ],
+       "returns": "str",
+       "signature_fingerprint": "c66db001434e4138bf8fbfebefe7bbeb8e8caa3a3d02b567b2a8cec4b86ef4a3",
+       "source_digest": "9a4b20bb102fa35156e92440e11b0c23a7cc19553dbf29fb41f0340937e98dbf"
+      },
+      "op": "set_function"
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 3,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "ids": []
+   }
+  },
+  {
+   "t": 3.687,
+   "method": "designer_stale",
+   "params": {},
+   "ok": true,
+   "result": {
+    "diagnostics": []
+   }
+  },
+  {
+   "t": 5.413,
+   "method": "designer_inspect",
+   "params": {
+    "approved": true,
+    "target": "demo/functions/greet.py"
+   },
+   "ok": true,
+   "result": {
+    "module": "demo.functions.greet",
+    "path": "demo/functions/greet.py",
+    "functions": [
+     {
+      "id": "greet",
+      "module": "demo.functions.greet",
+      "callable": "greet",
+      "execution": "sync",
+      "parameters": [
+       {
+        "name": "name",
+        "kind": "positional_or_keyword",
+        "type": "str",
+        "required": true
+       },
+       {
+        "name": "punctuation",
+        "kind": "positional_or_keyword",
+        "type": "str",
+        "required": false,
+        "default_known": true,
+        "default": "!"
+       }
+      ],
+      "returns": "str",
+      "discovery": "dynamic",
+      "description": "Greet someone by name.",
+      "origin": {
+       "path": "demo/functions/greet.py",
+       "line": 9
+      },
+      "source_digest": "9a4b20bb102fa35156e92440e11b0c23a7cc19553dbf29fb41f0340937e98dbf",
+      "signature_fingerprint": "c66db001434e4138bf8fbfebefe7bbeb8e8caa3a3d02b567b2a8cec4b86ef4a3"
+     }
+    ],
+    "records": {},
+    "diagnostics": [
+     {
+      "code": "DYNAMIC",
+      "message": "demo/functions/greet.py was imported in a separate process (0.2 s); its code ran with your rights",
+      "line": 0,
+      "severity": "info"
+     }
+    ]
+   }
+  },
+  {
+   "t": 8.577,
+   "method": "designer_edit",
+   "params": {
+    "base": 3,
+    "commands": [
+     {
+      "binding": {
+       "arguments": {
+        "name": {
+         "kind": "component",
+         "node": "name1",
+         "property": "value"
+        }
+       },
+       "error": {
+        "kind": "notify"
+       },
+       "function": "greet",
+       "id": "greet_button1",
+       "loading": {
+        "node": "button1"
+       },
+       "outputs": [
+        {
+         "kind": "component",
+         "node": "out1",
+         "property": "text"
+        }
+       ],
+       "page": "main",
+       "trigger": {
+        "event": "click",
+        "node": "button1"
+       }
+      },
+      "op": "set_binding"
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 4,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "ids": []
+   }
+  },
+  {
+   "t": 9.467,
+   "method": "designer_edit",
+   "params": {
+    "base": 4,
+    "commands": [
+     {
+      "binding": {
+       "arguments": {},
+       "error": {
+        "kind": "notify"
+       },
+       "function": "greet",
+       "id": "greet_button12",
+       "loading": {
+        "node": "button1"
+       },
+       "page": "main",
+       "trigger": {
+        "event": "click",
+        "node": "button1"
+       }
+      },
+      "op": "set_binding"
+     }
+    ]
+   },
+   "ok": false,
+   "error": "INVALID_PARAMS: INVALID_PARAMS: $.bindings[1].arguments: required parameter 'name' of greet is not bound"
+  },
+  {
+   "t": 10.616,
+   "method": "designer_edit",
+   "params": {
+    "base": 4,
+    "commands": [
+     {
+      "name": "greetings",
+      "op": "set_state",
+      "value": 0
+     }
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 5,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "ids": []
+   }
+  },
+  {
+   "t": 11.13,
+   "method": "designer_save",
+   "params": {},
+   "ok": true,
+   "result": {
+    "revision": 3,
+    "saved_revision": 3,
+    "written": [
+     "demo/functions/__init__.py",
+     "demo/functions/greet.py",
+     "demo/ui/__init__.py",
+     "demo/ui/_state.py",
+     "demo/ui/main.py",
+     "design/project.json"
+    ]
+   }
+  },
+  {
+   "t": 11.206,
+   "method": "designer_stale",
+   "params": {},
+   "ok": true,
+   "result": {
+    "diagnostics": []
+   }
+  },
+  {
+   "t": 11.446,
+   "method": "designer_stale",
+   "params": {},
+   "ok": true,
+   "result": {
+    "diagnostics": [
+     {
+      "code": "STALE_FUNCTION",
+      "path": "$.functions[0]",
+      "function": "greet",
+      "message": "the signature of greet changed in demo/functions/greet.py (line 9); rediscover it and review its bindings",
+      "severity": "warning"
+     }
+    ]
+   }
+  }
+ ],
+ "binding_run": [
+  {
+   "t": 0.73,
+   "method": "designer_catalogue",
+   "params": {},
+   "ok": true,
+   "result": {
+    "components": 249
+   }
+  },
+  {
+   "t": 0.821,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "8820aec0-8b8a-4634-b822-dcb560154a66"
+    },
+    "revision": 3,
+    "saved_revision": 3,
+    "dirty": false,
+    "can_undo": false,
+    "can_redo": false,
+    "draft": null,
+    "external": {
+     "changed": false,
+     "disk_revision": 3
+    }
+   }
+  },
+  {
+   "t": 1.054,
+   "method": "designer_fragments",
+   "params": {},
+   "ok": true,
+   "result": {
+    "fragments": []
+   }
+  },
+  {
+   "t": 1.593,
+   "method": "designer_run",
+   "params": {
+    "approved": true
+   },
+   "ok": true,
+   "result": {
+    "pid": 582972
+   }
+  },
+  {
+   "t": 1.643,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "8820aec0-8b8a-4634-b822-dcb560154a66"
+    },
+    "revision": 3,
+    "saved_revision": 3,
+    "dirty": false,
+    "can_undo": false,
+    "can_redo": false,
+    "draft": null,
+    "external": {
+     "changed": false,
+     "disk_revision": 3
+    }
+   }
+  },
+  {
+   "t": 1.724,
+   "method": "designer_run_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "running": true,
+    "pid": 582972,
+    "exit_code": null,
+    "log_tail": ""
+   }
+  },
+  {
+   "t": 2.775,
+   "method": "designer_run_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "running": true,
+    "pid": 582972,
+    "exit_code": null,
+    "log_tail": ""
+   }
+  },
+  {
+   "t": 3.773,
+   "method": "designer_run_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "running": true,
+    "pid": 582972,
+    "exit_code": null,
+    "log_tail": ""
+   }
+  },
+  {
+   "t": 4.775,
+   "method": "designer_run_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "running": true,
+    "pid": 582972,
+    "exit_code": null,
+    "log_tail": ""
+   }
+  },
+  {
+   "t": 5.099,
+   "method": "designer_stop",
+   "params": {},
+   "ok": true,
+   "result": {
+    "exit_code": -15
+   }
+  },
+  {
+   "t": 5.159,
+   "method": "designer_run_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "running": false,
+    "pid": 582972,
+    "exit_code": -15,
+    "log_tail": ""
+   }
+  }
+ ],
+ "quickgui": [
+  {
+   "t": 0.585,
+   "method": "designer_catalogue",
+   "params": {},
+   "ok": true,
+   "result": {
+    "components": 249
+   }
+  },
+  {
+   "t": 0.586,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "dd88bf14-eeec-4a2f-b839-172ec789e1a5"
+    },
+    "revision": 1,
+    "saved_revision": 1,
+    "dirty": false,
+    "can_undo": false,
+    "can_redo": false,
+    "draft": null,
+    "external": {
+     "changed": false,
+     "disk_revision": 1
+    }
+   }
+  },
+  {
+   "t": 0.769,
+   "method": "designer_fragments",
+   "params": {},
+   "ok": true,
+   "result": {
+    "fragments": []
+   }
+  },
+  {
+   "t": 1.81,
+   "method": "designer_discover",
+   "params": {
+    "target": "demo/functions/files.py"
+   },
+   "ok": true,
+   "result": {
+    "module": "demo.functions.files",
+    "path": "demo/functions/files.py",
+    "functions": [
+     {
+      "id": "count_lines",
+      "module": "demo.functions.files",
+      "callable": "count_lines",
+      "execution": "sync",
+      "parameters": [
+       {
+        "name": "path",
+        "kind": "positional_or_keyword",
+        "type": "Path",
+        "required": true
+       },
+       {
+        "name": "mode",
+        "kind": "positional_or_keyword",
+        "type": "Literal['all', 'non_empty']",
+        "required": false,
+        "default_known": true,
+        "default": "all",
+        "constraints": {
+         "options": [
+          "all",
+          "non_empty"
+         ]
+        }
+       }
+      ],
+      "returns": "dict",
+      "origin": {
+       "path": "demo/functions/files.py",
+       "line": 9
+      },
+      "source_digest": "2cee57f22f285a88d10fde25aee8a86c98546fa5da9700ceaab3cac12206d546",
+      "discovery": "static",
+      "description": "Count the lines of a text file.",
+      "signature_fingerprint": "8c242c8102473814e8fc9b5956979326b519f963a70ca7833d787ab0b82d40c2"
+     },
+     {
+      "id": "shout",
+      "module": "demo.functions.files",
+      "callable": "shout",
+      "execution": "sync",
+      "parameters": [
+       {
+        "name": "text",
+        "kind": "positional_or_keyword",
+        "type": "str",
+        "required": true
+       },
+       {
+        "name": "times",
+        "kind": "positional_or_keyword",
+        "type": "int",
+        "required": false,
+        "default_known": true,
+        "default": 1
+       }
+      ],
+      "returns": "str",
+      "origin": {
+       "path": "demo/functions/files.py",
+       "line": 17
+      },
+      "source_digest": "0035e6e9db3f58418127df384809021f7eb342ac092fa2f016d7c79def88dc07",
+      "discovery": "static",
+      "description": "Upper-case a text, repeated.",
+      "signature_fingerprint": "cfbe16890479d51451cfa104a0f00d15878ad967f6aa1f3f86dc06bcecc55f65"
+     }
+    ],
+    "records": {},
+    "diagnostics": [
+     {
+      "code": "PATH_INTENT",
+      "message": "count_lines(path): a Path alone does not say file, folder or save target; set the parameter's intent",
+      "line": 9,
+      "severity": "info",
+      "function": "count_lines"
+     }
+    ]
+   }
+  },
+  {
+   "t": 2.442,
+   "method": "designer_quickgui",
+   "params": {
+    "dry_run": true,
+    "file": "demo/functions/files.py",
+    "functions": [
+     "count_lines",
+     "shout"
+    ]
+   },
+   "ok": true,
+   "result": {
+    "commands": [
+     {
+      "op": "set_function",
+      "function": {
+       "id": "count_lines",
+       "module": "demo.functions.files",
+       "callable": "count_lines",
+       "execution": "sync",
+       "parameters": [
+        {
+         "name": "path",
+         "kind": "positional_or_keyword",
+         "type": "Path",
+         "required": true
+        },
+        {
+         "name": "mode",
+         "kind": "positional_or_keyword",
+         "type": "Literal['all', 'non_empty']",
+         "required": false,
+         "default_known": true,
+         "default": "all",
+         "constraints": {
+          "options": [
+           "all",
+           "non_empty"
+          ]
+         }
+        }
+       ],
+       "returns": "dict",
+       "origin": {
+        "path": "demo/functions/files.py",
+        "line": 9
+       },
+       "source_digest": "2cee57f22f285a88d10fde25aee8a86c98546fa5da9700ceaab3cac12206d546",
+       "discovery": "static",
+       "description": "Count the lines of a text file.",
+       "signature_fingerprint": "8c242c8102473814e8fc9b5956979326b519f963a70ca7833d787ab0b82d40c2"
+      }
+     },
+     {
+      "op": "update_page",
+      "page": "main",
+      "title": "Count lines"
+     },
+     {
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children",
+      "index": 0,
+      "node": {
+       "id": "title",
+       "type": "Title",
+       "props": {
+        "text": "Count lines"
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children",
+      "index": 1,
+      "node": {
+       "id": "nav",
+       "type": "Group",
+       "props": {
+        "gap": "md"
+       },
+       "children": [
+        {
+         "id": "nav-shout",
+         "type": "Anchor",
+         "props": {
+          "text": "Shout",
+          "href": "#/shout"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children",
+      "index": 2,
+      "node": {
+       "id": "about",
+       "type": "Text",
+       "props": {
+        "text": "Count the lines of a text file.",
+        "dimmed": true
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children",
+      "index": 3,
+      "node": {
+       "id": "in-path",
+       "type": "TextInput",
+       "props": {
+        "label": "Path",
+        "description": "A path",
+        "required": true
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children",
+      "index": 4,
+      "node": {
+       "id": "in-mode",
+       "type": "Select",
+       "props": {
+        "label": "Mode",
+        "data": [
+         {
+          "value": "all",
+          "label": "all"
+         },
+         {
+          "value": "non_empty",
+          "label": "non_empty"
+         }
+        ],
+        "value": "all"
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children",
+      "index": 5,
+      "node": {
+       "id": "actions",
+       "type": "Group",
+       "props": {
+        "gap": "sm"
+       },
+       "children": [
+        {
+         "id": "run",
+         "type": "Button",
+         "props": {
+          "label": "Run"
+         }
+        },
+        {
+         "id": "cancel",
+         "type": "Button",
+         "props": {
+          "label": "Cancel",
+          "variant": "light"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children",
+      "index": 6,
+      "node": {
+       "id": "result",
+       "type": "JsonViewer",
+       "props": {
+        "value": {}
+       }
+      }
+     },
+     {
+      "op": "set_binding",
+      "binding": {
+       "id": "count_lines_run",
+       "page": "main",
+       "trigger": {
+        "node": "run",
+        "event": "click"
+       },
+       "function": "count_lines",
+       "arguments": {
+        "path": {
+         "kind": "component",
+         "node": "in-path",
+         "property": "value",
+         "transform": {
+          "convert": "path"
+         }
+        },
+        "mode": {
+         "kind": "component",
+         "node": "in-mode",
+         "property": "value"
+        }
+       },
+       "loading": {
+        "node": "run"
+       },
+       "error": {
+        "kind": "notify"
+       },
+       "cancel": {
+        "node": "cancel",
+        "event": "click"
+       },
+       "concurrency": "single_flight",
+       "outputs": [
+        {
+         "kind": "component",
+         "node": "result",
+         "property": "value"
+        }
+       ]
+      }
+     },
+     {
+      "op": "set_function",
+      "function": {
+       "id": "shout",
+       "module": "demo.functions.files",
+       "callable": "shout",
+       "execution": "sync",
+       "parameters": [
+        {
+         "name": "text",
+         "kind": "positional_or_keyword",
+         "type": "str",
+         "required": true
+        },
+        {
+         "name": "times",
+         "kind": "positional_or_keyword",
+         "type": "int",
+         "required": false,
+         "default_known": true,
+         "default": 1
+        }
+       ],
+       "returns": "str",
+       "origin": {
+        "path": "demo/functions/files.py",
+        "line": 17
+       },
+       "source_digest": "0035e6e9db3f58418127df384809021f7eb342ac092fa2f016d7c79def88dc07",
+       "discovery": "static",
+       "description": "Upper-case a text, repeated.",
+       "signature_fingerprint": "cfbe16890479d51451cfa104a0f00d15878ad967f6aa1f3f86dc06bcecc55f65"
+      }
+     },
+     {
+      "op": "add_page",
+      "page": {
+       "id": "shout",
+       "route": "/shout",
+       "title": "Shout",
+       "root": {
+        "id": "root",
+        "type": "Stack",
+        "props": {
+         "gap": "md",
+         "p": "md"
+        }
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "shout",
+      "parent": "root",
+      "slot": "children",
+      "index": 0,
+      "node": {
+       "id": "title",
+       "type": "Title",
+       "props": {
+        "text": "Shout"
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "shout",
+      "parent": "root",
+      "slot": "children",
+      "index": 1,
+      "node": {
+       "id": "nav",
+       "type": "Group",
+       "props": {
+        "gap": "md"
+       },
+       "children": [
+        {
+         "id": "nav-main",
+         "type": "Anchor",
+         "props": {
+          "text": "Count lines",
+          "href": "#/"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "shout",
+      "parent": "root",
+      "slot": "children",
+      "index": 2,
+      "node": {
+       "id": "about",
+       "type": "Text",
+       "props": {
+        "text": "Upper-case a text, repeated.",
+        "dimmed": true
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "shout",
+      "parent": "root",
+      "slot": "children",
+      "index": 3,
+      "node": {
+       "id": "in-text",
+       "type": "TextInput",
+       "props": {
+        "label": "Text",
+        "required": true
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "shout",
+      "parent": "root",
+      "slot": "children",
+      "index": 4,
+      "node": {
+       "id": "in-times",
+       "type": "NumberInput",
+       "props": {
+        "label": "Times",
+        "allow_decimal": false,
+        "value": 1
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "shout",
+      "parent": "root",
+      "slot": "children",
+      "index": 5,
+      "node": {
+       "id": "actions",
+       "type": "Group",
+       "props": {
+        "gap": "sm"
+       },
+       "children": [
+        {
+         "id": "run",
+         "type": "Button",
+         "props": {
+          "label": "Run"
+         }
+        },
+        {
+         "id": "cancel",
+         "type": "Button",
+         "props": {
+          "label": "Cancel",
+          "variant": "light"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "shout",
+      "parent": "root",
+      "slot": "children",
+      "index": 6,
+      "node": {
+       "id": "result",
+       "type": "Text",
+       "props": {
+        "text": ""
+       }
+      }
+     },
+     {
+      "op": "set_binding",
+      "binding": {
+       "id": "shout_run",
+       "page": "shout",
+       "trigger": {
+        "node": "run",
+        "event": "click"
+       },
+       "function": "shout",
+       "arguments": {
+        "text": {
+         "kind": "component",
+         "node": "in-text",
+         "property": "value"
+        },
+        "times": {
+         "kind": "component",
+         "node": "in-times",
+         "property": "value"
+        }
+       },
+       "loading": {
+        "node": "run"
+       },
+       "error": {
+        "kind": "notify"
+       },
+       "cancel": {
+        "node": "cancel",
+        "event": "click"
+       },
+       "concurrency": "single_flight",
+       "outputs": [
+        {
+         "kind": "component",
+         "node": "result",
+         "property": "text"
+        }
+       ]
+      }
+     }
+    ],
+    "design": {
+     "assets": [],
+     "bindings": [
+      {
+       "id": "count_lines_run",
+       "page": "main",
+       "trigger": {
+        "node": "run",
+        "event": "click"
+       },
+       "function": "count_lines",
+       "arguments": {
+        "path": {
+         "kind": "component",
+         "node": "in-path",
+         "property": "value",
+         "transform": {
+          "convert": "path"
+         }
+        },
+        "mode": {
+         "kind": "component",
+         "node": "in-mode",
+         "property": "value"
+        }
+       },
+       "loading": {
+        "node": "run"
+       },
+       "error": {
+        "kind": "notify"
+       },
+       "cancel": {
+        "node": "cancel",
+        "event": "click"
+       },
+       "concurrency": "single_flight",
+       "outputs": [
+        {
+         "kind": "component",
+         "node": "result",
+         "property": "value"
+        }
+       ]
+      },
+      {
+       "id": "shout_run",
+       "page": "shout",
+       "trigger": {
+        "node": "run",
+        "event": "click"
+       },
+       "function": "shout",
+       "arguments": {
+        "text": {
+         "kind": "component",
+         "node": "in-text",
+         "property": "value"
+        },
+        "times": {
+         "kind": "component",
+         "node": "in-times",
+         "property": "value"
+        }
+       },
+       "loading": {
+        "node": "run"
+       },
+       "error": {
+        "kind": "notify"
+       },
+       "cancel": {
+        "node": "cancel",
+        "event": "click"
+       },
+       "concurrency": "single_flight",
+       "outputs": [
+        {
+         "kind": "component",
+         "node": "result",
+         "property": "text"
+        }
+       ]
+      }
+     ],
+     "contract_digest": "8089c2913830a68eac73003b39aef2da82e6cbfd4e1910cc1d22f63aa91653aa",
+     "functions": [
+      {
+       "id": "count_lines",
+       "module": "demo.functions.files",
+       "callable": "count_lines",
+       "execution": "sync",
+       "parameters": [
+        {
+         "name": "path",
+         "kind": "positional_or_keyword",
+         "type": "Path",
+         "required": true
+        },
+        {
+         "name": "mode",
+         "kind": "positional_or_keyword",
+         "type": "Literal['all', 'non_empty']",
+         "required": false,
+         "default_known": true,
+         "default": "all",
+         "constraints": {
+          "options": [
+           "all",
+           "non_empty"
+          ]
+         }
+        }
+       ],
+       "returns": "dict",
+       "origin": {
+        "path": "demo/functions/files.py",
+        "line": 9
+       },
+       "source_digest": "2cee57f22f285a88d10fde25aee8a86c98546fa5da9700ceaab3cac12206d546",
+       "discovery": "static",
+       "description": "Count the lines of a text file.",
+       "signature_fingerprint": "8c242c8102473814e8fc9b5956979326b519f963a70ca7833d787ab0b82d40c2"
+      },
+      {
+       "id": "shout",
+       "module": "demo.functions.files",
+       "callable": "shout",
+       "execution": "sync",
+       "parameters": [
+        {
+         "name": "text",
+         "kind": "positional_or_keyword",
+         "type": "str",
+         "required": true
+        },
+        {
+         "name": "times",
+         "kind": "positional_or_keyword",
+         "type": "int",
+         "required": false,
+         "default_known": true,
+         "default": 1
+        }
+       ],
+       "returns": "str",
+       "origin": {
+        "path": "demo/functions/files.py",
+        "line": 17
+       },
+       "source_digest": "0035e6e9db3f58418127df384809021f7eb342ac092fa2f016d7c79def88dc07",
+       "discovery": "static",
+       "description": "Upper-case a text, repeated.",
+       "signature_fingerprint": "cfbe16890479d51451cfa104a0f00d15878ad967f6aa1f3f86dc06bcecc55f65"
+      }
+     ],
+     "pages": [
+      {
+       "id": "main",
+       "root": {
+        "id": "root",
+        "props": {
+         "gap": "md",
+         "p": "md"
+        },
+        "type": "Stack",
+        "children": [
+         {
+          "id": "title",
+          "type": "Title",
+          "props": {
+           "text": "Count lines"
+          }
+         },
+         {
+          "id": "nav",
+          "type": "Group",
+          "props": {
+           "gap": "md"
+          },
+          "children": [
+           {
+            "id": "nav-shout",
+            "type": "Anchor",
+            "props": {
+             "text": "Shout",
+             "href": "#/shout"
+            }
+           }
+          ]
+         },
+         {
+          "id": "about",
+          "type": "Text",
+          "props": {
+           "text": "Count the lines of a text file.",
+           "dimmed": true
+          }
+         },
+         {
+          "id": "in-path",
+          "type": "TextInput",
+          "props": {
+           "label": "Path",
+           "description": "A path",
+           "required": true
+          }
+         },
+         {
+          "id": "in-mode",
+          "type": "Select",
+          "props": {
+           "label": "Mode",
+           "data": [
+            {
+             "value": "all",
+             "label": "all"
+            },
+            {
+             "value": "non_empty",
+             "label": "non_empty"
+            }
+           ],
+           "value": "all"
+          }
+         },
+         {
+          "id": "actions",
+          "type": "Group",
+          "props": {
+           "gap": "sm"
+          },
+          "children": [
+           {
+            "id": "run",
+            "type": "Button",
+            "props": {
+             "label": "Run"
+            }
+           },
+           {
+            "id": "cancel",
+            "type": "Button",
+            "props": {
+             "label": "Cancel",
+             "variant": "light"
+            }
+           }
+          ]
+         },
+         {
+          "id": "result",
+          "type": "JsonViewer",
+          "props": {
+           "value": {}
+          }
+         }
+        ]
+       },
+       "route": "/",
+       "title": "Count lines"
+      },
+      {
+       "id": "shout",
+       "route": "/shout",
+       "title": "Shout",
+       "root": {
+        "id": "root",
+        "type": "Stack",
+        "props": {
+         "gap": "md",
+         "p": "md"
+        },
+        "children": [
+         {
+          "id": "title",
+          "type": "Title",
+          "props": {
+           "text": "Shout"
+          }
+         },
+         {
+          "id": "nav",
+          "type": "Group",
+          "props": {
+           "gap": "md"
+          },
+          "children": [
+           {
+            "id": "nav-main",
+            "type": "Anchor",
+            "props": {
+             "text": "Count lines",
+             "href": "#/"
+            }
+           }
+          ]
+         },
+         {
+          "id": "about",
+          "type": "Text",
+          "props": {
+           "text": "Upper-case a text, repeated.",
+           "dimmed": true
+          }
+         },
+         {
+          "id": "in-text",
+          "type": "TextInput",
+          "props": {
+           "label": "Text",
+           "required": true
+          }
+         },
+         {
+          "id": "in-times",
+          "type": "NumberInput",
+          "props": {
+           "label": "Times",
+           "allow_decimal": false,
+           "value": 1
+          }
+         },
+         {
+          "id": "actions",
+          "type": "Group",
+          "props": {
+           "gap": "sm"
+          },
+          "children": [
+           {
+            "id": "run",
+            "type": "Button",
+            "props": {
+             "label": "Run"
+            }
+           },
+           {
+            "id": "cancel",
+            "type": "Button",
+            "props": {
+             "label": "Cancel",
+             "variant": "light"
+            }
+           }
+          ]
+         },
+         {
+          "id": "result",
+          "type": "Text",
+          "props": {
+           "text": ""
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "project_id": "dd88bf14-eeec-4a2f-b839-172ec789e1a5",
+     "revision": 1,
+     "schema_version": 1,
+     "sdk_version": "0.3.0",
+     "state": {},
+     "theme": {},
+     "windows": [
+      {
+       "id": "main",
+       "pages": [
+        "main",
+        "shout"
+       ],
+       "title": "Demo"
+      }
+     ]
+    },
+    "diagnostics": [
+     {
+      "code": "PATH_INTENT",
+      "message": "count_lines(path): a Path alone does not say file, folder or save target; set the parameter's intent",
+      "line": 9,
+      "severity": "info",
+      "function": "count_lines"
+     }
+    ]
+   }
+  },
+  {
+   "t": 2.818,
+   "method": "designer_quickgui",
+   "params": {
+    "dry_run": false,
+    "file": "demo/functions/files.py",
+    "functions": [
+     "count_lines",
+     "shout"
+    ]
+   },
+   "ok": true,
+   "result": {
+    "revision": 2,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "ids": [],
+    "commands": [
+     {
+      "op": "set_function",
+      "function": {
+       "id": "count_lines",
+       "module": "demo.functions.files",
+       "callable": "count_lines",
+       "execution": "sync",
+       "parameters": [
+        {
+         "name": "path",
+         "kind": "positional_or_keyword",
+         "type": "Path",
+         "required": true
+        },
+        {
+         "name": "mode",
+         "kind": "positional_or_keyword",
+         "type": "Literal['all', 'non_empty']",
+         "required": false,
+         "default_known": true,
+         "default": "all",
+         "constraints": {
+          "options": [
+           "all",
+           "non_empty"
+          ]
+         }
+        }
+       ],
+       "returns": "dict",
+       "origin": {
+        "path": "demo/functions/files.py",
+        "line": 9
+       },
+       "source_digest": "2cee57f22f285a88d10fde25aee8a86c98546fa5da9700ceaab3cac12206d546",
+       "discovery": "static",
+       "description": "Count the lines of a text file.",
+       "signature_fingerprint": "8c242c8102473814e8fc9b5956979326b519f963a70ca7833d787ab0b82d40c2"
+      }
+     },
+     {
+      "op": "update_page",
+      "page": "main",
+      "title": "Count lines"
+     },
+     {
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children",
+      "index": 0,
+      "node": {
+       "id": "title",
+       "type": "Title",
+       "props": {
+        "text": "Count lines"
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children",
+      "index": 1,
+      "node": {
+       "id": "nav",
+       "type": "Group",
+       "props": {
+        "gap": "md"
+       },
+       "children": [
+        {
+         "id": "nav-shout",
+         "type": "Anchor",
+         "props": {
+          "text": "Shout",
+          "href": "#/shout"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children",
+      "index": 2,
+      "node": {
+       "id": "about",
+       "type": "Text",
+       "props": {
+        "text": "Count the lines of a text file.",
+        "dimmed": true
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children",
+      "index": 3,
+      "node": {
+       "id": "in-path",
+       "type": "TextInput",
+       "props": {
+        "label": "Path",
+        "description": "A path",
+        "required": true
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children",
+      "index": 4,
+      "node": {
+       "id": "in-mode",
+       "type": "Select",
+       "props": {
+        "label": "Mode",
+        "data": [
+         {
+          "value": "all",
+          "label": "all"
+         },
+         {
+          "value": "non_empty",
+          "label": "non_empty"
+         }
+        ],
+        "value": "all"
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children",
+      "index": 5,
+      "node": {
+       "id": "actions",
+       "type": "Group",
+       "props": {
+        "gap": "sm"
+       },
+       "children": [
+        {
+         "id": "run",
+         "type": "Button",
+         "props": {
+          "label": "Run"
+         }
+        },
+        {
+         "id": "cancel",
+         "type": "Button",
+         "props": {
+          "label": "Cancel",
+          "variant": "light"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "main",
+      "parent": "root",
+      "slot": "children",
+      "index": 6,
+      "node": {
+       "id": "result",
+       "type": "JsonViewer",
+       "props": {
+        "value": {}
+       }
+      }
+     },
+     {
+      "op": "set_binding",
+      "binding": {
+       "id": "count_lines_run",
+       "page": "main",
+       "trigger": {
+        "node": "run",
+        "event": "click"
+       },
+       "function": "count_lines",
+       "arguments": {
+        "path": {
+         "kind": "component",
+         "node": "in-path",
+         "property": "value",
+         "transform": {
+          "convert": "path"
+         }
+        },
+        "mode": {
+         "kind": "component",
+         "node": "in-mode",
+         "property": "value"
+        }
+       },
+       "loading": {
+        "node": "run"
+       },
+       "error": {
+        "kind": "notify"
+       },
+       "cancel": {
+        "node": "cancel",
+        "event": "click"
+       },
+       "concurrency": "single_flight",
+       "outputs": [
+        {
+         "kind": "component",
+         "node": "result",
+         "property": "value"
+        }
+       ]
+      }
+     },
+     {
+      "op": "set_function",
+      "function": {
+       "id": "shout",
+       "module": "demo.functions.files",
+       "callable": "shout",
+       "execution": "sync",
+       "parameters": [
+        {
+         "name": "text",
+         "kind": "positional_or_keyword",
+         "type": "str",
+         "required": true
+        },
+        {
+         "name": "times",
+         "kind": "positional_or_keyword",
+         "type": "int",
+         "required": false,
+         "default_known": true,
+         "default": 1
+        }
+       ],
+       "returns": "str",
+       "origin": {
+        "path": "demo/functions/files.py",
+        "line": 17
+       },
+       "source_digest": "0035e6e9db3f58418127df384809021f7eb342ac092fa2f016d7c79def88dc07",
+       "discovery": "static",
+       "description": "Upper-case a text, repeated.",
+       "signature_fingerprint": "cfbe16890479d51451cfa104a0f00d15878ad967f6aa1f3f86dc06bcecc55f65"
+      }
+     },
+     {
+      "op": "add_page",
+      "page": {
+       "id": "shout",
+       "route": "/shout",
+       "title": "Shout",
+       "root": {
+        "id": "root",
+        "type": "Stack",
+        "props": {
+         "gap": "md",
+         "p": "md"
+        }
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "shout",
+      "parent": "root",
+      "slot": "children",
+      "index": 0,
+      "node": {
+       "id": "title",
+       "type": "Title",
+       "props": {
+        "text": "Shout"
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "shout",
+      "parent": "root",
+      "slot": "children",
+      "index": 1,
+      "node": {
+       "id": "nav",
+       "type": "Group",
+       "props": {
+        "gap": "md"
+       },
+       "children": [
+        {
+         "id": "nav-main",
+         "type": "Anchor",
+         "props": {
+          "text": "Count lines",
+          "href": "#/"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "shout",
+      "parent": "root",
+      "slot": "children",
+      "index": 2,
+      "node": {
+       "id": "about",
+       "type": "Text",
+       "props": {
+        "text": "Upper-case a text, repeated.",
+        "dimmed": true
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "shout",
+      "parent": "root",
+      "slot": "children",
+      "index": 3,
+      "node": {
+       "id": "in-text",
+       "type": "TextInput",
+       "props": {
+        "label": "Text",
+        "required": true
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "shout",
+      "parent": "root",
+      "slot": "children",
+      "index": 4,
+      "node": {
+       "id": "in-times",
+       "type": "NumberInput",
+       "props": {
+        "label": "Times",
+        "allow_decimal": false,
+        "value": 1
+       }
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "shout",
+      "parent": "root",
+      "slot": "children",
+      "index": 5,
+      "node": {
+       "id": "actions",
+       "type": "Group",
+       "props": {
+        "gap": "sm"
+       },
+       "children": [
+        {
+         "id": "run",
+         "type": "Button",
+         "props": {
+          "label": "Run"
+         }
+        },
+        {
+         "id": "cancel",
+         "type": "Button",
+         "props": {
+          "label": "Cancel",
+          "variant": "light"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "op": "insert_node",
+      "page": "shout",
+      "parent": "root",
+      "slot": "children",
+      "index": 6,
+      "node": {
+       "id": "result",
+       "type": "Text",
+       "props": {
+        "text": ""
+       }
+      }
+     },
+     {
+      "op": "set_binding",
+      "binding": {
+       "id": "shout_run",
+       "page": "shout",
+       "trigger": {
+        "node": "run",
+        "event": "click"
+       },
+       "function": "shout",
+       "arguments": {
+        "text": {
+         "kind": "component",
+         "node": "in-text",
+         "property": "value"
+        },
+        "times": {
+         "kind": "component",
+         "node": "in-times",
+         "property": "value"
+        }
+       },
+       "loading": {
+        "node": "run"
+       },
+       "error": {
+        "kind": "notify"
+       },
+       "cancel": {
+        "node": "cancel",
+        "event": "click"
+       },
+       "concurrency": "single_flight",
+       "outputs": [
+        {
+         "kind": "component",
+         "node": "result",
+         "property": "text"
+        }
+       ]
+      }
+     }
+    ],
+    "design": {
+     "assets": [],
+     "bindings": [
+      {
+       "id": "count_lines_run",
+       "page": "main",
+       "trigger": {
+        "node": "run",
+        "event": "click"
+       },
+       "function": "count_lines",
+       "arguments": {
+        "path": {
+         "kind": "component",
+         "node": "in-path",
+         "property": "value",
+         "transform": {
+          "convert": "path"
+         }
+        },
+        "mode": {
+         "kind": "component",
+         "node": "in-mode",
+         "property": "value"
+        }
+       },
+       "loading": {
+        "node": "run"
+       },
+       "error": {
+        "kind": "notify"
+       },
+       "cancel": {
+        "node": "cancel",
+        "event": "click"
+       },
+       "concurrency": "single_flight",
+       "outputs": [
+        {
+         "kind": "component",
+         "node": "result",
+         "property": "value"
+        }
+       ]
+      },
+      {
+       "id": "shout_run",
+       "page": "shout",
+       "trigger": {
+        "node": "run",
+        "event": "click"
+       },
+       "function": "shout",
+       "arguments": {
+        "text": {
+         "kind": "component",
+         "node": "in-text",
+         "property": "value"
+        },
+        "times": {
+         "kind": "component",
+         "node": "in-times",
+         "property": "value"
+        }
+       },
+       "loading": {
+        "node": "run"
+       },
+       "error": {
+        "kind": "notify"
+       },
+       "cancel": {
+        "node": "cancel",
+        "event": "click"
+       },
+       "concurrency": "single_flight",
+       "outputs": [
+        {
+         "kind": "component",
+         "node": "result",
+         "property": "text"
+        }
+       ]
+      }
+     ],
+     "contract_digest": "8089c2913830a68eac73003b39aef2da82e6cbfd4e1910cc1d22f63aa91653aa",
+     "functions": [
+      {
+       "id": "count_lines",
+       "module": "demo.functions.files",
+       "callable": "count_lines",
+       "execution": "sync",
+       "parameters": [
+        {
+         "name": "path",
+         "kind": "positional_or_keyword",
+         "type": "Path",
+         "required": true
+        },
+        {
+         "name": "mode",
+         "kind": "positional_or_keyword",
+         "type": "Literal['all', 'non_empty']",
+         "required": false,
+         "default_known": true,
+         "default": "all",
+         "constraints": {
+          "options": [
+           "all",
+           "non_empty"
+          ]
+         }
+        }
+       ],
+       "returns": "dict",
+       "origin": {
+        "path": "demo/functions/files.py",
+        "line": 9
+       },
+       "source_digest": "2cee57f22f285a88d10fde25aee8a86c98546fa5da9700ceaab3cac12206d546",
+       "discovery": "static",
+       "description": "Count the lines of a text file.",
+       "signature_fingerprint": "8c242c8102473814e8fc9b5956979326b519f963a70ca7833d787ab0b82d40c2"
+      },
+      {
+       "id": "shout",
+       "module": "demo.functions.files",
+       "callable": "shout",
+       "execution": "sync",
+       "parameters": [
+        {
+         "name": "text",
+         "kind": "positional_or_keyword",
+         "type": "str",
+         "required": true
+        },
+        {
+         "name": "times",
+         "kind": "positional_or_keyword",
+         "type": "int",
+         "required": false,
+         "default_known": true,
+         "default": 1
+        }
+       ],
+       "returns": "str",
+       "origin": {
+        "path": "demo/functions/files.py",
+        "line": 17
+       },
+       "source_digest": "0035e6e9db3f58418127df384809021f7eb342ac092fa2f016d7c79def88dc07",
+       "discovery": "static",
+       "description": "Upper-case a text, repeated.",
+       "signature_fingerprint": "cfbe16890479d51451cfa104a0f00d15878ad967f6aa1f3f86dc06bcecc55f65"
+      }
+     ],
+     "pages": [
+      {
+       "id": "main",
+       "root": {
+        "id": "root",
+        "props": {
+         "gap": "md",
+         "p": "md"
+        },
+        "type": "Stack",
+        "children": [
+         {
+          "id": "title",
+          "type": "Title",
+          "props": {
+           "text": "Count lines"
+          }
+         },
+         {
+          "id": "nav",
+          "type": "Group",
+          "props": {
+           "gap": "md"
+          },
+          "children": [
+           {
+            "id": "nav-shout",
+            "type": "Anchor",
+            "props": {
+             "text": "Shout",
+             "href": "#/shout"
+            }
+           }
+          ]
+         },
+         {
+          "id": "about",
+          "type": "Text",
+          "props": {
+           "text": "Count the lines of a text file.",
+           "dimmed": true
+          }
+         },
+         {
+          "id": "in-path",
+          "type": "TextInput",
+          "props": {
+           "label": "Path",
+           "description": "A path",
+           "required": true
+          }
+         },
+         {
+          "id": "in-mode",
+          "type": "Select",
+          "props": {
+           "label": "Mode",
+           "data": [
+            {
+             "value": "all",
+             "label": "all"
+            },
+            {
+             "value": "non_empty",
+             "label": "non_empty"
+            }
+           ],
+           "value": "all"
+          }
+         },
+         {
+          "id": "actions",
+          "type": "Group",
+          "props": {
+           "gap": "sm"
+          },
+          "children": [
+           {
+            "id": "run",
+            "type": "Button",
+            "props": {
+             "label": "Run"
+            }
+           },
+           {
+            "id": "cancel",
+            "type": "Button",
+            "props": {
+             "label": "Cancel",
+             "variant": "light"
+            }
+           }
+          ]
+         },
+         {
+          "id": "result",
+          "type": "JsonViewer",
+          "props": {
+           "value": {}
+          }
+         }
+        ]
+       },
+       "route": "/",
+       "title": "Count lines"
+      },
+      {
+       "id": "shout",
+       "route": "/shout",
+       "title": "Shout",
+       "root": {
+        "id": "root",
+        "type": "Stack",
+        "props": {
+         "gap": "md",
+         "p": "md"
+        },
+        "children": [
+         {
+          "id": "title",
+          "type": "Title",
+          "props": {
+           "text": "Shout"
+          }
+         },
+         {
+          "id": "nav",
+          "type": "Group",
+          "props": {
+           "gap": "md"
+          },
+          "children": [
+           {
+            "id": "nav-main",
+            "type": "Anchor",
+            "props": {
+             "text": "Count lines",
+             "href": "#/"
+            }
+           }
+          ]
+         },
+         {
+          "id": "about",
+          "type": "Text",
+          "props": {
+           "text": "Upper-case a text, repeated.",
+           "dimmed": true
+          }
+         },
+         {
+          "id": "in-text",
+          "type": "TextInput",
+          "props": {
+           "label": "Text",
+           "required": true
+          }
+         },
+         {
+          "id": "in-times",
+          "type": "NumberInput",
+          "props": {
+           "label": "Times",
+           "allow_decimal": false,
+           "value": 1
+          }
+         },
+         {
+          "id": "actions",
+          "type": "Group",
+          "props": {
+           "gap": "sm"
+          },
+          "children": [
+           {
+            "id": "run",
+            "type": "Button",
+            "props": {
+             "label": "Run"
+            }
+           },
+           {
+            "id": "cancel",
+            "type": "Button",
+            "props": {
+             "label": "Cancel",
+             "variant": "light"
+            }
+           }
+          ]
+         },
+         {
+          "id": "result",
+          "type": "Text",
+          "props": {
+           "text": ""
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "project_id": "dd88bf14-eeec-4a2f-b839-172ec789e1a5",
+     "revision": 1,
+     "schema_version": 1,
+     "sdk_version": "0.3.0",
+     "state": {},
+     "theme": {},
+     "windows": [
+      {
+       "id": "main",
+       "pages": [
+        "main",
+        "shout"
+       ],
+       "title": "Demo"
+      }
+     ]
+    },
+    "diagnostics": [
+     {
+      "code": "PATH_INTENT",
+      "message": "count_lines(path): a Path alone does not say file, folder or save target; set the parameter's intent",
+      "line": 9,
+      "severity": "info",
+      "function": "count_lines"
+     }
+    ]
+   }
+  },
+  {
+   "t": 2.869,
+   "method": "designer_state",
+   "params": {},
+   "ok": true,
+   "result": {
+    "project": {
+     "root": "<project>",
+     "name": "Demo",
+     "project_id": "dd88bf14-eeec-4a2f-b839-172ec789e1a5"
+    },
+    "revision": 2,
+    "saved_revision": 1,
+    "dirty": true,
+    "can_undo": true,
+    "can_redo": false,
+    "draft": null,
+    "external": {
+     "changed": false,
+     "disk_revision": 1
+    }
+   }
+  },
+  {
+   "t": 3.907,
+   "method": "designer_save",
+   "params": {},
+   "ok": true,
+   "result": {
+    "revision": 2,
+    "saved_revision": 2,
+    "written": [
+     "demo/functions/__init__.py",
+     "demo/functions/files.py",
+     "demo/ui/__init__.py",
+     "demo/ui/main.py",
+     "demo/ui/shout.py",
+     "design/project.json"
+    ]
+   }
+  }
+ ]
+}
