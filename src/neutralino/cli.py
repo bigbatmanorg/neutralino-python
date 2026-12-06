@@ -382,6 +382,32 @@ def cmd_designer(a: argparse.Namespace) -> int:
     return designer.main(a.project, interpreter=a.interpreter)
 
 
+def cmd_mcp(a: argparse.Namespace) -> int:
+    import importlib.util
+
+    from .mcp._service import Policy
+
+    if importlib.util.find_spec("mcp") is None:
+        print(
+            'error: neutralino mcp needs the MCP SDK: pip install "neutralino-python[mcp]"',
+            file=sys.stderr,
+        )
+        return EXIT_ENVIRONMENT
+    from .mcp.server import serve
+
+    serve(
+        Policy(
+            Path(a.workspace).expanduser(),
+            allow_write=a.allow_write,
+            allow_exec=a.allow_exec,
+            allow_network=a.allow_network,
+            interpreter=a.interpreter,
+        ),
+        skills_extension=a.skills_extension,
+    )
+    return EXIT_OK
+
+
 def cmd_adopt(a: argparse.Namespace) -> int:
     from .development.adopt import adopt
 
@@ -795,6 +821,36 @@ def build_parser() -> argparse.ArgumentParser:
         help="how 'Run app' starts the project: uv run (default) or this Python",
     )
     dz.set_defaults(fn=cmd_designer)
+
+    mc = sub.add_parser(
+        "mcp",
+        help="serve the SDK's tools, skills and docs to a coding agent over MCP (STDIO)",
+        description="Local MCP server on stdin/stdout (needs neutralino-python[mcp]). "
+        "Read-only unless started with --allow-write / --allow-exec; a call cannot "
+        "grant either. It runs with your rights: the scopes are not a sandbox.",
+    )
+    mc.add_argument("--workspace", required=True, help="folder that holds the projects")
+    mc.add_argument("--stdio", action="store_true", help="STDIO transport (the only one)")
+    mc.add_argument(
+        "--allow-write", action="store_true", help="create projects, apply designs, edit source"
+    )
+    mc.add_argument(
+        "--allow-exec", action="store_true", help="run, test and build projects as owned jobs"
+    )
+    mc.add_argument(
+        "--allow-network",
+        action="store_true",
+        help="let jobs' uv resolve and download dependencies (default: UV_OFFLINE=1)",
+    )
+    mc.add_argument(
+        "--skills-extension",
+        action="store_true",
+        help="also serve the beta io.modelcontextprotocol/skills extension (protocol 2026-07-28)",
+    )
+    mc.add_argument(
+        "--interpreter", choices=("uv", "current"), default="uv", help=argparse.SUPPRESS
+    )
+    mc.set_defaults(fn=cmd_mcp)
 
     ad = sub.add_parser(
         "adopt",
