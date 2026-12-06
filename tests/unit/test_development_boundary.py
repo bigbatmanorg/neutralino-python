@@ -25,8 +25,12 @@ for name in {modules!r}:
     importlib.import_module(name)
 import neutralino.ui as ui
 app = ui.Application(title="probe")  # building an app (no window) stays runtime-only
-print(json.dumps(sorted(m for m in sys.modules if m.startswith("neutralino.development"))))
-"""
+dev = ("neutralino.development", "neutralino.designer", "neutralino.mcp", "neutralino.cli",
+       "neutralino.devtools", "mcp", "httpx2", "httpx", "pywinpty", "winpty")
+print(json.dumps(sorted(m for m in sys.modules if m in dev or m.startswith(tuple(d + "." for d in dev)))))
+"""  # fmt: skip
+# F07-04: the development services, the Designer, MCP and the optional extras
+# (mcp, httpx2) are imported lazily: never by the runtime.
 
 
 def test_runtime_imports_load_no_development_module() -> None:

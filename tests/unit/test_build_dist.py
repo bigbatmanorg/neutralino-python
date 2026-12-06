@@ -242,3 +242,32 @@ def test_release_workflow_uses_the_canonical_build_and_trusted_publishing() -> N
     assert project["name"] == "neutralino-python"
     assert project["urls"]["Homepage"].startswith("https://github.com/")
     assert "pypi.org/p/neutralino-python" in wf
+
+
+@pytest.mark.slow
+def test_release_build_is_reproducible_and_complete(tmp_path: Path) -> None:
+    """A-F07-04: two canonical builds (both frontend groups, sdist first, the
+    wheel from the sdist) give byte-identical artifacts; the wheel carries
+    both compiled frontends and no Node is needed to build it from the sdist."""
+    if shutil.which("node") is None or not (REPO / "node_modules").is_dir():
+        pytest.skip("BLOCKED: tools/build_dist.py needs Node and node_modules")
+    sums = []
+    for n in (1, 2):
+        out = tmp_path / f"dist{n}"
+        r = subprocess.run(
+            [sys.executable, "-I", str(REPO / "tools" / "build_dist.py"), "--no-npm-ci",
+             "--out", str(out)],
+            cwd=REPO, capture_output=True, text=True, encoding="utf-8", timeout=900, check=False,
+        )  # fmt: skip
+        assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
+        assert "Building wheel from source distribution" in r.stdout + r.stderr
+        sums.append((out / "SHA256SUMS").read_text(encoding="utf-8"))
+        (wheel,) = out.glob("*.whl")
+        with zipfile.ZipFile(wheel) as z:
+            names = set(z.namelist())
+        for entry in (
+            "neutralino/_data/renderer/index.html",
+            "neutralino/_data/designer/index.html",
+        ):
+            assert entry in names, entry
+    assert sums[0] == sums[1] and len(sums[0].splitlines()) == 2
