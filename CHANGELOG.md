@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.4.0 (release candidate, 2026-12-06)
+
+A visual Designer, an MCP server for coding agents, terminal and streaming components, and
+one generator for every way to start an app. Verified on Linux x86_64 (Debian 13, Python
+3.13, WebKitGTK, Neutralinojs 6.11.0). **Windows and macOS were not verified for this
+release** (owner decision 2026-12-06: Linux first); the Windows unit CI job fails
+(`CI-OTHER-001`), and Windows job cancel is open (`WIN-PROC-002`).
+
+- **Designer** (`neutralino designer`): pages, layout, components, bindings to Python
+  functions and themes edited visually; the project stays plain Python (`design/` plus
+  generated modules you can detach). Undo, crash recovery, preview with `uv run`, test and
+  build jobs, an editor hand-off and the code-managed app templates (`docs/designer.md`).
+- **MCP server** (`neutralino mcp --workspace DIR [--allow-write] [--allow-exec]`): 26 tools
+  to create, inspect, change (`apply_commands`, atomic, with `dry_run`), validate, generate,
+  test, run and build projects inside one workspace; skills, docs and the command schema
+  as resources (`docs/mcp.md`). Write and exec are off by default; the Designer and the
+  MCP server are for trusted single-user use (`EXEC-001`, accepted risk).
+- **One generator**: `neutralino init`, the Designer and MCP write projects through the same
+  code; 13 app templates and code features (`--feature`), all clean under ruff and pyright.
+- **Terminal and processes**: `neutralino.process` (PTY and pipe sessions that own their
+  process tree) and a terminal component (`docs/terminal.md`).
+- **Streaming**: HTTP/SSE clients (`neutralino.streaming`, optional `httpx2`) and log,
+  markdown and text views that stay fast at 100 000 lines (`docs/streaming.md`).
+- **Distribution**: portable builds carry only the runtime part of the SDK (no Designer,
+  MCP or CLI); builds are reproducible without `SOURCE_DATE_EPOCH`; `neutralino release`
+  writes the archive and `SHA256SUMS` (`docs/packaging.md`, `docs/updates.md`).
+- **Fixes from the final review**: generated files can no longer be written outside the
+  project through `module-root`; a `.neutralino` folder is unreachable through MCP in any
+  spelling; `design/manifest.json` and `design/project.json` cannot be overwritten as source;
+  a build whose artifacts cannot be hashed still ends; secrets are not split by the log
+  line cap; "Open in editor" never runs the file.
+- **Forms**: an untouched text input submits `""`, not `None`; Enter in an open dropdown no
+  longer submits the form.
+- Sizes and limits: the Designer canvas supports 1,000 nodes per page (`docs/designer.md`);
+  renderer budgets: initial load under 1.9 MB, total under 7 MB (register `PERF-003`).
+
 ## 0.3.0 (2026-12-05)
 
 Windows x64 is a supported platform, next to Linux x86_64. Verified against Neutralinojs

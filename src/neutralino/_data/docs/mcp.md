@@ -127,7 +127,7 @@ argument and output shapes, with a worked example. Send a new batch with
 
   ```toml
   [tool.uv.sources]
-  neutralino-python = { path = "/absolute/path/neutralino_python-0.3.0-py3-none-any.whl" }
+  neutralino-python = { path = "/absolute/path/neutralino_python-0.4.0-py3-none-any.whl" }
   ```
 
   There is deliberately no tool argument for this: the file is the project's, and the
