@@ -296,3 +296,39 @@ tightened again: tests get a private `XDG_RUNTIME_DIR` and a disabled session bu
 stdout/stderr ordering race in a terminal test was fixed (`1791155`).
 Not verified: network-dependent checks (upstream issue status, pip-audit, npm audit);
 CI runner performance; Windows, macOS.
+
+## F10 — independent installed consumers (2026-12-06)
+
+Evidence in `F10/README.md` (CLI/Designer consumers and the 11-demo matrix) and
+`F10/consumer-trials.md` (skills-only and MCP-only agent trials). All consumers used the
+SDK wheel built from this checkout, installed offline outside the checkout and proven by
+sha256 of an installed file (the cached PyPI 0.3.0 has the same version number). GUI ran
+only on private Xvfb displays.
+
+- F10-01/F10-04: 13 consumer apps (11 demos plus Quick GUI/Designer) created, modified,
+  tested, validated, built and run in a window (53 screenshots read). Template defects
+  D1–D4 fixed (`c5c0314`, `8eb7fa0`, `0a31d2e`, `646632b`).
+- F10-02 (skills-only agent) and F10-03 (MCP-only agent, driven by the official Python
+  MCP client from scripts: no native MCP host here): both built, tested and packaged an
+  app. Findings fixed: M1–M9, M11, S3–S6 (`66e8273`, `d2de807`, `7255799`); S1 untouched
+  text inputs read "" (`e70168f`), S2 Enter in an open dropdown no longer submits
+  (`7afc1af`); open findings F1 httpx2 in streaming builds (`76c273f`), F2 one SIGTERM
+  stops `neutralino run` (`436ec97`), F3/F4 generated templates clean under ruff and
+  pyright (`7418495`), F6 reproducible builds without SOURCE_DATE_EPOCH (`a6b3815`).
+- Kept as documented: F5 (changing a React widget needs Node), M10 (no window check via
+  MCP). Default kept: a searchable Select does not highlight the first match while typing
+  (Mantine default); Enter with nothing highlighted does nothing.
+
+| Check | OS / Python | Command | Result |
+|---|---|---|---|
+| Full gate | Debian 13 x86_64, 3.13 | `nice -n 10 sh tools/check_all.sh` at `8acd652` | EXIT 0; 5501 passed, 28 skipped; serial 16 passed, 1 xpassed; 10 min 18 s (`F10/logs/full-gate.log`) |
+| GitHub CI | — | not awaited (owner decision 2026-12-06) | Not run before push |
+
+Two earlier gate runs failed: (1) the coverage record still named a test renamed by the
+S1 fix (`0d044bd`); (2) one Explorer window never mounted after WebKitGTK/libsoup
+assertion failures in the runtime process: an upstream crash under load, seen once in
+about 14 gate runs, recorded as UPS-WEBKIT-002 (blocked, low) with the failed log kept
+(`F10/logs/full-gate-run2.log`); the next run was green.
+Deviations: the MCP agent used the user's existing uv cache for offline jobs (network off).
+Slips: three workers each used one heredoc append for a test (against the Edit-only rule).
+Not verified: a native MCP host; a built streaming app in a window; Windows, macOS.

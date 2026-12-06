@@ -1000,52 +1000,52 @@
       "depends_on": [
         "F09"
       ],
-      "status": "pending",
+      "status": "passed",
       "owner_approval_required": false,
       "tasks": [
         {
           "id": "F10-01",
           "title": "GUI and CLI consumers",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/11-security-testing.md",
           "requirement": "Create/modify/validate/run/build real acceptance apps from installed SDK, no checkout.",
           "acceptance_ids": [
             "A-F10-01"
           ],
-          "evidence": []
+          "evidence": ["reports/final-cycle/F10/README.md", "reports/final-cycle/F10/consumer-trials.md", "gate 8acd652: reports/final-cycle/F10/logs/full-gate.log"]
         },
         {
           "id": "F10-02",
           "title": "Skills-only consumer agent",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/09-mcp-skills.md",
           "requirement": "Agent with exported skills and no MCP develops normal app, tests and builds.",
           "acceptance_ids": [
             "A-F10-02"
           ],
-          "evidence": []
+          "evidence": ["reports/final-cycle/F10/README.md", "reports/final-cycle/F10/consumer-trials.md", "gate 8acd652: reports/final-cycle/F10/logs/full-gate.log"]
         },
         {
           "id": "F10-03",
           "title": "MCP-only consumer agent",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/09-mcp-skills.md",
           "requirement": "Agent receives server only; discovers skills/resources/tools, builds/modifies app and verifies.",
           "acceptance_ids": [
             "A-F10-03"
           ],
-          "evidence": []
+          "evidence": ["reports/final-cycle/F10/README.md", "reports/final-cycle/F10/consumer-trials.md", "gate 8acd652: reports/final-cycle/F10/logs/full-gate.log"]
         },
         {
           "id": "F10-04",
           "title": "Acceptance application matrix",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/11-security-testing.md",
           "requirement": "Cover all 11 demos, user logic preservation, terminal/SSE/updates, remove design metadata and run.",
           "acceptance_ids": [
             "A-F10-04"
           ],
-          "evidence": []
+          "evidence": ["reports/final-cycle/F10/README.md", "reports/final-cycle/F10/consumer-trials.md", "gate 8acd652: reports/final-cycle/F10/logs/full-gate.log"]
         }
       ]
     },
