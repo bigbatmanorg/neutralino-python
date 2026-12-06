@@ -1036,6 +1036,24 @@
       "evidence": [
         ".github/workflows/ci.yml"
       ]
+    },
+    {
+      "id": "PKG-VENDORED-001",
+      "title": "A managed release could not be installed when a packaged wheel required websockets or neutralino-python",
+      "severity": "high",
+      "status": "fixed",
+      "source": "Ada migration (downstream), 2026-12-06: the fresh install.sh of a 0.4.0 managed release failed",
+      "mitigation_or_action": "build_managed removed neutralino-python and websockets from every requirements source (and uv export ran with --no-emit-package for both), because both are vendored for the app process. The install's pip install --no-index --require-hashes resolves dependencies in the venv, so any packaged wheel requiring one of them (langgraph-sdk, langsmith and google-genai require websockets; an app's own wheel requires neutralino-python) failed with 'No matching distribution found'; 0.1.0 kept both and was not affected. Fix: keep_required_vendored ships a vendored distribution in the lock and wheelhouse only when a packaged wheel names it in Requires-Dist (any marker; transitively through kept ones), leaves it out otherwise as before, and refuses a required one the requirements do not pin. uv export now omits only neutralino-python (a uv lock may take it from a local path). Tested first.",
+      "review_trigger": "a change of the vendored distributions or of the managed install's pip call",
+      "target_phase": "0.4.1",
+      "last_verified": "2026-12-06",
+      "acceptance_reason": null,
+      "evidence": [
+        "commit 881d6ae",
+        "tests/unit/test_build_packaging.py::test_managed_keeps_a_vendored_distribution_a_packaged_wheel_requires",
+        "tests/unit/test_build_packaging.py::test_managed_build_of_a_uv_project_reads_uv_lock",
+        "tests/unit/test_build_packaging.py::test_managed_build_of_a_generated_project_locked_to_a_local_sdk"
+      ]
     }
   ]
 }
