@@ -109,7 +109,7 @@ class AppRun:
             pgid = proc.pid
         if sys.platform != "linux" or not os.environ.get("DISPLAY"):
             raise RpcError("UNSUPPORTED", "screenshots of the app window need X11 (DISPLAY)")
-        for tool in ("xprop", "import"):
+        for tool in ("xprop", "xwininfo", "import"):
             if shutil.which(tool) is None:
                 raise RpcError(
                     "UNSUPPORTED",
@@ -169,8 +169,19 @@ def _xprop(*args: str) -> str:
     ).stdout
 
 
-def _client_windows() -> list[str]:
-    return re.findall(r"0x[0-9a-fA-F]+", _xprop("-root", "_NET_CLIENT_LIST").split("#", 1)[-1])
+def _xwininfo_children() -> str:
+    return subprocess.run(
+        ["xwininfo", "-root", "-children"], capture_output=True, text=True, timeout=10, check=False
+    ).stdout
+
+
+def _top_windows() -> list[str]:
+    """Top-level windows: the window manager's client list, or (no window
+    manager, e.g. a bare Xvfb) the root window's children."""
+    clients = _xprop("-root", "_NET_CLIENT_LIST")
+    if "#" in clients:
+        return re.findall(r"0x[0-9a-fA-F]+", clients.split("#", 1)[1])
+    return re.findall(r"^\s+(0x[0-9a-fA-F]+)\s", _xwininfo_children(), re.MULTILINE)
 
 
 def _window_pid(wid: str) -> int | None:
@@ -178,16 +189,30 @@ def _window_pid(wid: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
-def _pgid(pid: int) -> int | None:
-    with contextlib.suppress(OSError):
-        return os.getpgid(pid)
+def _ppid(pid: int) -> int | None:
+    with contextlib.suppress(OSError, ValueError, IndexError):
+        stat = Path(f"/proc/{pid}/stat").read_text()
+        return int(stat.rsplit(")", 1)[1].split()[1])
     return None
 
 
-def window_of_group(pgid: int) -> str | None:
-    """The first top-level window whose process is in process group ``pgid``."""
-    for wid in _client_windows():
+def _descends_from(pid: int, ancestor: int) -> bool:
+    for _ in range(64):  # bounded: no loops on a reused pid
+        if pid == ancestor:
+            return True
+        parent = _ppid(pid)
+        if parent is None or parent <= 1:
+            return False
+        pid = parent
+    return False
+
+
+def window_of_group(root_pid: int) -> str | None:
+    """The first top-level window whose process is ``root_pid`` or one of its
+    descendants (the SDK starts the runtime in its own session, so the window's
+    process is not in the child's process group)."""
+    for wid in _top_windows():
         pid = _window_pid(wid)
-        if pid is not None and _pgid(pid) == pgid:
+        if pid is not None and _descends_from(pid, root_pid):
             return wid
     return None

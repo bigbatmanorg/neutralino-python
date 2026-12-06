@@ -117,12 +117,41 @@ def test_screenshot_without_a_running_app(project: Path) -> None:
     assert e.value.code == "NOT_FOUND"
 
 
-def test_window_of_group_picks_only_the_groups_window(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_window_of_the_childs_descendants(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The SDK starts the runtime in a new session (its own process group), so
+    # the window's process is a descendant of the child, not in its group.
     import neutralino.designer._run as mod
 
     windows = {"0x1": 111, "0x2": 222, "0x3": None}
-    monkeypatch.setattr(mod, "_client_windows", lambda: list(windows))
+    parents = {222: 300, 300: 77, 111: 1, 77: 1}  # 77 -> 300 -> 222 (the runtime)
+    monkeypatch.setattr(mod, "_top_windows", lambda: list(windows))
     monkeypatch.setattr(mod, "_window_pid", lambda w: windows[w])
-    monkeypatch.setattr(mod, "_pgid", lambda pid: {111: 50, 222: 77}[pid])
+    monkeypatch.setattr(mod, "_ppid", lambda pid: parents.get(pid))
     assert window_of_group(77) == "0x2"
     assert window_of_group(99) is None
+
+
+def test_top_windows_without_a_window_manager(monkeypatch: pytest.MonkeyPatch) -> None:
+    import neutralino.designer._run as mod
+
+    out = {
+        ("-root", "_NET_CLIENT_LIST"): "_NET_CLIENT_LIST:  no such atom on any window.\n",
+    }
+    monkeypatch.setattr(mod, "_xprop", lambda *a: out[a])
+    monkeypatch.setattr(
+        mod,
+        "_xwininfo_children",
+        lambda: (
+            '  2 children:\n     0x400001 "app": ()  900x380+0+0  +0+0\n     0x600002 (has no name): ()\n'
+        ),
+    )
+    assert mod._top_windows() == ["0x400001", "0x600002"]  # pyright: ignore[reportPrivateUsage]
+    out[("-root", "_NET_CLIENT_LIST")] = "_NET_CLIENT_LIST(WINDOW): window id # 0xa, 0xb\n"
+    assert mod._top_windows() == ["0xa", "0xb"]  # pyright: ignore[reportPrivateUsage]
+
+
+def test_ppid_reads_proc() -> None:
+    import neutralino.designer._run as mod
+
+    assert mod._ppid(os.getpid()) == os.getppid()  # pyright: ignore[reportPrivateUsage]
+    assert mod._ppid(2**22 + 12345) is None  # pyright: ignore[reportPrivateUsage]
