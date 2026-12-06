@@ -197,8 +197,18 @@ _MULTI_WINDOW = """
             ui.Text("Every window is its own page; Python state is shared.")
 """
 _UPDATES = """
-    from neutralino.updates import start_background_checks
+    from neutralino import StartupError
+    from neutralino.updates import confirm_healthy, start_background_checks
 
+    # A version an update installed runs as a trial until it confirms that it
+    # works; the launcher rolls back one that never does. Confirm once the
+    # page has rendered (outside an installed version this does nothing).
+    try:
+        app.wait_for_window(timeout=60)
+    except (TimeoutError, StartupError):
+        pass  # never rendered: left unconfirmed, so the next launch rolls back
+    else:
+        confirm_healthy()
     # Checks the repository in app.toml [updates]; no token is stored in the
     # project (a private repository reads GITHUB_TOKEN or gh at run time).
     start_background_checks(app)

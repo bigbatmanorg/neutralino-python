@@ -192,3 +192,43 @@ def test_features_module_runs_setup_on_a_real_application(
         c["props"]["label"] for c in holder.to_node()["slots"]["children"][0]["slots"]["children"]
     ]
     assert labels == ["Open a second window", "Settings"]
+
+
+def _import_features(tmp_path: Path, *features: str, repo: str | None = None) -> object:
+    import importlib.util
+    import sys
+
+    path = tmp_path / "features_upd.py"
+    path.write_bytes(plan(*features, repo=repo)["sample_app/features.py"])
+    spec = importlib.util.spec_from_file_location("features_upd_unit", path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.parametrize("renders", [True, False])
+def test_updates_feature_confirms_a_healthy_start_once_the_page_renders(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, renders: bool
+) -> None:
+    # F10-04: without confirm_healthy() every update ran as a trial and was
+    # rolled back and quarantined at the next launch.
+    import neutralino.updates as updates
+
+    calls: list[str] = []
+
+    class FakeApp:
+        def wait_for_window(self, timeout: float = 30.0) -> None:
+            calls.append("wait")
+            if not renders:
+                raise TimeoutError("window did not mount")
+
+    monkeypatch.setattr(updates, "start_background_checks", lambda app: calls.append("checks"))
+    monkeypatch.setattr(updates, "confirm_healthy", lambda: calls.append("confirm") or True)
+    mod = _import_features(tmp_path, "updates", repo=REPO)
+    mod.started(FakeApp())  # type: ignore[attr-defined]
+    if renders:
+        assert calls.index("wait") < calls.index("confirm") and "checks" in calls
+    else:  # no confirmation: the launcher rolls this version back
+        assert "confirm" not in calls and "checks" in calls
