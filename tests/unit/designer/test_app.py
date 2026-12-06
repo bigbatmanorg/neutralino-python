@@ -85,6 +85,19 @@ def test_opening_another_project_stops_the_preview(methods: Any, tmp_path: Path)
     assert run.stops == 3
 
 
+def test_a_failed_open_or_new_keeps_the_preview(methods: Any, tmp_path: Path) -> None:
+    got, _svc, run = methods
+    (tmp_path / "full").mkdir()
+    (tmp_path / "full" / "keep.txt").write_text("mine")
+    with pytest.raises(RpcError):
+        got["designer_open"](str(tmp_path / "typo"))
+    with pytest.raises(RpcError):
+        got["designer_new"](str(tmp_path / "full"), "X")
+    with pytest.raises(RpcError):
+        got["designer_new"](str(tmp_path / "new"), "")
+    assert run.stops == 0
+
+
 def test_missing_build_is_reported(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("NEUTRALINO_DATA_DIR", str(tmp_path))
     with pytest.raises(FileNotFoundError, match="no Designer build"):

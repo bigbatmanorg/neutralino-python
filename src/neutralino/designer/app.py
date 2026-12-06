@@ -77,13 +77,18 @@ def expose_methods(
         svc.save()  # the child runs what the user sees
         return run.start(path, approved=approved)
 
+    # A preview belongs to the project it was started for: it stops once the
+    # other project is open, never when opening fails (a mistyped folder keeps
+    # the running preview).
     def open_project(path: Any) -> dict[str, Any]:
-        run.stop()  # a preview belongs to the project it was started for
-        return svc.open(path)
+        state = svc.open(path)
+        run.stop()
+        return state
 
     def new_project(path: Any, title: Any) -> dict[str, Any]:
+        state = svc.new(path, title)
         run.stop()
-        return svc.new(path, title)
+        return state
 
     handlers: dict[str, Callable[..., Any]] = {
         "designer_catalogue": svc.catalogue,
