@@ -1,0 +1,1606 @@
+{
+  "contract_digest": "8089c2913830a68eac73003b39aef2da82e6cbfd4e1910cc1d22f63aa91653aa",
+  "types": 249,
+  "classes": {
+    "visual": 180,
+    "structural": 57,
+    "behavior": 10,
+    "trusted_code_only": 2,
+    "unsupported": 0
+  },
+  "kinds": {
+    "any_scalar": {
+      "editor": "scalar",
+      "props": 9
+    },
+    "boolean": {
+      "editor": "switch",
+      "props": 850
+    },
+    "color": {
+      "editor": "color",
+      "props": 112
+    },
+    "date": {
+      "editor": "date",
+      "props": 52
+    },
+    "dates": {
+      "editor": "dates",
+      "props": 22
+    },
+    "datetime": {
+      "editor": "datetime",
+      "props": 4
+    },
+    "datetimes": {
+      "editor": "datetimes",
+      "props": 2
+    },
+    "enum": {
+      "editor": "select",
+      "props": 326
+    },
+    "icon": {
+      "editor": "icon",
+      "props": 9
+    },
+    "integer": {
+      "editor": "integer",
+      "props": 248
+    },
+    "json": {
+      "editor": "json",
+      "props": 103
+    },
+    "number": {
+      "editor": "number",
+      "props": 130
+    },
+    "number_list": {
+      "editor": "number_list",
+      "props": 18
+    },
+    "options": {
+      "editor": "options",
+      "props": 8
+    },
+    "records": {
+      "editor": "records",
+      "props": 40
+    },
+    "schedule_events": {
+      "editor": "schedule_events",
+      "props": 11
+    },
+    "size": {
+      "editor": "size",
+      "props": 356
+    },
+    "string": {
+      "editor": "text",
+      "props": 500
+    },
+    "string_list": {
+      "editor": "string_list",
+      "props": 33
+    },
+    "time": {
+      "editor": "time",
+      "props": 26
+    },
+    "url": {
+      "editor": "url",
+      "props": 1
+    }
+  },
+  "by_type": {
+    "Accordion": {
+      "class": "structural",
+      "category": "Data display",
+      "skeleton": true,
+      "examples": 1
+    },
+    "AccordionItem": {
+      "class": "structural",
+      "category": "Data display",
+      "skeleton": true,
+      "examples": 1
+    },
+    "ActionBar": {
+      "class": "visual",
+      "category": "Overlays",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ActionBarCloseButton": {
+      "class": "visual",
+      "category": "Overlays",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ActionIcon": {
+      "class": "visual",
+      "category": "Buttons",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ActionIconGroup": {
+      "class": "visual",
+      "category": "Buttons",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Affix": {
+      "class": "structural",
+      "category": "Overlays",
+      "skeleton": true,
+      "examples": 1
+    },
+    "AgendaView": {
+      "class": "visual",
+      "category": "Schedule",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Alert": {
+      "class": "visual",
+      "category": "Feedback",
+      "skeleton": false,
+      "examples": 1
+    },
+    "AlphaSlider": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Anchor": {
+      "class": "visual",
+      "category": "Typography",
+      "skeleton": false,
+      "examples": 1
+    },
+    "AngleSlider": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "AppShell": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "AreaChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "AspectRatio": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Autocomplete": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Avatar": {
+      "class": "visual",
+      "category": "Data display",
+      "skeleton": false,
+      "examples": 1
+    },
+    "AvatarGroup": {
+      "class": "visual",
+      "category": "Data display",
+      "skeleton": false,
+      "examples": 1
+    },
+    "BackgroundImage": {
+      "class": "visual",
+      "category": "Data display",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Badge": {
+      "class": "visual",
+      "category": "Typography",
+      "skeleton": false,
+      "examples": 1
+    },
+    "BarChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "BarsList": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Blockquote": {
+      "class": "visual",
+      "category": "Typography",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Box": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Breadcrumbs": {
+      "class": "visual",
+      "category": "Navigation",
+      "skeleton": false,
+      "examples": 1
+    },
+    "BubbleChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "BulletChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Burger": {
+      "class": "visual",
+      "category": "Buttons",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Button": {
+      "class": "visual",
+      "category": "Buttons",
+      "skeleton": false,
+      "examples": 2
+    },
+    "ButtonGroup": {
+      "class": "visual",
+      "category": "Buttons",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Calendar": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "CandlestickChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Card": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "CardSection": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Carousel": {
+      "class": "structural",
+      "category": "Media and extensions",
+      "skeleton": true,
+      "examples": 1
+    },
+    "CarouselSlide": {
+      "class": "structural",
+      "category": "Media and extensions",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Cascader": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Center": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Checkbox": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 2
+    },
+    "CheckboxCard": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "CheckboxGroup": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "CheckboxIndicator": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Chip": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ChipGroup": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "CloseButton": {
+      "class": "visual",
+      "category": "Buttons",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Code": {
+      "class": "visual",
+      "category": "Typography",
+      "skeleton": false,
+      "examples": 2
+    },
+    "CodeEditor": {
+      "class": "visual",
+      "category": "Editors",
+      "skeleton": false,
+      "examples": 1
+    },
+    "CodeHighlight": {
+      "class": "visual",
+      "category": "Editors",
+      "skeleton": false,
+      "examples": 1
+    },
+    "CodeHighlightTabs": {
+      "class": "visual",
+      "category": "Editors",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Collapse": {
+      "class": "visual",
+      "category": "Data display",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ColorInput": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ColorPicker": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ColorSwatch": {
+      "class": "visual",
+      "category": "Data display",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Combobox": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ComboboxPopover": {
+      "class": "structural",
+      "category": "Advanced",
+      "skeleton": true,
+      "examples": 2
+    },
+    "CompositeChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Container": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "CopyButton": {
+      "class": "visual",
+      "category": "Buttons",
+      "skeleton": false,
+      "examples": 1
+    },
+    "CustomComponent": {
+      "class": "trusted_code_only",
+      "category": "Custom code",
+      "reason": "mounts an application-registered JS component; the Designer shows a placeholder",
+      "skeleton": false,
+      "examples": 1
+    },
+    "DataList": {
+      "class": "structural",
+      "category": "Data display",
+      "skeleton": true,
+      "examples": 1
+    },
+    "DataListItem": {
+      "class": "structural",
+      "category": "Data display",
+      "skeleton": true,
+      "examples": 1
+    },
+    "DataTable": {
+      "class": "visual",
+      "category": "Data display",
+      "skeleton": false,
+      "examples": 3
+    },
+    "DateInput": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "DatePicker": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "DatePickerInput": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "DateTimePicker": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "DayView": {
+      "class": "visual",
+      "category": "Schedule",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Dialog": {
+      "class": "structural",
+      "category": "Overlays",
+      "skeleton": true,
+      "examples": 1
+    },
+    "DiffViewer": {
+      "class": "visual",
+      "category": "Editors",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Divider": {
+      "class": "visual",
+      "category": "Layout",
+      "skeleton": false,
+      "examples": 1
+    },
+    "DonutChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "DragDropList": {
+      "class": "visual",
+      "category": "Media and extensions",
+      "skeleton": false,
+      "examples": 2
+    },
+    "Drawer": {
+      "class": "structural",
+      "category": "Overlays",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Dropzone": {
+      "class": "visual",
+      "category": "Media and extensions",
+      "skeleton": false,
+      "examples": 1
+    },
+    "DropzoneFullScreen": {
+      "class": "behavior",
+      "category": "Media and extensions",
+      "reason": "window-wide drop target shown while files are dragged",
+      "skeleton": false,
+      "examples": 1
+    },
+    "EmojiPicker": {
+      "class": "visual",
+      "category": "Media and extensions",
+      "skeleton": false,
+      "examples": 1
+    },
+    "EmojiPickerInput": {
+      "class": "visual",
+      "category": "Media and extensions",
+      "skeleton": false,
+      "examples": 1
+    },
+    "EmojiPickerPopover": {
+      "class": "visual",
+      "category": "Media and extensions",
+      "skeleton": false,
+      "examples": 1
+    },
+    "EmptyState": {
+      "class": "visual",
+      "category": "Data display",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Field": {
+      "class": "structural",
+      "category": "Forms",
+      "skeleton": true,
+      "examples": 1
+    },
+    "FieldList": {
+      "class": "structural",
+      "category": "Forms",
+      "skeleton": true,
+      "examples": 1
+    },
+    "FieldListItem": {
+      "class": "structural",
+      "category": "Forms",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Fieldset": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "FileButton": {
+      "class": "visual",
+      "category": "Buttons",
+      "skeleton": false,
+      "examples": 1
+    },
+    "FileInput": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Flex": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "FloatingWindow": {
+      "class": "structural",
+      "category": "Overlays",
+      "skeleton": true,
+      "examples": 1
+    },
+    "FocusTrap": {
+      "class": "behavior",
+      "category": "Advanced",
+      "reason": "keeps keyboard focus inside its children; no box of its own",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Form": {
+      "class": "structural",
+      "category": "Forms",
+      "skeleton": true,
+      "examples": 2
+    },
+    "FunnelChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "GaugeChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Grid": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "GridColumn": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Group": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Heatmap": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Highlight": {
+      "class": "visual",
+      "category": "Typography",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Hotkeys": {
+      "class": "behavior",
+      "category": "Behavior",
+      "reason": "non-visual keyboard shortcuts of the page",
+      "skeleton": false,
+      "examples": 1
+    },
+    "HoverCard": {
+      "class": "structural",
+      "category": "Overlays",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Html": {
+      "class": "trusted_code_only",
+      "category": "Custom code",
+      "reason": "raw HTML is the application's own trusted markup; edit it in code",
+      "skeleton": false,
+      "examples": 1
+    },
+    "HueSlider": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Icon": {
+      "class": "visual",
+      "category": "Typography",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Image": {
+      "class": "visual",
+      "category": "Data display",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Indicator": {
+      "class": "visual",
+      "category": "Data display",
+      "skeleton": false,
+      "examples": 1
+    },
+    "InlineDateTimePicker": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Input": {
+      "class": "visual",
+      "category": "Advanced",
+      "skeleton": false,
+      "examples": 1
+    },
+    "InputWrapper": {
+      "class": "structural",
+      "category": "Advanced",
+      "skeleton": true,
+      "examples": 1
+    },
+    "JsonInput": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "JsonViewer": {
+      "class": "visual",
+      "category": "Editors",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Kbd": {
+      "class": "visual",
+      "category": "Typography",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Lightbox": {
+      "class": "visual",
+      "category": "Media and extensions",
+      "skeleton": false,
+      "examples": 1
+    },
+    "LineChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "List": {
+      "class": "visual",
+      "category": "Typography",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ListItem": {
+      "class": "visual",
+      "category": "Typography",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Loader": {
+      "class": "visual",
+      "category": "Feedback",
+      "skeleton": false,
+      "examples": 1
+    },
+    "LoadingOverlay": {
+      "class": "visual",
+      "category": "Overlays",
+      "skeleton": false,
+      "examples": 1
+    },
+    "LogViewer": {
+      "class": "visual",
+      "category": "Streaming",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Mark": {
+      "class": "visual",
+      "category": "Typography",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Markdown": {
+      "class": "visual",
+      "category": "Editors",
+      "skeleton": false,
+      "examples": 1
+    },
+    "MarkdownEditor": {
+      "class": "visual",
+      "category": "Editors",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Marquee": {
+      "class": "visual",
+      "category": "Data display",
+      "skeleton": false,
+      "examples": 1
+    },
+    "MaskInput": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "MaskedDateInput": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "MatrixChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Mentions": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Menu": {
+      "class": "structural",
+      "category": "Overlays",
+      "skeleton": true,
+      "examples": 1
+    },
+    "MenuCheckboxItem": {
+      "class": "visual",
+      "category": "Overlays",
+      "skeleton": false,
+      "examples": 1
+    },
+    "MenuContextMenu": {
+      "class": "visual",
+      "category": "Overlays",
+      "skeleton": false,
+      "examples": 1
+    },
+    "MenuItem": {
+      "class": "visual",
+      "category": "Overlays",
+      "skeleton": false,
+      "examples": 1
+    },
+    "MenuRadioGroup": {
+      "class": "structural",
+      "category": "Overlays",
+      "skeleton": true,
+      "examples": 1
+    },
+    "MenuRadioItem": {
+      "class": "visual",
+      "category": "Overlays",
+      "skeleton": false,
+      "examples": 1
+    },
+    "MenuSub": {
+      "class": "structural",
+      "category": "Overlays",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Menubar": {
+      "class": "structural",
+      "category": "Overlays",
+      "skeleton": true,
+      "examples": 1
+    },
+    "MenubarMenu": {
+      "class": "structural",
+      "category": "Overlays",
+      "skeleton": true,
+      "examples": 1
+    },
+    "MiniCalendar": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "MobileMonthView": {
+      "class": "visual",
+      "category": "Schedule",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Modal": {
+      "class": "structural",
+      "category": "Overlays",
+      "skeleton": true,
+      "examples": 1
+    },
+    "MonthPicker": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "MonthPickerInput": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "MonthView": {
+      "class": "visual",
+      "category": "Schedule",
+      "skeleton": false,
+      "examples": 1
+    },
+    "MultiSelect": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "NativeSelect": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "NavLink": {
+      "class": "visual",
+      "category": "Navigation",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Notification": {
+      "class": "visual",
+      "category": "Feedback",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Notifications": {
+      "class": "behavior",
+      "category": "Media and extensions",
+      "reason": "options of the window's notification host",
+      "skeleton": false,
+      "examples": 1
+    },
+    "NumberFormatter": {
+      "class": "visual",
+      "category": "Typography",
+      "skeleton": false,
+      "examples": 1
+    },
+    "NumberInput": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 2
+    },
+    "OverflowList": {
+      "class": "structural",
+      "category": "Advanced",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Overlay": {
+      "class": "visual",
+      "category": "Overlays",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Pagination": {
+      "class": "visual",
+      "category": "Navigation",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Paper": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "PasswordInput": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "PhoneInput": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "PieChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Pill": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "PillGroup": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "PillsInput": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "PinInput": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Popover": {
+      "class": "structural",
+      "category": "Overlays",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Portal": {
+      "class": "behavior",
+      "category": "Advanced",
+      "reason": "renders its children elsewhere in the page",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Progress": {
+      "class": "visual",
+      "category": "Feedback",
+      "skeleton": false,
+      "examples": 2
+    },
+    "QuarterPicker": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "QuarterPickerInput": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "RadarChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "RadialBarChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Radio": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "RadioCard": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "RadioGroup": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "RadioIndicator": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "RangeSlider": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Rating": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 2
+    },
+    "ResourcesDayView": {
+      "class": "visual",
+      "category": "Schedule",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ResourcesMonthView": {
+      "class": "visual",
+      "category": "Schedule",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ResourcesSchedule": {
+      "class": "visual",
+      "category": "Schedule",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ResourcesWeekView": {
+      "class": "visual",
+      "category": "Schedule",
+      "skeleton": false,
+      "examples": 1
+    },
+    "RichTextEditor": {
+      "class": "visual",
+      "category": "Editors",
+      "skeleton": false,
+      "examples": 1
+    },
+    "RingProgress": {
+      "class": "visual",
+      "category": "Feedback",
+      "skeleton": false,
+      "examples": 1
+    },
+    "RollingNumber": {
+      "class": "visual",
+      "category": "Data display",
+      "skeleton": false,
+      "examples": 1
+    },
+    "SankeyChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ScatterChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Scheduler": {
+      "class": "visual",
+      "category": "Schedule",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ScrollArea": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Scroller": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "SearchInput": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "SegmentedControl": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Select": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 2
+    },
+    "SemiCircleProgress": {
+      "class": "visual",
+      "category": "Feedback",
+      "skeleton": false,
+      "examples": 1
+    },
+    "SimpleGrid": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Skeleton": {
+      "class": "visual",
+      "category": "Feedback",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Slider": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Space": {
+      "class": "visual",
+      "category": "Layout",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Sparkline": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "SplitPane": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "SplitterPane": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Spoiler": {
+      "class": "visual",
+      "category": "Data display",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Spotlight": {
+      "class": "behavior",
+      "category": "Media and extensions",
+      "reason": "command palette opened by a shortcut",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Stack": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Stepper": {
+      "class": "structural",
+      "category": "Navigation",
+      "skeleton": true,
+      "examples": 1
+    },
+    "StepperStep": {
+      "class": "structural",
+      "category": "Navigation",
+      "skeleton": true,
+      "examples": 1
+    },
+    "StreamingMarkdown": {
+      "class": "visual",
+      "category": "Streaming",
+      "skeleton": false,
+      "examples": 1
+    },
+    "StreamingText": {
+      "class": "visual",
+      "category": "Streaming",
+      "skeleton": false,
+      "examples": 1
+    },
+    "SunburstChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Switch": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "SwitchGroup": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Table": {
+      "class": "visual",
+      "category": "Typography",
+      "skeleton": false,
+      "examples": 1
+    },
+    "TableOfContents": {
+      "class": "visual",
+      "category": "Navigation",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Tabs": {
+      "class": "structural",
+      "category": "Navigation",
+      "skeleton": true,
+      "examples": 1
+    },
+    "TabsList": {
+      "class": "structural",
+      "category": "Navigation",
+      "skeleton": true,
+      "examples": 1
+    },
+    "TabsPanel": {
+      "class": "structural",
+      "category": "Navigation",
+      "skeleton": true,
+      "examples": 1
+    },
+    "TabsTab": {
+      "class": "visual",
+      "category": "Navigation",
+      "skeleton": false,
+      "examples": 1
+    },
+    "TagsInput": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Terminal": {
+      "class": "visual",
+      "category": "Terminal",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Text": {
+      "class": "visual",
+      "category": "Typography",
+      "skeleton": false,
+      "examples": 2
+    },
+    "TextInput": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Textarea": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ThemeIcon": {
+      "class": "visual",
+      "category": "Data display",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ThemeScope": {
+      "class": "structural",
+      "category": "Advanced",
+      "skeleton": true,
+      "examples": 1
+    },
+    "TimeGrid": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "TimeInput": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "TimePicker": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "TimeValue": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Timeline": {
+      "class": "structural",
+      "category": "Data display",
+      "skeleton": true,
+      "examples": 1
+    },
+    "TimelineItem": {
+      "class": "structural",
+      "category": "Data display",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Title": {
+      "class": "visual",
+      "category": "Typography",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Toggle": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Toolbar": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "ToolbarDivider": {
+      "class": "visual",
+      "category": "Layout",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ToolbarGroup": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "ToolbarToggle": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "ToolbarToggleGroup": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "ToolbarToggleItem": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "Tooltip": {
+      "class": "visual",
+      "category": "Overlays",
+      "skeleton": false,
+      "examples": 1
+    },
+    "TooltipFloating": {
+      "class": "visual",
+      "category": "Overlays",
+      "skeleton": false,
+      "examples": 1
+    },
+    "TooltipGroup": {
+      "class": "behavior",
+      "category": "Overlays",
+      "reason": "groups tooltips; no box of its own",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Tour": {
+      "class": "behavior",
+      "category": "Overlays",
+      "reason": "guided tour shown over the page when opened",
+      "skeleton": false,
+      "examples": 1
+    },
+    "TourStep": {
+      "class": "behavior",
+      "category": "Overlays",
+      "reason": "one step of a Tour",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Transition": {
+      "class": "behavior",
+      "category": "Advanced",
+      "reason": "animates its children when 'mounted' changes",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Tree": {
+      "class": "visual",
+      "category": "Navigation",
+      "skeleton": false,
+      "examples": 1
+    },
+    "TreeSelect": {
+      "class": "visual",
+      "category": "Inputs",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Treemap": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "Typography": {
+      "class": "visual",
+      "category": "Typography",
+      "skeleton": false,
+      "examples": 1
+    },
+    "UnstyledButton": {
+      "class": "visual",
+      "category": "Buttons",
+      "skeleton": false,
+      "examples": 1
+    },
+    "VisuallyHidden": {
+      "class": "structural",
+      "category": "Layout",
+      "skeleton": true,
+      "examples": 1
+    },
+    "WaffleChart": {
+      "class": "visual",
+      "category": "Charts",
+      "skeleton": false,
+      "examples": 1
+    },
+    "WeekPicker": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "WeekPickerInput": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "WeekView": {
+      "class": "visual",
+      "category": "Schedule",
+      "skeleton": false,
+      "examples": 1
+    },
+    "YearPicker": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "YearPickerInput": {
+      "class": "visual",
+      "category": "Dates",
+      "skeleton": false,
+      "examples": 1
+    },
+    "YearView": {
+      "class": "visual",
+      "category": "Schedule",
+      "skeleton": false,
+      "examples": 1
+    }
+  },
+  "gaps": []
+}

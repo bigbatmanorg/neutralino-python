@@ -58,36 +58,53 @@ def _rename(wire: dict[str, Any], node: Mapping[str, Any]) -> None:
 @functools.cache
 def _palette() -> list[dict[str, Any]]:
     from ..development.catalogue import describe_component, list_components
-    from ..development.design import DesignError, apply_commands, new_design
+    from ..development.designer_meta import classify
     from ..development.structure import allowed_parents, slot_rules
 
-    base = new_design()
     out: list[dict[str, Any]] = []
     for c in list_components():
         entry = describe_component(c["name"])
+        entry.update(classify(entry))
         entry["parents"] = allowed_parents(entry["name"])
         entry["slots_info"] = slot_rules(entry["name"])
         examples = cast("list[dict[str, Any]]", entry.get("examples") or [])
         candidates = [cast("dict[str, Any]", ex.get("props") or {}) for ex in examples] + [{}]
         entry["insert_props"], entry["insertable"] = {}, False
-        for props in candidates:
-            cmd = {
-                "op": "insert_node",
-                "page": "main",
-                "parent": "root",
-                "slot": "children",
-                "index": 0,
-                "node": {"id": "probe", "type": entry["name"], "props": props},
-            }
-            try:
-                doc = apply_commands(base, [cmd])
-            except DesignError:
-                continue
-            if "error" not in wire_page(doc["pages"][0]["root"]):
-                entry["insert_props"], entry["insertable"] = props, True
-                break
+        if entry["class"] != "unsupported":
+            for props in candidates:
+                if _inserts(entry["name"], props):
+                    entry["insert_props"], entry["insertable"] = props, True
+                    break
         out.append(entry)
     return out
+
+
+def _inserts(ctype: str, props: dict[str, Any]) -> bool:
+    """True when a ``ctype`` node with ``props`` inserts into a page (under
+    the parents it needs) and builds."""
+    from ..development.design import DesignError, apply_commands, new_design
+    from ..development.structure import allowed_parents
+
+    node: dict[str, Any] = {"id": "probe", "type": ctype, "props": props}
+    needs = allowed_parents(ctype)
+    depth = 0
+    while needs and depth < 8:  # wrap in the first parent it needs, and so on
+        depth += 1
+        node = {"id": f"parent{depth}", "type": needs[0], "props": {}, "children": [node]}
+        needs = allowed_parents(needs[0])
+    cmd = {
+        "op": "insert_node",
+        "page": "main",
+        "parent": "root",
+        "slot": "children",
+        "index": 0,
+        "node": node,
+    }
+    try:
+        doc = apply_commands(new_design(), [cmd])
+    except DesignError:
+        return False
+    return "error" not in wire_page(doc["pages"][0]["root"])
 
 
 def _params(message: str) -> RpcError:

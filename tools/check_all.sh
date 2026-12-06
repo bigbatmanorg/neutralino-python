@@ -19,6 +19,7 @@ uv run python tools/generate_docs.py --check
 uv run python tools/sync_bridge.py --check
 uv run python tools/freeze_coverage.py --check >/dev/null
 uv run python tools/close_coverage.py --check >/dev/null
+uv run python tools/designer_coverage.py --check
 uv run python tools/generate_ui.py --check
 uv run python tools/emoji_data.py --check
 uv run python tools/build_assets.py --check

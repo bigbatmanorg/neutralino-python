@@ -49,14 +49,20 @@ def test_catalogue_lists_described_components() -> None:
 
 
 def test_every_palette_entry_inserts_with_its_insert_props(svc: DesignerService) -> None:
-    # The palette inserts entry["insert_props"]; an entry it cannot insert
-    # into a page is marked insertable: false (and is not offered).
+    # The palette inserts entry["insert_props"] (a part under the parents in
+    # entry["parents"]); an entry it cannot insert into a page is marked
+    # insertable: false (and is not offered).
     entries = svc.catalogue()["components"]
+    by = {c["name"]: c for c in entries}
     assert any(c["name"] == "Burger" and c["insertable"] for c in entries)
     rev = svc.state()["revision"]
     refused = []
     for i, c in enumerate(e for e in entries if e["insertable"]):
         node = {"id": f"n{i}", "type": c["name"], "props": c["insert_props"]}
+        parents = c["parents"]
+        while parents:  # wrap a part in the parent it needs (and that one's)
+            node = {"id": f"{node['id']}p", "type": parents[0], "props": {}, "children": [node]}
+            parents = by[parents[0]]["parents"]
         cmd = {**_insert(node["id"]), "node": node}
         try:
             rev = svc.edit(rev, [cmd])["revision"]
