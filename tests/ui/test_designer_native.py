@@ -57,6 +57,7 @@ REPO = Path(__file__).resolve().parents[2]
 DRIVER = Path(__file__).with_name("designer_driver.mjs")
 BRIDGE = REPO / "src" / "neutralino" / "frontend" / "python-bridge.mjs"
 EVIDENCE = REPO / "reports" / "final-cycle" / "F03" / "evidence" / "linux"
+EVIDENCE_F04 = REPO / "reports" / "final-cycle" / "F04" / "evidence" / "linux"
 TITLE = "Designer under test"
 APP_TITLE = "Demo"  # the designed window title: the child app's window
 WIDTH, HEIGHT = 1260, 900  # inside the private 1280x1024 screen
@@ -71,16 +72,16 @@ SEED = [
 
 
 # ---------------------------------------------------------------- output
-def out_dir(tmp_path: Path) -> Path:
+def out_dir(tmp_path: Path, evidence: Path = EVIDENCE) -> Path:
     if os.environ.get("NEUTRALINO_DESIGNER_EVIDENCE") == "1":
-        EVIDENCE.mkdir(parents=True, exist_ok=True)
-        return EVIDENCE
+        evidence.mkdir(parents=True, exist_ok=True)
+        return evidence
     return tmp_path
 
 
-def merge_trace(tmp_path: Path, name: str, value: Any) -> None:
+def merge_trace(tmp_path: Path, name: str, value: Any, evidence: Path = EVIDENCE) -> None:
     """Merge one test's RPC trace into ``rpc_trace.json`` (keyed by test)."""
-    path = out_dir(tmp_path) / "rpc_trace.json"
+    path = out_dir(tmp_path, evidence) / "rpc_trace.json"
     data: dict[str, Any] = json.loads(path.read_text("utf-8")) if path.exists() else {}
     data[name] = value
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", "utf-8")
@@ -518,6 +519,7 @@ async def designer(
     project: Path,
     tmp_path: Path,
     height: int = HEIGHT,
+    evidence: Path = EVIDENCE,
 ) -> AsyncIterator[Designer]:
     """The Designer page in a real window on ``project``, wired as
     ``neutralino.designer.app._main`` wires it (every handler recorded)."""
@@ -533,7 +535,7 @@ async def designer(
         runtime=runtime_bin,
         env=sandbox.env(),
     )
-    d = Designer(app, svc, run, sandbox, project, out_dir(tmp_path), height)
+    d = Designer(app, svc, run, sandbox, project, out_dir(tmp_path, evidence), height)
     hello: asyncio.Future[str] = asyncio.get_running_loop().create_future()
 
     async def dz_hello(peer: str) -> bool:
@@ -1085,3 +1087,68 @@ async def test_designer_main_closes_cleanly(
             with contextlib.suppress(ProcessLookupError):
                 os.killpg(proc.pid, 9)
             proc.wait(10)
+
+
+# ---------------------------------------------------------------- F04
+def make_project(path: Path, nodes: list[dict[str, Any]], title: str = APP_TITLE) -> Path:
+    """A saved designer project whose main page root holds ``nodes``."""
+    svc = DesignerService()
+    st = svc.new(str(path), title)
+    if nodes:
+        cmds = [
+            {"op": "insert_node", "page": "main", "parent": "root", "slot": "children"}
+            | {"index": i, "node": node}
+            for i, node in enumerate(nodes)
+        ]
+        svc.edit(st["revision"], cmds)
+        svc.save()
+    return path
+
+
+TRUSTED_HTML = "<style>body{display:none}</style><a id=x href='https://example.test'>x</a>"
+
+
+async def test_designer_trusted_code_and_links(
+    sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
+) -> None:
+    """Trusted Html never renders in the Designer (a placeholder instead, in design
+    and simulate mode); a link click in simulate mode is logged, never opened."""
+    project = make_project(
+        tmp_path / "proj",
+        [
+            {"id": "raw", "type": "Html", "props": {"html": TRUSTED_HTML, "trusted": True}},
+            {
+                "id": "link1",
+                "type": "Anchor",
+                "props": {"text": "Docs", "href": "https://example.test"},
+            },
+        ],
+    )
+    async with designer(sandbox, runtime_bin, project, tmp_path, evidence=EVIDENCE_F04) as d:
+        for mode in ("design", "simulate"):
+            if mode == "simulate":
+                await d.click('[data-testid="btn-mode"]')
+                await until(
+                    lambda: _equals(d.attr("btn-mode", "data-mode"), "simulate"), 10, "mode"
+                )
+                await until(lambda: d.op("rect", selector='[data-ui-id="raw"]'), 10, "remount")
+            assert await d.op("style", selector="body", name="display") == "block"
+            toolbar = await d.op("rect", selector=".dz-toolbar")
+            assert toolbar is not None and toolbar["h"] > 10
+            assert await d.op("count", selector="#x") == 0
+            assert await d.op("count", selector='a[href="https://example.test"]') == 1  # the Anchor
+            assert "trusted" in str(await d.op("text", selector='[data-ui-id="raw"]')).lower()
+        await d.screenshot("f04-trusted-placeholder")
+        # simulate: the Anchor's click is logged; nothing opens, the page stays
+        assert await d.op("spyOpen") is True
+        where = await d.op("location")
+        await d.click('[data-testid="canvas"] [data-ui-id="link1"]')
+        await until(lambda: _more(d.attr("sim-log", "data-count"), 0), 10, "the link click logged")
+        log = await d.op("log")
+        assert [(e["kind"], e["id"], e["name"], e["payload"]) for e in log] == [
+            ("event", "link1", "link", {"href": "https://example.test"})
+        ]
+        await d.quiet()
+        assert await d.op("opened") == []
+        assert await d.op("location") == where
+        assert await d.op("errors") == []

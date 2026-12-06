@@ -52,6 +52,7 @@ export class Canvas {
   selected: string | null = null;
   /** Overlay ids shown open on the canvas (design-time only, never saved). */
   openOverlays: ReadonlySet<string> = new Set();
+  private log: SimLog;
   /** Called with the node id picked on the canvas in design mode (null: none). */
   onPick: (id: string | null) => void = () => {};
   private offs: (() => void)[] = [];
@@ -73,6 +74,7 @@ export class Canvas {
     this.hover = mk('dz-hover', this.overlay);
     this.sel = mk('dz-sel', this.overlay);
     this.sel.dataset.testid = 'selection';
+    this.log = log;
     this.session = new DesignerSession(this.store, () => this.frame, log);
     this.session.notify = (a: NotifyArgs) => showNotification({ ...a, autoClose: false }, this.notifStore);
     this.installInteraction();
@@ -212,6 +214,18 @@ export class Canvas {
       e.stopPropagation();
     };
     for (const t of BLOCKED) on(this.frame, t, block);
+    // Simulate has no network and never leaves the Designer: a link click is
+    // logged, not opened (the runtime would call Neutralino.os.open).
+    const link = (e: Event) => {
+      if (this.session.mode !== 'simulate') return;
+      const a = (e.target as Element | null)?.closest?.('a[href]');
+      if (!a || !this.frame.contains(a)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.type === 'click') this.log.add('event', this.hit(a) ?? '', 'link', { href: a.getAttribute('href') ?? '' });
+    };
+    on(this.frame, 'click', link);
+    on(this.frame, 'auxclick', link);
     on(this.frame, 'pointerdown', (e) => {
       if (this.session.mode !== 'design') return;
       e.preventDefault();

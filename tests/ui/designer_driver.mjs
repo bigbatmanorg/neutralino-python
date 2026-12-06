@@ -133,6 +133,16 @@ if (window.NeutralinoUI) {
       if (!img || !img.complete) return null;
       return { naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, srcLength: img.src.length };
     },
+    // Test spy: records Neutralino.os.open calls instead of opening a browser.
+    spyOpen: () => {
+      const os = globalThis.Neutralino?.os;
+      if (!os) return false;
+      window.__dzOpened = [];
+      os.open = async (url) => { window.__dzOpened.push(String(url)); };
+      return true;
+    },
+    opened: () => window.__dzOpened ?? null,
+    location: () => location.href,
     // 'none', 'opening' (Mantine's transition runs; a click may miss) or 'open'.
     modal: () => {
       const btn = document.querySelector('[data-testid="btn-run-confirm"]');
