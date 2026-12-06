@@ -71,8 +71,10 @@ def test_start_and_stop_buttons(monkeypatch: pytest.MonkeyPatch) -> None:
     click("Start a shell")
     session = panel.terminal.session
     assert session is not None and status().endswith("(running)")
+    assert texts(panel.status_badge.to_node()) == ["running"]
     click("Start a shell")  # a second shell is refused
     assert panel.terminal.session is session and "stop it first" in status()
     click("Stop")
     assert panel.terminal.session is None and status().endswith("(stopped)")
+    assert texts(panel.status_badge.to_node()) == ["detached"]  # not "running"
     assert session.wait(10) is not None  # closed: the process ended

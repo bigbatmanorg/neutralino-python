@@ -47,6 +47,7 @@ def home() -> None:
             session = panel.terminal.session
             if session is not None:
                 panel.terminal.detach_session()
+                panel.refresh_status()
                 session.close()
                 status.text = f"Shell: {' '.join(argv)} (stopped)"
 
