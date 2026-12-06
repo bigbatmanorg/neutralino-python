@@ -51,7 +51,32 @@ def _spawn_app(
         )
         _JOBS[proc] = job
         return proc
-    return subprocess.Popen(list(argv), cwd=cwd, env=env, start_new_session=True)
+    with _sigint_not_inherited_ignored():
+        return subprocess.Popen(list(argv), cwd=cwd, env=env, start_new_session=True)
+
+
+def _ignore(signum: int, frame: Any) -> None:
+    pass
+
+
+@contextlib.contextmanager
+def _sigint_not_inherited_ignored() -> Generator[None]:
+    """An ignored SIGINT is inherited across exec: started by a parent that
+    ignores it (a background job of a non-interactive shell), the app would
+    ignore the interrupt this tool sends it and never stop on one SIGTERM.
+    While spawning, SIGINT is caught by a no-op instead, which exec resets to
+    the default in the child (POSIX, main thread only)."""
+    if (
+        threading.current_thread() is not threading.main_thread()
+        or signal.getsignal(signal.SIGINT) is not signal.SIG_IGN
+    ):
+        yield
+        return
+    signal.signal(signal.SIGINT, _ignore)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
 
 
 spawn = _spawn_app

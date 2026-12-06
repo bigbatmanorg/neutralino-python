@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import time
@@ -262,20 +263,29 @@ def test_snapshot_excludes_relative_to_root_and_watches_frontend_dist(tmp_path: 
 
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX signals")
-@pytest.mark.parametrize("sig", ["SIGINT", "SIGTERM"])
-def test_run_interrupts_the_app_once_and_waits_for_clean_exit(tmp_path: Path, sig: str) -> None:
-    """`neutralino run`: Ctrl-C/SIGTERM lets the app shut down; it is not killed."""
+@pytest.mark.parametrize(
+    ("sig", "ignore_sigint"), [("SIGINT", False), ("SIGTERM", False), ("SIGTERM", True)]
+)
+def test_run_interrupts_the_app_once_and_waits_for_clean_exit(
+    tmp_path: Path, sig: str, ignore_sigint: bool
+) -> None:
+    """`neutralino run`: Ctrl-C/SIGTERM lets the app shut down; it is not killed.
+    ``ignore_sigint``: started by a parent that ignores SIGINT (a background job
+    of a non-interactive shell); the app must not inherit SIG_IGN and miss
+    the interrupt a single SIGTERM is forwarded as (F10 F2)."""
     import signal
     import subprocess
     import sys
     import textwrap
 
     marker = tmp_path / "marker"
+    pidfile = tmp_path / "pid"
     app = tmp_path / "app.py"
     app.write_text(
         textwrap.dedent(f"""
-        import sys, time
+        import os, sys, time
         from pathlib import Path
+        Path({str(pidfile)!r}).write_text(str(os.getpid()))
         m = Path({str(marker)!r})
         m.write_text("running")
         try:
@@ -294,18 +304,29 @@ def test_run_interrupts_the_app_once_and_waits_for_clean_exit(tmp_path: Path, si
             f"sys.exit(run_app([sys.executable, 'app.py'], Path({str(tmp_path)!r})))",
         ],
         start_new_session=True,
+        preexec_fn=(lambda: signal.signal(signal.SIGINT, signal.SIG_IGN))
+        if ignore_sigint
+        else None,
     )
+    app_pid: int | None = None
     try:
         deadline = time.monotonic() + 20
         while not (marker.exists() and marker.read_text() == "running"):
             assert time.monotonic() < deadline
             time.sleep(0.05)
+        app_pid = int(pidfile.read_text())
         tool.send_signal(getattr(signal, sig))
         assert tool.wait(20) == 0
         assert marker.read_text() == "clean"
+        with pytest.raises(ProcessLookupError):
+            os.kill(app_pid, 0)  # no app left running
     finally:
         if tool.poll() is None:
             tool.kill()
+            tool.wait(5)
+        if app_pid is not None:
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(app_pid, signal.SIGKILL)
 
 
 @pytest.mark.skipif(os.name == "nt", reason="SIGUSR1 reloads are POSIX only")
