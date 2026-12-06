@@ -49,6 +49,7 @@ __all__ = [
     "discover",
     "discover_source",
     "fingerprint",
+    "inspect_dynamic",
     "merge_descriptor",
     "module_path",
     "stale",
@@ -544,6 +545,218 @@ def discover(root: Path, target: str, *, known: Iterable[Mapping[str, Any]] = ()
         for f in out["functions"]
     ]
     return out
+
+
+INTERPRETERS = ("uv", "current")
+MAX_WORKER_STDOUT = 4 * 1024 * 1024
+MAX_WORKER_STDERR = 16 * 1024
+
+
+def _read_bounded(
+    stream: Any, limit: int, keep_tail: bool, out: list[bytes], over: list[bool]
+) -> None:
+    """Drain ``stream``; keep at most ``limit`` bytes (the head, or the tail)."""
+    kept = bytearray()
+    while True:
+        chunk = stream.read(65536)
+        if not chunk:
+            break
+        kept += chunk
+        if len(kept) > limit:
+            over.append(True)
+            if keep_tail:
+                del kept[: len(kept) - limit]
+            else:
+                del kept[limit:]
+    out.append(bytes(kept))
+
+
+def inspect_dynamic(
+    root: Path,
+    target: str,
+    *,
+    approved: Any,
+    timeout: float = 20,
+    interpreter: str = "uv",
+) -> dict[str, Any]:
+    """Describe ``target``'s functions by importing it in a separate process
+    (``uv run python -I -m neutralino.development._inspect_worker`` in the
+    project, or this interpreter with ``interpreter="current"``).
+
+    **Importing runs the module's code** with the user's rights; a separate
+    process is not a sandbox. It runs only with the literal ``approved=True``.
+    The worker gets its own process group (Windows: a kill-on-close job), its
+    output is bounded, and it is killed with everything it started after
+    ``timeout`` seconds. Returns :func:`discover`'s shape with
+    ``discovery: "dynamic"`` descriptors (origin, digest and the static
+    fingerprint kept from static discovery, so :func:`stale` still works);
+    a timeout, a crash or bad output is an ``error`` diagnostic, never a
+    partial result."""
+    import subprocess
+    import sys
+    import threading
+    import time
+
+    from .processes import stop_group
+
+    if approved is not True:
+        raise ValidationError(
+            "inspecting by running imports the module and runs its code: it needs the "
+            "user's explicit approval (approved=True)"
+        )
+    if interpreter not in INTERPRETERS:
+        raise ValidationError(f"interpreter must be one of {', '.join(INTERPRETERS)}")
+    if isinstance(timeout, bool) or not 0 < timeout <= 600:
+        raise ValidationError("timeout must be a number of seconds in (0, 600]")
+    root = Path(root).resolve()
+    static = discover(root, target)
+    rel = static["path"]
+    fns: list[dict[str, Any]] = []
+    diags: list[dict[str, Any]] = []
+    base: dict[str, Any] = {
+        "module": static["module"],
+        "path": rel,
+        "functions": fns,
+        "diagnostics": diags,
+    }
+    worker = "neutralino.development._inspect_worker"
+    python = ["uv", "run", "python"] if interpreter == "uv" else [sys.executable]
+    argv = [*python, "-I", "-m", worker, str(root), rel, static["module"]]
+    started = time.monotonic()
+    try:
+        proc = _spawn_piped(argv, root)
+    except OSError as e:
+        what = "uv" if interpreter == "uv" else sys.executable
+        diags.append(_diag("WORKER_FAILED", f"could not start {what}: {e}", 0, "error"))
+        return base
+    out: list[bytes] = []
+    err: list[bytes] = []
+    out_over: list[bool] = []
+    err_over: list[bool] = []
+    jobs: list[tuple[Any, int, bool, list[bytes], list[bool]]] = [
+        (proc.stdout, MAX_WORKER_STDOUT, False, out, out_over),
+        (proc.stderr, MAX_WORKER_STDERR, True, err, err_over),
+    ]
+    readers = [threading.Thread(target=_read_bounded, args=a, daemon=True) for a in jobs]
+    for t in readers:
+        t.start()
+    timed_out = False
+    try:
+        proc.wait(timeout)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+    finally:
+        stop_group(proc, grace=1.0)  # the worker and anything it started
+        for t in readers:
+            t.join(5)
+    tail = (err[0] if err else b"").decode("utf-8", "replace").strip()[-2000:]
+    if timed_out:
+        diags.append(
+            _diag(
+                "TIMEOUT",
+                f"importing {rel} did not finish in {timeout:g} s; the worker and its "
+                "processes were killed",
+                0,
+                "error",
+            )
+        )
+        return base
+    try:
+        if out_over:
+            raise ValueError(f"more than {MAX_WORKER_STDOUT} bytes of output")
+        result = json.loads((out[0] if out else b"").decode("utf-8"))
+        if not isinstance(result, dict):
+            raise ValueError("not a JSON object")
+    except ValueError as e:
+        diags.append(
+            _diag(
+                "WORKER_FAILED",
+                f"the inspection worker exited with status {proc.returncode} and no usable "
+                f"result ({e}); its last output: {tail or '(none)'}",
+                0,
+                "error",
+            )
+        )
+        return base
+    result = cast("dict[str, Any]", result)
+    if "error" in result:
+        diags.append(_diag("IMPORT_FAILED", str(result["error"]), 0, "error"))
+        return base
+    known = {f["callable"]: f for f in cast("list[dict[str, Any]]", static["functions"])}
+    for msg in cast("list[str]", result.get("errors") or []):
+        diags.append(_diag("INSPECT_FAILED", str(msg)))
+    for f in cast("list[dict[str, Any]]", result.get("functions") or []):
+        mine = known.get(str(f.get("callable")))
+        fns.append(_dynamic_descriptor(f, mine, static, rel))
+    diags.append(
+        _diag(
+            "DYNAMIC",
+            f"{rel} was imported in a separate process ({time.monotonic() - started:.1f} s); "
+            "its code ran with your rights",
+            0,
+            "info",
+        )
+    )
+    return base
+
+
+def _spawn_piped(argv: list[str], cwd: Path) -> Any:
+    """The worker in its own process group (Windows: its own job), piped."""
+    import subprocess
+
+    from .._platform import is_windows
+
+    if is_windows():
+        from ..process._windows import CREATE_NEW_PROCESS_GROUP, popen_in_job
+        from .processes import _JOBS  # pyright: ignore[reportPrivateUsage]
+
+        proc, job = popen_in_job(
+            argv,
+            cwd=cwd,
+            env=None,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            creationflags=CREATE_NEW_PROCESS_GROUP,
+        )
+        _JOBS[proc] = job
+        return proc
+    return subprocess.Popen(
+        argv,
+        cwd=cwd,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        start_new_session=True,
+    )
+
+
+def _dynamic_descriptor(
+    f: Mapping[str, Any],
+    static_fn: Mapping[str, Any] | None,
+    static: Mapping[str, Any],
+    rel: str,
+) -> dict[str, Any]:
+    d: dict[str, Any] = {
+        "id": str(f["callable"]),
+        "module": static["module"],
+        "callable": str(f["callable"]),
+        "execution": f.get("execution", "sync"),
+        "parameters": list(cast("list[Any]", f.get("parameters") or [])),
+        "returns": str(f.get("returns") or ""),
+        "discovery": "dynamic",
+    }
+    if f.get("description"):
+        d["description"] = str(f["description"])
+    if static_fn is not None:
+        d["origin"] = static_fn["origin"]
+        d["source_digest"] = static_fn["source_digest"]
+        d["signature_fingerprint"] = static_fn["signature_fingerprint"]
+    else:  # created at import time (a factory, an assignment): no static source
+        line = f.get("line")
+        d["origin"] = {"path": rel, "line": line if isinstance(line, int) and line >= 1 else 1}
+        d["signature_fingerprint"] = fingerprint(d)
+    return d
 
 
 def merge_descriptor(old: Mapping[str, Any], new: Mapping[str, Any]) -> dict[str, Any]:

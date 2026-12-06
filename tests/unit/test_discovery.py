@@ -20,6 +20,7 @@ from neutralino.development.discovery import (
     discover,
     discover_source,
     fingerprint,
+    inspect_dynamic,
     merge_descriptor,
     stale,
 )
@@ -259,3 +260,122 @@ def test_override_keeps_user_metadata_on_rediscovery(project: Path) -> None:
     # without override the rediscovered metadata wins
     plain = merge_descriptor({**edited, "override": False}, fn)
     assert plain["id"] == "hello" and "intent" not in plain["parameters"][0]
+
+
+# ---------------------------------------------------------- dynamic inspection
+@pytest.fixture
+def dyn(project: Path) -> Path:
+    for name in ("noisy.py", "slow_import.py"):
+        shutil.copy(FIXTURES / name, project / "app" / name)
+    return project
+
+
+@pytest.mark.parametrize("approved", [False, None, "yes", 1])
+def test_dynamic_inspection_needs_literal_approval(
+    dyn: Path, approved: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    marker = tmp_path / "marker"
+    monkeypatch.setenv("F05_IMPORT_MARKER", str(marker))
+    with pytest.raises(ValidationError, match="approval"):
+        inspect_dynamic(dyn, "app/side_effects.py", approved=approved, interpreter="current")
+    assert not marker.exists()
+
+
+def test_dynamic_inspection_runs_the_code_in_a_separate_process(
+    dyn: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    marker = tmp_path / "marker"
+    monkeypatch.setenv("F05_IMPORT_MARKER", str(marker))
+    before = set(sys.modules)
+    out = inspect_dynamic(dyn, "app/side_effects.py", approved=True, interpreter="current")
+    assert marker.read_text("utf-8") == "imported\n"  # it ran, in the worker
+    assert not {m for m in set(sys.modules) - before if "side_effects" in m}
+    fns = by_name(out)
+    assert sorted(fns) == ["greet", "register", "total"]
+    greet = fns["greet"]
+    static = by_name(discover(dyn, "app/side_effects.py"))["greet"]
+    assert greet["discovery"] == "dynamic"
+    assert greet["origin"] == static["origin"]
+    assert greet["signature_fingerprint"] == static["signature_fingerprint"]
+    assert params(greet)["times"]["default"] == 1
+    assert [d["code"] for d in out["diagnostics"]] == ["DYNAMIC"]
+
+
+def test_dynamic_inspection_resolves_types_and_ignores_module_output(dyn: Path) -> None:
+    out = inspect_dynamic(dyn, "app/noisy.py", approved=True, interpreter="current")
+    assert [d["code"] for d in out["diagnostics"]] == ["DYNAMIC"], out["diagnostics"]
+    fns = by_name(out)
+    assert sorted(fns) == ["configure", "logged", "made", "wrapped"]
+    w = params(fns["wrapped"])
+    assert w["path"]["type"] == "Path"
+    assert w["mode"]["structure"] == "enum" and w["mode"]["constraints"] == {
+        "options": ["fast", "slow"]
+    }
+    assert w["mode"]["default_known"] is False  # an Enum member is not JSON: never repr-ed
+    assert w["kind"]["constraints"] == {"options": ["a", "b"]} and w["kind"]["default"] == "a"
+    assert fns["wrapped"]["returns"] == "list[str]"
+    assert fns["wrapped"]["description"].startswith("Wrapped by a decorator")
+    c = params(fns["configure"])
+    assert c["limit"]["type"] == "int | None"
+    assert c["settings"]["structure"] == "dataclass"
+    assert c["settings"]["fields"][1] == {
+        "name": "depth",
+        "type": "int",
+        "required": False,
+        "default_known": True,
+        "default": 2,
+    }
+    # created at import time: no static source, a fingerprint of its own
+    assert fns["made"]["origin"]["path"] == "app/noisy.py"
+    doc = design.new_design(title="x")
+    doc["functions"] = out["functions"]
+    assert [d for d in validate_design(doc) if d.severity == "error"] == []
+
+
+def _gone(pid: int) -> bool:
+    status = Path(f"/proc/{pid}/status")
+    try:
+        text = status.read_text("utf-8")
+    except FileNotFoundError:
+        return True
+    return "\nState:\tZ" in text  # a zombie is dead, waiting to be reaped
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="reads /proc")
+def test_dynamic_inspection_times_out_and_kills_the_process_group(
+    dyn: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import time
+
+    pid_file = tmp_path / "pids"
+    monkeypatch.setenv("F05_PID_FILE", str(pid_file))
+    started = time.monotonic()
+    out = inspect_dynamic(
+        dyn, "app/slow_import.py", approved=True, timeout=3, interpreter="current"
+    )
+    assert time.monotonic() - started < 15
+    assert out["functions"] == []
+    assert [(d["code"], d["severity"]) for d in out["diagnostics"]] == [("TIMEOUT", "error")]
+    worker, child = map(int, pid_file.read_text("utf-8").split())
+    deadline = time.monotonic() + 10
+    while not (_gone(worker) and _gone(child)) and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert _gone(worker) and _gone(child)
+
+
+def test_dynamic_inspection_reports_an_import_failure(
+    dyn: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("F05_EXIT_ON_IMPORT", "1")
+    out = inspect_dynamic(dyn, "app/side_effects.py", approved=True, interpreter="current")
+    assert out["functions"] == []
+    (d,) = out["diagnostics"]
+    assert d["code"] == "IMPORT_FAILED" and "SystemExit" in d["message"]
+
+
+def test_dynamic_inspection_reports_a_missing_interpreter(
+    dyn: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("PATH", str(dyn / "no-bin"))
+    out = inspect_dynamic(dyn, "app/side_effects.py", approved=True, interpreter="uv")
+    assert [(d["code"], d["severity"]) for d in out["diagnostics"]] == [("WORKER_FAILED", "error")]
