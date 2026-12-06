@@ -30,7 +30,8 @@ release** (owner decision 2026-12-06: Linux first); the Windows unit CI job fail
   project through `module-root`; a `.neutralino` folder is unreachable through MCP in any
   spelling; `design/manifest.json` and `design/project.json` cannot be overwritten as source;
   a build whose artifacts cannot be hashed still ends; secrets are not split by the log
-  line cap; "Open in editor" never runs the file.
+  line cap; "Open in editor" never runs the file; the Designer's screenshot of a running
+  app picks its main window, ignores the app's own popups and names covering windows.
 - **Forms**: an untouched text input submits `""`, not `None`; Enter in an open dropdown no
   longer submits the form.
 - Sizes and limits: the Designer canvas supports 1,000 nodes per page (`docs/designer.md`);

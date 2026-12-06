@@ -16,6 +16,16 @@ CI had failed on every push of run 2 since `3399310` (last green `a0d0348`). Lin
 
 Windows and macOS unit jobs still fail: `CI-OTHER-001` (blocked, owner deferral).
 
+Later CI runs on the release candidate each found one more Linux failure, fixed at its
+cause:
+
+| Run | Failure | Cause and fix |
+|---|---|---|
+| `c6c140b` | jobs and MCP build tests | `test_jobs` removed `UV_CACHE_DIR`; the MCP stdio client passes only HOME/PATH/..., so the server had no uv cache and no runtime (`02c427b`) |
+| `02c427b` | canvas 1000-node select | click measured while the canvas re-rendered after Ctrl+Z; measure after the page settled (`d64db8f`) |
+| `d64db8f` | hue slider | the driver released after a fixed 120 ms, before the frame that applies the press; wait two frames (`0f5b363`) |
+| `0f5b363`, `5e27fbd`, `625fdfb` | Designer preview screenshot CONFLICT for 30 s | named in `ebed8ac`: a "Raw child" runtime left by `test_raw_window_create_spawns_independent_runtime`, which killed the background shell instead of the runtime it started (`067203b`). On the way, the Designer screenshot now picks the app's largest viewable window, ignores the app's own windows and names covering windows in `CONFLICT` details (`625fdfb`, tests first; a hardening, not the cause) |
+
 ## F11-01 — architecture audit
 
 Read-only audit (separate agent). Findings and outcomes:

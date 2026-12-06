@@ -1055,52 +1055,64 @@
       "depends_on": [
         "F10"
       ],
-      "status": "pending",
+      "status": "blocked",
       "owner_approval_required": false,
       "tasks": [
         {
           "id": "F11-01",
           "title": "Obsolete code removal and architecture audit",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/12-migration-roadmap.md",
           "requirement": "No unused duplicate generators/validators/catalogues; intentional derived copies documented; final docs and skills.",
           "acceptance_ids": [
             "A-F11-01"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F11/README.md"
+          ]
         },
         {
           "id": "F11-02",
           "title": "Independent final review and remediation",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/11-security-testing.md",
           "requirement": "Separate reviewer audits code, security, feature completeness and tests; fix and rerun.",
           "acceptance_ids": [
             "A-F11-02"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F11/README.md",
+            "gate f3305bc: reports/final-cycle/F11/logs/full-gate.log"
+          ]
         },
         {
           "id": "F11-03",
           "title": "Release gates and artifacts",
-          "status": "pending",
+          "status": "blocked",
+          "note": "Linux gate, Linux CI, artifacts and fresh install done; Windows CI red (CI-OTHER-001), Windows deferred by the owner 2026-12-06.",
           "spec": "specs/12-migration-roadmap.md",
           "requirement": "Full regression/generator/lint/type gates, Linux/Windows CI green, build wheel/sdist/checksums and fresh install.",
           "acceptance_ids": [
             "A-F11-03"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/FINAL.md",
+            "gate f3305bc: reports/final-cycle/F11/logs/full-gate.log"
+          ]
         },
         {
           "id": "F11-04",
           "title": "Final acceptance and owner handoff",
-          "status": "pending",
+          "status": "blocked",
+          "note": "Handed to the owner: release approval and a Windows decision (FINAL.md).",
           "spec": "specs/00-scope.md",
           "requirement": "All mandatory acceptance IDs satisfied or owner-approved exception, platform claims honest; no publishing/tagging.",
           "acceptance_ids": [
             "A-F11-04"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/FINAL.md"
+          ]
         }
       ]
     }

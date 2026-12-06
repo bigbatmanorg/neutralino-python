@@ -332,3 +332,30 @@ about 14 gate runs, recorded as UPS-WEBKIT-002 (blocked, low) with the failed lo
 Deviations: the MCP agent used the user's existing uv cache for offline jobs (network off).
 Slips: three workers each used one heredoc append for a test (against the Edit-only rule).
 Not verified: a native MCP host; a built streaming app in a window; Windows, macOS.
+
+## F11 — final cleanup and release candidate (2026-12-06)
+
+Evidence in `F11/README.md`; release candidate, acceptance table and the owner decision in
+`FINAL.md`. Read-only audit and fresh-context review as separate agents; two fix workers
+on disjoint files (each fix test first).
+
+- GitHub CI had been red on Linux since `3399310`: uv cache warm step incomplete (no
+  pytest/uv_build, no universal lock data), test helpers dropping `UV_CACHE_DIR`, the MCP
+  stdio client passing no environment, test races, and a test that left a runtime
+  window behind; fixed in `7ea9620`, `c6c140b`, `02c427b`, `d64db8f`, `0f5b363`,
+  `067203b` (table in `F11/README.md`). Designer screenshot window choice hardened
+  (`625fdfb`).
+- Audit: schemas moved to `contracts/`, icon check in the gate, dead code removed.
+- Review: 2 blockers (generator writing outside the project; `.neutralino` reachable
+  through MCP) and 7 more fixed; Windows job cancel recorded (`WIN-PROC-002`).
+- Release candidate 0.4.0 (`61fe7a5`): changelog, wheel and sdist built and verified,
+  fresh offline install outside the checkout with a smoke run on private Xvfb.
+
+| Check | OS / Python | Command | Result |
+|---|---|---|---|
+| Full gate | Debian 13 x86_64, 3.13 | `nice -n 10 sh tools/check_all.sh` at `f3305bc` | EXIT 0; 5543 passed, 28 skipped; serial 16 passed, 1 xfailed; 10 min (`F11/logs/full-gate.log`). First run at `61fe7a5`: 1 failed (terminal RPC test race, fixed) |
+| GitHub CI | Linux, Windows, macOS, ARM | see `FINAL.md` | Linux unit green from `02c427b` (except `625fdfb`); native-linux see `FINAL.md`; Windows and macOS unit red (`CI-OTHER-001`) |
+
+Slips: the coordinator committed `06261af` after a pytest call that ran no tests (two
+schema tests broke and were pushed; fixed in `a392f60`); one worker heredoc append.
+Not verified: Windows (deferred), macOS, a native MCP host.
