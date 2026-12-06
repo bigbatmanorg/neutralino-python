@@ -199,4 +199,17 @@ terminal-console app.
 
 ## F10-02 and F10-03
 
-Filled in by the coordinator.
+Both trials ran a fresh agent against the installed wheel from `b244483`, with no access
+to the checkout; details and findings in `consumer-trials.md`.
+
+- F10-02 (skills-only): **Verified.** An "Expense Tracker" (form, provider-backed table,
+  chart, confirmed delete, SQLite), 20 tests, real X11 input, portable release archive
+  with verified sums. Findings S1–S6.
+- F10-03 (MCP-only): **Verified, driven by the official Python MCP client from scripts**
+  (no native MCP host was available). A two-page "Server Monitor" created, modified,
+  validated, generated, tested (8 passed) and built through the server's tools; every
+  out-of-scope action refused. Workarounds: `uv` on the server's PATH; a uv cache already
+  holding the test dependencies (network off). Findings M1–M11.
+
+Fixed after the trials: M1–M9, M11, S3–S6 (`66e8273`, `d2de807`, `7255799`); S1 and S2
+and the open findings F1–F4 above go to F11.
