@@ -191,7 +191,7 @@ export function DraftDialog({ ctl }: { ctl: Controller }) {
           <Button variant="default" color="red" data-testid="btn-draft-discard" disabled={!!ctl.busy} onClick={() => void ctl.restoreDraft(false)}>
             Discard
           </Button>
-          <Button data-testid="btn-draft-restore" disabled={!!ctl.busy} onClick={() => void ctl.restoreDraft(true)}>
+          <Button data-autofocus data-testid="btn-draft-restore" disabled={!!ctl.busy} onClick={() => void ctl.restoreDraft(true)}>
             Restore
           </Button>
         </Group>

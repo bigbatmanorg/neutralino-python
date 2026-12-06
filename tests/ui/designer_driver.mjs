@@ -133,6 +133,15 @@ if (window.NeutralinoUI) {
       if (!img || !img.complete) return null;
       return { naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, srcLength: img.src.length };
     },
+    // A dialog by test id: 'none', 'opening' (transition running) or 'open'.
+    dialog: ({ testid }) => {
+      const el = document.querySelector(`[data-testid="${testid}"]`);
+      if (!el) return 'none';
+      const content = el.closest('.mantine-Modal-content');
+      const cs = content ? getComputedStyle(content) : null;
+      const still = cs && cs.opacity === '1' && (cs.transform === 'none' || cs.transform === 'matrix(1, 0, 0, 1, 0, 0)');
+      return still ? 'open' : 'opening';
+    },
     // Scroll an element into view inside its scroll container (outline rows of a long page).
     reveal: async ({ selector, index = 0 }) => {
       const el = q(selector, index);

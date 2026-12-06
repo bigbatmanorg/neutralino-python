@@ -310,6 +310,7 @@ def staged_overlay(tmp_path: Path) -> Path:
     """A copy of the staged Designer plus the driver (one extra script line)."""
     src = designer_assets()
     dst = tmp_path / "designer-res"
+    shutil.rmtree(dst, ignore_errors=True)  # a second Designer in the same test
     shutil.copytree(src, dst)
     shutil.copy(DRIVER, dst / DRIVER.name)
     shutil.copy(BRIDGE, dst / BRIDGE.name)
@@ -1465,3 +1466,88 @@ async def _selection(d: Designer, ids: list[str]) -> dict[str, Any] | None:
 
 async def _field(d: Designer, name: str, want: Any) -> bool:
     return (await d.state())[name] == want
+
+
+async def test_designer_draft_restore_and_external_change(
+    sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
+) -> None:
+    """Unsaved edits survive a killed Designer: the window process is SIGKILLed
+    and its service dropped without saving; the next Designer on the project
+    shows the draft dialog, edits wait for the decision, Restore brings the edits
+    back. Then a change to design/project.json on disk is noticed by the 2 s poll
+    and Reload shows it."""
+    project = seed_project(tmp_path / "proj")
+    draft = project / ".neutralino" / "designer" / "draft.json"
+    async with designer(sandbox, runtime_bin, project, tmp_path, evidence=EVIDENCE_F04) as d:
+        rev = (await d.state())["revision"]
+        await d.click(await d.palette_item("Badge"))
+        st = await until(lambda: confirmed(d, rev), 15, "the palette insert")
+        badge = next(
+            i for i in child_ids(st["doc"]) if i not in ("title1", "button1", "textinput1")
+        )
+        assert st["dirty"] is True and draft.is_file()
+        pid = int(await asyncio.to_thread(d.x, "getwindowpid", d.wid))
+        assert pid in descendants(os.getpid()), "the window process is this test's child"
+        os.kill(pid, 9)
+        await until(lambda: pid not in alive([pid]), 10, "the killed Designer window")
+        d.svc = DesignerService()  # the old service is dropped, nothing saved
+    assert badge not in design_ids(page_root(disk_doc(project)))
+    assert json.loads(draft.read_text("utf-8"))["commands"] == 1
+
+    async with designer(sandbox, runtime_bin, project, tmp_path, evidence=EVIDENCE_F04) as d:
+        await until(
+            lambda: _equals(d.op("dialog", testid="dialog-draft"), "open"), 15, "the draft dialog"
+        )
+        st = await d.state()
+        assert st["draft"] == {"commands": 1, "base_revision": 2} and st["dirty"] is False
+        assert badge not in design_ids(page_root(st["doc"]))
+        await d.screenshot("f04-09-draft-dialog")
+        n = len(d.calls)
+        await d.click('[data-testid="btn-draft-restore"]')
+        st = await until(lambda: _draft_gone(d), 15, "the restored draft")
+        await d.quiet()
+        assert [(c.name, c.params) for c in d.calls[n:]] == [
+            ("designer_restore_draft", {"accept": True})
+        ]
+        assert badge in design_ids(page_root(st["doc"])) and st["dirty"] is True
+        assert badge in await d.op("canvasIds")
+        assert await d.tid("dialog-draft") is None
+        # save it, then another Designer changes the file on disk
+        await d.click('[data-testid="btn-save"]')
+        await until(lambda: _equals(d.attr("status-dirty", "data-dirty"), "false"), 15, "saved")
+        other = DesignerService()
+        o = other.open(str(project))
+        other.edit(
+            o["revision"],
+            [
+                {
+                    "op": "update_props",
+                    "page": "main",
+                    "node": "title1",
+                    "props": {"text": "On disk"},
+                }
+            ],
+        )
+        other.save()
+        polls = len(d.polls)
+        await until(
+            lambda: _equals(d.op("dialog", testid="dialog-external"), "open"),
+            10,
+            "the external-change dialog",
+        )
+        assert len(d.polls) > polls and d.polls[-1].result["changed"] is True
+        await d.screenshot("f04-10-external-change")
+        n = len(d.calls)
+        await d.click('[data-testid="btn-external-reload"]')
+        title = '[data-testid="canvas"] [data-ui-id="title1"]'
+        await until(lambda: _contains(d.op("text", selector=title), "On disk"), 15, "reloaded")
+        await d.quiet()
+        assert [(c.name, c.params) for c in d.calls[n:]] == [("designer_reload", {"discard": True})]
+        assert await d.tid("dialog-external") is None
+        assert await d.op("errors") == []
+        merge_trace(tmp_path, "draft_external", d.trace(), EVIDENCE_F04)
+
+
+async def _draft_gone(d: Designer) -> dict[str, Any] | None:
+    st = await d.state()
+    return st if st["draft"] is None and st["pending"] == 0 else None
