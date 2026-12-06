@@ -140,12 +140,17 @@ class DesignerTools:
             raise RpcError("PERMISSION_DENIED", msg) from None
 
     def remember(self, root: Path) -> None:
-        """Put ``root`` (a folder the user opened or created) first in the list."""
+        """Put ``root`` (a folder the user opened or created) first in the
+        list. A settings file that cannot be written is logged, not raised:
+        the open, new or create that called this has succeeded."""
         with self._lock:
             data = self._settings()
             path = str(root.resolve())
             data["recent"] = [path, *(p for p in data["recent"] if p != path)][:MAX_RECENT]
-            self._save_settings(data)
+            try:
+                self._save_settings(data)
+            except RpcError as e:
+                log.warning("%s; %s is not in the recent projects", e.message, path)
 
     def recent(self) -> dict[str, Any]:
         with self._lock:

@@ -134,6 +134,30 @@ def test_recent_marks_projects_without_a_design(env: Any) -> None:
     assert gone["exists"] is False and gone["designer"] is False
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX permissions")
+def test_an_unwritable_settings_dir_does_not_fail_open_new_or_create(
+    env: Any, caplog: pytest.LogCaptureFixture
+) -> None:
+    import os
+
+    if os.geteuid() == 0:
+        pytest.skip("root ignores permissions")
+    got, tmp = env
+    profile = tmp / "profile"
+    profile.mkdir()
+    profile.chmod(stat.S_IRUSR | stat.S_IXUSR)
+    try:
+        with caplog.at_level("WARNING", logger="neutralino.designer"):
+            assert got["designer_new"](str(tmp / "n"), "N")["doc"] is not None
+            assert got["designer_open"](str(tmp / "n"))["doc"] is not None
+            out = got["designer_create"](str(tmp / "c"), "C", "designer", None, None, False)
+        assert out["created"] is True and out["state"]["doc"] is not None
+        assert "could not save the Designer settings" in caplog.text
+        assert not (profile / "designer.json").exists()
+    finally:
+        profile.chmod(stat.S_IRWXU)
+
+
 def test_recent_without_a_settings_path_stays_in_memory(tmp_path: Path) -> None:
     got: dict[str, Any] = {}
     svc, run = DesignerService(), AppRun(interpreter="current")
