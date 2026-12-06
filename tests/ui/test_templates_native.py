@@ -13,6 +13,7 @@ Screenshots go to the test's temporary directory, or to
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import importlib
 import json
 import os
@@ -25,6 +26,7 @@ from typing import Any
 import pytest
 
 from neutralino import cli, ui
+from neutralino.development.apptemplates import TEMPLATES
 from tests.support import native
 from tests.ui.support import DRIVER, drive, until, wait_driver
 
@@ -34,13 +36,20 @@ TITLE = "Template F06 native"
 PACKAGE = "template_native"
 
 
-@pytest.fixture
-def project(tmp_path: Path) -> Iterator[Path]:
+APP_TEMPLATES = tuple(t for t, v in TEMPLATES.items() if v.app)
+
+
+def test_the_f06_app_templates_are_all_covered() -> None:
+    assert len(APP_TEMPLATES) == 13 and "script-gui" in APP_TEMPLATES
+
+
+@contextlib.contextmanager
+def generated(tmp_path: Path, template: str) -> Iterator[Path]:
+    """``neutralino init --template TEMPLATE`` into ``tmp_path``, importable
+    as :data:`PACKAGE` while the block runs."""
     dest = tmp_path / "project"
-    assert (
-        cli.main(["init", str(dest), "--name", "Template Native", "--template", "script-gui"]) == 0
-    )
-    assert (dest / PACKAGE / "logic.py").is_file()
+    argv = ["init", str(dest), "--name", "Template Native", "--template", template]
+    assert cli.main(argv) == 0
     sys.path.insert(0, str(dest))
     try:
         yield dest
@@ -49,6 +58,13 @@ def project(tmp_path: Path) -> Iterator[Path]:
         for name in [m for m in sys.modules if m == PACKAGE or m.startswith(f"{PACKAGE}.")]:
             del sys.modules[name]
         importlib.invalidate_caches()
+
+
+@pytest.fixture
+def project(tmp_path: Path) -> Iterator[Path]:
+    with generated(tmp_path, "script-gui") as dest:
+        assert (dest / PACKAGE / "logic.py").is_file()
+        yield dest
 
 
 def _capture(sandbox: native.Sandbox, path: Path) -> bytes:
@@ -146,3 +162,46 @@ async def test_script_gui_template_runs_its_function_in_a_real_window(
         assert state["errors"] == []
     finally:
         await app.shutdown()
+
+
+def _components(root: Any) -> Iterator[Any]:
+    yield root
+    for k in getattr(root, "children", ()) or ():
+        yield from _components(k)
+
+
+@pytest.mark.parametrize("template", APP_TEMPLATES)
+async def test_every_app_template_renders_its_first_page(
+    sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path, template: str
+) -> None:
+    """Each template's own ``home`` page (from the generated package,
+    unchanged) renders in a real window without page errors."""
+    with generated(tmp_path, template):
+        module = importlib.import_module(f"{PACKAGE}.app")
+        app = ui.AsyncApplication(
+            title=TITLE,
+            width=1000,
+            height=720,
+            profile="restricted",
+            runtime=runtime_bin,
+            env=sandbox.env(),
+        )
+        app.add_js_module(DRIVER)
+        app.page("/")(module.home)
+        shots = Path(os.environ.get("NEUTRALINO_F06_SHOTS") or tmp_path / "shots")
+        shots.mkdir(parents=True, exist_ok=True)
+        await app.start()
+        try:
+            s = (await app.wait_for_window()).session
+            await wait_driver(s)
+            await s.drain()
+            page = s.current_page()
+            shown = [c for c in _components(page) if type(c).__name__ in ("Title", "Button")]
+            assert shown, f"{template}: the first page has no title or button"
+            for c in shown[:3]:  # rendered into the DOM, not only built in Python
+                await until(lambda c=c: drive(s, "exists", id=c.id), timeout=10)
+            await screenshot(sandbox, shots / f"template-{template}.png")
+            state = await drive(s, "state")
+            assert state["errors"] == [], f"{template}: {state['errors']}"
+        finally:
+            await app.shutdown()
