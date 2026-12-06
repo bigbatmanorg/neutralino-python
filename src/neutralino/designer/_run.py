@@ -54,6 +54,9 @@ class AppRun:
         with self._lock:
             if self._job is not None and self.jobs.get(self._job)["exit_code"] is None:
                 raise RpcError("CONFLICT", "the project is already running; stop it first")
+            # one running app at a time: a run job started from the Jobs panel too
+            if any(j["kind"] == "run" and j["exit_code"] is None for j in self.jobs.list()):
+                raise RpcError("CONFLICT", "a run job is already running; cancel it in Jobs first")
             job = self.jobs.start("run", root, self.argv(root))
             self._job = job["id"]
             return {"pid": job["pid"]}

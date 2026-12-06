@@ -86,6 +86,31 @@ def test_run_owns_the_whole_group_and_stop_ends_it(project: Path) -> None:
     assert run.state()["running"] is False
 
 
+def test_a_run_job_and_the_preview_exclude_each_other(project: Path, tmp_path: Path) -> None:
+    from neutralino.designer import DesignerService
+    from neutralino.designer._tools import DesignerTools
+    from neutralino.development.jobs import JobManager
+
+    jobs = JobManager(interpreter="current", grace=1.0)
+    run = AppRun(interpreter="current", jobs=jobs)
+    try:
+        job = jobs.start("run", project)  # a run job from the Jobs panel
+        with pytest.raises(RpcError) as e:
+            run.start(project, approved=True)
+        assert e.value.code == "CONFLICT" and "run job" in e.value.message
+        assert run.state()["running"] is False
+        jobs.cancel(job["id"])
+        run.start(project, approved=True)  # free again
+        svc = DesignerService()
+        svc.new(str(tmp_path / "design"), "D")
+        tools = DesignerTools(svc, jobs)
+        with pytest.raises(RpcError) as e:
+            tools.job_start("run", True)  # and the reverse
+        assert e.value.code == "CONFLICT"
+    finally:
+        jobs.close()
+
+
 def test_exit_code_of_an_app_that_ends(tmp_path: Path) -> None:
     (tmp_path / "app.py").write_text("print('bye'); raise SystemExit(3)")
     run = AppRun(interpreter="current")
