@@ -187,12 +187,28 @@ def render_app_toml(
     return text
 
 
-def render_layers(template: str, *, title: str, app_id: str, slug: str) -> dict[str, str | bytes]:
+def _layers(template: str) -> tuple[str, ...]:
+    from .appspec import APP_TEMPLATES
+
+    if template in APP_TEMPLATES:
+        return ("python-ui", f"apps/{template}")
+    return _LAYERS.get(template, ("default",))
+
+
+def render_layers(
+    template: str, *, title: str, app_id: str, slug: str, package: str | None = None
+) -> dict[str, str | bytes]:
     """The files of ``template``'s layers, placeholders filled in (the free-form
-    name escaped for the file it lands in), ``gitignore.txt`` as ``.gitignore``."""
-    plain = {"__APP_ID__": app_id, "__SLUG__": slug}  # [A-Za-z0-9_.-] only
+    name escaped for the file it lands in), ``gitignore.txt`` as ``.gitignore``.
+    A ``NAME.tmpl`` source (app templates: kept out of the SDK's own lint and
+    type checks) is written as ``NAME``; ``__PACKAGE__`` is the import name."""
+    plain = {  # [A-Za-z0-9_.-] only
+        "__APP_ID__": app_id,
+        "__SLUG__": slug,
+        "__PACKAGE__": package or slug.replace("-", "_"),
+    }
     files: dict[str, str | bytes] = {}
-    for layer in _LAYERS.get(template, ("default",)):
+    for layer in _layers(template):
         root = _template_dir(layer)
         for path in sorted(root.rglob("*")):
             if path.is_dir() or "__pycache__" in path.parts:
@@ -200,6 +216,15 @@ def render_layers(template: str, *, title: str, app_id: str, slug: str) -> dict[
             rel = path.relative_to(root).as_posix()
             if rel == "gitignore.txt":
                 rel = ".gitignore"
+            if rel.endswith(".tmpl"):
+                rel = rel.removesuffix(".tmpl")
+                path = path.with_name(path.name.removesuffix(".tmpl"))
+                text = (root / f"{rel}.tmpl").read_text("utf-8")
+                for k, v in plain.items():
+                    text = text.replace(k, v)
+                quoted = _escape_for(path.suffix, title)
+                files[rel] = text.replace("__TITLE__", quoted).replace("__NAME__", quoted)
+                continue
             if path.suffix in _TEXT_SUFFIXES and rel not in _VERBATIM:
                 text = path.read_text("utf-8")
                 for k, v in plain.items():

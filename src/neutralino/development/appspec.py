@@ -23,13 +23,42 @@ __all__ = [
     "package_name",
 ]
 
-# Templates: "vanilla" is the HTML/JS frontend scaffold (not a Python package);
-# the others are uv packages.
-TEMPLATES = ("python-ui", "hybrid", "react", "designer", "vanilla")
-PACKAGE_TEMPLATES = ("python-ui", "hybrid", "react", "designer")
+# Templates (apptemplates.TEMPLATES describes them): "vanilla" is the HTML/JS
+# frontend scaffold (not a Python package); the others are uv packages. The app
+# templates (F06) are working applications with their own tests.
+LEGACY_TEMPLATES = ("python-ui", "hybrid", "react", "designer", "vanilla")
+APP_TEMPLATES = (
+    "blank",
+    "script-gui",
+    "dashboard",
+    "crud-sqlite",
+    "file-processor",
+    "sysadmin",
+    "api-client",
+    "monitoring",
+    "document-editor",
+    "settings-editor",
+    "multi-window",
+    "ai-chat",
+    "terminal-console",
+)
+TEMPLATES = (*LEGACY_TEMPLATES, *APP_TEMPLATES)
+PACKAGE_TEMPLATES = ("python-ui", "hybrid", "react", "designer", *APP_TEMPLATES)
 DEFAULT_TEMPLATE = "python-ui"
-# Optional parts of a package project (generator.FEATURES implements them).
-FEATURES = ("agents", "tests")
+# Optional parts of a package project (features.FEATURES implements them).
+FEATURES = (
+    "agents",
+    "ci",
+    "icons",
+    "logging",
+    "multi_window",
+    "settings",
+    "skills",
+    "tests",
+    "theme",
+    "tray",
+    "updates",
+)
 DEFAULT_FEATURES = ("tests",)
 # uv picks the interpreter from .python-version; pin the newest tested CPython so a
 # generated project never silently runs on an untested one (F00 finding: uv chose 3.14).

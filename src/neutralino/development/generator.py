@@ -90,7 +90,7 @@ def metadata_json(spec_or_values: ApplicationSpec | Mapping[str, str]) -> str:
 
 
 # ---------------------------------------------------------------- features
-def _feature_tests(spec: ApplicationSpec) -> Files:
+def feature_tests(spec: ApplicationSpec) -> Files:
     p = spec.package
     return {
         "tests/__init__.py": "",
@@ -104,8 +104,9 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
-import {p}
 from neutralino import app_metadata
+
+import {p}
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = Path({p}.__file__).resolve().parent
@@ -127,7 +128,7 @@ def test_main_is_the_entry_point() -> None:
     }
 
 
-def _feature_agents(spec: ApplicationSpec) -> Files:
+def feature_agents(spec: ApplicationSpec) -> Files:
     p = spec.package
     return {
         "AGENTS.md": f"""# Agent instructions
@@ -162,10 +163,14 @@ uv run neutralino build              # portable build in dist/
     }
 
 
-FEATURES: dict[str, Callable[[ApplicationSpec], Files]] = {
-    "agents": _feature_agents,
-    "tests": _feature_tests,
-}
+def _feature_contributions() -> dict[str, Callable[[ApplicationSpec], Files]]:
+    from .features import FEATURES as REGISTRY
+
+    return {name: f.contribute for name, f in REGISTRY.items()}
+
+
+# name -> the files the feature contributes (features.FEATURES describes them).
+FEATURES: dict[str, Callable[[ApplicationSpec], Files]] = _feature_contributions()
 
 
 # ------------------------------------------------------------- package core
@@ -202,10 +207,20 @@ def _readme(spec: ApplicationSpec) -> str:
     p = spec.package
     tests = "uv run pytest                            # the tests in tests/\n"
     build = "uv run neutralino build                  # portable directory in dist/\n"
+    from .apptemplates import TEMPLATES
+
+    template = TEMPLATES[spec.template]
+    about = ""
+    if template.app:
+        caps = "".join(f"- {c}\n" for c in template.capabilities) or "- nothing beyond its window\n"
+        about = (
+            f"\nTemplate `{template.id}` (version {template.version}): {template.description}\n"
+            f"Sample data: {template.sample_data}.\n\nWhat it does on this machine:\n\n{caps}"
+        )
     return f"""# {spec.display_name}
 
 A desktop app written in Python with `neutralino.ui`, set up as a uv project.
-
+{about}
 ```sh
 uv sync                                  # the virtual environment and uv.lock
 uv run neutralino runtime install        # once: the pinned Neutralino runtime
@@ -235,7 +250,9 @@ def _core(spec: ApplicationSpec, layers: Files) -> Files:
     for rel, content in layers.items():
         if rel == ".gitignore":
             continue
-        if rel.startswith("widget/"):  # Node sources of the React component
+        if rel.startswith("tests/"):  # an app template's own tests
+            out[rel] = content
+        elif rel.startswith("widget/"):  # Node sources of the React component
             if rel == "widget/vite.config.mjs":
                 text = content if isinstance(content, str) else content.decode("utf-8")
                 content = text.replace("../components", f"../{p}/components")
@@ -273,12 +290,21 @@ def plan_package(spec: ApplicationSpec, *, icon: bytes | None = None) -> list[Pl
     ``icon``: PNG bytes (default: the generated placeholder for the app id)."""
     if spec.template not in PACKAGE_TEMPLATES:
         raise ValidationError(f"template {spec.template!r} is not a Python package template")
+    from .apptemplates import TEMPLATES
+    from .features import check_features, features_module
     from .templates import render_layers
 
+    check_features(spec)  # refused here, before anything is written
     layers = render_layers(
-        spec.template, title=spec.display_name, app_id=spec.app_id, slug=spec.dist_name
+        spec.template,
+        title=spec.display_name,
+        app_id=spec.app_id,
+        slug=spec.dist_name,
+        package=spec.package,
     )
     contributions: list[tuple[str, Files]] = [("core", _core(spec, layers))]
+    if TEMPLATES[spec.template].app:
+        contributions.append(("features", {f"{spec.package}/features.py": features_module(spec)}))
     for name in sorted(spec.features):
         contributions.append((f"feature {name}", FEATURES[name](spec)))
     if icon is None:

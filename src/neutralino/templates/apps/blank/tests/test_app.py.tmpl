@@ -1,0 +1,33 @@
+"""Tests of the app (template blank). Run: uv run pytest
+
+The page is built without a window (``ui.detached``); the logic is plain Python.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from neutralino import ui
+
+from __PACKAGE__ import app as main_module
+
+
+def texts(node: dict[str, Any]) -> list[str]:
+    props = node.get("props", {})
+    out = [str(props[k]) for k in ("text", "label", "title") if k in props]
+    for children in node.get("slots", {}).values():
+        for child in children:
+            out += texts(child)
+    return out
+
+
+def test_greeting() -> None:
+    assert main_module.greeting("Ada") == "Hello, Ada!"
+    assert main_module.greeting("  ") == "Hello, world!"
+
+
+def test_home_page_builds() -> None:
+    with ui.detached(), ui.Stack() as holder:
+        main_module.home()
+    shown = texts(holder.to_node())
+    assert "Greet" in shown and main_module.META.name in shown

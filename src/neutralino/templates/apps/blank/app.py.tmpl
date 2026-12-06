@@ -1,0 +1,56 @@
+"""__NAME__: a neutralino-python application (template blank).
+
+Run:     uv run __SLUG__              (or: uv run neutralino run --watch)
+Test:    uv run pytest
+Build:   uv run neutralino build
+Config:  app.toml (id, name, icon, updates); pyproject.toml (version, dependencies)
+"""
+
+from __future__ import annotations
+
+from neutralino import app_metadata, ui
+
+from . import features
+
+META = app_metadata()  # id, name and version from app.toml (and pyproject.toml)
+
+# profile="restricted": the page and Python may call only the native routes the
+# UI engine needs (docs/security.md); features.app_options adds what the chosen
+# features call.
+app = ui.Application(
+    title=META.name,
+    app_id=META.id,
+    width=900,
+    height=640,
+    **features.app_options("restricted"),
+)
+features.setup(app)
+
+
+def greeting(name: str) -> str:
+    return f"Hello, {name.strip() or 'world'}!"
+
+
+@app.page("/")
+def home() -> None:
+    with ui.Stack(gap="md", p="lg"):
+        features.nav()
+        ui.Title(META.name, order=2)
+        name = ui.TextInput(label="Your name", value="")
+        out = ui.Text("Type a name and press Greet.")
+
+        def greet() -> None:
+            out.text = greeting(name.value)
+
+        ui.Button("Greet", on_click=greet)
+
+
+def main() -> None:
+    """Start the app: the console script, python -m and the root app.py call this."""
+    app.start()
+    features.started(app)
+    app.run()
+
+
+if __name__ == "__main__":
+    main()

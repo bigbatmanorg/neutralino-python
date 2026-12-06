@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__, runtime
+from .development import appspec as _appspec
 from .development import doctor as _doctor
 from .development import packaging as _packaging
 from .development import processes as _processes
@@ -50,7 +51,7 @@ def cmd_init(a: argparse.Namespace) -> int:
         a.template,
         name=a.name,
         app_id=a.app_id,
-        updates_repo=a.repo if a.updates else None,
+        updates_repo=a.repo if a.updates or "updates" in (a.feature or ()) else None,
         force=a.force,
         features=None if a.feature is None else [f for f in a.feature if f != "none"],
     )
@@ -222,8 +223,10 @@ def _check_init_options(p: argparse.ArgumentParser, a: argparse.Namespace) -> No
         p.error("--feature needs --template python-ui, hybrid or react")
     if a.updates and not a.repo:
         p.error("--updates github needs --repo owner/name")
-    if a.repo and not a.updates:
-        p.error("--repo needs --updates github")
+    if a.repo and not a.updates and "updates" not in (a.feature or ()):
+        p.error("--repo needs --updates github (or --feature updates)")
+    if "updates" in (a.feature or ()) and not a.repo:
+        p.error("--feature updates needs --repo owner/name")
 
 
 def _check_release_options(p: argparse.ArgumentParser, a: argparse.Namespace) -> None:
@@ -302,6 +305,24 @@ def _print_entries(entries: list[Any], as_json: bool, empty: str) -> int:
         width = max(len(e.name) for e in entries)
         for e in entries:
             print(f"{e.name:<{width}}  {e.description}")
+    return EXIT_OK
+
+
+def cmd_templates_list(a: argparse.Namespace) -> int:
+    from .development.apptemplates import list_templates
+    from .development.features import FEATURES
+
+    templates = list_templates()
+    features = [f.as_dict() for f in FEATURES.values()]
+    if a.json:
+        print(json.dumps({"templates": templates, "features": features}, indent=2))
+        return EXIT_OK
+    for t in templates:
+        print(f"{t['id']:<17} {t['kind']:<7} {t['description']}")
+    print("\nfeatures (--feature, repeatable):")
+    for f in features:
+        req = f" (requires {', '.join(f['requires'])})" if f["requires"] else ""
+        print(f"  {f['name']:<13} {f['description']}{req}")
     return EXIT_OK
 
 
@@ -687,18 +708,22 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--force", action="store_true")
     s.add_argument(
         "--template",
-        choices=("python-ui", "hybrid", "vanilla", "react", "designer"),
+        choices=_appspec.TEMPLATES,
         default="python-ui",
+        metavar="ID",
         help="python-ui (default): pure Python UI; hybrid: + plain-JS component and CSS; "
         "react: + prebuilt React component; designer: UI generated from design/project.json "
-        "(all four are uv packages); vanilla: the HTML/JS frontend scaffold + app.toml",
+        "(uv packages); vanilla: the HTML/JS frontend scaffold + app.toml; and the working "
+        "app templates (blank, dashboard, crud-sqlite, ...): neutralino templates list",
     )
     s.add_argument(
         "--feature",
         action="append",
-        choices=("agents", "tests", "none"),
-        help="optional parts, repeatable: tests (starter tests, the default), agents "
-        "(AGENTS.md for coding agents); --feature none for neither",
+        choices=(*_appspec.FEATURES, "none"),
+        metavar="NAME",
+        help="optional parts, repeatable: tests (starter tests, the default), agents, ci, "
+        "icons, logging, multi_window, settings, skills, theme, tray, updates (see "
+        "neutralino templates list); --feature none for none",
     )
     s.add_argument("--app-id", help="application id for app.toml (default org.example.<name>)")
     s.add_argument(
@@ -712,6 +737,12 @@ def build_parser() -> argparse.ArgumentParser:
         "uv packages",
     )
     s.set_defaults(fn=cmd_init)
+
+    tp = sub.add_parser("templates", help="the project templates and features of neutralino init")
+    tsub = tp.add_subparsers(dest="templates_command", required=True)
+    tl = tsub.add_parser("list", help="every template and feature")
+    tl.add_argument("--json", action="store_true")
+    tl.set_defaults(fn=cmd_templates_list)
 
     c = sub.add_parser("components", help="the UI component contracts shipped in this package")
     csub = c.add_subparsers(dest="components_command", required=True)
