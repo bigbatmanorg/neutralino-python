@@ -419,6 +419,18 @@ class DesignerService:
     def _draft_path(self) -> Path:
         return cast("Path", self._project.root) / DRAFT_FILE
 
+    def _remove_draft(self) -> None:
+        """Remove the draft, but never below a linked folder (that file is not
+        this project's; a linked draft itself is only the link and goes)."""
+        from ..development.files import check_parents
+
+        try:
+            check_parents(cast("Path", self._project.root), PurePosixPath(DRAFT_FILE))
+        except ValidationError as e:
+            log.warning("not removing the draft: %s", e)
+            return
+        self._draft_path().unlink(missing_ok=True)
+
     def _write_draft(self) -> None:
         """Persist the unsaved state (or remove the draft when nothing is
         unsaved). Atomic: a temp file replaces the draft."""
@@ -426,14 +438,14 @@ class DesignerService:
 
         path = self._draft_path()
         try:
-            owner = self._draft_owner(path)
+            owner = self._draft_owner(self._project.root)
             if owner is not None and owner not in self._sessions:
                 # Another Designer on this project keeps its draft here: never
                 # overwrite or remove it (this session's edits stay in memory).
                 log.warning("the draft %s belongs to another Designer; not replaced", path)
                 return
             if not self._dirty():
-                path.unlink(missing_ok=True)
+                self._remove_draft()
                 return
             assert self._doc is not None
             body = {
@@ -450,11 +462,20 @@ class DesignerService:
             log.warning("could not write the draft %s: %s", path, e)
 
     @staticmethod
-    def _draft_owner(path: Path) -> str | None:
-        """The session that wrote the draft at ``path`` (None: no draft, or
-        one without a readable owner, which any session may replace)."""
+    def _draft_bytes(root: Path) -> bytes:
+        """The draft file's bytes, never read through a link (the draft or a
+        folder above it below ``root``): such a draft is not this project's."""
+        from ..development.files import read_inside
+
+        return read_inside(root, PurePosixPath(DRAFT_FILE))
+
+    @classmethod
+    def _draft_owner(cls, root: Path) -> str | None:
+        """The session that wrote the draft of the project at ``root`` (None:
+        no draft, or one without a readable owner, which any session may
+        replace)."""
         try:
-            raw = json.loads(path.read_bytes())
+            raw = json.loads(cls._draft_bytes(root))
         except (OSError, ValueError):
             return None
         session = cast("dict[str, Any]", raw).get("session") if isinstance(raw, dict) else None
@@ -465,7 +486,7 @@ class DesignerService:
         for this project; a draft equal to the disk is removed."""
         path = self._draft_path()
         try:
-            raw = json.loads(path.read_bytes())
+            raw = json.loads(self._draft_bytes(cast("Path", self._project.root)))
         except FileNotFoundError:
             return None
         except (OSError, ValueError) as e:
@@ -483,7 +504,7 @@ class DesignerService:
             log.warning("ignoring the draft %s: not a draft of this project", path)
             return None
         if _semantic(cast("dict[str, Any]", doc)) == _semantic(self._doc):
-            path.unlink(missing_ok=True)  # e.g. the save finished after all
+            self._remove_draft()  # e.g. the save finished after all
             return None
         draft.setdefault("commands", 0)
         return draft
@@ -524,7 +545,7 @@ class DesignerService:
                 log.info("restored a draft of %d commands", count)
             else:
                 self._draft = None
-                self._draft_path().unlink(missing_ok=True)
+                self._remove_draft()
                 log.info("discarded a draft")
             return self.state()
 
@@ -564,9 +585,9 @@ class DesignerService:
                     "the design has unsaved changes: save them or reload with discard",
                     {"reason": "DIRTY", "revision": self._revision},
                 )
-            path = self._draft_path()
-            if discard is True and self._draft_owner(path) in (None, *self._sessions):
-                path.unlink(missing_ok=True)  # this session's unsaved work only
+            root = cast("Path", project.root)
+            if discard is True and self._draft_owner(root) in (None, *self._sessions):
+                self._remove_draft()  # this session's unsaved work only
             return self.open(str(project.root))
 
     # ------------------------------------------------------------ fragments
@@ -576,13 +597,15 @@ class DesignerService:
         return PurePosixPath(FRAGMENTS_DIR, f"{name}.json")
 
     def _read_fragment(self, rel: PurePosixPath) -> list[dict[str, Any]]:
-        from ..development.files import read_regular
+        from ..development.files import check_parents, read_inside
 
-        path = cast("Path", self._project.root).joinpath(*rel.parts)
+        root = cast("Path", self._project.root)
+        path = root.joinpath(*rel.parts)
         try:
-            if path.stat().st_size > _MAX_FRAGMENT_BYTES:
+            check_parents(root, rel)  # never read through a linked design/fragments
+            if path.lstat().st_size > _MAX_FRAGMENT_BYTES:
                 raise _params(f"{rel} is larger than {_MAX_FRAGMENT_BYTES} bytes")
-            raw = json.loads(read_regular(path))
+            raw = json.loads(read_inside(root, rel))
         except FileNotFoundError:
             raise RpcError("NOT_FOUND", f"no fragment {rel.stem!r}") from None
         except (OSError, ValueError, ValidationError) as e:

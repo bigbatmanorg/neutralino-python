@@ -113,6 +113,16 @@ def read_regular(path: Path) -> bytes:
         return f.read()
 
 
+def read_inside(root: Path, rel: PurePosixPath) -> bytes:
+    """Read the regular file ``root/rel`` without following a link, neither
+    the file itself nor any existing parent below ``root`` (the read-side
+    twin of :func:`safe_write`). Raises ``ValidationError`` for a link or
+    non-directory parent, ``FileNotFoundError`` when it is absent and
+    ``OSError`` (ELOOP) when the file is a link."""
+    check_parents(root, rel)
+    return read_regular(root.joinpath(*rel.parts))
+
+
 def safe_write(root: Path, rel: PurePosixPath, data: bytes, *, replace: bool) -> None:
     """Write ``root/rel`` atomically without following links.
 
