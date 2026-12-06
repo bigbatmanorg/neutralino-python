@@ -2001,8 +2001,17 @@ With `uv.lock` and `pyproject.toml` next to `app.toml` and no requirements
 file configured, the
 managed build runs `uv export --frozen --format requirements-txt --no-dev
 --no-emit-project` itself on every build (no resolution, no network for that
-step). `neutralino-python` and `websockets` are left out of the requirements,
-since the build vendors them, and the build says so.
+step). `neutralino-python` is not exported, since the build vendors it (the lock may
+take it from a local path), and the build says so.
+
+The app imports the vendored `neutralino` and `websockets`, but the install's
+`pip install --require-hashes` resolves dependencies in the venv. So a managed build
+(any requirements source) ships `neutralino-python` or `websockets` in the venv only
+when a packaged wheel requires it, directly or through another kept one, for example a
+library that needs `websockets` or the app's own wheel that depends on
+`neutralino-python`; otherwise it is left out. The build names what it kept and what it
+left out. A wheel that requires one of them while the requirements do not pin it is
+refused (exit 3) with the name of that wheel.
 
 ## What a build ships (both modes)
 
