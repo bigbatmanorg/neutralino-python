@@ -3,6 +3,7 @@
 // `editor-<name>` wraps a prop's editor (data-prop is the prop name);
 // `inspector-prop-<prop>` is its main input.
 import { useEffect, useState, type ReactNode } from 'react';
+import { pythonSource } from './tools.ts';
 import {
   Autocomplete,
   Button,
@@ -375,9 +376,29 @@ export function Docs({ ctl }: { ctl: Controller }) {
         {!!entry.examples?.length && (
           <>
             <Text size="xs" fw={600} mt={6}>Examples</Text>
-            {entry.examples.map((ex, i) => (
-              <pre key={i} className="dz-docs-example">{JSON.stringify(ex, null, 1)}</pre>
-            ))}
+            {entry.examples.map((ex, i) => {
+              const src = pythonSource(entry.name, ex.props ?? {});
+              return (
+                <div key={i} className="dz-prop" data-testid="docs-example">
+                  <pre className="dz-docs-example" data-testid={`docs-source-${i}`}>{src}</pre>
+                  <Group gap={4}>
+                    <Button
+                      size="compact-xs"
+                      variant="default"
+                      data-testid={`docs-copy-${i}`}
+                      onClick={() =>
+                        void navigator.clipboard.writeText(src).then(
+                          () => ctl.say(`Copied ${entry.name} example source`),
+                          (e: unknown) => ctl.say(`Copy failed: ${String((e as Error)?.message ?? e)}`),
+                        )
+                      }
+                    >
+                      Copy source
+                    </Button>
+                  </Group>
+                </div>
+              );
+            })}
           </>
         )}
       </ScrollArea>

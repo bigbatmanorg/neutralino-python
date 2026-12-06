@@ -31,6 +31,7 @@ import { AdoptWizard, AssetsPanel, DraftDialog, ExternalDialog, FragmentsPanel, 
 import { InspectDialog, LogicView, QuickGuiWizard } from './functions.tsx';
 import { Launcher, NewWizard } from './launcher.tsx';
 import { DistributeWizard, JobConfirm, JobsPane } from './jobs.tsx';
+import { DataInspector, LibraryPanel, ProjectPanel } from './project.tsx';
 import type { Json } from './types.ts';
 
 // Every renderer adapter module registers its adapters on import.
@@ -103,21 +104,38 @@ function Toolbar({ ctl, onRun }: { ctl: Controller; onRun: () => void }) {
 }
 
 // ------------------------------------------------------------------ palette
-function PaletteItem({ type, ctl }: { type: string; ctl: Controller }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `p:${type}` });
+function PaletteItem({ type, ctl, fav }: { type: string; ctl: Controller; fav?: boolean }) {
+  // a favourite also appears in its family: only one copy is draggable
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: fav ? `f:${type}` : `p:${type}` });
+  const starred = ctl.tools.favourites.includes(type);
   return (
-    <button
-      ref={setNodeRef}
-      type="button"
-      className="dz-palette-item"
-      data-testid={`palette-item-${type}`}
-      style={{ opacity: isDragging ? 0.5 : 1 }}
-      {...attributes}
-      {...listeners}
-      onClick={() => ctl.insert(type)}
-    >
-      {type}
-    </button>
+    <div className="dz-palette-row">
+      <button
+        ref={setNodeRef}
+        type="button"
+        className="dz-palette-item"
+        data-testid={fav ? `palette-fav-${type}` : `palette-item-${type}`}
+        style={{ opacity: isDragging ? 0.5 : 1 }}
+        {...attributes}
+        {...listeners}
+        onClick={() => ctl.insert(type)}
+      >
+        {type}
+      </button>
+      {!fav && (
+        <button
+          type="button"
+          className={`dz-star${starred ? ' is-on' : ''}`}
+          data-testid={`fav-${type}`}
+          aria-pressed={starred}
+          aria-label={starred ? `Remove ${type} from favourites` : `Add ${type} to favourites`}
+          title={starred ? 'Remove from favourites' : 'Add to favourites'}
+          onClick={() => ctl.tools.toggleFavourite(type)}
+        >
+          {starred ? '★' : '☆'}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -136,10 +154,18 @@ function Palette({ ctl }: { ctl: Controller }) {
     }
     return [...out.entries()].sort(([a], [b]) => a.localeCompare(b));
   }, [ctl.catalogue, q]);
+  const shown = new Set(groups.flatMap(([, names]) => names));
+  const favs = ctl.tools.favourites.filter((n) => shown.has(n));
   return (
     <div className="dz-pane dz-palette-list">
       <TextInput size="xs" placeholder="Search components" value={q} onChange={(e) => setQ(e.currentTarget.value)} data-testid="palette-search" />
       <ScrollArea className="dz-scroll">
+        {favs.length > 0 && (
+          <div data-testid="palette-favourites">
+            <div className="dz-family">Favourites</div>
+            {favs.map((n) => <PaletteItem key={n} type={n} ctl={ctl} fav />)}
+          </div>
+        )}
         {groups.map(([fam, names]) => (
           <div key={fam}>
             <div className="dz-family">{fam}</div>
@@ -236,9 +262,11 @@ function LeftPane({ ctl }: { ctl: Controller }) {
       <Tabs.List grow>
         <Tabs.Tab value="palette" data-testid="tab-palette">Components</Tabs.Tab>
         <Tabs.Tab value="fragments" data-testid="tab-fragments" onClick={() => void ctl.refreshFragments()}>Fragments</Tabs.Tab>
+        <Tabs.Tab value="library" data-testid="tab-library" onClick={() => void ctl.tools.loadLibrary()}>Library</Tabs.Tab>
       </Tabs.List>
       <Tabs.Panel value="palette"><Palette ctl={ctl} /></Tabs.Panel>
       <Tabs.Panel value="fragments"><FragmentsPanel ctl={ctl} /></Tabs.Panel>
+      <Tabs.Panel value="library"><LibraryPanel ctl={ctl} /></Tabs.Panel>
     </Tabs>
   );
 }
@@ -252,11 +280,15 @@ function RightPane({ ctl }: { ctl: Controller }) {
         <Tabs.Tab value="docs" data-testid="tab-docs">Docs</Tabs.Tab>
         <Tabs.Tab value="pages" data-testid="tab-pages">Pages</Tabs.Tab>
         <Tabs.Tab value="assets" data-testid="tab-assets">Assets</Tabs.Tab>
+        <Tabs.Tab value="project" data-testid="tab-project">Project</Tabs.Tab>
+        <Tabs.Tab value="data" data-testid="tab-data">Data</Tabs.Tab>
       </Tabs.List>
       <Tabs.Panel value="inspector"><Inspector ctl={ctl} /></Tabs.Panel>
       <Tabs.Panel value="docs"><Docs ctl={ctl} /></Tabs.Panel>
       <Tabs.Panel value="pages"><PagesPanel ctl={ctl} /></Tabs.Panel>
       <Tabs.Panel value="assets"><AssetsPanel ctl={ctl} /></Tabs.Panel>
+      <Tabs.Panel value="project"><ProjectPanel ctl={ctl} /></Tabs.Panel>
+      <Tabs.Panel value="data"><DataInspector ctl={ctl} /></Tabs.Panel>
     </Tabs>
   );
 }
@@ -500,7 +532,7 @@ function Workbench({ ctl }: { ctl: Controller }): ReactNode {
     const o = e.over ? String(e.over.id) : null;
     if (!o) return;
     const row = o.startsWith('o:') ? o.slice(2) : o.startsWith('s:') ? o : null;
-    if (a.startsWith('p:')) ctl.dropNew(a.slice(2), row);
+    if (a.startsWith('p:') || a.startsWith('f:')) ctl.dropNew(a.slice(2), row);
     else if (a.startsWith('o:') && row) ctl.move(a.slice(2), row);
   };
   return (

@@ -46,6 +46,12 @@ html, body, #root { height: 100%; margin: 0; }
 .dz-plan th, .dz-plan td { text-align: left; padding: 2px 4px; border-bottom: 1px solid var(--mantine-color-gray-2); vertical-align: top; }
 .dz-wire-error { position: absolute; left: 8px; right: 8px; bottom: 8px; max-height: 40%; overflow: auto; margin: 0; padding: 6px;
   background: var(--mantine-color-red-0); color: var(--mantine-color-red-9); font-size: 11px; z-index: 200000; }
+.dz-palette-row { display: flex; align-items: center; }
+.dz-palette-row > .dz-palette-item { flex: 1; min-width: 0; }
+.dz-star { flex: none; border: none; background: none; cursor: pointer; font-size: 13px; color: var(--mantine-color-gray-6); padding: 0 4px; }
+.dz-star.is-on { color: var(--mantine-color-yellow-7); }
+.dz-star:focus-visible { outline: 2px solid var(--mantine-color-blue-6); border-radius: 3px; }
+.dz-tabs .mantine-Tabs-tab { padding: 6px 6px; font-size: 12px; }
 .dz-jobs { border-left: 1px solid var(--mantine-color-gray-3); }
 .dz-job-list { flex: none; margin-bottom: 4px; }
 .dz-log-entry.is-stderr { color: var(--mantine-color-red-8); }
