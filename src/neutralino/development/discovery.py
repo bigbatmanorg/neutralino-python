@@ -45,6 +45,7 @@ from .files import is_link, relative_inside
 
 __all__ = [
     "MAX_SOURCE_BYTES",
+    "REFERENCE",
     "annotation_class",
     "discover",
     "discover_source",
@@ -52,6 +53,7 @@ __all__ = [
     "inspect_dynamic",
     "merge_descriptor",
     "module_path",
+    "reference_of",
     "stale",
 ]
 
@@ -424,6 +426,7 @@ def discover_source(text: str, rel: PurePosixPath, *, module: str | None = None)
             "module": name,
             "path": rel.as_posix(),
             "functions": [],
+            "records": {},
             "diagnostics": [
                 _diag("SYNTAX_ERROR", f"{e.msg}", e.lineno or 0, "error"),
                 *diags,
@@ -513,30 +516,81 @@ def discover_source(text: str, rel: PurePosixPath, *, module: str | None = None)
                         )
                     )
             functions[stmt.name] = _describe(stmt, text, name, rel, mod, diags)
+    records = {
+        cls: [f["name"] for f in mod.fields(cls, _MAX_FIELD_DEPTH, [])]
+        for cls in sorted(mod.dataclasses)
+    }
     return {
         "module": name,
         "path": rel.as_posix(),
         "functions": list(functions.values()),
+        "records": records,
         "diagnostics": diags,
     }
+
+
+REFERENCE = "QUICKGUI_SOURCE"
+
+
+def reference_of(text: str) -> str | None:
+    """The file a Quick GUI shim loads: the string literal assigned to a
+    top-level ``QUICKGUI_SOURCE`` (a path relative to the shim, or
+    absolute); None for any other module."""
+    if REFERENCE not in text:
+        return None
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return None
+    for stmt in tree.body:
+        target = stmt.targets[0] if isinstance(stmt, ast.Assign) and stmt.targets else None
+        if isinstance(stmt, ast.AnnAssign):
+            target = stmt.target
+        value = stmt.value if isinstance(stmt, ast.Assign | ast.AnnAssign) else None
+        if (
+            isinstance(target, ast.Name)
+            and target.id == REFERENCE
+            and isinstance(value, ast.Constant)
+            and isinstance(value.value, str)
+            and value.value
+        ):
+            return value.value
+    return None
+
+
+def _read_source(path: Path, label: str) -> str:
+    data = path.read_bytes()
+    if len(data) > MAX_SOURCE_BYTES:
+        raise ValidationError(f"{label} is larger than {MAX_SOURCE_BYTES} bytes")
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError as e:
+        raise ValidationError(f"{label} is not UTF-8 text: {e}") from None
 
 
 def discover(root: Path, target: str, *, known: Iterable[Mapping[str, Any]] = ()) -> dict[str, Any]:
     """Describe the top-level functions of ``target`` (a project-relative
     ``.py`` path below ``root``): ``{module, path, functions: [descriptor],
-    diagnostics: [{code, message, line, severity, function?}]}``. Never imports
-    or runs the module. ``known`` descriptors (the design's) with
+    records: {dataclass: [field names]}, diagnostics: [{code, message, line,
+    severity, function?}], reference?}``. Never imports or runs the module.
+    A Quick GUI shim (:func:`reference_of`) is described as the file it
+    loads (``reference``: that file's absolute path); origins name the shim,
+    so :func:`stale` follows the reference too. ``known`` descriptors (the design's) with
     ``override: true`` keep the user's parameter metadata
     (:func:`merge_descriptor`)."""
     path, rel = module_path(Path(root), target)
-    data = path.read_bytes()
-    if len(data) > MAX_SOURCE_BYTES:
-        raise ValidationError(f"{rel} is larger than {MAX_SOURCE_BYTES} bytes")
-    try:
-        text = data.decode("utf-8")
-    except UnicodeDecodeError as e:
-        raise ValidationError(f"{rel} is not UTF-8 text: {e}") from None
+    text = _read_source(path, str(rel))
+    ref = reference_of(text)
+    source: Path | None = None
+    if ref is not None:
+        # A Quick GUI shim: describe the file it loads, under the shim's name.
+        source = (path.parent / ref).resolve()
+        if source.suffix != ".py" or not source.is_file():
+            raise ValidationError(f"{rel} refers to {source}, which is not a .py file")
+        text = _read_source(source, str(source))
     out = discover_source(text, rel)
+    if source is not None:
+        out["reference"] = str(source)
     mine = {(k.get("module"), k.get("callable")): k for k in known}
     out["functions"] = [
         merge_descriptor(mine[(f["module"], f["callable"])], f)
@@ -617,11 +671,16 @@ def inspect_dynamic(
         "module": static["module"],
         "path": rel,
         "functions": fns,
+        "records": static["records"],
         "diagnostics": diags,
     }
+    # A Quick GUI shim: import the file it names, under the shim's module name.
+    load = static.get("reference") or rel
+    if "reference" in static:
+        base["reference"] = static["reference"]
     worker = "neutralino.development._inspect_worker"
     python = ["uv", "run", "python"] if interpreter == "uv" else [sys.executable]
-    argv = [*python, "-I", "-m", worker, str(root), rel, static["module"]]
+    argv = [*python, "-I", "-m", worker, str(root), load, static["module"]]
     started = time.monotonic()
     try:
         proc = _spawn_piped(argv, root)

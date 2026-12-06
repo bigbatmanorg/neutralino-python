@@ -145,6 +145,44 @@ def test_literal_enum_and_dataclass_structure(project: Path) -> None:
     assert any(d["code"] == "PATH_INTENT" for d in result["diagnostics"])
 
 
+def test_records_list_the_dataclass_fields_of_the_module(project: Path) -> None:
+    result = discover(project, "app/signatures.py")
+    assert result["records"] == {"Options": ["root", "depth", "tags"]}
+
+
+def test_a_quickgui_reference_is_discovered_as_the_file_it_names(
+    project: Path, tmp_path: Path
+) -> None:
+    """A Quick GUI shim names the user's file (relative to the shim);
+    discovery reads that file, never the shim, and never runs either."""
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    shutil.copy(FIXTURES / "side_effects.py", elsewhere / "tool.py")
+    shim = project / "app" / "tool.py"
+    shim.write_text(
+        '"""shim"""\n\nQUICKGUI_SOURCE = "../elsewhere/tool.py"\n\ndef _load() -> None: ...\n',
+        "utf-8",
+    )
+    result = discover(project, "app/tool.py")
+    fns = by_name(result)
+    assert sorted(fns) == ["greet", "register", "total"]
+    assert result["module"] == "app.tool" and fns["greet"]["module"] == "app.tool"
+    assert fns["greet"]["origin"]["path"] == "app/tool.py"
+    assert result["reference"] == str((elsewhere / "tool.py").resolve())
+    doc = design.new_design(title="x")
+    doc["functions"] = result["functions"]
+    assert stale(doc, project) == []
+    (elsewhere / "tool.py").write_text("def greet() -> None: ...\n", "utf-8")
+    assert sorted((d["function"], d["code"]) for d in stale(doc, project)) == [
+        ("greet", "STALE_FUNCTION"),
+        ("register", "MISSING_FUNCTION"),
+        ("total", "MISSING_FUNCTION"),
+    ]
+    shim.write_text('QUICKGUI_SOURCE = "../elsewhere/gone.py"\n', "utf-8")
+    with pytest.raises(ValidationError, match=r"gone\.py"):
+        discover(project, "app/tool.py")
+
+
 def test_diagnostics_for_what_is_not_discovered(project: Path) -> None:
     result = discover(project, "app/signatures.py")
     fns = by_name(result)

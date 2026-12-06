@@ -64,7 +64,7 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 from ..errors import ValidationError
-from .bindings import APPEND_TYPES
+from .bindings import APPEND_TYPES, CONVERSIONS
 from .bindings import _props_of as _props_of  # pyright: ignore[reportPrivateUsage]
 from .design import ASSET_PREFIX, asset_name, asset_refs, walk
 
@@ -584,7 +584,7 @@ def _source(
             args.append(("path", _tuple(keys)))
         if "convert" in transform:
             conv = transform["convert"]
-            if conv not in ("int", "float", "str", "bool", "date"):
+            if conv not in CONVERSIONS:
                 raise ValidationError(f"unknown conversion {conv!r}")
             args.append(("convert", _string(str(conv))))
         return _Call("ui.CallGroup.value", tuple(args))

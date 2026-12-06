@@ -33,6 +33,7 @@ import pytest
 
 from neutralino import UNSET, ui
 from neutralino.development import design
+from neutralino.development.bindings import CONVERSIONS
 from neutralino.development.emitter import (
     Emitted,
     Names,
@@ -342,6 +343,15 @@ def test_selection_with_a_path_reads_fields_of_the_selected_rows() -> None:
     sel["arguments"]["keys"]["path"] = ["name"]
     text = emit_project(doc, package="demo_app").generated["demo_app/ui/home.py"]
     assert b'keys = ui.CallGroup.selected(table, ("name",))' in text
+
+
+@pytest.mark.parametrize("conversion", CONVERSIONS)
+def test_every_conversion_of_the_schema_is_emitted(conversion: str) -> None:
+    doc = f05()
+    fetch = next(b for b in doc["bindings"] if b["id"] == "fetch_run")
+    fetch["arguments"]["path"]["transform"] = {"convert": conversion}
+    text = emit_project(doc, package="demo_app").generated["demo_app/ui/main.py"]
+    assert f'convert="{conversion}"'.encode() in text
 
 
 def test_starter_annotations_come_from_the_allow_list_only() -> None:
