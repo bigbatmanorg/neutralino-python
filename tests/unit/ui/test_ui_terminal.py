@@ -372,6 +372,13 @@ def test_input_and_resize_rpcs(m: Mounted, loop: asyncio.AbstractEventLoop) -> N
     assert err.value.code == "INVALID_PARAMS"
     with pytest.raises(RpcError):
         run(m.core._terminal_resize(m.ctx, m.gen, m.term.id, 0, 40))
+
+    async def handlers_ran() -> None:  # handlers run asynchronously (call_soon)
+        deadline = loop.time() + 10
+        while (not m.inputs or not m.resizes) and loop.time() < deadline:
+            await asyncio.sleep(0.01)
+
+    run(handlers_ran())
     assert m.inputs == [{"data": "ls\r"}]
     assert m.resizes == [{"cols": 120, "rows": 40}]
 
