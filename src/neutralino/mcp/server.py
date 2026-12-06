@@ -46,7 +46,7 @@ return a job id for get_execution_status, get_logs and stop_application (jobs
 need uv on the server's PATH and, offline, a populated uv cache). Jobs and
 artifacts live as long as this server process.
 Errors carry a stable code (INVALID_ARGUMENT, NOT_FOUND, CONFLICT,
-STALE_REVISION, PERMISSION_DENIED, NOT_ALLOWED, LIMIT)."""
+STALE_REVISION, PERMISSION_DENIED, NOT_ALLOWED, LIMIT, TIMEOUT, IO_ERROR)."""
 
 log = logging.getLogger("neutralino.mcp")
 

@@ -72,6 +72,8 @@ _SKIP_DIRS = frozenset(
     {".git", ".venv", ".neutralino", "__pycache__", "node_modules", "dist", "build"}
 )
 _FLAG = {"write": "--allow-write", "exec": "--allow-exec"}
+#: SDK RPC codes (raised by the shared job manager) as the MCP codes of docs/mcp.md.
+RPC_CODES = {"INVALID_PARAMS": "INVALID_ARGUMENT"}
 #: Files write_project_source never writes, and the tools that change them
 #: (paths are project.MANIFEST and design_project.DESIGN_FILE; a test pins them).
 _DESIGN_STATE = {
@@ -190,7 +192,7 @@ class McpService:
         except RpcError as e:
             raw: Any = e.details
             details = cast("dict[str, Any]", raw) if isinstance(raw, dict) else {}
-            return _error(e.code, e.message, details)
+            return _error(RPC_CODES.get(e.code, e.code), e.message, details)
         except ValidationError as e:
             return _error("INVALID_ARGUMENT", str(e), {})
         except TypeError as e:  # wrong or missing arguments

@@ -522,3 +522,65 @@ def test_refusal_messages_name_the_real_reason(tmp_path: Path) -> None:
     assert "is an exec tool" in r["error"]["message"]
     r = s.call("generate_source", project="p")  # code project: still works
     assert r["ok"] is True
+
+
+# ------------------------------------------------------- error code contract
+def _documented_codes(text: str, after: str) -> set[str]:
+    """The upper-case codes in the paragraph of ``text`` that starts at ``after``."""
+    import re
+
+    para = text.split(after, 1)[1].split("\n\n", 1)[0]
+    return set(re.findall(r"\b[A-Z][A-Z_]{2,}\b", para))
+
+
+def _emitted_codes() -> set[str]:
+    """Every constant code the service or the engine it calls raises, after the
+    service's RPC code mapping (AST scan of the sources)."""
+    import ast
+
+    from neutralino.mcp._service import RPC_CODES
+
+    out: set[str] = set()
+    files = [REPO / "src/neutralino/mcp/_service.py"]
+    files += sorted((REPO / "src/neutralino/development").glob("*.py"))
+    for f in files:
+        for n in ast.walk(ast.parse(f.read_text("utf-8"))):
+            if not isinstance(n, ast.Call):
+                continue
+            fn = getattr(n.func, "id", getattr(n.func, "attr", None))
+            if fn == "DesignError":
+                cands = n.args[1:2] + [k.value for k in n.keywords if k.arg == "code"]
+            elif fn in ("ToolError", "ProjectError", "RpcError", "_error"):
+                cands = n.args[:1]
+            else:
+                continue
+            for c in cands:
+                if isinstance(c, ast.Constant) and isinstance(c.value, str):
+                    out.add(RPC_CODES.get(c.value, c.value) if fn == "RpcError" else c.value)
+    return out
+
+
+def test_every_error_code_the_service_can_return_is_documented() -> None:
+    # Review R8: jobs leaked INVALID_PARAMS, and IO_ERROR/TIMEOUT were returned
+    # without being in the documented list.
+    from neutralino.mcp.server import INSTRUCTIONS
+
+    emitted = _emitted_codes()
+    assert {"IO_ERROR", "TIMEOUT", "INVALID_ARGUMENT", "NOT_FOUND"} <= emitted  # the scan works
+    docs = _documented_codes((REPO / "docs" / "mcp.md").read_text("utf-8"), "Codes:")
+    instructions = _documented_codes(INSTRUCTIONS, "Errors carry a stable code")
+    assert emitted <= docs, emitted - docs
+    assert docs == instructions
+
+
+def test_job_errors_use_the_mcp_codes(tmp_path: Path) -> None:
+    import sys
+
+    s = McpService(Policy(svc(tmp_path).workspace, allow_exec=True, interpreter="current"))
+    try:
+        job = s.jobs.start("build", tmp_path, argv=[sys.executable, "-c", "pass"])
+        r = s.call("get_logs", job_id=job["id"], since=-1)
+        assert err(r) == "INVALID_ARGUMENT" and "since" in r["error"]["message"]
+        assert err(s.call("get_logs", job_id="nope")) == "NOT_FOUND"
+    finally:
+        s.close()

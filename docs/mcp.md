@@ -60,7 +60,9 @@ The user chooses them when starting the server; no tool call can grant more.
 
 Every tool returns `{"ok": true, ...}` or `{"ok": false, "error": {"code", "message",
 "details"}}` as structured content (and the same JSON as text). Codes: `INVALID_ARGUMENT`,
-`NOT_FOUND`, `CONFLICT`, `STALE_REVISION`, `PERMISSION_DENIED`, `NOT_ALLOWED`, `LIMIT`.
+`NOT_FOUND`, `CONFLICT`, `STALE_REVISION`, `PERMISSION_DENIED`, `NOT_ALLOWED`, `LIMIT`,
+`TIMEOUT` (the project lock stayed busy: another tool is writing the project; retry),
+`IO_ERROR` (the file system refused: permissions, a full disk; the message names the file).
 
 | Tool | Scope | Does |
 |---|---|---|
