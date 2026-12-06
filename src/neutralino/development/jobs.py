@@ -351,12 +351,19 @@ class JobManager:
             with self._lock:
                 job._reaped = True  # pyright: ignore[reportPrivateUsage]
         _join(drains, 10)  # a member that left the group may still hold a pipe
-        artifacts = _artifacts(job.root, job.started) if job.kind == "build" and code == 0 else None
-        with self._lock:
-            job.artifacts = artifacts
-            job.exit_code = code
-            job.ended = time.time()
-        job.exited.set()
+        artifacts: list[dict[str, Any]] | None = None
+        try:
+            if job.kind == "build" and code == 0:
+                artifacts = _artifacts(job.root, job.started)
+                for art in artifacts:
+                    if "error" in art:
+                        self._append(job, "stderr", f"artifact not hashed: {art['error']}")
+        finally:  # the job always ends, whatever hashing ran into
+            with self._lock:
+                job.artifacts = artifacts
+                job.exit_code = code
+                job.ended = time.time()
+            job.exited.set()
 
     def cancel(self, job_id: str) -> dict[str, Any]:
         """Interrupt, then terminate, then kill the job's process group. A job
@@ -512,28 +519,40 @@ def _safe_cut(buf: bytes, at: int, secrets: tuple[str, ...]) -> int:
 
 def _artifacts(root: Path, since: float) -> list[dict[str, Any]]:
     """Top-level entries of ``dist/`` written by the build: a file with its
-    sha256, a directory with the sha256 of its sorted ``path sha256`` list."""
+    sha256, a directory with the sha256 of its sorted ``path sha256`` list.
+    An entry that could not be read fully has ``sha256`` None and an ``error``
+    naming the file and the reason."""
     dist = root / "dist"
     out: list[dict[str, Any]] = []
-    if not dist.is_dir():
-        return out
-    for entry in sorted(dist.iterdir()):
+    try:
+        entries = sorted(dist.iterdir()) if dist.is_dir() else []
+    except OSError:
+        return out  # dist/ itself vanished or is unreadable: nothing to report
+    for entry in entries:
         try:
             if entry.is_symlink() or entry.stat().st_mtime < since - 2:
                 continue
         except OSError:
             continue
-        if entry.is_file():
-            out.append({"path": str(entry), "sha256": _file_sha(entry), "files": 1})
-        elif entry.is_dir():
-            lines: list[str] = []
-            for f in sorted(entry.rglob("*")):
-                if f.is_file() and not f.is_symlink():
-                    lines.append(f"{f.relative_to(entry).as_posix()} {_file_sha(f)}\n")
-                    if len(lines) >= MAX_ARTIFACT_FILES:
-                        break
-            digest = hashlib.sha256("".join(lines).encode("utf-8")).hexdigest()
-            out.append({"path": str(entry), "sha256": digest, "files": len(lines)})
+        art: dict[str, Any] = {"path": str(entry)}
+        try:
+            if entry.is_file():
+                art.update(sha256=_file_sha(entry), files=1)
+            elif entry.is_dir():
+                lines: list[str] = []
+                for f in sorted(entry.rglob("*")):
+                    if f.is_file() and not f.is_symlink():
+                        lines.append(f"{f.relative_to(entry).as_posix()} {_file_sha(f)}\n")
+                        if len(lines) >= MAX_ARTIFACT_FILES:
+                            break
+                digest = hashlib.sha256("".join(lines).encode("utf-8")).hexdigest()
+                art.update(sha256=digest, files=len(lines))
+            else:
+                continue
+        except OSError as e:
+            where = e.filename if e.filename is not None else entry
+            art.update(sha256=None, files=None, error=f"{where}: {e.strerror or e}")
+        out.append(art)
     return out
 
 

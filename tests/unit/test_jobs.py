@@ -347,6 +347,50 @@ def test_build_job_reports_artifacts_with_sha256(tmp_path: Path) -> None:
     assert arts["app.zip"]["sha256"] == hashlib.sha256(b"zip").hexdigest()
 
 
+@pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root reads mode 000")
+def test_an_unreadable_artifact_is_reported_and_the_build_still_ends(tmp_path: Path) -> None:
+    code = (
+        "import os, pathlib\n"
+        "d = pathlib.Path('dist/app'); d.mkdir(parents=True)\n"
+        "(d / 'locked.bin').write_bytes(b'x'); os.chmod(d / 'locked.bin', 0)\n"
+        "pathlib.Path('dist/one.bin').write_bytes(b'x'); os.chmod('dist/one.bin', 0)\n"
+        "pathlib.Path('dist/ok.zip').write_bytes(b'zip')\n"
+    )
+    m = JobManager()
+    job = m.start("build", tmp_path, [PY, "-c", code])
+    try:
+        done = m.wait(job["id"], 15)
+    finally:
+        for f in (tmp_path / "dist/app/locked.bin", tmp_path / "dist/one.bin"):
+            if f.exists():
+                f.chmod(0o600)
+    assert done["status"] == "succeeded" and done["exit_code"] == 0, done
+    arts = {Path(a["path"]).name: a for a in done["artifacts"]}
+    assert set(arts) == {"app", "one.bin", "ok.zip"}
+    assert arts["ok.zip"]["sha256"] and "error" not in arts["ok.zip"]
+    for name, bad in (("app", "locked.bin"), ("one.bin", "one.bin")):
+        assert arts[name]["sha256"] is None and bad in arts[name]["error"], arts[name]
+    log = "\n".join(_texts(m, job["id"]))
+    assert "locked.bin" in log and "one.bin" in log, log
+
+
+def test_a_vanishing_artifact_is_reported_and_the_build_still_ends(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def gone(path: Path) -> str:
+        raise FileNotFoundError(2, "No such file or directory", str(path))
+
+    monkeypatch.setattr(jobs_mod, "_file_sha", gone)
+    code = "import pathlib\npathlib.Path('dist').mkdir()\npathlib.Path('dist/a.zip').write_bytes(b'z')\n"
+    m = JobManager()
+    job = m.start("build", tmp_path, [PY, "-c", code])
+    done = m.wait(job["id"], 15)
+    assert done["status"] == "succeeded" and done["exit_code"] == 0, done
+    (art,) = done["artifacts"]
+    assert art["sha256"] is None and "No such file" in art["error"], art
+    assert any("a.zip" in t and "No such file" in t for t in _texts(m, job["id"]))
+
+
 def test_refusals(tmp_path: Path) -> None:
     m = JobManager()
     with pytest.raises(RpcError) as e:
