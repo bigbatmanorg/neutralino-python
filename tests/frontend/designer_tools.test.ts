@@ -14,7 +14,9 @@ import {
   planFiles,
   previewTable,
   pythonSource,
+  recentAction,
   saveFavourites,
+  settingsChanges,
   sourceRef,
   toggle,
   wizardErrors,
@@ -95,7 +97,7 @@ test('cancel merges the returned job; a refused start shows the error and select
   const m = mock();
   const j = new Jobs(m.rpc);
   await j.start('test');
-  await j.cancel();
+  await j.cancel('j1');
   assert.deepEqual(m.calls, ['start test', 'cancel j1']);
   assert.equal(j.current?.status, 'cancelled');
 
@@ -139,6 +141,42 @@ test('a finished job keeps polling until its paged log is read; server drops are
   assert.equal(j.current?.status, 'succeeded');
 });
 
+test('cancel targets the named job, not the selected one (the build wizard cancels its build)', async () => {
+  const m = mock();
+  const j = new Jobs(m.rpc);
+  const build = await j.start('build');
+  await j.start('test'); // the Jobs panel now shows another job
+  assert.equal(j.selected, 'j2');
+  await j.cancel(build!.id);
+  assert.deepEqual(m.calls, ['build', 'start test', 'cancel j1']);
+  assert.equal(j.jobs.find((x) => x.id === 'j1')?.status, 'cancelled');
+  assert.equal(j.current?.status, 'running', 'the selected job is untouched');
+});
+
+test('following continues for a job selected while a log request is in flight', async () => {
+  const m = mock();
+  let release: (c: LogChunk) => void = () => {};
+  const slow = m.rpc.jobLog;
+  m.rpc.jobLog = (id, since) => {
+    if (id !== 'j1') return slow(id, since);
+    m.calls.push(`log ${id} ${since}`);
+    return new Promise((res) => (release = res));
+  };
+  const queue: (() => unknown)[] = [];
+  const j = new Jobs(m.rpc, () => {}, (fn) => void queue.push(fn));
+  await j.start('run');
+  j.follow();
+  const inFlight = queue.shift()!(); // the first tick: j1's log request is pending
+  await j.start('test'); // the user starts another job meanwhile
+  j.follow(); // already following: no second loop
+  assert.equal(queue.length, 0);
+  release({ lines: [], next: 0, status: 'running' });
+  await inFlight;
+  assert.equal(queue.length, 1, 'the loop goes on for the newly selected job');
+  await queue.shift()!();
+  assert.deepEqual(m.calls.slice(-1), ['log j2 0']);
+});
+
 test('selecting another job resets the log cursor', async () => {
   const m = mock([{ lines: [{ seq: 0, stream: 'stdout', text: 'a' }], next: 1, status: 'running' }]);
   const j = new Jobs(m.rpc);
@@ -158,15 +196,19 @@ test('sourceRef finds traceback and path:line locations', () => {
 });
 
 const FEATURES: FeatureInfo[] = [
+  { name: 'tests' },
   { name: 'icons' },
   { name: 'tray', requires: ['icons'] },
-  { name: 'updates', requires: ['updates_repo'] },
+  // the real designer_templates shape (Feature.as_dict): `updates` requires
+  // nothing; its repository is checked by the feature's name
+  { name: 'updates', description: 'Background update checks', requires: [], conflicts: [] },
   { name: 'theme', conflicts: ['settings'] },
   { name: 'settings' },
 ];
 
 test('wizard checks identity, requirements and conflicts before planning', () => {
   const w = newWizard();
+  assert.deepEqual(w.features, ['tests'], 'like neutralino init: starter tests by default');
   assert.deepEqual(wizardErrors(w, FEATURES), ['Choose a folder for the project.', 'The name starts with a letter: letters, digits, space, _ or -.']);
   w.path = '/tmp/demo';
   w.name = 'Demo';
@@ -188,6 +230,23 @@ test('wizard checks identity, requirements and conflicts before planning', () =>
     dry_run: true,
     updates_repo: 'owner/repo',
   });
+});
+
+test('settingsChanges sends only edited fields; a cleared update repository is null', () => {
+  const current = { name: 'Demo', id: 'org.example.demo', updates_repo: 'owner/repo' };
+  assert.deepEqual(settingsChanges({ name: 'Demo', id: 'org.x' }, current), { id: 'org.x' });
+  assert.deepEqual(settingsChanges({ updates_repo: '' }, current), { updates_repo: null });
+  assert.deepEqual(settingsChanges({ updates_repo: '  ' }, current), { updates_repo: null });
+  assert.deepEqual(settingsChanges({ updates_repo: 'a/b' }, current), { updates_repo: 'a/b' });
+  assert.deepEqual(settingsChanges({ updates_repo: '' }, { ...current, updates_repo: '' }), {}, 'nothing to remove');
+});
+
+test('recentAction: designer projects open, code-managed ones are adopted, missing ones neither', () => {
+  const p = { path: '/p', name: 'p', exists: true };
+  assert.equal(recentAction(p), 'open', 'no designer field: as before');
+  assert.equal(recentAction({ ...p, designer: true }), 'open');
+  assert.equal(recentAction({ ...p, designer: false }), 'adopt');
+  assert.equal(recentAction({ ...p, exists: false, designer: false }), 'missing');
 });
 
 test('create results: a plan lists files, the opened state is recognised', () => {

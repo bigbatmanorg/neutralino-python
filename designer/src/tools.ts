@@ -40,6 +40,27 @@ export interface RecentProject {
   name: string;
   sdk_version?: string | null;
   exists: boolean;
+  /** false: a code-managed project (no design to open); absent: unknown, opened as before. */
+  designer?: boolean;
+}
+
+/** What the launcher offers for a recent project. */
+export function recentAction(p: RecentProject): 'open' | 'adopt' | 'missing' {
+  if (!p.exists) return 'missing';
+  return p.designer === false ? 'adopt' : 'open';
+}
+
+/** designer_project_settings `changes` from the edited fields: only what
+ * differs from `current`; a cleared update repository is null (removal). */
+export function settingsChanges(draft: Record<string, string>, current: Record<string, string>): JsonObject {
+  const out: JsonObject = {};
+  for (const [k, v] of Object.entries(draft)) {
+    if (k === 'updates_repo') {
+      const repo = v.trim();
+      if (repo !== (current[k] ?? '').trim()) out[k] = repo || null;
+    } else if (v !== current[k]) out[k] = v;
+  }
+  return out;
 }
 
 export interface TemplateInfo {
@@ -101,6 +122,9 @@ export const JOB_KINDS = ['run', 'watch', 'test', 'build'] as const;
 /** Lines the page keeps per job (Python bounds its own log too). */
 export const MAX_LINES = 5000;
 
+/** Runs `fn` after `ms` (setTimeout; tests pass their own). */
+export type Schedule = (fn: () => unknown, ms: number) => void;
+
 /** The jobs panel and distribution wizard state: list, the selected job's log, polling. */
 export class Jobs {
   jobs: Job[] = [];
@@ -112,10 +136,27 @@ export class Jobs {
   error: string | null = null;
   private rpc: ToolsRpc;
   private changed: () => void;
+  private schedule: Schedule;
+  private following = false;
 
-  constructor(rpc: ToolsRpc, changed: () => void = () => {}) {
+  constructor(rpc: ToolsRpc, changed: () => void = () => {}, schedule: Schedule = (fn, ms) => void setTimeout(fn, ms)) {
     this.rpc = rpc;
     this.changed = changed;
+    this.schedule = schedule;
+  }
+
+  /** Poll the selected job's log until it ends. One loop at a time; a job
+   * selected while a request is in flight is polled next. */
+  follow() {
+    if (this.following) return;
+    this.following = true;
+    const tick = async () => {
+      const id = this.selected;
+      const more = await this.poll();
+      if (more || this.selected !== id) this.schedule(() => tick(), more ? 500 : 0);
+      else this.following = false;
+    };
+    this.schedule(() => tick(), 0);
   }
 
   get current(): Job | null {
@@ -161,7 +202,8 @@ export class Jobs {
     }
   }
 
-  async cancel(id = this.selected) {
+  /** Cancel the named job (never implicitly the selected one). */
+  async cancel(id: string | null) {
     if (!id) return;
     try {
       this.merge(await this.rpc.jobCancel(id));
@@ -247,7 +289,7 @@ export interface Wizard {
 export const NAME_RE = /^[A-Za-z][A-Za-z0-9 _-]{0,63}$/;
 
 export function newWizard(): Wizard {
-  return { step: 'identity', path: '', name: '', template: 'blank', features: [], updates_repo: '' };
+  return { step: 'identity', path: '', name: '', template: 'blank', features: ['tests'], updates_repo: '' };
 }
 
 /** Problems of the current choice (Python checks again before writing anything). */
@@ -263,8 +305,9 @@ export function wizardErrors(w: Wizard, features: FeatureInfo[]): string[] {
       out.push(`Unknown feature ${name}.`);
       continue;
     }
-    for (const r of f.requires ?? []) if (r !== 'updates_repo' && !w.features.includes(r)) out.push(`${name} needs ${r}.`);
-    if ((f.requires ?? []).includes('updates_repo') && !w.updates_repo.trim()) out.push(`${name} needs an update repository.`);
+    for (const r of f.requires ?? []) if (!w.features.includes(r)) out.push(`${name} needs ${r}.`);
+    // the backend's `updates` feature requires no other feature but a repository
+    if (name === 'updates' && !w.updates_repo.trim()) out.push(`${name} needs an update repository.`);
     for (const c of f.conflicts ?? []) if (w.features.includes(c)) out.push(`${[name, c].sort().join(' conflicts with ')}.`);
   }
   return [...new Set(out)];

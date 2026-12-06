@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Button, Group, ScrollArea, Stack, Text, TextInput, Textarea } from '@mantine/core';
 import type { Controller } from './controller.ts';
 import { PlanTable } from './launcher.tsx';
-import { previewTable } from './tools.ts';
+import { previewTable, settingsChanges } from './tools.ts';
 import type { Json, JsonObject } from './types.ts';
 
 const FRAGMENT_RE = /^[a-z][a-z0-9_-]{0,63}$/;
@@ -20,7 +20,7 @@ function SettingsPanel({ ctl }: { ctl: Controller }) {
   const updates = (s?.updates ?? {}) as JsonObject;
   // designer_project_settings changes: {name?, id?, updates_repo?} (app.toml through the planner)
   const current: Record<string, string> = { name: String(identity.name ?? ''), id: String(identity.id ?? ''), updates_repo: String(updates?.repository ?? '') };
-  const changed = Object.fromEntries(Object.entries(draft).filter(([k, v]) => v !== current[k]));
+  const changed = settingsChanges(draft, current);
   const field = (k: string, label: string) => (
     <TextInput key={k} size="xs" label={label} data-testid={`setting-${k}`} value={draft[k] ?? current[k]} onChange={(e) => setDraft({ ...draft, [k]: e.currentTarget.value })} />
   );
@@ -35,7 +35,7 @@ function SettingsPanel({ ctl }: { ctl: Controller }) {
         .filter(([k]) => k !== 'name' && k !== 'id')
         .map(([k, v]) => <Text key={k} size="xs">{k}: <code>{String(v)}</code></Text>)}
       <Group gap={4} mt={4}>
-        <Button size="compact-xs" data-testid="btn-settings-save" disabled={!Object.keys(changed).length || !!ctl.busy} onClick={() => void t.saveSettings(changed).then(() => setDraft({}))}>
+        <Button size="compact-xs" data-testid="btn-settings-save" disabled={!Object.keys(changed).length || !!ctl.busy} onClick={() => void t.saveSettings(changed).then((ok) => ok && setDraft({}))}>
           Save settings
         </Button>
         <Button size="compact-xs" variant="default" onClick={() => void t.loadSettings().then(() => setDraft({}))}>Reload</Button>

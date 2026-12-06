@@ -2,7 +2,7 @@
 // identity -> template -> features -> plan diff -> approve, then the project opens.
 import { Badge, Button, Checkbox, Group, Modal, ScrollArea, Stack, Stepper, Text, TextInput, UnstyledButton } from '@mantine/core';
 import type { Controller } from './controller.ts';
-import { WIZARD_STEPS } from './tools.ts';
+import { WIZARD_STEPS, recentAction } from './tools.ts';
 import type { PlanFile } from './tools.ts';
 
 export function Launcher({ ctl }: { ctl: Controller }) {
@@ -18,26 +18,37 @@ export function Launcher({ ctl }: { ctl: Controller }) {
       {t.recentError && <Text size="xs" c="red" data-testid="recent-error">{t.recentError}</Text>}
       {!t.recent.length && !t.recentError && <Text size="xs" c="dimmed">Projects you open or create are listed here.</Text>}
       <ScrollArea.Autosize mah={360}>
-        {t.recent.map((p, i) => (
-          <Group key={p.path} gap="xs" wrap="nowrap" className="dz-recent">
+        {t.recent.map((p, i) => {
+          const action = recentAction(p);
+          // a code-managed project has no design to open: Adopt… checks its pages first
+          const go = () => void (action === 'adopt' ? ctl.adoptCheck(p.path) : t.openRecent(p.path));
+          return (
+          <Group key={p.path} gap="xs" wrap="nowrap" className="dz-recent" data-action={action}>
             <UnstyledButton
               className="dz-recent-open"
               data-testid={`recent-${i}`}
               data-path={p.path}
-              disabled={!p.exists || !!ctl.busy}
-              title={p.exists ? `Open ${p.path}` : 'The folder no longer exists'}
-              onClick={() => void t.openRecent(p.path)}
+              disabled={action === 'missing' || !!ctl.busy}
+              title={action === 'missing' ? 'The folder no longer exists' : action === 'adopt' ? `${p.path} is code-managed: edit it in your editor, or adopt its pages` : `Open ${p.path}`}
+              onClick={go}
             >
               <Text size="sm" fw={500}>{p.name}</Text>
               <Text size="xs" c="dimmed" truncate>{p.path}</Text>
             </UnstyledButton>
             {p.sdk_version && <Badge size="xs" variant="light">SDK {p.sdk_version}</Badge>}
-            {!p.exists && <Badge size="xs" color="red">missing</Badge>}
+            {action === 'missing' && <Badge size="xs" color="red">missing</Badge>}
+            {action === 'adopt' && <Badge size="xs" color="gray">code-managed</Badge>}
+            {action === 'adopt' && (
+              <Button size="compact-xs" variant="light" data-testid={`recent-adopt-${i}`} disabled={!!ctl.busy} onClick={go}>
+                Adopt…
+              </Button>
+            )}
             <Button size="compact-xs" variant="subtle" color="gray" aria-label={`Forget ${p.name}`} data-testid={`recent-forget-${i}`} onClick={() => void t.forget(p.path)}>
               Forget
             </Button>
           </Group>
-        ))}
+          );
+        })}
       </ScrollArea.Autosize>
     </div>
   );

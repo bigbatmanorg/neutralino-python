@@ -57,7 +57,6 @@ export class Productivity {
   jobAsk: string | null = null;
   distribute: { open: boolean; job: string | null } = { open: false, job: null };
   private ctl: Controller;
-  private timer: number | null = null;
 
   constructor(ctl: Controller) {
     this.ctl = ctl;
@@ -202,16 +201,20 @@ export class Productivity {
     this.ctl.changed();
   }
 
-  saveSettings(changes: JsonObject) {
-    return this.ctl.task('Settings', async () => {
+  /** True when saved; a refused save keeps the error (and the page its draft). */
+  async saveSettings(changes: JsonObject): Promise<boolean> {
+    let ok = false;
+    await this.ctl.task('Settings', async () => {
       try {
         this.settings = await rpc.projectSettings(changes);
         this.settingsError = null;
         this.ctl.message = 'Project settings saved';
+        ok = true;
       } catch (e) {
         this.settingsError = errText(e);
       }
     });
+    return ok;
   }
 
   async loadDiff() {
@@ -253,19 +256,18 @@ export class Productivity {
     this.follow();
   }
 
+  /** The job shown in the Jobs panel. */
   cancelJob() {
-    return this.jobs.cancel().then(() => this.follow());
+    return this.jobs.cancel(this.jobs.selected).then(() => this.follow());
   }
 
-  /** Poll the selected job's log until it ends. */
+  /** The distribution wizard's build, whichever job the Jobs panel shows. */
+  cancelBuild() {
+    return this.jobs.cancel(this.distribute.job).then(() => this.follow());
+  }
+
   private follow() {
-    if (this.timer !== null) return;
-    const tick = async () => {
-      const more = await this.jobs.poll();
-      if (more) this.timer = window.setTimeout(() => void tick(), 500);
-      else this.timer = null;
-    };
-    this.timer = window.setTimeout(() => void tick(), 0);
+    this.jobs.follow();
   }
 
   copyLog() {

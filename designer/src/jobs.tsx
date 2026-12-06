@@ -122,7 +122,7 @@ export function DistributeWizard({ ctl }: { ctl: Controller }) {
         )}
         <Group justify="flex-end">
           {job && !done && (
-            <Button variant="light" color="red" data-testid="distribute-cancel" onClick={() => void t.cancelJob()}>Cancel build</Button>
+            <Button variant="light" color="red" data-testid="distribute-cancel" onClick={() => void t.cancelBuild()}>Cancel build</Button>
           )}
           <Button variant="default" data-testid="distribute-close" onClick={() => t.openDistribute(false)}>Close</Button>
           {!job && (
