@@ -196,6 +196,41 @@ def test_generate_and_validate_report_broken_projects(
     assert "no package 'my_app'" in data["diagnostics"][0]["message"]
 
 
+@pytest.mark.parametrize(
+    ("root", "module", "message"),
+    [
+        ("../../outside", "pkg", "module-root"),
+        ("/tmp/elsewhere", "pkg", "module-root"),
+        ("C:/elsewhere", "pkg", "module-root"),
+        ("src/../..", "pkg", "module-root"),
+        ("src\\..\\..", "pkg", "module-root"),
+        ("", "../outside", "module-name"),
+        ("", "a/b", "module-name"),
+        ("", "a..b", "module-name"),
+        ("", "my-app", "module-name"),
+    ],
+)
+def test_generate_refuses_a_package_outside_the_project(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], root: str, module: str, message: str
+) -> None:
+    # Review R1: module-root/module-name from pyproject.toml were joined to the
+    # project without a check, so generate wrote _app_metadata.json outside it.
+    dest = _init(tmp_path)
+    victim = tmp_path / "outside" / "pkg"
+    victim.mkdir(parents=True)
+    (victim / "__init__.py").write_text("")
+    py = dest / "pyproject.toml"
+    text = py.read_text("utf-8")
+    text = text.replace('module-name = "my_app"', f"module-name = {json.dumps(module)}")
+    py.write_text(text.replace('module-root = ""', f"module-root = {json.dumps(root)}"))
+    capsys.readouterr()
+    code, out, _ = run(capsys, "generate", "--project", str(dest), "--json")
+    data = json.loads(out)
+    assert code == cli.EXIT_VALIDATION and not data["ok"] and "written" not in data
+    assert any(message in d["message"] for d in data["diagnostics"]), data
+    assert sorted(p.name for p in victim.iterdir()) == ["__init__.py"]
+
+
 def test_generate_never_writes_through_a_link(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

@@ -21,7 +21,7 @@ import hashlib
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any, cast
 
 from .._appconfig import PACKAGE_METADATA, toml_str
@@ -397,7 +397,26 @@ def _uv_package_dir(root: Path) -> tuple[Path | None, str | None, list[Diagnosti
     if not isinstance(module, str) or not isinstance(module_root, str):
         msg = "[tool.uv.build-backend] module-name and module-root must be strings"
         return None, None, [Diagnostic("error", "pyproject.toml", msg)]
-    pkg = root.joinpath(*[p for p in module_root.split("/") if p], *module.split("."))
+    # Both come from a file anyone may edit (an agent too): the package, and
+    # so the generated file, must stay inside the project (review R1).
+    root_parts = [p for p in module_root.replace("\\", "/").split("/") if p not in ("", ".")]
+    if (
+        module_root.startswith(("/", "\\"))
+        or PureWindowsPath(module_root).anchor
+        or any(p == ".." or ":" in p for p in root_parts)
+    ):
+        msg = (
+            f"[tool.uv.build-backend] module-root {module_root!r} must be a relative folder "
+            "inside the project (no '..', no absolute path or drive)"
+        )
+        return None, None, [Diagnostic("error", "pyproject.toml", msg)]
+    if not all(p.isidentifier() for p in module.split(".")):
+        msg = (
+            f"[tool.uv.build-backend] module-name {module!r} must be a Python module name "
+            "(dotted identifiers, for example my_app)"
+        )
+        return None, None, [Diagnostic("error", "pyproject.toml", msg)]
+    pkg = root.joinpath(*root_parts, *module.split("."))
     if not (pkg / "__init__.py").is_file():
         rel = pkg.relative_to(root).as_posix()
         return None, None, [Diagnostic("error", rel, f"no package {module!r} at {rel}/")]

@@ -74,9 +74,28 @@ def relative_inside(option: str, value: str) -> PurePosixPath:
     return rel
 
 
+def check_inside(root: Path, rel: PurePosixPath) -> None:
+    """Refuse a ``rel`` that does not name an entry below ``root``: empty,
+    absolute, a ``..`` part, or (on Windows) a part with a drive, ``:`` or
+    ``\\``. Callers validate their paths first; this is the last line."""
+    bad = (
+        not rel.parts
+        or rel.is_absolute()
+        or ".." in rel.parts
+        or (is_windows() and any(":" in p or "\\" in p for p in rel.parts))
+    )
+    if bad:
+        raise ValidationError(
+            f"refusing path {str(rel)!r}: it must be a relative path inside {root} "
+            "(not empty, not absolute, no '..')"
+        )
+
+
 def check_parents(root: Path, rel: PurePosixPath) -> None:
     """Refuse a link (symlink/junction) or a non-directory among the existing
-    parents of ``rel`` below ``root`` (``root`` itself is the user's choice)."""
+    parents of ``rel`` below ``root`` (``root`` itself is the user's choice),
+    and a ``rel`` that leaves ``root`` (:func:`check_inside`)."""
+    check_inside(root, rel)
     here = root
     for part in rel.parts[:-1]:
         here = here / part

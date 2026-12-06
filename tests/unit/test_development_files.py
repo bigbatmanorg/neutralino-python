@@ -54,6 +54,25 @@ def test_a_link_anywhere_refuses_the_whole_write(tmp_path: Path) -> None:
     assert not (proj / "ok.txt").exists() and list(outside.iterdir()) == []
 
 
+@pytest.mark.parametrize("rel", ["../x.txt", "a/../../x.txt", "/abs/x.txt", "", "."])
+def test_writers_refuse_a_path_that_leaves_the_root(tmp_path: Path, rel: str) -> None:
+    # Review R1 (defence in depth): the low-level writers accepted '..' parts.
+    from pathlib import PurePosixPath
+
+    proj = tmp_path / "a" / "proj"
+    proj.mkdir(parents=True)
+    with pytest.raises(ValidationError, match="inside"):
+        files.write_files(proj, {rel: "x"}, force=True)
+    with pytest.raises(ValidationError, match="inside"):
+        files.safe_write(proj, PurePosixPath(rel), b"x", replace=True)
+    with pytest.raises(ValidationError, match="inside"):
+        files.check_target(proj, PurePosixPath(rel))
+    assert sorted(p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*")) == [
+        "a",
+        "a/proj",
+    ]
+
+
 def test_create_only_refuses_an_existing_file(tmp_path: Path) -> None:
     (tmp_path / "app.py").write_text("keep")
     with pytest.raises(ValidationError, match="already exists"):
