@@ -41,6 +41,23 @@ from tests.support import native
 REPO = Path(__file__).resolve().parents[1]
 
 
+SESSION_DISPLAY_VARS = ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "DBUS_SESSION_BUS_ADDRESS")
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _no_session_display() -> Iterator[None]:
+    """No test, and nothing a test starts, reaches the desktop session the run
+    was started from: its display and session-bus variables are removed (native
+    tests use their private Xvfb). The opt-in live Wayland smoke keeps them."""
+    if os.environ.get("NEUTRALINO_TEST_WAYLAND") == "1":
+        yield
+        return
+    with pytest.MonkeyPatch.context() as mp:
+        for name in SESSION_DISPLAY_VARS:
+            mp.delenv(name, raising=False)
+        yield
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _private_icon_cache(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
     """Nothing a test starts writes to the user's cache: generated icons of
