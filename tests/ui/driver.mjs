@@ -251,7 +251,9 @@ R('slide', async ({ id, frac, selector = null, release = true }) => {
   const x = r.left + r.width * frac, y = r.top + r.height / 2;
   const opts = { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0, buttons: 1 };
   root.dispatchEvent(new MouseEvent('mousedown', opts));
-  await sleep(120); // the move handler applies on the next animation frame
+  // The move handler applies on the next animation frame: wait for two frames, not a
+  // fixed time (under load 120 ms passed before the frame and the release came first).
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   if (release) document.dispatchEvent(new MouseEvent('mouseup', { ...opts, buttons: 0 }));
   return true;
 });
