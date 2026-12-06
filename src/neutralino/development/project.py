@@ -127,6 +127,20 @@ def _read_json(path: Path) -> dict[str, Any] | None:
     return cast("dict[str, Any]", data) if isinstance(data, dict) else None
 
 
+def _read_owner(path: Path) -> dict[str, Any] | None:
+    """The lock owner record for the timeout message: read without following
+    a link (O_NOFOLLOW, regular file), bounded, and only its known keys, so a
+    planted file or link never reaches the error details (PATH-002)."""
+    try:
+        data = json.loads(read_regular(path)[:4096])
+    except (OSError, ValueError, ValidationError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    rec = cast("dict[str, Any]", data)
+    return {k: rec[k] for k in ("pid", "host", "acquired") if k in rec}
+
+
 if sys.platform == "win32":
     import msvcrt
 
@@ -183,7 +197,7 @@ class ProjectLock:
         while not _try_lock(fd):
             if time.monotonic() >= deadline:
                 os.close(fd)
-                owner = _read_json(self.owner_path)
+                owner = _read_owner(self.owner_path)
                 who = f" (pid {owner.get('pid')} on {owner.get('host')})" if owner else ""
                 raise ProjectError(
                     "TIMEOUT",

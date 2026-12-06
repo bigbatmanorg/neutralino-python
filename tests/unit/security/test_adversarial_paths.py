@@ -239,6 +239,23 @@ def test_project_lock_refuses_a_linked_lock_file(tmp_path: Path, outside: Path) 
     assert json.loads((outside / "secret.json").read_text("utf-8")) == {"a": SECRET}
 
 
+def test_project_lock_timeout_never_reads_the_owner_record_through_a_link(
+    tmp_path: Path, outside: Path
+) -> None:
+    # Review F07-F09: the timeout message read lock.owner with read_bytes (follows
+    # a planted link) and returned its content in the error details (MCP shows them).
+    from neutralino.development.project import ProjectError, ProjectLock
+
+    with ProjectLock(tmp_path):
+        owner = tmp_path / ".neutralino" / "lock.owner"
+        owner.unlink()
+        os.symlink(outside / "secret.json", owner)
+        with pytest.raises(ProjectError) as e:
+            ProjectLock(tmp_path, timeout=0.05).acquire()
+    assert e.value.code == "TIMEOUT"
+    assert SECRET not in json.dumps(e.value.as_dict())
+
+
 def test_project_lock_owner_record_is_never_written_through_a_link(
     tmp_path: Path, outside: Path
 ) -> None:
