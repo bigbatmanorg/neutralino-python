@@ -42,6 +42,21 @@ def test_tool_scopes_have_no_generic_shell() -> None:
         assert bad not in TOOLS
 
 
+def test_the_mcp_sdk_is_imported_only_by_the_server() -> None:
+    import subprocess
+    import sys
+
+    code = (
+        "import sys, neutralino, neutralino.cli, neutralino.ui, neutralino.mcp._service\n"
+        "print(sorted(m for m in sys.modules if m == 'mcp' or m.startswith('mcp.')))\n"
+    )
+    r = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8", timeout=60
+    )
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.strip() == "[]"
+
+
 def test_capabilities_name_the_version_and_the_launch_policy(tmp_path: Path) -> None:
     caps = ok(svc(tmp_path, allow_write=True).call("get_capabilities"))
     assert caps["sdk_version"] == neutralino.__version__
