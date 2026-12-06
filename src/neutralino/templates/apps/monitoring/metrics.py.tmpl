@@ -1,0 +1,50 @@
+"""Metrics and alert rules: plain Python, no UI.
+
+``Simulator`` produces deterministic CPU and memory readings (a seed, a
+wave and noise), so the app and its tests work everywhere; ``read_load``
+reads this machine's load where the platform has it. ``check`` compares a
+sample with thresholds.
+"""
+
+from __future__ import annotations
+
+import math
+import os
+import random
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Sample:
+    t: int
+    cpu: float
+    memory: float
+
+
+class Simulator:
+    def __init__(self, seed: int = 3) -> None:
+        self._rng = random.Random(seed)
+        self._t = 0
+
+    def next(self) -> Sample:
+        self._t += 1
+        wave = 50 + 35 * math.sin(self._t / 6)
+        cpu = min(100.0, max(0.0, wave + self._rng.uniform(-8, 8)))
+        memory = min(100.0, 40 + self._t % 40 + self._rng.uniform(-3, 3))
+        return Sample(self._t, round(cpu, 1), round(memory, 1))
+
+
+def read_load() -> float | None:
+    """1-minute load per CPU in percent, or None where unavailable."""
+    if not hasattr(os, "getloadavg"):
+        return None
+    return round(100 * os.getloadavg()[0] / (os.cpu_count() or 1), 1)
+
+
+def check(sample: Sample, cpu_limit: float, memory_limit: float) -> list[str]:
+    alerts: list[str] = []
+    if sample.cpu > cpu_limit:
+        alerts.append(f"CPU {sample.cpu}% above {cpu_limit}%")
+    if sample.memory > memory_limit:
+        alerts.append(f"memory {sample.memory}% above {memory_limit}%")
+    return alerts

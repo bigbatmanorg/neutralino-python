@@ -1,0 +1,84 @@
+"""Streaming chat over SSE (OpenAI-compatible ``/v1/chat/completions``).
+
+By default a local, deterministic stub answers: ``stub_events`` produces the
+same SSE lines a real endpoint sends, and the same parser reads both. Set
+``CHAT_URL`` (and, if the endpoint needs it, ``CHAT_TOKEN``) in your
+environment to talk to a real endpoint; the token is read at run time and
+never stored. Standard library only.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import urllib.request
+from collections.abc import Iterable, Iterator
+
+ANSWER = (
+    "This answer comes from the **local stub**: no network was used.\n\n"
+    "1. The stub sends SSE `data:` lines, as a real endpoint does.\n"
+    "2. `parse_sse` turns them into text deltas.\n"
+    "3. The page appends each delta to `StreamingMarkdown`.\n\n"
+    "Set `CHAT_URL` to use a real OpenAI-compatible endpoint."
+)
+MAX_LINE = 64 * 1024
+
+
+def stub_events(prompt: str, size: int = 6) -> list[str]:
+    """The SSE lines of a canned answer (deterministic)."""
+    text = f"You asked: *{prompt.strip()[:200]}*\n\n{ANSWER}"
+    lines = [": local stub"]
+    for i in range(0, len(text), size):
+        delta = {"choices": [{"delta": {"content": text[i : i + size]}}]}
+        lines.append(f"data: {json.dumps(delta)}")
+    lines.append("data: [DONE]")
+    return lines
+
+
+def parse_sse(lines: Iterable[str]) -> Iterator[str]:
+    """Text deltas from SSE lines; stops at ``[DONE]``. Comments, other
+    fields and events without content are skipped."""
+    for raw in lines:
+        line = raw.rstrip("\r\n")
+        if not line.startswith("data:"):
+            continue
+        data = line[5:].strip()
+        if data == "[DONE]":
+            return
+        try:
+            event = json.loads(data)
+            content = event["choices"][0]["delta"].get("content")
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+            continue
+        if isinstance(content, str) and content:
+            yield content
+
+
+def endpoint() -> tuple[str, str] | None:
+    """(url, token) from the environment, or None (the stub answers)."""
+    url = os.environ.get("CHAT_URL", "").strip()
+    return (url, os.environ.get("CHAT_TOKEN", "")) if url else None
+
+
+def remote_lines(
+    url: str, token: str, prompt: str, model: str = "gpt-4o-mini"
+) -> Iterator[str]:
+    """POST the prompt and yield the response's lines (blocking; run it in a
+    worker thread)."""
+    if not url.startswith(("http://", "https://")):
+        raise ValueError("CHAT_URL must start with http:// or https://")
+    body = {
+        "model": model,
+        "stream": True,
+        "messages": [{"role": "user", "content": prompt}],
+    }
+    req = urllib.request.Request(
+        url, data=json.dumps(body).encode("utf-8"), method="POST"
+    )
+    req.add_header("Content-Type", "application/json")
+    req.add_header("Accept", "text/event-stream")
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        for raw in resp:
+            yield raw[:MAX_LINE].decode("utf-8", "replace")

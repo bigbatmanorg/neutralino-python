@@ -1,0 +1,51 @@
+"""Tests of the app (template monitoring). Run: uv run pytest"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from neutralino import ui
+
+from __PACKAGE__ import app as main_module
+from __PACKAGE__.metrics import Sample, Simulator, check
+
+
+def texts(node: dict[str, Any]) -> list[str]:
+    props = node.get("props", {})
+    out = [str(props[k]) for k in ("text", "label", "title") if k in props]
+    for children in node.get("slots", {}).values():
+        for child in children:
+            out += texts(child)
+    return out
+
+
+def test_simulator_is_deterministic_and_bounded() -> None:
+    a = [Simulator().next() for _ in range(1)]
+    b = [Simulator().next() for _ in range(1)]
+    assert a == b
+    sim = Simulator()
+    for _ in range(200):
+        s = sim.next()
+        assert 0 <= s.cpu <= 100 and 0 <= s.memory <= 100
+
+
+def test_alert_rules() -> None:
+    assert check(Sample(1, 90.0, 10.0), 80, 75) == ["CPU 90.0% above 80%"]
+    assert check(Sample(1, 10.0, 80.0), 80, 75) == ["memory 80.0% above 75%"]
+    assert check(Sample(1, 10.0, 10.0), 80, 75) == []
+
+
+def test_history_is_bounded() -> None:
+    mon = main_module.Monitor()
+    for _ in range(main_module.HISTORY + 10):
+        mon.step(100, 100)
+    assert len(mon.history) == main_module.HISTORY
+    assert mon.history[-1]["t"] == main_module.HISTORY + 10
+
+
+def test_home_page_builds_without_sampling() -> None:
+    with ui.detached(), ui.Stack() as holder:
+        main_module.home()
+    node = holder.to_node()
+    assert {"Start / stop", "Stopped."} <= set(texts(node))
+    assert "'LogViewer'" in str(node) and "'LineChart'" in str(node)

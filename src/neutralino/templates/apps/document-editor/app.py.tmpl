@@ -1,0 +1,90 @@
+"""__NAME__: edit Markdown with a live preview (template document-editor).
+
+Run: uv run __SLUG__    Test: uv run pytest    Build: uv run neutralino build
+
+Open and Save use the system file dialogs (profile "trusted": dialogs);
+nothing is written until you choose where.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from neutralino import app_metadata, ui
+
+from . import documents, features
+
+META = app_metadata()
+app = ui.Application(
+    title=META.name,
+    app_id=META.id,
+    width=1100,
+    height=760,
+    **features.app_options("trusted"),
+)
+features.setup(app)
+
+FILTERS = [("Markdown", ["md", "txt"])]
+
+
+@app.page("/")
+def home() -> None:
+    current: dict[str, Path | None] = {"path": None}
+    with ui.Stack(gap="md", p="lg"):
+        features.nav()
+        title = ui.Title(documents.title_of(documents.WELCOME), order=2)
+        with ui.SimpleGrid(cols=2):
+            editor = ui.Textarea(
+                label="Markdown", value=documents.WELCOME, autosize=True, min_rows=16
+            )
+            preview = ui.Markdown(documents.WELCOME)
+        info = ui.Text("")
+
+        def changed(_event: object = None) -> None:
+            preview.update(markdown=editor.value)
+            title.text = documents.title_of(editor.value)
+            s = documents.stats(editor.value)
+            where = current["path"] or "not saved"
+            info.text = f"{s['words']} words, {s['lines']} lines · {where}"
+
+        def open_doc() -> None:
+            picked = app.open_file("Open a document", filters=FILTERS)
+            if isinstance(picked, str):
+                try:
+                    editor.value = documents.load(Path(picked))
+                except (OSError, UnicodeDecodeError, ValueError) as e:
+                    info.text = f"Not opened: {e}"
+                    return
+                current["path"] = Path(picked)
+                changed()
+
+        def save_doc() -> None:
+            target = current["path"]
+            if target is None:
+                chosen = app.save_file("Save the document", filters=FILTERS)
+                if not chosen:
+                    return
+                target = Path(chosen)
+            try:
+                documents.save(target, editor.value)
+            except (OSError, ValueError) as e:
+                info.text = f"Not saved: {e}"
+                return
+            current["path"] = target
+            changed()
+
+        editor.on("change", changed)
+        with ui.Group():
+            ui.Button("Open", variant="light", on_click=open_doc)
+            ui.Button("Save", on_click=save_doc)
+        changed()
+
+
+def main() -> None:
+    app.start()
+    features.started(app)
+    app.run()
+
+
+if __name__ == "__main__":
+    main()

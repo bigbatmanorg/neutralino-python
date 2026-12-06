@@ -1,0 +1,91 @@
+"""__NAME__: a main window that opens note windows (template multi-window).
+
+Run: uv run __SLUG__    Test: uv run pytest    Build: uv run neutralino build
+
+"Open" shows a note in its own window (``app.window``); every window edits
+the same ``Notes`` model, and the main window's list follows the edits.
+"""
+
+from __future__ import annotations
+
+from neutralino import app_metadata, ui
+
+from . import features
+from .notes import Notes
+
+META = app_metadata()
+app = ui.Application(
+    title=META.name,
+    app_id=META.id,
+    width=820,
+    height=620,
+    **features.app_options("restricted"),
+)
+features.setup(app)
+
+NOTES = Notes()
+COLUMNS = [{"key": "title", "title": "Note"}, {"key": "body", "title": "Text"}]
+
+
+@app.page("/")
+def home() -> None:
+    with ui.Stack(gap="md", p="lg"):
+        features.nav()
+        ui.Title(META.name, order=2)
+        table = ui.DataTable(columns=COLUMNS, rows=NOTES.items(), selection="single")
+        new_title = ui.TextInput(label="New note", placeholder="title")
+        status = ui.Text("Select a note and press Open.")
+
+        def follow(_note_id: int) -> None:
+            if table.disposed:  # the page was rebuilt or closed
+                unsubscribe()
+            else:
+                table.update(rows=NOTES.items())
+
+        unsubscribe = NOTES.subscribe(follow)
+
+        def open_note() -> None:
+            keys = table.selected_keys
+            if not keys:
+                status.text = "Select a note first."
+                return
+            note_id = int(keys[0])
+            app.window(
+                "/note",
+                title=NOTES.get(note_id)["title"],
+                width=420,
+                height=360,
+                state={"note": note_id},
+            )
+
+        def add() -> None:
+            NOTES.add(new_title.value)
+            new_title.value = ""
+
+        with ui.Group():
+            ui.Button("Open", on_click=open_note)
+            ui.Button("Add", variant="light", on_click=add)
+
+
+@app.page("/note")
+def note_page() -> None:
+    window = ui.current_window()
+    note_id = window.state.get("note") if window is not None else None
+    with ui.Stack(gap="sm", p="md"):
+        if not isinstance(note_id, int):
+            ui.Text("No note was given to this window.")
+            return
+        note = NOTES.get(note_id)
+        ui.Title(note["title"], order=3)
+        body = ui.Textarea(value=note["body"], autosize=True, min_rows=6)
+        body.on("change", lambda _e: NOTES.update(note_id, body.value))
+
+
+def main() -> None:
+    app.start()
+    features.started(app)
+    app.run()
+
+
+if __name__ == "__main__":
+    main()

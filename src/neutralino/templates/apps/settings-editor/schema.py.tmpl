@@ -1,0 +1,51 @@
+"""The settings this app knows: defaults and validation. Plain Python, no UI.
+
+Stored with ``app.settings`` (atomic JSON in the app's config folder).
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+THEMES = ("system", "light", "dark")
+DEFAULTS: dict[str, Any] = {
+    "display_name": "",
+    "theme": "system",
+    "autosave": True,
+    "autosave_minutes": 5,
+    "server_url": "",
+}
+
+
+def validate(values: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
+    """(clean values, errors per field). Unknown keys are dropped."""
+    clean: dict[str, Any] = {}
+    errors: dict[str, str] = {}
+    name = str(values.get("display_name", "")).strip()
+    if len(name) > 60:
+        errors["display_name"] = "At most 60 characters"
+    clean["display_name"] = name
+    theme = values.get("theme", "system")
+    if theme not in THEMES:
+        errors["theme"] = f"One of {', '.join(THEMES)}"
+    clean["theme"] = theme
+    clean["autosave"] = bool(values.get("autosave", True))
+    try:
+        minutes = int(values.get("autosave_minutes", 5))
+    except (TypeError, ValueError):
+        minutes = -1
+    if not 1 <= minutes <= 60:
+        errors["autosave_minutes"] = "Between 1 and 60 minutes"
+    clean["autosave_minutes"] = minutes
+    url = str(values.get("server_url", "")).strip()
+    if url and not url.startswith(("http://", "https://")):
+        errors["server_url"] = "Starts with http:// or https://"
+    clean["server_url"] = url
+    return clean, errors
+
+
+def current(stored: dict[str, Any]) -> dict[str, Any]:
+    """The stored settings over the defaults (invalid stored values ignored)."""
+    merged = {**DEFAULTS, **{k: v for k, v in stored.items() if k in DEFAULTS}}
+    clean, errors = validate(merged)
+    return {k: (DEFAULTS[k] if k in errors else v) for k, v in clean.items()}

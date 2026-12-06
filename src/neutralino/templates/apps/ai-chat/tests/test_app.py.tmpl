@@ -1,0 +1,75 @@
+"""Tests of the app (template ai-chat). Run: uv run pytest
+
+No network: the stub answers, and CHAT_URL is removed from the environment.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from typing import Any
+
+import pytest
+from neutralino import ui
+
+from __PACKAGE__ import app as main_module
+from __PACKAGE__ import chat
+
+
+def texts(node: dict[str, Any]) -> list[str]:
+    props = node.get("props", {})
+    out = [str(props[k]) for k in ("text", "label", "title") if k in props]
+    for children in node.get("slots", {}).values():
+        for child in children:
+            out += texts(child)
+    return out
+
+
+@pytest.fixture(autouse=True)
+def offline(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("CHAT_URL", raising=False)
+    monkeypatch.delenv("CHAT_TOKEN", raising=False)
+
+
+def test_stub_round_trips_through_the_sse_parser() -> None:
+    events = chat.stub_events("hello")
+    assert events[0].startswith(":") and events[-1] == "data: [DONE]"
+    text = "".join(chat.parse_sse(events))
+    assert text == f"You asked: *hello*\n\n{chat.ANSWER}"
+    assert events == chat.stub_events("hello")  # deterministic
+
+
+def test_parser_skips_noise_and_stops_at_done() -> None:
+    lines = [
+        "event: ping",
+        "data: {not json}",
+        'data: {"choices": []}',
+        'data: {"choices": [{"delta": {"content": "a"}}]}\r\n',
+        "data: [DONE]",
+        'data: {"choices": [{"delta": {"content": "after"}}]}',
+    ]
+    assert list(chat.parse_sse(lines)) == ["a"]
+
+
+def test_endpoint_comes_only_from_the_environment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert chat.endpoint() is None
+    monkeypatch.setenv("CHAT_URL", "http://127.0.0.1:9/v1/chat/completions")
+    monkeypatch.setenv("CHAT_TOKEN", "t")
+    assert chat.endpoint() == ("http://127.0.0.1:9/v1/chat/completions", "t")
+    with pytest.raises(ValueError):
+        next(chat.remote_lines("file:///x", "", "hi"))
+
+
+def test_answer_streams_from_the_stub() -> None:
+    async def collect() -> str:
+        return "".join([d async for d in main_module.deltas("q")])
+
+    assert asyncio.run(collect()).endswith(chat.ANSWER)
+
+
+def test_home_page_builds() -> None:
+    with ui.detached(), ui.Stack() as holder:
+        main_module.home()
+    shown = texts(holder.to_node())
+    assert {"Send", "Prompt", "Local stub (no network)"} <= set(shown)

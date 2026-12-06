@@ -1,0 +1,65 @@
+"""__NAME__: a terminal console (template terminal-console).
+
+Run: uv run __SLUG__    Test: uv run pytest    Build: uv run neutralino build
+
+The shell starts only when you press "Start a shell" (``TerminalSession``,
+a pseudo-terminal); it ends with the window or when you press Stop.
+"""
+
+from __future__ import annotations
+
+from neutralino import app_metadata, ui
+from neutralino.process import TerminalSession
+
+from . import features
+from .shell import shell_argv, start_dir
+
+META = app_metadata()
+app = ui.Application(
+    title=META.name,
+    app_id=META.id,
+    width=1000,
+    height=720,
+    **features.app_options("restricted"),
+)
+features.setup(app)
+
+
+@app.page("/")
+def home() -> None:
+    with ui.Stack(gap="md", p="lg"):
+        features.nav()
+        ui.Title(META.name, order=2)
+        argv = shell_argv()
+        status = ui.Text(f"Shell: {' '.join(argv)} (not started)")
+        panel = ui.blocks.TerminalPanel("Terminal", height=440)
+
+        def start() -> None:
+            if panel.session is not None:
+                status.text = "A shell is running; stop it first."
+                return
+            session = TerminalSession(argv, cwd=start_dir())
+            session.start()
+            panel.attach_session(session)  # input to the shell, output to the page
+            status.text = f"Shell: {' '.join(argv)} (running)"
+
+        def stop() -> None:
+            session = panel.session
+            if session is not None:
+                panel.detach_session()
+                session.close()
+                status.text = f"Shell: {' '.join(argv)} (stopped)"
+
+        with ui.Group():
+            ui.Button("Start a shell", on_click=start)
+            ui.Button("Stop", variant="light", color="red", on_click=stop)
+
+
+def main() -> None:
+    app.start()
+    features.started(app)
+    app.run()
+
+
+if __name__ == "__main__":
+    main()

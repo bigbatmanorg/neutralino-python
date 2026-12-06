@@ -1,0 +1,48 @@
+"""Tests of the app (template document-editor). Run: uv run pytest"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+from neutralino import ui
+
+from __PACKAGE__ import app as main_module
+from __PACKAGE__ import documents
+
+
+def texts(node: dict[str, Any]) -> list[str]:
+    props = node.get("props", {})
+    out = [str(props[k]) for k in ("text", "label", "title") if k in props]
+    for children in node.get("slots", {}).values():
+        for child in children:
+            out += texts(child)
+    return out
+
+
+def test_stats_and_title() -> None:
+    assert documents.stats("a b\nc") == {"words": 3, "characters": 5, "lines": 2}
+    assert documents.title_of("text\n# Hello \n# Other") == "Hello"
+    assert documents.title_of("no heading") == "Untitled"
+
+
+def test_save_and_load_round_trip(tmp_path: Path) -> None:
+    path = tmp_path / "doc.md"
+    documents.save(path, "# Ünïcode ✓\n")
+    assert documents.load(path) == "# Ünïcode ✓\n"
+    documents.save(path, "second")
+    assert documents.load(path) == "second"
+    assert [p.name for p in tmp_path.iterdir()] == ["doc.md"]  # no temp file left
+    with pytest.raises(ValueError):
+        documents.save(path, "x" * (documents.MAX_BYTES + 1))
+
+
+def test_home_page_builds_with_preview() -> None:
+    with ui.detached(), ui.Stack() as holder:
+        main_module.home()
+    node = holder.to_node()
+    shown = texts(node)
+    assert {"Open", "Save", "Welcome"} <= set(shown)
+    assert any(t.endswith("not saved") for t in shown)
+    assert "'Markdown'" in str(node)

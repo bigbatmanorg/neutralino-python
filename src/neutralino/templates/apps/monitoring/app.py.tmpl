@@ -1,0 +1,103 @@
+"""__NAME__: live metrics, thresholds, alerts and a log (template monitoring).
+
+Run: uv run __SLUG__    Test: uv run pytest    Build: uv run neutralino build
+
+"Start" samples the simulator once a second (``metrics.Simulator``; replace
+it with your source); readings above a threshold become alerts in the log.
+"""
+
+from __future__ import annotations
+
+import asyncio
+
+from neutralino import app_metadata, ui
+
+from . import features
+from .metrics import Simulator, check, read_load
+
+META = app_metadata()
+app = ui.Application(
+    title=META.name,
+    app_id=META.id,
+    width=1000,
+    height=760,
+    **features.app_options("restricted"),
+)
+features.setup(app)
+
+HISTORY = 60
+
+
+class Monitor:
+    """The sampling loop of one page."""
+
+    def __init__(self) -> None:
+        self.sim = Simulator()
+        self.history: list[dict[str, float]] = []
+        self.task: asyncio.Task[None] | None = None
+
+    def step(self, cpu_limit: float, memory_limit: float) -> list[str]:
+        s = self.sim.next()
+        point = {"t": s.t, "cpu": s.cpu, "memory": s.memory}
+        self.history = [*self.history[-(HISTORY - 1) :], point]
+        return check(s, cpu_limit, memory_limit)
+
+
+@app.page("/")
+def home() -> None:
+    mon = Monitor()
+    with ui.Stack(gap="md", p="lg"):
+        features.nav()
+        ui.Title(META.name, order=2)
+        with ui.Group(grow=True):
+            cpu_limit = ui.NumberInput(
+                label="CPU alert above (%)", value=80, min=1, max=100
+            )
+            mem_limit = ui.NumberInput(
+                label="Memory alert above (%)", value=75, min=1, max=100
+            )
+        status = ui.Text("Stopped.")
+        chart = ui.LineChart(
+            data=[],
+            data_key="t",
+            series=[
+                {"name": "cpu", "color": "blue.6"},
+                {"name": "memory", "color": "teal.6"},
+            ],
+            h=240,
+        )
+        log = ui.LogViewer(height=200, max_records=500)
+
+        async def loop() -> None:
+            while True:
+                alerts = mon.step(
+                    float(cpu_limit.value or 80), float(mem_limit.value or 75)
+                )
+                chart.update(data=mon.history)
+                load = read_load()
+                shown = "n/a" if load is None else f"{load}%"
+                status.text = f"Sample {len(mon.history)}; host load {shown}"
+                for a in alerts:
+                    log.log(a, level="warning", source="alert")
+                await asyncio.sleep(1)
+
+        async def toggle() -> None:
+            if mon.task is not None and not mon.task.done():
+                mon.task.cancel()
+                status.text = "Stopped."
+                log.log("sampling stopped")
+            else:
+                mon.task = asyncio.ensure_future(loop())
+                log.log("sampling started")
+
+        ui.Button("Start / stop", on_click=toggle)
+
+
+def main() -> None:
+    app.start()
+    features.started(app)
+    app.run()
+
+
+if __name__ == "__main__":
+    main()

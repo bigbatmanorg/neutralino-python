@@ -1,0 +1,60 @@
+"""Tests of the app (template settings-editor). Run: uv run pytest
+
+The app's config folder is redirected to a temporary folder (XDG_CONFIG_HOME,
+APPDATA): your real settings are never read or written.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Any
+
+from neutralino import ui
+
+from __PACKAGE__ import app as main_module
+from __PACKAGE__ import schema
+
+PROFILE = os.environ["XDG_CONFIG_HOME"]  # set by tests/conftest.py
+
+
+def texts(node: dict[str, Any]) -> list[str]:
+    props = node.get("props", {})
+    out = [str(props[k]) for k in ("text", "label", "title") if k in props]
+    for children in node.get("slots", {}).values():
+        for child in children:
+            out += texts(child)
+    return out
+
+
+def test_validation() -> None:
+    clean, errors = schema.validate(schema.DEFAULTS)
+    assert errors == {} and clean == schema.DEFAULTS
+    _, errors = schema.validate(
+        {
+            "theme": "pink",
+            "autosave_minutes": "x",
+            "server_url": "ftp://x",
+            "display_name": "n" * 61,
+        }
+    )
+    assert set(errors) == {"theme", "autosave_minutes", "server_url", "display_name"}
+
+
+def test_stored_values_over_defaults() -> None:
+    assert schema.current({"theme": "dark", "junk": 1})["theme"] == "dark"
+    assert schema.current({"autosave_minutes": 999})["autosave_minutes"] == 5
+
+
+def test_page_reads_settings_from_the_test_folder() -> None:
+    settings = main_module.app.settings
+    assert Path(PROFILE) in settings.path.parents  # tests/conftest.py
+    settings.path.parent.mkdir(parents=True, exist_ok=True)
+    settings.path.write_text(json.dumps({"display_name": "Kim"}), encoding="utf-8")
+    settings.reload()
+    with ui.detached(), ui.Stack() as holder:
+        main_module.home()
+    node = holder.to_node()
+    assert {"Save", "Restore defaults", "Display name"} <= set(texts(node))
+    assert "'value': 'Kim'" in str(node)

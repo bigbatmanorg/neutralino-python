@@ -1,0 +1,102 @@
+"""__NAME__: a streaming chat (template ai-chat).
+
+Run: uv run __SLUG__    Test: uv run pytest    Build: uv run neutralino build
+
+Without ``CHAT_URL`` a local stub answers (no network). With ``CHAT_URL``
+(and ``CHAT_TOKEN``) set in your environment, the prompt goes to that
+OpenAI-compatible endpoint; the token is never written to a file.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import queue
+import threading
+
+from neutralino import app_metadata, ui
+
+from . import chat, features
+
+META = app_metadata()
+app = ui.Application(
+    title=META.name,
+    app_id=META.id,
+    width=900,
+    height=760,
+    **features.app_options("restricted"),
+)
+features.setup(app)
+
+
+async def deltas(prompt: str):  # noqa: ANN201 (an async generator of str)
+    """Text deltas of the answer: the stub's, or the endpoint's (read in a
+    worker thread so the window stays responsive)."""
+    target = chat.endpoint()
+    if target is None:
+        for delta in chat.parse_sse(chat.stub_events(prompt)):
+            await asyncio.sleep(0.02)  # a model's pace
+            yield delta
+        return
+    url, token = target
+    lines: queue.Queue[str | BaseException | None] = queue.Queue(maxsize=1000)
+
+    def read() -> None:
+        try:
+            for line in chat.remote_lines(url, token, prompt):
+                lines.put(line)
+        except BaseException as e:  # noqa: BLE001 (reported on the page)
+            lines.put(e)
+        lines.put(None)
+
+    threading.Thread(target=read, daemon=True).start()
+
+    def received():  # noqa: ANN202
+        while (item := lines.get()) is not None:
+            if isinstance(item, BaseException):
+                raise item
+            yield item
+
+    gen = chat.parse_sse(received())
+    while (delta := await asyncio.to_thread(next, gen, None)) is not None:
+        yield delta
+
+
+@app.page("/")
+def home() -> None:
+    with ui.Stack(gap="md", p="lg"):
+        features.nav()
+        ui.Title(META.name, order=2)
+        target = chat.endpoint()
+        ui.Text(
+            "Local stub (no network)" if target is None else f"Endpoint: {target[0]}",
+            size="sm",
+            c="dimmed",
+        )
+        prompt = ui.Textarea(label="Prompt", value="What does this template do?")
+        answer = ui.StreamingMarkdown(height=360)
+        status = ui.Text("")
+
+        async def send() -> None:
+            answer.reset()
+            status.text = "Answering..."
+            try:
+                async for delta in deltas(prompt.value):
+                    answer.append(delta)
+            except Exception as e:  # noqa: BLE001 (shown on the page)
+                answer.fail(str(e))
+                status.text = "Failed."
+                return
+            answer.finish()
+            status.text = "Done."
+
+        ui.Button("Send", on_click=send)
+
+
+def main() -> None:
+    app.start()
+    features.started(app)
+    app.run()
+
+
+if __name__ == "__main__":
+    main()

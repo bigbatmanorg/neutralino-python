@@ -1,0 +1,17 @@
+"""Before the app is imported: its config folder goes to a temporary folder,
+so the tests never read or write your real settings."""
+
+from __future__ import annotations
+
+import os
+import tempfile
+
+PROFILE = tempfile.mkdtemp(prefix="settings-editor-tests-")
+for var in (
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XDG_STATE_HOME",
+    "APPDATA",
+    "LOCALAPPDATA",
+):
+    os.environ[var] = PROFILE

@@ -1,0 +1,49 @@
+"""Documents: statistics, titles and atomic saving. Plain Python, no UI."""
+
+from __future__ import annotations
+
+import os
+import re
+import tempfile
+from pathlib import Path
+
+MAX_BYTES = 5 * 1024 * 1024
+WELCOME = """# Welcome
+
+Write **Markdown** on the left; the preview follows.
+
+- Save writes the file atomically (a temporary file, then a rename).
+- Open reads `.md` and `.txt` files up to 5 MB.
+"""
+
+
+def stats(text: str) -> dict[str, int]:
+    words = re.findall(r"\S+", text)
+    return {"words": len(words), "characters": len(text), "lines": text.count("\n") + 1}
+
+
+def title_of(text: str, default: str = "Untitled") -> str:
+    for line in text.splitlines():
+        if line.startswith("# "):
+            return line[2:].strip() or default
+    return default
+
+
+def save(path: Path, text: str) -> None:
+    data = text.encode("utf-8")
+    if len(data) > MAX_BYTES:
+        raise ValueError(f"the document is larger than {MAX_BYTES} bytes")
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        Path(tmp).replace(path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
+def load(path: Path) -> str:
+    if path.stat().st_size > MAX_BYTES:
+        raise ValueError(f"{path.name} is larger than {MAX_BYTES} bytes")
+    return path.read_text("utf-8")

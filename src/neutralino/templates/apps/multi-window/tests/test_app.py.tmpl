@@ -1,0 +1,44 @@
+"""Tests of the app (template multi-window). Run: uv run pytest"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+from neutralino import ui
+
+from __PACKAGE__ import app as main_module
+from __PACKAGE__.notes import Notes
+
+
+def texts(node: dict[str, Any]) -> list[str]:
+    props = node.get("props", {})
+    out = [str(props[k]) for k in ("text", "label", "title") if k in props]
+    for children in node.get("slots", {}).values():
+        for child in children:
+            out += texts(child)
+    return out
+
+
+def test_notes_model_and_listeners() -> None:
+    notes = Notes()
+    assert [n["title"] for n in notes.items()] == ["Groceries", "Ideas", "Todo"]
+    seen: list[int] = []
+    stop = notes.subscribe(seen.append)
+    new = notes.add("  ", "x")
+    notes.update(new, "y")
+    assert seen == [new, new] and notes.get(new) == {"title": "Untitled", "body": "y"}
+    stop()
+    notes.update(new, "z")
+    assert seen == [new, new]
+    with pytest.raises(KeyError):
+        notes.update(999, "")
+
+
+def test_pages_build() -> None:
+    with ui.detached(), ui.Stack() as holder:
+        main_module.home()
+    assert {"Open", "Add", "New note"} <= set(texts(holder.to_node()))
+    with ui.detached(), ui.Stack() as holder:
+        main_module.note_page()  # no window: says so instead of failing
+    assert "No note was given to this window." in texts(holder.to_node())

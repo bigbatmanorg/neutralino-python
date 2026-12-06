@@ -1,0 +1,84 @@
+"""__NAME__: a validated settings form (template settings-editor).
+
+Run: uv run __SLUG__    Test: uv run pytest    Build: uv run neutralino build
+
+Values are checked by ``schema.validate`` and saved with ``app.settings``
+(atomic JSON in ``app.paths.config_dir``); invalid values are never saved.
+"""
+
+from __future__ import annotations
+
+from neutralino import app_metadata, ui
+
+from . import features, schema
+
+META = app_metadata()
+app = ui.Application(
+    title=META.name,
+    app_id=META.id,
+    width=760,
+    height=700,
+    **features.app_options("restricted"),
+)
+features.setup(app)
+
+
+@app.page("/")
+def home() -> None:
+    values = schema.current(app.settings.as_dict())
+    with ui.Stack(gap="md", p="lg"):
+        features.nav()
+        ui.Title(META.name, order=2)
+        name = ui.TextInput(label="Display name", value=values["display_name"])
+        theme = ui.Select(
+            label="Theme", data=list(schema.THEMES), value=values["theme"]
+        )
+        autosave = ui.Switch(label="Save automatically", checked=values["autosave"])
+        minutes = ui.NumberInput(
+            label="Every (minutes)", value=values["autosave_minutes"], min=1, max=60
+        )
+        url = ui.TextInput(label="Server URL", value=values["server_url"])
+        status = ui.Text("")
+        fields = {
+            "display_name": name,
+            "theme": theme,
+            "autosave_minutes": minutes,
+            "server_url": url,
+        }
+
+        def save() -> None:
+            clean, errors = schema.validate(
+                {
+                    "display_name": name.value,
+                    "theme": theme.value,
+                    "autosave": autosave.checked,
+                    "autosave_minutes": minutes.value,
+                    "server_url": url.value,
+                }
+            )
+            for key, field in fields.items():
+                field.update(error=errors.get(key, ""))
+            if errors:
+                status.text = "Not saved: fix the marked fields."
+                return
+            app.settings.update(clean)
+            app.set_theme(clean["theme"])
+            status.text = "Saved."
+
+        def reset() -> None:
+            app.settings.update(schema.DEFAULTS)
+            status.text = "Defaults restored; reopen the page to see them."
+
+        with ui.Group():
+            ui.Button("Save", on_click=save)
+            ui.Button("Restore defaults", variant="light", on_click=reset)
+
+
+def main() -> None:
+    app.start()
+    features.started(app)
+    app.run()
+
+
+if __name__ == "__main__":
+    main()
