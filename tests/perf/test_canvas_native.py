@@ -100,6 +100,11 @@ async def test_large_canvas_hover_select_and_commit(
         # 2. select: a real click on a node until its outline row shows it
         # selected (a small probe: ``state()`` would send the whole document)
         async def select(nid: str) -> float:
+            # measure where the node is only once the page settled: right after an
+            # undo returned in Python the canvas may still be re-rendering (CI saw
+            # a click land on stale coordinates); the timing starts at the click
+            await d.idle()
+            await d.quiet()
             x, y = await d.center(f'[data-testid="canvas"] .dz-content [data-ui-id="{nid}"]')
             c0 = time.monotonic()
             await asyncio.to_thread(d.click_at, x, y)
