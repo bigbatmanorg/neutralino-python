@@ -257,11 +257,19 @@ def _write_durable(path: Path, data: bytes) -> None:
     _fsync_dir(path.parent)
 
 
+def is_reserved(part: str) -> bool:
+    """True when the path part names :data:`META_DIR` on some file system:
+    compared case-insensitively and without trailing dots and spaces, which
+    NTFS drops and a case-insensitive volume ignores (``.NEUTRALINO``,
+    ``.neutralino.``). Refused on every platform, so one rule holds."""
+    return part.rstrip(". ").casefold() == META_DIR.casefold()
+
+
 def check_rel(rel: str) -> PurePosixPath:
     """A safe project-relative path: no absolute, drive, ADS (``:``), ``\\``,
-    ``.``/``..`` parts, and nothing inside ``.neutralino/``."""
+    ``.``/``..`` parts, and no part that names ``.neutralino`` (:func:`is_reserved`)."""
     p = PurePosixPath(rel)
-    if rel and "\\" not in rel and p.parts and p.parts[0] == META_DIR:
+    if any(is_reserved(part) for part in rel.replace("\\", "/").split("/")):
         raise ProjectError(
             "PERMISSION_DENIED",
             f"path {rel!r} is in {META_DIR}/, which is reserved for the project's "
@@ -274,7 +282,6 @@ def check_rel(rel: str) -> PurePosixPath:
         or p.is_absolute()
         or ":" in rel
         or any(part in ("", ".", "..") for part in rel.split("/"))
-        or p.parts[0] == META_DIR
     ):
         raise ProjectError(
             "PERMISSION_DENIED", f"path {rel!r} is outside the project", {"path": rel}

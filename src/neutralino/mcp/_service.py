@@ -10,7 +10,8 @@ user's rights: the scopes stop an agent's mistakes, they are not a sandbox.
 
 Projects are paths relative to the workspace (no absolute path, no ``..``, no
 symbolic link or junction on the way); files are paths relative to a project
-(``project.check_rel``: nothing in ``.neutralino/``).
+(``project.check_rel``). No project or file path may pass through a
+``.neutralino`` folder (``project.is_reserved``: any case, trailing dots/spaces).
 """
 
 from __future__ import annotations
@@ -188,6 +189,7 @@ class McpService:
     # ------------------------------------------------------------- scoping
     def _root(self, project: Any, *, exists: bool = True) -> Path:
         from ..development.files import is_link, lstat_or_none, relative_inside
+        from ..development.project import META_DIR, is_reserved
 
         if not isinstance(project, str):
             raise ToolError("INVALID_ARGUMENT", "project must be a string")
@@ -200,6 +202,13 @@ class McpService:
                 "(not empty, not absolute, no '..', no control characters)",
                 {"project": project},
             ) from None
+        if any(is_reserved(part) for part in rel.parts):
+            raise ToolError(
+                "PERMISSION_DENIED",
+                f"project {project!r} names {META_DIR}/, which holds a project's transaction "
+                "state (never a project, never read or written directly)",
+                {"project": project},
+            )
         here = self.workspace
         for part in rel.parts:
             here = here / part

@@ -214,6 +214,48 @@ def test_source_read_write_is_scoped_and_hash_checked(tmp_path: Path) -> None:
     assert err(r) == "PERMISSION_DENIED"
 
 
+RESERVED = [
+    ".neutralino",
+    ".NEUTRALINO",
+    ".Neutralino",
+    ".neutralino.",
+    ".neutralino ",
+    ".neutralino. .",
+]
+
+
+@pytest.mark.parametrize("meta", RESERVED)
+def test_the_reserved_folder_is_unreachable_as_project_or_path(tmp_path: Path, meta: str) -> None:
+    # Review R2: project="p/.neutralino" made the reserved folder a project root,
+    # so path "local.json" (the token cache) passed the file check. Names that
+    # are the same folder on NTFS or a case-insensitive macOS volume are refused
+    # on every platform.
+    s = svc(tmp_path, allow_write=True)
+    ok(s.call("create_project", project="p", name="P", template="designer"))
+    root = tmp_path / "ws" / "p"
+    local = root / ".neutralino" / "local.json"
+    local.parent.mkdir(exist_ok=True)
+    local.write_text('{"schema": 1, "tokens": []}')
+    before = {p: p.read_bytes() for p in (root / ".neutralino").rglob("*") if p.is_file()}
+    for project, path in (
+        (f"p/{meta}", "local.json"),
+        ("p", f"{meta}/local.json"),
+        ("p", f"sub/{meta}/x.json"),
+        (meta, "x.json"),
+    ):
+        for tool, extra in (
+            ("read_project_source", {}),
+            ("write_project_source", {"content": "{}"}),
+        ):
+            r = s.call(tool, project=project, path=path, **extra)
+            assert err(r) == "PERMISSION_DENIED", (tool, project, path, r)
+            assert ".neutralino" in r["error"]["message"]
+        if project != "p":
+            assert err(s.call("get_project", project=project)) == "PERMISSION_DENIED"
+    assert {p: p.read_bytes() for p in (root / ".neutralino").rglob("*") if p.is_file()} == before
+    assert not (tmp_path / "ws" / meta).exists() and not (root / "sub").exists()
+
+
 def test_write_project_source_takes_the_project_lock(tmp_path: Path) -> None:
     # Review F07-F09: write_project_source wrote without the project lock, so a
     # concurrent Designer/MCP transaction could interleave with it.

@@ -1707,7 +1707,9 @@ The user chooses them when starting the server; no tool call can grant more.
 
 - Projects are folders relative to the workspace: absolute paths, `..`, and symbolic
   links or junctions on the way are refused (`PERMISSION_DENIED`). Files are relative
-  to their project; `.neutralino/` is never readable or writable through MCP.
+  to their project. A `.neutralino` folder (the project's transaction state; in any letter
+  case and with trailing dots or spaces too) is never a project and never readable or
+  writable through MCP (`PERMISSION_DENIED`).
 - There is no shell, eval or URL-fetch tool. Jobs run exactly `uv run --project ROOT
   app.py`, `... pytest -q` or `... neutralino build`.
 - The server runs with your rights. The scopes stop an agent's mistakes; they are not a
