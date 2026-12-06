@@ -233,3 +233,38 @@ harness (`e562abb`), not by retries. The F05 gate log was pushed with local path
 were replaced in `af1850b` (the pushed history keeps the old copy; no force-push).
 Slips: one worker used `sed` once and a heredoc once; the page fixes landed as one commit
 (`f3ba41d`, shared files).
+
+## F07, F08 — distribution; MCP, skills and automation (2026-12-06)
+
+Evidence in `F07/README.md` and `F08/README.md` (Linux; Windows-only items deferred by the
+owner). Two workers in parallel on disjoint files. F07 closed the two F03 deferrals: the
+Designer preview with a real offline `uv run` child, and the Designer launched from an
+installed wheel outside the checkout.
+
+| Check | OS / Python | Command | Result |
+|---|---|---|---|
+| Full gate | Debian 13 x86_64, 3.13 | `nice -n 10 sh tools/check_all.sh` at `561ab15` | EXIT 0; 5380 passed, 19 skipped; serial 7 passed, 1 xpassed; 8 min 20 s (`F08/logs/full-gate.log`) |
+| GitHub CI | — | not awaited (owner decision 2026-12-06) | Not run before push |
+
+Four earlier gate runs failed, each fixed at its cause, none retried:
+1. format check (two coordinator-edited test files not formatted; `54ba64e`);
+2. 27 native tests found the staged renderer missing: two new F07 tests ran
+   `tools/build_dist.py` in the checkout, whose prepare step rebuilds `_data/renderer` in
+   place. New `build_dist --no-prepare` checks the generated files instead (`d0d9a45`);
+3. a Designer crash-test child committed the next edit before SIGKILL (it now holds at
+   the kill point, `29221fd`), and the streaming click-latency test (0.514 s
+   against 0.5 s under 16 workers) moved to the serial phase with its bound unchanged (`fc738ff`);
+4. an Explorer native test read an export before it finished (`561ab15`).
+
+Incident (F07 worker): a test child inherited the session's `DISPLAY` and connected to
+the user's live X display for about 3.5 minutes (an unmapped 10x10 GTK leader window, no
+input sent); stopped by its process group. Cause: every test run inherited the session's
+display variables. Fix for the whole suite: `tests/conftest.py` removes `DISPLAY`,
+`WAYLAND_DISPLAY`, `XAUTHORITY` and `DBUS_SESSION_BUS_ADDRESS` (opt-in Wayland smoke
+excepted), pinned by `tests/unit/test_session_display_isolation.py` (`6db6788`).
+Also found: a `[tool.uv.sources]` path to the checkout is not rebuilt by uv when sources
+change; generated-project tests now install the checkout editable (`e8addcf`).
+Slips: the F07 worker edited three files with a Python or heredoc rewrite; tasks.json
+statuses for F07/F08 were set with `sed`.
+Not verified: real coding-agent trials over MCP-only and skills-only (Blocked: no agent
+host); real MCP hosts; Windows and macOS.

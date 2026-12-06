@@ -835,52 +835,52 @@
       "depends_on": [
         "F06"
       ],
-      "status": "pending",
+      "status": "passed",
       "owner_approval_required": false,
       "tasks": [
         {
           "id": "F07-01",
           "title": "Installed wheel metadata and resources",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/03-generator-packaging.md",
           "requirement": "Run installed wheel outside checkout, one version and entry, no design runtime.",
           "acceptance_ids": [
             "A-F07-01"
           ],
-          "evidence": []
+          "evidence": ["reports/final-cycle/F07/README.md", "gate 561ab15: reports/final-cycle/F08/logs/full-gate.log"]
         },
         {
           "id": "F07-02",
           "title": "Portable target-wheel payload",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/03-generator-packaging.md",
           "requirement": "Verified binary deps, runtime-only manifest, exclusions/licenses and checksums, Windows terminal build.",
           "acceptance_ids": [
             "A-F07-02"
           ],
-          "evidence": []
+          "evidence": ["reports/final-cycle/F07/README.md", "gate 561ab15: reports/final-cycle/F08/logs/full-gate.log"]
         },
         {
           "id": "F07-03",
           "title": "Linux managed and release/update",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/03-generator-packaging.md",
           "requirement": "uv lock/ABI markers, offline wheelhouse, updater config, trial/confirm/rollback, Windows portable updater.",
           "acceptance_ids": [
             "A-F07-03"
           ],
-          "evidence": []
+          "evidence": ["reports/final-cycle/F07/README.md", "gate 561ab15: reports/final-cycle/F08/logs/full-gate.log"]
         },
         {
           "id": "F07-04",
           "title": "SDK assets and release pipeline",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/03-generator-packaging.md",
           "requirement": "Build both assets, wheel/sdist verified, no Node on target, lazy dev imports and no development payload by default.",
           "acceptance_ids": [
             "A-F07-04"
           ],
-          "evidence": []
+          "evidence": ["reports/final-cycle/F07/README.md", "gate 561ab15: reports/final-cycle/F08/logs/full-gate.log"]
         }
       ]
     },
@@ -890,52 +890,52 @@
       "depends_on": [
         "F07"
       ],
-      "status": "pending",
+      "status": "passed",
       "owner_approval_required": false,
       "tasks": [
         {
           "id": "F08-01",
           "title": "Canonical skill/docs parity",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/09-mcp-skills.md",
           "requirement": "Update nine skills and new generator/designer/testing/terminal/stream guidance, exact version-matched resources.",
           "acceptance_ids": [
             "A-F08-01"
           ],
-          "evidence": []
+          "evidence": ["reports/final-cycle/F08/README.md", "gate 561ab15: reports/final-cycle/F08/logs/full-gate.log"]
         },
         {
           "id": "F08-02",
           "title": "MCP tool and resource service",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/09-mcp-skills.md",
           "requirement": "STDIO, discovery fallback, shared typed operations, scoped write/exec/network; no generic shell.",
           "acceptance_ids": [
             "A-F08-02"
           ],
-          "evidence": []
+          "evidence": ["reports/final-cycle/F08/README.md", "gate 561ab15: reports/final-cycle/F08/logs/full-gate.log"]
         },
         {
           "id": "F08-03",
           "title": "Skill extension and onboarding",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/09-mcp-skills.md",
           "requirement": "Negotiate beta where supported; mandatory explicit fallback and documented actual client compatibility.",
           "acceptance_ids": [
             "A-F08-03"
           ],
-          "evidence": []
+          "evidence": ["reports/final-cycle/F08/README.md", "gate 561ab15: reports/final-cycle/F08/logs/full-gate.log"]
         },
         {
           "id": "F08-04",
           "title": "Headless and live project editing",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/09-mcp-skills.md",
           "requirement": "Create/modify/generate/validate/run/test/build, job lifecycle, GUI notices revisions, stale conflicts.",
           "acceptance_ids": [
             "A-F08-04"
           ],
-          "evidence": []
+          "evidence": ["reports/final-cycle/F08/README.md", "gate 561ab15: reports/final-cycle/F08/logs/full-gate.log"]
         }
       ]
     },
