@@ -133,9 +133,10 @@ Sources are walked from the project folder without following links:
   holding `pyvenv.cfg`, `venv`, `node_modules`, `__pycache__`, `dist`/`build`
   outside the frontend folder, `*.pyc`, key files (`*.pem`, `*.key`, `*.p12`,
   `*.pfx`, `*.jks`, `*.keystore`, `id_rsa` ...), and whatever the project's
-  `[package].exclude` patterns name (reason `app.toml exclude`), and a design
-  project's `design/` folder (reason `design source`: the generated code never
-  reads it);
+  `[package].exclude` patterns name (reason `app.toml exclude`), and a designer
+  project's `design/` folder, recognised by `design/project.json` together with
+  `design/manifest.json` (reason `design source`: the generated code never reads
+  it; a code-managed app's own `design/` folder is shipped);
 * refused (exit 3): a link leaving the project, a symlinked directory, a
   dangling link, FIFOs/sockets/devices, `--app` outside the project, building
   the home directory or `/` itself.
@@ -174,7 +175,8 @@ The desktop payload is runtime-only. The SDK's development parts are left out
 of `vendor/neutralino` and listed in `manifest.json` under `sdk_excluded`
 (reason `development`): the Designer, the Explorer, docs, examples, skills,
 the `init` templates, `neutralino.development`, `neutralino.designer`,
-`neutralino.mcp`, `neutralino.devtools` and the CLI (`cli.py`, `__main__.py`).
+`neutralino.mcp`, `neutralino.devtools`, `neutralino.updates.release` (release
+builds) and the CLI (`cli.py`, `__main__.py`).
 The ordinary SDK wheel still ships all of them. A build whose app imports one
 of those modules (unguarded) is refused (exit 3) with the file and line.
 

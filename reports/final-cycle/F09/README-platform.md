@@ -183,6 +183,18 @@ release. Release-to-candidate artifact sizes are therefore **Not run**.
    batched `extend` avoids it. Backlog; not changed here.
 5. **Flaky native test**: `test_process_output_shows_stderr_and_exit_code` (see F09-02).
 
+### Owner decisions (2026-12-06, in chat)
+
+- **Finding 1 (canvas size)**: 1,000 nodes per page is the documented supported size at
+  the spec targets (`docs/designer.md`, "Limits: page size"). 2,000-node pages work but
+  an edit takes 312-334 ms p95 (over the 250 ms target). Optimising larger pages
+  (edit cost independent of document size, outline search and virtualisation) goes to
+  the backlog. Register: `PERF-002` (accepted-risk).
+- **Finding 3 (renderer size)**: the budgets are accepted: initial load < 1.9 MB
+  (measured 1,540,501 B), total < 7 MB (measured 5,554,384 B; 2,082,133 B on
+  2026-12-04, the growth is the lazy terminal, rich text, emoji and CodeMirror chunks).
+  Register: `PERF-003` (accepted-risk).
+
 ### Proposed gate changes (not made: `tools/check_all.sh` is outside this worker's scope)
 
 - None are needed for the budgets. `testpaths = ["tests"]` collects `tests/perf`, and

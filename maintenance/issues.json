@@ -814,13 +814,13 @@
       "id": "EXEC-001",
       "title": "Designer and MCP execution run project code with the user's full rights; an MCP client with --allow-write and --allow-exec can write code and run it",
       "severity": "high",
-      "status": "blocked",
+      "status": "accepted-risk",
       "source": "F09-01 review of the F05-F08 execution surfaces, 2026-12-06",
-      "mitigation_or_action": "The Designer preview (AppRun) and its run/test/build jobs, and the MCP tools run_application/test_application/build_application, start the project's own code (uv run app.py, pytest, neutralino build) as child processes of the user. Mitigations in place: the Designer starts a run only with a literal approval; the MCP server exposes no write or exec tool unless started with --allow-write / --allow-exec (a call cannot grant them; every scoped tool is refused before its arguments are read, tested for each flag combination); no shell, eval or URL tool; argv lists, never shell strings; jobs get UV_OFFLINE=1 without --allow-network; logs redact token-like values; each job is an owned process group that cancel/close end (SIGKILL after the grace) without leaking descriptors, children or threads; only jobs a server started are signalled. Remaining impact: the process group is lifecycle, not isolation: project code can read, write and send anything the user can; UV_OFFLINE stops uv from downloading but the code itself can still use the network; with both MCP flags an agent (or a prompt injection reaching it) can write arbitrary code into a project and run it, i.e. arbitrary code execution as the user; a child that leaves its process group or session escapes the cleanup. Recommendation to the owner: accept for trusted single-user use with the flags off by default (as documented in docs/security.md and docs/mcp.md), and do not add a sandbox in this cycle. Status blocked: residual high risk needs the owner's approval; not accepted by an agent.",
-      "review_trigger": "owner decision on the residual risk; any new MCP tool or scope, or a change of the job runner",
+      "mitigation_or_action": "The Designer preview (AppRun) and its run/test/build jobs, and the MCP tools run_application/test_application/build_application, start the project's own code (uv run app.py, pytest, neutralino build) as child processes of the user. Mitigations in place: the Designer starts a run only with a literal approval; the MCP server exposes no write or exec tool unless started with --allow-write / --allow-exec (a call cannot grant them; every scoped tool is refused before its arguments are read, tested for each flag combination); no shell, eval or URL tool; argv lists, never shell strings; jobs get UV_OFFLINE=1 without --allow-network; logs redact token-like values; each job is an owned process group that cancel/close end (SIGKILL after the grace) without leaking descriptors, children or threads; only jobs a server started are signalled. Remaining impact: the process group is lifecycle, not isolation: project code can read, write and send anything the user can; UV_OFFLINE stops uv from downloading but the code itself can still use the network; with both MCP flags an agent (or a prompt injection reaching it) can write arbitrary code into a project and run it, i.e. arbitrary code execution as the user; a child that leaves its process group or session escapes the cleanup. Owner decision 2026-12-06 (in chat): accepted for this release, version 0.3.0. Boundary: the Designer and the MCP server run project code with the user's rights; UV_OFFLINE is not a network sandbox.",
+      "review_trigger": "next cycle; earlier on any new MCP tool or scope, or a change of the job runner",
       "target_phase": "F09",
       "last_verified": "2026-12-06",
-      "acceptance_reason": null,
+      "acceptance_reason": "Accepted by the owner on 2026-12-06 for version 0.3.0: trusted single-user use; --allow-write/--allow-exec off by default; documented (docs/security.md, docs/mcp.md). Boundary: the Designer and MCP run project code with the user's rights; UV_OFFLINE is not a network sandbox. The impact stays as stated above. Revisit: next cycle.",
       "evidence": [
         "tests/unit/designer/test_run.py::test_run_needs_literal_approval_and_starts_nothing_without_it",
         "tests/unit/agent_mcp/test_service.py::test_tool_scopes_have_no_generic_shell",
@@ -856,15 +856,17 @@
       "severity": "low",
       "status": "fixed",
       "source": "F09-04 adversarial tests, 2026-12-06",
-      "mitigation_or_action": "ProjectLock.acquire wrote .neutralino/lock.owner.<pid>.tmp with write_text, which follows a link at that name: the owner record (pid, host, time) overwrote the link's target outside the project. Fix (4f58e22): an exclusive mkstemp file renamed over lock.owner (a link there is replaced, not followed); on failure the lock is released. The lock file itself is opened with O_NOFOLLOW (a linked lock is refused, tested).",
+      "mitigation_or_action": "ProjectLock.acquire wrote .neutralino/lock.owner.<pid>.tmp with write_text, which follows a link at that name: the owner record (pid, host, time) overwrote the link's target outside the project. Fix (4f58e22): an exclusive mkstemp file renamed over lock.owner (a link there is replaced, not followed); on failure the lock is released. The lock file itself is opened with O_NOFOLLOW (a linked lock is refused, tested). F07-F09 independent review: the lock timeout also read lock.owner with read_bytes (following a planted link) and returned its whole content in the error details, which MCP shows. Fix (405662d): the timeout reads the record with files.read_regular (O_NOFOLLOW, regular file only), at most 4 KiB, and keeps only pid, host and acquired. Tested first (failed with the outside file's content in the details, then green).",
       "review_trigger": "a change of ProjectLock",
       "target_phase": "F09",
       "last_verified": "2026-12-06",
       "acceptance_reason": null,
       "evidence": [
         "commit 4f58e22",
+        "commit 405662d",
         "tests/unit/security/test_adversarial_paths.py::test_project_lock_owner_record_is_never_written_through_a_link",
-        "tests/unit/security/test_adversarial_paths.py::test_project_lock_refuses_a_linked_lock_file"
+        "tests/unit/security/test_adversarial_paths.py::test_project_lock_refuses_a_linked_lock_file",
+        "tests/unit/security/test_adversarial_paths.py::test_project_lock_timeout_never_reads_the_owner_record_through_a_link"
       ]
     },
     {
@@ -883,6 +885,24 @@
         "tests/unit/agent_mcp/test_service.py::test_source_read_write_is_scoped_and_hash_checked",
         "tests/unit/security/test_adversarial_paths.py::test_inspect_data_refuses_links_and_absolute_paths_out_of_the_project",
         "tests/unit/security/test_adversarial_paths.py::test_mcp_reads_refuse_a_symlinked_source_file"
+      ]
+    },
+    {
+      "id": "PATH-004",
+      "title": "MCP discover_functions read a Quick GUI module's target file outside the project",
+      "severity": "medium",
+      "status": "fixed",
+      "source": "F07-F09 independent review, 2026-12-06",
+      "mitigation_or_action": "discovery.discover follows a Quick GUI shim (QUICKGUI_SOURCE, relative to the shim or absolute) and resolved it with Path.resolve (following links) without containment, so the read-scope MCP tool discover_functions returned the function names, parameters and literal defaults of any .py file the user can read, given a shim in the workspace (e.g. QUICKGUI_SOURCE = '../../../x.py'). Fix (a203e0a): discover(..., contain=True), used by MCP, accepts the target only if its normalised path lies below the project root and no part of it is a link (discovery.module_path), else PERMISSION_DENIED with nothing read; an in-project target (also via '..' inside the project) still works. Not changed: the Designer, Quick GUI and the discover CLI, which the user runs locally, still follow a shim to a file outside the project, because Quick GUI by design leaves the user's file where it is (pinned by tests/unit/test_discovery.py and tests/unit/test_quickgui.py) and the shim's own loader imports that file at run time anyway. Tested first (4 failing cases, then green).",
+      "review_trigger": "a new MCP read tool, or a change of discovery.discover or the Quick GUI shim",
+      "target_phase": "F09",
+      "last_verified": "2026-12-06",
+      "acceptance_reason": null,
+      "evidence": [
+        "commit a203e0a",
+        "tests/unit/security/test_adversarial_paths.py::test_mcp_discovery_refuses_a_quickgui_shim_target_outside_the_project",
+        "tests/unit/agent_mcp/test_service.py::test_discover_functions_follows_a_shim_only_inside_the_project",
+        "tests/unit/test_discovery.py::test_a_quickgui_reference_is_discovered_as_the_file_it_names"
       ]
     },
     {
@@ -920,6 +940,39 @@
         "tests/unit/test_licences.py::test_packaged_licence_manifest_is_complete_and_allowed",
         "uv.lock",
         "package-lock.json"
+      ]
+    },
+    {
+      "id": "PERF-002",
+      "title": "Designer canvas: an edit at 2,000 nodes per page misses the 250 ms commit target",
+      "severity": "low",
+      "status": "accepted-risk",
+      "source": "F09-03 performance gates, reports/final-cycle/F09/README-platform.md (finding 1), 2026-12-06",
+      "mitigation_or_action": "Measured on Linux Xvfb with real XTEST input (tests/perf/test_canvas_native.py): at 1,000 nodes every spec 11 target is met (frame interval p95 23-27 ms against 33 ms, no RPC while hovering, Ctrl+D/Ctrl+Z commit p95 175-197 ms against 250 ms). At 2,000 nodes the commit p95 is 312-334 ms, because one DesignerService.edit grows with the size of the design (49 ms p50 at 1,000 nodes, 87 ms at 2,000). The outline has no search and no virtualisation. Mitigation by documentation: docs/designer.md (Limits: page size) names 1,000 nodes per page as the supported size at the spec targets; the 2,000-node bounds in the test are regression guards. Remaining impact: pages above 1,000 nodes work but an edit or undo takes about a third of a second.",
+      "review_trigger": "next cycle (backlog: edit cost independent of document size, outline search and virtualisation), or a user need for pages above 1,000 nodes",
+      "target_phase": "F09",
+      "last_verified": "2026-12-06",
+      "acceptance_reason": "Owner decision 2026-12-06 (in chat): document 1,000 nodes per page as the supported size at the spec targets; optimising larger pages goes to the backlog. Impact limited to pages above 1,000 nodes.",
+      "evidence": [
+        "tests/perf/test_canvas_native.py::test_large_canvas_hover_select_and_commit",
+        "docs/designer.md",
+        "reports/final-cycle/F09/README-platform.md"
+      ]
+    },
+    {
+      "id": "PERF-003",
+      "title": "Renderer payload grew from 2.08 MB to 5.55 MB total (lazy F02 component chunks)",
+      "severity": "low",
+      "status": "accepted-risk",
+      "source": "F09-03 performance gates, reports/final-cycle/F09/README-platform.md (finding 3), 2026-12-06",
+      "mitigation_or_action": "Renderer bytes went from 2,082,133 B (11 files, 2026-12-04) to 5,554,384 B (202 files): new lazy chunks (terminal, rich text, emoji, CodeMirror, markdown) and licence files; the eager index JS grew from 1,052,970 to 1,271,332 B (+21%). The lazy chunks load only when a page uses those components. Budgets now cap it (tests/perf/test_budgets.py): initial load (index JS and CSS that index.html loads) < 1,900,000 B, measured 1,540,501 B; total < 7,000,000 B, measured 5,554,384 B. Remaining impact: a larger wheel and desktop payload, and a 21% larger first load.",
+      "review_trigger": "a renderer change that breaks either budget, or next cycle",
+      "target_phase": "F09",
+      "last_verified": "2026-12-06",
+      "acceptance_reason": "Owner decision 2026-12-06 (in chat): renderer size budgets accepted: initial load < 1.9 MB, total < 7 MB. Impact: larger downloads and payload, start-up cost limited by lazy loading.",
+      "evidence": [
+        "tests/perf/test_budgets.py::test_renderer_initial_load_and_total_budget",
+        "reports/final-cycle/F09/README-platform.md"
       ]
     }
   ]

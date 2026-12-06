@@ -29,6 +29,17 @@ neutralino generate --project myapp         # regenerate ui/ after editing the J
 * **Theme**: colour scheme, primary colour, font family, radius, spacing and font
   sizes, the keys of `ui.theme()`.
 
+### Limits: page size
+
+The supported size is **1,000 nodes per page**. At that size the canvas meets
+the performance targets on the reference Linux machine (Xvfb): frame interval
+p95 23-27 ms during pointer moves (target 33 ms), no Python call while the
+pointer moves, and an edit or undo returns in 175-197 ms p95 (target 250 ms).
+Larger pages work but are slower: at 2,000 nodes an edit takes 312-334 ms p95,
+because an edit's cost grows with the size of the design. The outline shows every
+row (no search, no virtualisation yet). Split a larger UI over several pages.
+Making large pages faster is on the backlog (register `PERF-002`).
+
 ### Drafts and changes on disk
 
 Unsaved work is kept in `.neutralino/designer/draft.json` (ignored by Git) at

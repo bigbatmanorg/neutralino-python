@@ -93,6 +93,29 @@ PTY/ProcessSession and SSE leak tests (see the module docstrings).
   native `test_security_native.py`: 13 passed; the new native test 3 runs in a row.
 - ruff format/check and pyright clean on every touched Python file.
 
+## Independent review F07-F09: fixes and owner decisions (2026-12-06)
+
+Fixes, each test first (the new test failed, then passed):
+
+| Commit | Finding | Fix |
+| --- | --- | --- |
+| `47ee007` | MCP `create_project(project="a/b/c")` wrote into `ws/a/` (first missing ancestor) and reported ok | `_root(exists=False)` returns the full requested path; containment checks unchanged |
+| `a203e0a` | **PATH-004 (new, medium, fixed)**: MCP `discover_functions` (read scope) followed a Quick GUI shim's `QUICKGUI_SOURCE` (absolute, `..`, links) out of the workspace and returned names and defaults | `discover(..., contain=True)` for MCP: target below the project root with no link on the way, else `PERMISSION_DENIED`. The Designer, Quick GUI and the `discover` CLI still follow a shim outside the project: Quick GUI leaves the user's file where it is by design (pinned by existing tests), and the shim's loader imports it at run time anyway |
+| `405662d` | PATH-002 (evidence added): the lock timeout read `lock.owner` through a planted link and returned its content in the error details | read with `files.read_regular` (`O_NOFOLLOW`), at most 4 KiB, only `pid`/`host`/`acquired` |
+| `ea49317` | MCP `write_project_source` wrote without the project lock | hash check and write under `ProjectLock` (TIMEOUT while another tool holds it) |
+| `3810431` | the build dropped any top-level `design/` with a `project.json`, also in code-managed apps | dropped only with `design/project.json` and `design/manifest.json` (a Designer project) |
+| `62eee87` | `updates/release.py` (imports `neutralino.development`) shipped in the desktop payload; the dev-import check missed it | left out of the payload (`sdk_excluded`) and `neutralino.updates.release` imports refused in apps |
+
+Owner decisions recorded (2026-12-06, in chat):
+
+- **EXEC-001**: blocked -> **accepted-risk** for 0.3.0: trusted single-user use;
+  `--allow-write`/`--allow-exec` off by default; documented. Boundary: the Designer and
+  MCP run project code with the user's rights; `UV_OFFLINE` is not a network sandbox.
+  Revisit: next cycle. `docs/security.md` says so.
+- **PERF-002** (new, accepted-risk): 1,000 nodes per page is the supported canvas size
+  at the spec targets; larger pages to the backlog (`docs/designer.md`, "Limits").
+- **PERF-003** (new, accepted-risk): renderer budgets initial load < 1.9 MB, total < 7 MB.
+
 ## Not verified
 
 - Windows and macOS (deferred): Windows case/reparse/ADS path cases, WebView2, ConPTY
