@@ -59,12 +59,16 @@ def _rename(wire: dict[str, Any], node: Mapping[str, Any]) -> None:
 def _palette() -> list[dict[str, Any]]:
     from ..development.catalogue import describe_component, list_components
     from ..development.design import DesignError, apply_commands, new_design
+    from ..development.structure import allowed_parents, slot_rules
 
     base = new_design()
     out: list[dict[str, Any]] = []
     for c in list_components():
         entry = describe_component(c["name"])
-        candidates = [ex.get("props") or {} for ex in entry.get("examples") or []] + [{}]
+        entry["parents"] = allowed_parents(entry["name"])
+        entry["slots_info"] = slot_rules(entry["name"])
+        examples = cast("list[dict[str, Any]]", entry.get("examples") or [])
+        candidates: list[dict[str, Any]] = [ex.get("props") or {} for ex in examples] + [{}]
         entry["insert_props"], entry["insertable"] = {}, False
         for props in candidates:
             cmd = {

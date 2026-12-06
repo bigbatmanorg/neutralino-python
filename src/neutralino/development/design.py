@@ -284,6 +284,10 @@ def validate_design(doc: Any, *, check_values: bool = True) -> list[Diagnostic]:
                 err("LIMIT", np, f"nesting deeper than {LIMITS['depth']}")
                 return diags
             _check_node(node, np, comps, ids, err)
+        if len(diags) == page_errors:
+            from .structure import check_page
+
+            check_page(cast("dict[str, Any]", root), f"{pp}.root", err)
         if check_values and len(diags) == page_errors:
             try:
                 build_page(cast("dict[str, Any]", root), f"{pp}.root")
