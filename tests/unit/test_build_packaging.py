@@ -1186,7 +1186,7 @@ def test_managed_build_of_a_generated_project_locked_to_a_local_sdk(
     proj = uv_project(tmp_path)
     repo = Path(__file__).resolve().parents[2]
     with (proj / "pyproject.toml").open("a", encoding="utf-8") as f:
-        f.write(f'\n[tool.uv.sources]\nneutralino-python = {{ path = "{repo.as_posix()}" }}\n')
+        f.write(f'\n[tool.uv.sources]\nneutralino-python = {{ path = "{repo.as_posix()}", editable = true }}\n')
     env = _uv_env(tmp_path)
     r = subprocess.run([uv, "lock"], cwd=proj, env=env, capture_output=True, text=True,
                        encoding="utf-8", timeout=300, check=False)  # fmt: skip
