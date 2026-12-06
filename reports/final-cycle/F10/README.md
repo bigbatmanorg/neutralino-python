@@ -177,12 +177,12 @@ terminal-console app.
 
 | # | Finding |
 |---|---|
-| F1 | A portable build cannot carry `httpx2`. `neutralino build --vendor httpx2` is refused by the import check, because httpx2's optional modules import click, rich, wsproto and anyio. A built app that uses `neutralino.streaming` therefore fails on a clean Python with "neutralino.streaming clients need httpx2". The stock ai-chat template (urllib) is not affected. |
-| F2 | `neutralino run` forwards SIGTERM to the app as SIGINT. If its parent ignores SIGINT (any background job of a non-interactive shell), the app inherits SIG_IGN and does not stop on one SIGTERM. The scripts restore SIG_DFL before exec. |
-| F3 | Pyright reports type errors in generated templates, for example `str \| Unset` values, the nav lambda's event type, `float(Unset)` in monitoring, and a possibly unbound name in `boot.py`. Apps pass their tests; only strict type checking of user projects is affected. |
-| F4 | `init --feature logging` produces an import order that ruff flags (I001). |
+| F1 | A portable build cannot carry `httpx2`. `neutralino build --vendor httpx2` is refused by the import check, because httpx2's optional modules import click, rich, wsproto and anyio. A built app that uses `neutralino.streaming` therefore fails on a clean Python with "neutralino.streaming clients need httpx2". The stock ai-chat template (urllib) is not affected. **Fixed** `76c273f` (F11): an app importing `neutralino.streaming` gets httpx2 and its required dependencies; `--vendor` follows only imported modules and ships required dependencies and `METADATA`. Built app verified on a clean `-I -S` Python against a loopback SSE server (unit test). |
+| F2 | `neutralino run` forwards SIGTERM to the app as SIGINT. If its parent ignores SIGINT (any background job of a non-interactive shell), the app inherits SIG_IGN and does not stop on one SIGTERM. The scripts restore SIG_DFL before exec. **Fixed** `436ec97` (F11): the app is spawned with SIGINT not ignored. |
+| F3 | Pyright reports type errors in generated templates, for example `str \| Unset` values, the nav lambda's event type, `float(Unset)` in monitoring, and a possibly unbound name in `boot.py`. Apps pass their tests; only strict type checking of user projects is affected. **Fixed** `7418495` (F11): all 13 templates, plain and with every code feature, pass ruff check, ruff format --check and pyright (test). |
+| F4 | `init --feature logging` produces an import order that ruff flags (I001). **Fixed** `7418495` (F11). |
 | F5 | Changing a React widget needs Node and npm (`neutralino frontend`). This was not done. |
-| F6 | Builds are byte-reproducible only with `SOURCE_DATE_EPOCH`, because `built_at` changes otherwise. sys-manager and file-tool were built without it. |
+| F6 | Builds are byte-reproducible only with `SOURCE_DATE_EPOCH`, because `built_at` changes otherwise. sys-manager and file-tool were built without it. **Fixed** `a6b3815` (F11): `built_at` defaults to the newest source mtime (UTC). |
 
 ### Not verified
 
@@ -213,3 +213,4 @@ to the checkout; details and findings in `consumer-trials.md`.
 
 Fixed after the trials: M1–M9, M11, S3–S6 (`66e8273`, `d2de807`, `7255799`); S1 and S2
 and the open findings F1–F4 above go to F11.
+S1 **fixed** in F11 `e70168f`: an untouched text input reads and submits `""`.
