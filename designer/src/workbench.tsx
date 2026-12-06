@@ -250,11 +250,10 @@ const COLORS = ['blue', 'cyan', 'grape', 'green', 'indigo', 'lime', 'orange', 'p
 function CanvasBar({ ctl }: { ctl: Controller }) {
   const pages = ctl.sync.view?.pages ?? [];
   return (
-    <Group gap="xs" wrap="nowrap" className="dz-canvas-bar">
+    <Group gap="xs" wrap="wrap" className="dz-canvas-bar" title="Canvas preview only: not saved into the design">
       {pages.length > 1 && (
         <Select size="xs" w={160} data-testid="page-select" data={pages.map((p) => ({ value: p.id, label: p.title || p.id }))} value={ctl.pageId} onChange={(v) => v && ctl.setPage(v)} />
       )}
-      <Text size="xs" c="dimmed">Canvas preview:</Text>
       <SegmentedControl
         size="xs"
         data-testid="theme-scheme"

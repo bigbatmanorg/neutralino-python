@@ -475,8 +475,11 @@ class Designer:
                     short["components"] = len(r["components"])
                 entry["result"] = short
             out.append(entry)
-        # no local paths in the evidence: the temporary project is "<project>"
+        # no local paths in the evidence: the temporary project is "<project>",
+        # other temporary folders "<tmp>"
         text = json.dumps(out).replace(json.dumps(str(self.project.resolve()))[1:-1], "<project>")
+        for tmp in {str(self.project.resolve().parent), str(self.sandbox.home)}:
+            text = text.replace(json.dumps(tmp)[1:-1], "<tmp>")
         return cast("list[dict[str, Any]]", json.loads(text))
 
 
@@ -527,6 +530,7 @@ async def designer(
     tmp_path: Path,
     height: int = HEIGHT,
     evidence: Path = EVIDENCE,
+    folder: Path | None = None,
 ) -> AsyncIterator[Designer]:
     """The Designer page in a real window on ``project``, wired as
     ``neutralino.designer.app._main`` wires it (every handler recorded)."""
@@ -552,7 +556,8 @@ async def designer(
 
     async def choose_folder(title: Any = "") -> dict[str, Any]:
         del title
-        return {"path": None}  # no native dialog in this test
+        # no native dialog in these tests: the folder the test chose, or none
+        return {"path": str(folder) if folder else None}
 
     app.register("dz_hello", dz_hello)
     expose_methods(recorder(d, app), svc, run, choose_folder)
@@ -1551,3 +1556,142 @@ async def test_designer_draft_restore_and_external_change(
 async def _draft_gone(d: Designer) -> dict[str, Any] | None:
     st = await d.state()
     return st if st["draft"] is None and st["pending"] == 0 else None
+
+
+ADOPT_FIXTURE = REPO / "tests" / "fixtures" / "design" / "adopt_mixed"
+
+
+async def test_designer_adopt_pages_assets_docs_viewport_and_table_editor(
+    sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
+) -> None:
+    """Adopt wizard on a mixed code-managed app (dry run with diagnostics, then
+    adopt: the project's code is never imported); add a page; an asset Python
+    refuses and one it accepts; the docs panel; the mobile viewport preset; the
+    records table editor of a chart (one update_props)."""
+    # under the sandbox home: the path is shown in the wizard (screenshot evidence)
+    code = sandbox.home / f"adopt-{tmp_path.name}"
+    shutil.rmtree(code, ignore_errors=True)
+    shutil.copytree(ADOPT_FIXTURE, code)
+    (code / "mixapp" / "assets").mkdir()
+    (code / "mixapp" / "assets" / "logo.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+    project = seed_project(tmp_path / "proj")
+    async with designer(
+        sandbox, runtime_bin, project, tmp_path, evidence=EVIDENCE_F04, folder=code
+    ) as d:
+        # 1. adopt wizard: dry run, pages and diagnostics, nothing written
+        await d.click('[data-testid="btn-adopt"]')
+        await until(lambda: _equals(d.op("dialog", testid="adopt-wizard"), "open"), 10, "wizard")
+        n = len(d.calls)
+        await d.click('[data-testid="btn-adopt-choose"]')
+        await until(lambda: d.tid("adopt-page-/"), 15, "the dry run")
+        assert [(c.name, c.params) for c in d.calls[n:]] == [
+            ("designer_choose_folder", {"title": "Choose a code-managed project to adopt"}),
+            ("designer_adopt", {"path": str(code), "dry_run": True}),
+        ]
+        assert await d.attr("adopt-page-/", "data-adopted") == "true"
+        for route in ("/loop", "/callback", "/roots"):
+            assert await d.attr(f"adopt-page-{route}", "data-adopted") == "false", route
+        assert await d.op("count", selector='[data-testid="adopt-diagnostic"]') >= 6
+        assert not (code / "design").exists()
+        await d.screenshot("f04-11-adopt-dry-run")
+        n = len(d.calls)
+        await d.click('[data-testid="btn-adopt-apply"]')
+        await until(lambda: _equals(d.op("dialog", testid="adopt-wizard"), "none"), 15, "adopted")
+        assert [c.name for c in d.calls[n:]][:2] == ["designer_adopt", "designer_open"]
+        assert d.calls[n].params == {"path": str(code), "dry_run": False}
+        st = await d.state()
+        assert st["project"]["root"] == str(code.resolve())
+        assert [p["route"] for p in st["doc"]["pages"]] == ["/"]
+        assert (code / "design" / "project.json").is_file()
+        assert not (code / "mixapp" / "IMPORTED").exists(), "adopt imported the project"
+
+        # 2. pages panel: add a page (one add_page edit)
+        await d.click('[data-testid="tab-pages"]')
+        for tid, text in (("page-new-id", "about"), ("page-new-route", "/about")):
+            await d.click(f'[data-testid="{tid}"]')
+            await d.key("ctrl+a")
+            await d.type(text)
+        n, rev = len(d.calls), st["revision"]
+        await d.click('[data-testid="btn-add-page"]')
+        st = await until(lambda: confirmed(d, rev), 15, "the new page")
+        (cmd,) = d.calls[n].params["commands"]
+        assert cmd["op"] == "add_page" and cmd["page"]["id"] == "about"
+        assert [p["id"] for p in st["doc"]["pages"]][-1] == "about" and st["page"] == "about"
+        await d.screenshot("f04-12-pages-panel")
+
+        # 3. assets: Python refuses a missing file (shown), accepts a real one
+        await d.click('[data-testid="tab-assets"]')
+
+        async def add_asset(aid: str, path: str) -> None:
+            for tid, text in (("asset-new-id", aid), ("asset-new-path", path)):
+                await d.click(f'[data-testid="{tid}"]')
+                await d.key("ctrl+a")
+                await d.type(text)
+            await d.click('[data-testid="btn-add-asset"]')
+
+        n = len(d.calls)
+        await add_asset("ghost", "assets/missing.png")
+        await until(lambda: _contains(d.tid("status-message", "text"), "missing"), 15, "refusal")
+        assert d.calls[n].name == "designer_edit" and d.calls[n].ok is False
+        assert await d.tid("asset-row-ghost") is None
+        await add_asset("logo", "assets/logo.png")
+        await until(lambda: d.tid("asset-row-logo"), 15, "the accepted asset")
+        assert (await d.state())["doc"]["assets"] == [
+            {"id": "logo", "path": "assets/logo.png", "kind": "image"}
+        ]
+        await d.screenshot("f04-13-assets-panel")
+
+        # 4. a chart from the palette; its records editor edits one cell
+        rev = (await d.state())["revision"]
+        await d.click(await d.palette_item("AreaChart"))
+        st = await until(lambda: confirmed(d, rev), 15, "the chart insert")
+        chart = st["selected"]
+        await d.click('[data-testid="tab-inspector"]')
+        grid = '[data-testid="editor-records"][data-prop="data"]'
+        await until(lambda: d.op("rect", selector=grid), 10, "the records editor")
+        assert await d.op("count", selector='[data-testid="editor-series"]') == 1
+        before = find_node(page_root_of(st["doc"], "about"), chart)
+        assert before is not None
+        rows = before["props"]["data"]
+        col = list(rows[0])[1]
+        n, rev = len(d.calls), st["revision"]
+        await d.click(f'{grid} [data-testid="grid-cell-0-1"]')
+        await d.key("ctrl+a")
+        await d.type("99")
+        await d.key("Return")
+        st = await until(lambda: confirmed(d, rev), 15, "the cell edit")
+        (cmd,) = d.calls[n].params["commands"]
+        want = [{**rows[0], col: 99}, *rows[1:]]
+        assert cmd == {
+            "op": "update_props",
+            "page": "about",
+            "node": chart,
+            "props": {"data": want},
+        }
+
+        # 5. docs panel of the chart, and the mobile viewport (canvas only)
+        await d.click('[data-testid="tab-docs"]')
+        await until(lambda: _equals(d.attr("docs-panel", "data-type"), "AreaChart"), 10, "docs")
+        assert "data" in str(await d.tid("docs-panel", "text"))
+        n = len(d.calls)
+        await d.click('[data-testid="viewport-preset"]')
+        for _ in range(4):  # Fit, Desktop, Laptop, Tablet, Mobile
+            await d.key("Down")
+        await d.key("Return")
+        await until(lambda: _viewport(d, "mobile"), 10, "the mobile viewport")
+        host = await d.tid("canvas-host")
+        assert round(host["w"]) == 375, host
+        await d.screenshot("f04-14-mobile-viewport-docs")
+        await d.quiet()
+        assert d.calls[n:] == []
+        assert await d.op("errors") == []
+        merge_trace(tmp_path, "adopt_panels", d.trace(), EVIDENCE_F04)
+    shutil.rmtree(code, ignore_errors=True)
+
+
+def page_root_of(doc: dict[str, Any], page: str) -> dict[str, Any]:
+    return next(cast("dict[str, Any]", p["root"]) for p in doc["pages"] if p["id"] == page)
+
+
+async def _viewport(d: Designer, want: str) -> bool:
+    return (await d.state())["viewport"] == want

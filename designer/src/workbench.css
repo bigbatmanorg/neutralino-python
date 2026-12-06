@@ -1,7 +1,7 @@
 html, body, #root { height: 100%; margin: 0; }
 .dz-app { display: flex; flex-direction: column; height: 100vh; }
 .dz-toolbar { padding: 6px 8px; border-bottom: 1px solid var(--mantine-color-gray-3); flex: none; }
-.dz-main { display: grid; grid-template-columns: 220px 1fr 300px; flex: 1; min-height: 0; }
+.dz-main { display: grid; grid-template-columns: 220px minmax(0, 1fr) 300px; flex: 1; min-height: 0; }
 .dz-pane { display: flex; flex-direction: column; min-height: 0; padding: 6px; box-sizing: border-box; }
 .dz-scroll { flex: 1; min-height: 0; }
 .dz-title { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
@@ -71,3 +71,8 @@ html, body, #root { height: 100%; margin: 0; }
 .dz-outline-item.is-rejected { outline: 1px solid var(--mantine-color-red-6); background: var(--mantine-color-red-0); }
 .dz-slot-row { cursor: default; font-style: italic; color: var(--mantine-color-dimmed); }
 .dz-link.is-current { font-weight: 700; }
+.dz-right, .dz-palette { min-width: 0; overflow: hidden; }
+.dz-docs-props { table-layout: fixed; overflow-wrap: anywhere; }
+.dz-docs-props td:first-child { width: 34%; }
+.dz-docs-props td:nth-child(2) { width: 22%; }
+.dz-docs-example { overflow-wrap: anywhere; }
