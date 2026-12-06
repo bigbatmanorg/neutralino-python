@@ -46,7 +46,12 @@ html, body, #root { height: 100%; margin: 0; }
 .dz-plan th, .dz-plan td { text-align: left; padding: 2px 4px; border-bottom: 1px solid var(--mantine-color-gray-2); vertical-align: top; }
 .dz-wire-error { position: absolute; left: 8px; right: 8px; bottom: 8px; max-height: 40%; overflow: auto; margin: 0; padding: 6px;
   background: var(--mantine-color-red-0); color: var(--mantine-color-red-9); font-size: 11px; z-index: 200000; }
-.dz-bottom { display: grid; grid-template-columns: 1fr 340px; height: 200px; flex: none; border-top: 1px solid var(--mantine-color-gray-3); }
+.dz-jobs { border-left: 1px solid var(--mantine-color-gray-3); }
+.dz-job-list { flex: none; margin-bottom: 4px; }
+.dz-log-entry.is-stderr { color: var(--mantine-color-red-8); }
+.dz-link { font: inherit; font-size: 11px; margin-left: 6px; padding: 0; border: none; background: none; color: var(--mantine-color-blue-7); text-decoration: underline; cursor: pointer; }
+.dz-mono { font-family: var(--mantine-font-family-monospace); word-break: break-all; }
+.dz-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 280px; height: 200px; flex: none; border-top: 1px solid var(--mantine-color-gray-3); }
 .dz-log-entry { font-family: var(--mantine-font-family-monospace); font-size: 11px; white-space: pre-wrap; word-break: break-all; }
 .dz-run { border-left: 1px solid var(--mantine-color-gray-3); overflow: auto; }
 .dz-run-log { font-size: 10px; max-height: 80px; overflow: auto; margin: 4px 0; }

@@ -270,7 +270,9 @@ export class Productivity {
   }
 
   openDistribute(open: boolean) {
-    this.distribute = { open, job: open ? this.distribute.job : null };
+    // a running build stays shown; a finished one makes room for a new build
+    const keep = open && !this.buildDone ? this.distribute.job : null;
+    this.distribute = { open, job: open ? keep : this.buildDone ? null : this.distribute.job };
     this.ctl.changed();
   }
 

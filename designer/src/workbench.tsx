@@ -30,6 +30,7 @@ import { Docs, Inspector } from './inspector.tsx';
 import { AdoptWizard, AssetsPanel, DraftDialog, ExternalDialog, FragmentsPanel, PagesPanel } from './panels.tsx';
 import { InspectDialog, LogicView, QuickGuiWizard } from './functions.tsx';
 import { Launcher, NewWizard } from './launcher.tsx';
+import { DistributeWizard, JobConfirm, JobsPane } from './jobs.tsx';
 import type { Json } from './types.ts';
 
 // Every renderer adapter module registers its adapters on import.
@@ -76,6 +77,7 @@ function Toolbar({ ctl, onRun }: { ctl: Controller; onRun: () => void }) {
         Logic
       </Button>
       <Button size="xs" variant="default" data-testid="btn-quickgui" disabled={busy || !open} onClick={() => ctl.openQuick()}>Quick GUI…</Button>
+      <Button size="xs" variant="default" data-testid="btn-distribute" disabled={busy || !open} onClick={() => ctl.tools.openDistribute(true)}>Build…</Button>
       <Button
         size="xs"
         variant={ctl.mode === 'simulate' ? 'filled' : 'default'}
@@ -469,8 +471,15 @@ function Dialogs({ ctl }: { ctl: Controller }) {
       <InspectDialog ctl={ctl} />
       <QuickGuiWizard ctl={ctl} />
       <NewWizard ctl={ctl} />
+      <JobConfirm ctl={ctl} />
+      <DistributeWizard ctl={ctl} />
     </>
   );
+}
+
+function Jobs({ ctl }: { ctl: Controller }) {
+  useCtl(ctl);
+  return <JobsPane ctl={ctl} />;
 }
 
 /** The logic view over the canvas and the bottom panes (they stay mounted). */
@@ -504,6 +513,7 @@ function Workbench({ ctl }: { ctl: Controller }): ReactNode {
             <CanvasPane ctl={ctl} />
             <div className="dz-bottom">
               <SimLogPane ctl={ctl} />
+              <Jobs ctl={ctl} />
               <RunPane ctl={ctl} />
             </div>
             <Logic ctl={ctl} />
