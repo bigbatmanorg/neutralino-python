@@ -341,6 +341,54 @@ async def test_untrusted_markup_is_sanitised(sandbox: native.Sandbox, runtime_bi
         await app.shutdown()
 
 
+HOSTILE_LOG = (
+    EVIL_HTML,
+    "\x1b]0;owned title\x07\x1b[31mred\x1b[0m \x1b]52;c;b3duZWQ=\x07 clip",
+    "\x1b]8;;javascript:window.__p9=1\x07osc link\x1b]8;;\x07",
+)
+
+
+async def test_log_viewer_shows_hostile_messages_as_inert_text(
+    sandbox: native.Sandbox, runtime_bin: Path
+) -> None:
+    """F09-04: LogViewer messages and sources are text, never HTML; ANSI/OSC
+    escapes in them do nothing (no title, no clipboard, no link)."""
+    app = _app(sandbox, runtime_bin, title="LogSanitise")
+    with app.page("/"):
+        lv = ui.LogViewer(height=300)
+    await app.start()
+    try:
+        s = (await app.wait_for_window()).session
+        await wait_sec(s)
+        await drive(s, "waitExists", id=lv.id)
+        for i, msg in enumerate(HOSTILE_LOG):
+            lv.log(msg, level="error", source=f'<b onmouseover="window.__p10=1">s{i}</b>')
+
+        async def all_rows() -> bool:
+            n = await drive(s, "count", selector="[data-log-message]")
+            return n == len(HOSTILE_LOG)
+
+        await until(all_rows, timeout=10)
+        # the row cells hold text nodes only: no element came from a message or source
+        cells = "[data-log-message], [data-log-source]"
+        assert await drive(s, "count", selector=f":is({cells}) *") == 0
+        assert await drive(s, "count", selector=f"[data-ui-id='{lv.id}'] :is(script, iframe)") == 0
+        inner = await sec(s, "innerHTML", id=lv.id)
+        assert "&lt;script&gt;" in inner  # serialised as escaped text, not as markup
+        texts = await drive(s, "selector", selector="[data-log-message]")
+        assert texts[0] == EVIL_HTML, texts  # the message itself, unchanged
+        assert any("\x1b]52;" in t for t in texts), texts  # kept as text, not acted on
+        sources = await drive(s, "selector", selector="[data-log-source]")
+        assert all(t.startswith("<b onmouseover=") for t in sources), sources
+        await drive(s, "clickSelector", selector="[data-log-message]")
+        await asyncio.sleep(0.3)
+        for flag in ("__p1", "__p2", "__p3", "__p4", "__p5", "__p9", "__p10"):
+            assert await sec(s, "flag", name=flag) is None, flag
+        assert await drive(s, "count", selector="iframe") == 0
+    finally:
+        await app.shutdown()
+
+
 # ------------------------------------------------------------- schema actions
 async def test_schema_actions_dispatch_only_registered_names(
     sandbox: native.Sandbox, runtime_bin: Path
