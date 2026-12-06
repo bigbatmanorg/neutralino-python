@@ -47,6 +47,18 @@ def test_stdin_write_then_eof(tmp_path: Path) -> None:
     assert out == {"stdout": "".join(lines).encode() + b"raw\x00bytes\n", "stderr": b""}
 
 
+def test_write_after_close_stdin_names_the_closed_input_also_once_the_program_ended(
+    tmp_path: Path,
+) -> None:
+    # cat ends at end of input: the late write must still say why it is refused
+    with ProcessSession(["cat"], cwd=tmp_path) as s:
+        s.start()
+        s.close_stdin()
+        assert s.wait(timeout=15) == ExitInfo("exited", 0)
+        with pytest.raises(ProcessError, match="standard input is closed"):
+            s.write(b"late")
+
+
 def test_large_stdin_while_reading_output_does_not_deadlock(tmp_path: Path) -> None:
     payload = os.urandom(3 << 20)
     with ProcessSession(["cat"], cwd=tmp_path) as s:
@@ -88,8 +100,8 @@ def test_cwd_is_used(tmp_path: Path) -> None:
 def test_interrupt_sends_sigint(tmp_path: Path) -> None:
     code = (
         "import time\n"
-        "print('LOOP', flush=True)\n"
-        "try:\n"
+        "try:\n"  # LOOP is printed inside the try: a SIGINT right after it is caught
+        "    print('LOOP', flush=True)\n"
         "    time.sleep(120)\n"
         "except KeyboardInterrupt:\n"
         "    print('INTERRUPTED', flush=True)\n"

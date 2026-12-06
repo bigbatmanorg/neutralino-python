@@ -94,6 +94,7 @@ class ProcessSession(Session):
     ) -> None:
         super().__init__(argv, cwd=cwd, env=env, start_timeout=start_timeout, read_chunk=read_chunk)
         self.stdin = bool(stdin)
+        self._stdin_closed = False
 
     def _make_backend(self) -> Backend:
         if sys.platform == "win32":
@@ -125,4 +126,13 @@ class ProcessSession(Session):
         backend = self._require_started("close_stdin()")
         if not self.stdin:
             raise ProcessError("close_stdin(): this session was created with stdin=False")
+        self._stdin_closed = True
         backend.close_input()
+
+    def write(self, data: bytes | str) -> None:
+        """Send input to the program, in call order (str as UTF-8)."""
+        if self._stdin_closed:  # also once the program ended after reading end of file
+            raise ProcessError(
+                "write(): the standard input is closed; the program no longer reads it"
+            )
+        super().write(data)
