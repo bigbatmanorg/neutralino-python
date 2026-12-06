@@ -990,6 +990,36 @@
         "reports/final-cycle/F10/logs/full-gate-run2.log",
         "tests/ui/test_explorer_native.py::test_every_route_opens_without_errors"
       ]
+    },
+    {
+      "id": "WIN-PROC-002",
+      "title": "Windows: cancelling a Designer or MCP job may leave the program's children running",
+      "severity": "medium",
+      "status": "blocked",
+      "source": "F11-02 independent review (R5), 2026-12-06",
+      "mitigation_or_action": "development/jobs.py starts jobs with a plain Popen and CREATE_NEW_PROCESS_GROUP; cancel sends CTRL_BREAK_EVENT (fails silently without a shared console, e.g. under an MCP host) and then kills only the direct child (uv.exe or a launcher). WIN-PROC-001's Job-object fix covers development.processes and process sessions, not jobs. On POSIX jobs own a process group and the whole group is ended. Found by code reading; not run on Windows. Fix: start jobs inside the kill-on-close Job object (process._windows) and cancel through it. Blocked: Windows work deferred by the owner on 2026-12-06 (Linux first).",
+      "review_trigger": "Windows work resumes; any change to development/jobs.py",
+      "target_phase": "F11",
+      "last_verified": "2026-12-06",
+      "acceptance_reason": null,
+      "evidence": [
+        "src/neutralino/development/jobs.py"
+      ]
+    },
+    {
+      "id": "CI-OTHER-001",
+      "title": "Windows and macOS unit CI jobs fail since 3399310",
+      "severity": "high",
+      "status": "blocked",
+      "source": "GitHub CI runs on main, 2026-12-06 (run 47611875472 at b244483)",
+      "mitigation_or_action": "unit (windows-2022) fails 18 tests: 11 offline generated-project tests (the uv cache warm step runs on Linux only), test_call_group_policies_and_values, test_create_writes_a_project_that_calls_the_file, test_designer_session and others not yet diagnosed. macOS unit jobs also fail (not a supported platform, PLAT-003, continue-on-error). The Linux jobs were fixed in c6c140b (uv cache warm, process races in 7ea9620). AGENTS.md requires the Windows CI jobs green before tagging: a release with Windows declared supported needs this fixed, or an owner decision. Blocked: Windows and macOS work deferred by the owner on 2026-12-06.",
+      "review_trigger": "before tagging the next release; Windows work resumes",
+      "target_phase": "F11",
+      "last_verified": "2026-12-06",
+      "acceptance_reason": null,
+      "evidence": [
+        ".github/workflows/ci.yml"
+      ]
     }
   ]
 }
