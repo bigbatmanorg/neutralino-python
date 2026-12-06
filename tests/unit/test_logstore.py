@@ -6,6 +6,7 @@ import re
 import threading
 import time
 from datetime import UTC, datetime
+from typing import Any
 
 import pytest
 
@@ -129,12 +130,20 @@ def test_hundred_thousand_records_query_fast_and_memory_bounded() -> None:
     s = LogStore(max_records=100_000, max_bytes=64 << 20)
     s.extend({"message": f"record {i} " + "x" * 40, "level": "info"} for i in range(150_000))
     assert s.total == 100_000 and s.dropped == 50_000
-    t0 = time.perf_counter()
-    tail = s.query(s.total - 50, 50)
-    plain = time.perf_counter() - t0
-    t0 = time.perf_counter()
-    found = s.query(0, 50, search="record 14999")
-    searched = time.perf_counter() - t0
+
+    # Best of 5: the bound is on the query's cost, not on scheduler noise of a
+    # loaded gate run (one sample once took 14 ms under 16 parallel workers).
+    def best(fn: Any) -> tuple[Any, float]:
+        times: list[float] = []
+        out: Any = None
+        for _ in range(5):
+            t0 = time.perf_counter()
+            out = fn()
+            times.append(time.perf_counter() - t0)
+        return out, min(times)
+
+    tail, plain = best(lambda: s.query(s.total - 50, 50))
+    found, searched = best(lambda: s.query(0, 50, search="record 14999"))
     assert tail["rows"][-1]["message"].startswith("record 149999")
     assert found["total"] == 10  # 149990..149999 (record 14999 was dropped)
     assert plain < 0.01, plain

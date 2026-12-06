@@ -171,16 +171,25 @@ def spawn_logged(
 
 
 # ---------------------------------------------------------------- X11 lookup
-def _xprop(*args: str) -> str:
+def _x11_text(argv: list[str]) -> str:
+    """stdout of an X11 query tool (window names may hold any bytes)."""
     return subprocess.run(
-        ["xprop", *args], capture_output=True, text=True, timeout=10, check=False
+        argv,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=10,
+        check=False,
     ).stdout
+
+
+def _xprop(*args: str) -> str:
+    return _x11_text(["xprop", *args])
 
 
 def _xwininfo_children() -> str:
-    return subprocess.run(
-        ["xwininfo", "-root", "-children"], capture_output=True, text=True, timeout=10, check=False
-    ).stdout
+    return _x11_text(["xwininfo", "-root", "-children"])
 
 
 def _top_windows() -> list[str]:
@@ -199,7 +208,7 @@ def _window_pid(wid: str) -> int | None:
 
 def _ppid(pid: int) -> int | None:
     with contextlib.suppress(OSError, ValueError, IndexError):
-        stat = Path(f"/proc/{pid}/stat").read_text()
+        stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
         return int(stat.rsplit(")", 1)[1].split()[1])
     return None
 
@@ -225,9 +234,7 @@ def _stacking() -> list[str]:
 
 def _geometry(wid: str) -> tuple[int, int, int, int] | None:
     """(x, y, width, height) on the screen of a viewable window, else None."""
-    out = subprocess.run(
-        ["xwininfo", "-id", wid], capture_output=True, text=True, timeout=10, check=False
-    ).stdout
+    out = _x11_text(["xwininfo", "-id", wid])
     if "IsViewable" not in out:
         return None
     vals: dict[str, int] = {}
