@@ -272,6 +272,7 @@ def multibyte_text(nbytes: int, seed: int) -> str:
 
 
 # ============================================ 1. 100k Markdown in token deltas
+@pytest.mark.serial  # click-latency bound: measured without parallel gate load
 async def test_markdown_100k_token_deltas_equals_markdown_rate_and_clicks(
     sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
 ) -> None:

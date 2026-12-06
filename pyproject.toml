@@ -137,7 +137,7 @@ markers = [
     "manual: documents a manual-only check; always skipped in automated runs",
     "e2e: end-to-end test through a real page in the runtime webview",
     "network: downloads from the internet at build time (skipped with a reason when offline)",
-    "serial: asserts window geometry/state set by window.* calls, which the pinned runtime runs off the GTK main thread on Linux (maintenance UPS-THREAD-001); the gate runs these without parallel load",
+    "serial: asserts window geometry/state set by window.* calls, which the pinned runtime runs off the GTK main thread on Linux (maintenance UPS-THREAD-001), or asserts a latency bound; the gate runs these without parallel load",
 ]
 addopts = "-ra --strict-markers"
 # Effective with PYTHONWARNDEFAULTENCODING=1 (set by tools/check_all.sh): package
