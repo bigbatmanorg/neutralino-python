@@ -15,6 +15,8 @@ from __future__ import annotations
 import ast
 import asyncio
 import copy
+import dataclasses
+import enum
 import importlib
 import json
 import math
@@ -334,12 +336,12 @@ def test_positional_only_gap_is_refused() -> None:
         emit_project(doc, package="demo_app")
 
 
-def test_selection_with_a_path_is_refused() -> None:
+def test_selection_with_a_path_reads_fields_of_the_selected_rows() -> None:
     doc = rich()
     sel = next(b for b in doc["bindings"] if b["id"] == "selected")
     sel["arguments"]["keys"]["path"] = ["name"]
-    with pytest.raises(ValidationError, match="not supported"):
-        emit_project(doc, package="demo_app")
+    text = emit_project(doc, package="demo_app").generated["demo_app/ui/home.py"]
+    assert b'keys = ui.CallGroup.selected(table, ("name",))' in text
 
 
 def test_starter_annotations_come_from_the_allow_list_only() -> None:
@@ -406,7 +408,7 @@ def test_example_page_builds_with_the_sdk_and_calls_the_function(generated: Path
     reports.make_report = fake
     query.set_prop("value", "*.txt")
     recursive.set_prop("checked", True)
-    handler(run, "click")()
+    handler(run, "click")(None)
     assert calls == [("*.txt", True)]
     assert output.get_prop("text") == "report for '*.txt'"
 
@@ -429,23 +431,30 @@ def test_single_flight_ignores_a_call_while_one_runs(generated: Path) -> None:
 
     reports.make_report = slow
     click = handler(run, "click")
-    first = threading.Thread(target=click)
+    first = threading.Thread(target=click, args=(None,))
     first.start()
     assert entered.wait(10)
-    click()  # ignored: the first call is still running
+    click(None)  # ignored: the first call is still running
     release.set()
     first.join(10)
     assert calls == [""] and output.get_prop("text") == "done"
-    click()  # free again
+    click(None)  # free again
     assert calls == ["", ""]
 
 
-def test_async_generator_latest_wins_writes_only_the_newest_call(generated: Path) -> None:
+async def settle() -> None:
+    """Wait for every other task (the binding calls) to end."""
+    others = [t for t in asyncio.all_tasks() if t is not asyncio.current_task()]
+    await asyncio.wait_for(asyncio.gather(*others, return_exceptions=True), 10)
+
+
+def test_async_generator_latest_wins_cancels_the_superseded_call(generated: Path) -> None:
     doc = example()
     doc["functions"][0]["execution"] = "async_generator"
     doc["bindings"][0]["concurrency"] = "latest_wins"
     e = emit_project(doc, package="demo_app")
-    assert b"async for result in reports.make_report(" in e.generated["demo_app/ui/main.py"]
+    text = e.generated["demo_app/ui/main.py"]
+    assert b"async for item in items:" in text and b"await items.aclose()" in text
     assert b"AsyncIterator[str]" in e.starters["demo_app/functions/reports.py"]
     write(e, generated)
     page = importlib.import_module("demo_app.ui.main")
@@ -454,32 +463,38 @@ def test_async_generator_latest_wins_writes_only_the_newest_call(generated: Path
         root = page.build()
     query, run, output = root.children[1], root.children[3], root.children[4]
 
-    async def scenario() -> list[str]:
+    async def scenario() -> tuple[list[str], list[str]]:
         gate = asyncio.Event()
         seen: list[str] = []
+        closed: list[str] = []
 
         async def stream(query: str, *, include_details: bool = False) -> Any:
-            yield f"{query} 1"
-            seen.append(output.get_prop("text"))
-            if query == "old":
-                await gate.wait()  # the newer call starts meanwhile
-            yield f"{query} 2"
-            seen.append(output.get_prop("text"))
+            try:
+                yield f"{query} 1"
+                seen.append(output.get_prop("text"))
+                if query == "old":
+                    await gate.wait()  # the newer call starts meanwhile
+                yield f"{query} 2"
+                seen.append(output.get_prop("text"))
+            finally:
+                closed.append(query)
 
         reports.make_report = stream
         click = handler(run, "click")
         query.set_prop("value", "old")
-        old = asyncio.ensure_future(click())
-        await asyncio.sleep(0)
+        click(None)
+        for _ in range(5):
+            await asyncio.sleep(0)
         query.set_prop("value", "new")
-        await click()
+        click(None)  # cancels the old call: its task, its generator
         gate.set()
-        await old
-        return seen
+        await settle()
+        return seen, closed
 
-    seen = asyncio.run(scenario())
-    # "old 2" arrived after the newer call: superseded, never written.
-    assert seen == ["old 1", "new 1", "new 2", "new 2"]
+    seen, closed = asyncio.run(scenario())
+    # "old 2" never happened: the old task was cancelled while it waited.
+    assert seen == ["old 1", "new 1", "new 2"]
+    assert sorted(closed) == ["new", "old"]  # both generators were closed
     assert output.get_prop("text") == "new 2"
 
 
@@ -578,7 +593,12 @@ def test_rich_pages_build_with_slots_state_events_and_windows(generated: Path) -
 
     greetings.greet = greet_fn
     name.set_prop("value", "Ada")
-    asyncio.run(handler(greet, "click")())
+
+    async def click_greet() -> None:
+        handler(greet, "click")(None)
+        await settle()
+
+    asyncio.run(click_greet())
     assert greeting.get_prop("text") == "Hello Ada!"
 
     # event source + a stdlib function
@@ -593,7 +613,7 @@ def test_rich_pages_build_with_slots_state_events_and_windows(generated: Path) -
         return str(len(keys))
 
     functions.count_selected = count_selected
-    handler(table, "selection_change")()
+    handler(table, "selection_change")(None)
     assert seen == [([], 'Hi "there"')] and list_text.get_prop("text") == "0"
 
     # generator: every yielded value is written
@@ -606,7 +626,7 @@ def test_rich_pages_build_with_slots_state_events_and_windows(generated: Path) -
             written.append(status.get_prop("text"))
 
     ticks.ticks = gen
-    handler(sroot.children[1], "click")()
+    handler(sroot.children[1], "click")(None)
     assert written == ["tick 0", "tick 1", "tick 2"]
 
     # ui/__init__: the registration and the application settings
@@ -643,6 +663,7 @@ def test_rich_pages_build_with_slots_state_events_and_windows(generated: Path) -
 def test_generated_code_passes_ruff(tmp_path: Path) -> None:
     write(emit_project(rich(), package="demo_app"), tmp_path)
     write(emit_project(example(), package="demo_app"), tmp_path / "example")
+    write(emit_project(f05(), package="demo_app"), tmp_path / "f05")
     common = ["--isolated", "--line-length", "100"]
     rules = ["--target-version", "py311", "--select", "E,F,W,I,UP,B,SIM,RUF,ASYNC,S,PTH"]
     check = subprocess.run(
@@ -661,3 +682,477 @@ def test_generated_code_passes_ruff(tmp_path: Path) -> None:
         timeout=120,
     )
     assert fmt.returncode == 0, fmt.stdout + fmt.stderr
+
+
+# ------------------------------------------------- F05: functional bindings
+def comp(cid: str, ctype: str, **props: Any) -> dict[str, Any]:
+    return {"id": cid, "type": ctype, "props": props}
+
+
+def param(
+    name: str, ptype: str, *, kind: str = "positional_or_keyword", **more: Any
+) -> dict[str, Any]:
+    out = {"name": name, "kind": kind, "type": ptype, "required": "default" not in more}
+    out.update(more)
+    return out
+
+
+def f05() -> dict[str, Any]:
+    """Every F05 binding feature on one page (functions in demo_app.functions.work)."""
+    doc = design.new_design(title="F05")
+    doc["pages"][0]["root"]["children"] = [
+        comp("path", "TextInput", label="Path", value="/data"),
+        comp("count", "TextInput", label="Count", value="2"),
+        comp("color", "Select", label="Color", data=["red", "green"], value="red"),
+        comp("run", "Button", label="Run"),
+        comp("stop", "Button", label="Stop"),
+        comp("scanbtn", "Button", label="Scan"),
+        comp("fetchbtn", "Button", label="Fetch"),
+        comp("pick", "Button", label="Pick"),
+        comp("bar", "Progress", value=0),
+        comp("err", "Text", text=""),
+        comp("log", "LogViewer", height=200),
+        comp("json", "JsonViewer"),
+        comp("out", "Text", text=""),
+        comp(
+            "table",
+            "DataTable",
+            columns=[{"key": "name", "title": "Name"}],
+            rows=[{"id": 1, "name": "a"}, {"id": 2, "name": "b"}],
+            selection="multiple",
+        ),
+    ]
+    doc["pages"].append(
+        {"id": "done", "route": "/done", "title": "Done", "root": comp("donebox", "Stack")}
+    )
+    doc["state"] = {"last": None}
+    mod = "demo_app.functions.work"
+    color = param(
+        "color",
+        "Color | None",
+        kind="keyword_only",
+        default=None,
+        structure="enum",
+        constraints={"options": ["red", "green"]},
+    )
+    ctx = param("ctx", "Any", kind="keyword_only", default=None)
+    doc["functions"] = [
+        {
+            "id": "process",
+            "module": mod,
+            "callable": "process",
+            "execution": "sync",
+            "parameters": [param("path", "str"), param("count", "int", default=1), color, ctx],
+            "returns": "list[dict[str, Any]]",
+        },
+        {
+            "id": "scan",
+            "module": mod,
+            "callable": "scan",
+            "execution": "generator",
+            "parameters": [param("path", "str"), ctx],
+            "returns": "Iterator[Any]",
+        },
+        {
+            "id": "fetch",
+            "module": mod,
+            "callable": "fetch",
+            "execution": "async",
+            "parameters": [param("path", "str")],
+            "returns": "str",
+        },
+        {
+            "id": "load",
+            "module": mod,
+            "callable": "load",
+            "execution": "sync",
+            "parameters": [param("limit", "int | None", default=5)],
+            "returns": "dict[str, Any]",
+        },
+        {
+            "id": "pick",
+            "module": mod,
+            "callable": "pick",
+            "execution": "sync",
+            "parameters": [
+                param("names", "list[str]"),
+                param(
+                    "options",
+                    "Options",
+                    structure="dataclass",
+                    fields=[
+                        {"name": "root", "type": "str", "required": True},
+                        {"name": "depth", "type": "int", "required": False, "default": 1},
+                    ],
+                ),
+            ],
+            "returns": "str",
+        },
+    ]
+    count = {
+        "kind": "component",
+        "node": "count",
+        "property": "value",
+        "transform": {"convert": "int"},
+    }
+    doc["bindings"] = [
+        {
+            "id": "process_run",
+            "page": "main",
+            "trigger": {"node": "run", "event": "click"},
+            "function": "process",
+            "arguments": {
+                "path": {"kind": "component", "node": "path", "property": "value"},
+                "count": count,
+                "color": {"kind": "component", "node": "color", "property": "value"},
+            },
+            "result": {"node": "table", "property": "rows"},
+            "outputs": [
+                {"kind": "state", "key": "last", "path": [0, "name"]},
+                {"kind": "notify", "level": "success"},
+                {"kind": "navigate", "route": "/done"},
+            ],
+            "loading": {"node": "run"},
+            "error": {"kind": "component", "node": "err", "property": "text"},
+            "cancel": {"node": "stop", "event": "click"},
+            "concurrency": "latest_wins",
+        },
+        {
+            "id": "scan_run",
+            "page": "main",
+            "trigger": {"node": "scanbtn", "event": "click"},
+            "function": "scan",
+            "arguments": {"path": {"kind": "component", "node": "path", "property": "value"}},
+            "outputs": [{"kind": "component", "node": "log", "property": "log"}],
+            "progress": {"node": "bar", "property": "value"},
+            "loading": {"node": "scanbtn"},
+            "error": {"kind": "notify"},
+            "cancel": {"node": "stop", "event": "click"},
+        },
+        {
+            "id": "fetch_run",
+            "page": "main",
+            "trigger": {"node": "fetchbtn", "event": "click"},
+            "function": "fetch",
+            "arguments": {"path": {"kind": "component", "node": "path", "property": "value"}},
+            "result": {"node": "out", "property": "text"},
+            "concurrency": "latest_wins",
+        },
+        {
+            "id": "load_build",
+            "page": "main",
+            "trigger": {"lifecycle": "page_build"},
+            "function": "load",
+            "arguments": {"limit": {"kind": "literal", "value": None}},
+            "outputs": [{"kind": "component", "node": "json", "property": "value"}],
+        },
+        {
+            "id": "pick_run",
+            "page": "main",
+            "trigger": {"node": "pick", "event": "click"},
+            "function": "pick",
+            "arguments": {
+                "names": {"kind": "selection", "node": "table", "path": ["name"]},
+                "options": {
+                    "kind": "fields",
+                    "fields": {
+                        "root": {"kind": "component", "node": "path", "property": "value"},
+                        "depth": count,
+                    },
+                },
+            },
+            "result": {"node": "out", "property": "text"},
+            "concurrency": "parallel",
+        },
+    ]
+    assert design.errors(design.validate_design(doc)) == []
+    return doc
+
+
+class FakeWindow:
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, Any, dict[str, Any]]] = []
+
+    def notify(self, message: Any, **kw: Any) -> None:
+        self.calls.append(("notify", message, kw))
+
+    def navigate(self, route: str) -> None:
+        self.calls.append(("navigate", route, {}))
+
+
+class Color(enum.Enum):
+    RED = "red"
+    GREEN = "green"
+
+
+@dataclasses.dataclass
+class Options:
+    root: str
+    depth: int = 1
+
+
+@dataclasses.dataclass
+class Row:
+    id: int
+    name: str
+
+
+@pytest.fixture
+def f05_page(generated: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[SimpleNamespace]:
+    """The F05 page built detached, the function module with the test's
+    classes, the generated state, and a fake current window."""
+    write(emit_project(f05(), package="demo_app"), generated)
+    work = importlib.import_module("demo_app.functions.work")
+    work.Color = Color
+    work.Options = Options
+    work.load = lambda limit=5: {"limit": limit}
+    window = FakeWindow()
+    monkeypatch.setattr(ui, "current_window", lambda: window)
+    page = importlib.import_module("demo_app.ui.main")
+    state = importlib.import_module("demo_app.ui._state")
+    with ui.detached():
+        root = page.build()
+    nodes = {c.id: c for c in root.children}
+    ns = SimpleNamespace(work=work, window=window, state=state, root=root)
+    names = [
+        "path",
+        "count",
+        "color",
+        "run",
+        "stop",
+        "scanbtn",
+        "fetchbtn",
+        "pick",
+        "bar",
+        "err",
+        "log",
+        "json",
+        "out",
+        "table",
+    ]
+    for name, c in zip(names, root.children, strict=True):
+        setattr(ns, name, c)
+    assert len(nodes) == len(names)
+    yield ns
+
+
+def test_page_build_runs_once_with_a_null_literal(f05_page: SimpleNamespace) -> None:
+    # load(limit=None): the null literal is passed as None, not omitted
+    assert f05_page.json.get_prop("value") == {"limit": None}
+
+
+def test_outputs_transforms_enum_and_ctx(f05_page: SimpleNamespace) -> None:
+    p = f05_page
+    seen: list[tuple[Any, ...]] = []
+
+    def process(
+        path: str, count: int = 1, *, color: Color | None = None, ctx: Any = None
+    ) -> list[Row]:
+        seen.append((path, count, color, type(ctx).__name__, p.run.get_prop("loading")))
+        return [Row(1, "x"), Row(2, "y")]
+
+    p.work.process = process
+    handler(p.run, "click")(None)
+    assert seen == [("/data", 2, Color.RED, "CallContext", True)]
+    assert p.table.get_prop("rows") == [{"id": 1, "name": "x"}, {"id": 2, "name": "y"}]
+    assert p.state.last.value == "x"  # path [0, "name"] of the dataclass row
+    assert p.window.calls == [
+        ("notify", '[{"id": 1, "name": "x"}, {"id": 2, "name": "y"}]', {"color": "green"}),
+        ("navigate", "/done", {}),
+    ]
+    assert p.run.get_prop("loading") is False
+
+
+def test_error_output_and_loading_reset_after_an_exception(f05_page: SimpleNamespace) -> None:
+    p = f05_page
+    before = p.table.get_prop("rows")
+
+    def process(path: str, count: int = 1, **kw: Any) -> Any:
+        raise ValueError(f"cannot read {path}")
+
+    p.work.process = process
+    handler(p.run, "click")(None)
+    assert p.err.get_prop("text") == "cannot read /data"
+    assert p.run.get_prop("loading") is False
+    assert p.table.get_prop("rows") == before and p.window.calls == []
+    # a required input left unset never reaches the function
+    p.path.set_prop("value", UNSET)
+    handler(p.run, "click")(None)
+    assert p.err.get_prop("text") == "path is required"
+    # a failed conversion is an error, not a wrong value
+    p.path.set_prop("value", "/data")
+    p.count.set_prop("value", "two")
+    handler(p.run, "click")(None)
+    assert "invalid literal for int()" in p.err.get_prop("text")
+
+
+def test_selection_path_and_dataclass_fields(f05_page: SimpleNamespace) -> None:
+    p = f05_page
+    got: list[Any] = []
+
+    def pick(names: list[str], options: Options) -> str:
+        got.append((names, options))
+        return f"{len(names)} picked"
+
+    p.work.pick = pick
+    p.table.set_prop("selected", [2])
+    handler(p.pick, "click")(None)
+    assert got == [(["b"], Options(root="/data", depth=2))]
+    assert p.out.get_prop("text") == "1 picked"
+
+
+def test_superseded_sync_result_is_never_written(f05_page: SimpleNamespace) -> None:
+    p = f05_page
+    entered, release = threading.Event(), threading.Event()
+    contexts: list[Any] = []
+
+    def process(path: str, count: int = 1, *, color: Any = None, ctx: Any = None) -> list[Row]:
+        contexts.append(ctx)
+        if path == "/old":
+            entered.set()
+            assert release.wait(10)
+            return [Row(9, "old")]
+        return [Row(1, "new")]
+
+    p.work.process = process
+    click = handler(p.run, "click")
+    p.path.set_prop("value", "/old")
+    first = threading.Thread(target=click, args=(None,))
+    first.start()
+    assert entered.wait(10)
+    p.path.set_prop("value", "/new")
+    click(None)  # latest_wins: supersedes the running call
+    assert contexts[0].cancelled and not contexts[1].cancelled
+    release.set()
+    first.join(10)
+    assert not first.is_alive()
+    assert p.table.get_prop("rows") == [{"id": 1, "name": "new"}]
+    assert p.state.last.value == "new"
+    assert [c[0] for c in p.window.calls] == ["notify", "navigate"]  # once, for the new call
+    assert p.run.get_prop("loading") is False
+
+
+def test_cancel_mid_stream_closes_the_generator(f05_page: SimpleNamespace) -> None:
+    p = f05_page
+    second, release = threading.Event(), threading.Event()
+    closed: list[bool] = []
+
+    def scan(path: str, *, ctx: Any = None) -> Iterator[Any]:
+        try:
+            yield "first line"
+            yield (1, 4)
+            second.set()
+            assert release.wait(10)
+            yield "after cancel"
+            yield (4, 4)
+        finally:
+            closed.append(True)
+
+    p.work.scan = scan
+    t = threading.Thread(target=handler(p.scanbtn, "click"), args=(None,))
+    t.start()
+    assert second.wait(10)
+    assert p.scanbtn.get_prop("loading") is True
+    assert p.bar.get_prop("value") == 25.0
+    for h in p.stop.handlers("click"):  # Stop cancels both bindings
+        h.fn(None)
+    # cancel: loading resets at once, while the sync work is still blocked
+    assert p.scanbtn.get_prop("loading") is False
+    release.set()
+    t.join(10)
+    assert not t.is_alive() and closed == [True]
+    assert [r["message"] for r in p.log.records()] == ["first line"]
+    assert p.bar.get_prop("value") == 25.0  # (4, 4) never written
+
+
+def test_generator_error_notifies_and_single_flight_ignores(f05_page: SimpleNamespace) -> None:
+    p = f05_page
+    entered, release = threading.Event(), threading.Event()
+    runs: list[str] = []
+
+    def scan(path: str, *, ctx: Any = None) -> Iterator[Any]:
+        runs.append(path)
+        entered.set()
+        assert release.wait(10)
+        yield "x"
+        raise OSError("disk gone")
+
+    p.work.scan = scan
+    click = handler(p.scanbtn, "click")
+    t = threading.Thread(target=click, args=(None,))
+    t.start()
+    assert entered.wait(10)
+    click(None)  # single_flight (default): ignored while the first runs
+    release.set()
+    t.join(10)
+    assert runs == ["/data"]
+    assert p.window.calls == [("notify", "disk gone", {"title": "Error", "color": "red"})]
+    assert p.scanbtn.get_prop("loading") is False
+
+
+def test_latest_wins_cancels_superseded_async_work(f05_page: SimpleNamespace) -> None:
+    p = f05_page
+    events: list[str] = []
+
+    async def scenario() -> None:
+        started = asyncio.Event()
+
+        async def fetch(path: str) -> str:
+            events.append(f"start {path}")
+            if path == "/slow":
+                started.set()
+                try:
+                    await asyncio.sleep(30)
+                except asyncio.CancelledError:
+                    events.append("cancelled /slow")
+                    raise
+            return f"fetched {path}"
+
+        p.work.fetch = fetch
+        click = handler(p.fetchbtn, "click")
+        p.path.set_prop("value", "/slow")
+        click(None)
+        await asyncio.wait_for(started.wait(), 10)
+        p.path.set_prop("value", "/fast")
+        click(None)
+        await settle()
+
+    asyncio.run(scenario())
+    # the new call cancels the old task before it starts
+    assert events == ["start /slow", "cancelled /slow", "start /fast"]
+    assert p.out.get_prop("text") == "fetched /fast"
+
+
+def test_call_group_policies_and_values() -> None:
+    group = ui.CallGroup("parallel")
+    a = group.start(lambda ctx: None)
+    assert a is not None and group.running == 1  # nothing finished it
+    assert group.finish(a) is True and group.finish(a) is False
+    with pytest.raises(ValidationError):
+        ui.CallGroup("queue")  # type: ignore[arg-type]
+    v = ui.CallGroup.value
+    assert v(UNSET) is None
+    assert v({"a": [1, {"b": "2"}]}, path=("a", 1, "b"), convert="int") == 2
+    assert v(SimpleNamespace(value="yes"), path=("value",), convert="bool") is True
+    assert v("2024-02-03", convert="date").isoformat() == "2024-02-03"
+    assert v(None, path=("a",)) is None
+    assert ui.CallGroup.progress((1, 4)) == 25.0
+    assert ui.CallGroup.progress((5, 0)) == 0.0
+    assert ui.CallGroup.progress(("a", 1)) is None and ui.CallGroup.progress("x") is None
+    to_prop = ui.CallGroup.to_prop
+    assert to_prop(None, "string") == "" and to_prop(b"abc", "string") == "3 bytes"
+    assert to_prop(Path("/x"), "string") == "/x" and to_prop(3, "string") == "3"
+    assert to_prop([1, "a"], "records") == [{"value": 1}, {"value": "a"}]
+    assert to_prop({"p": Path("/x"), "c": Color.RED}, "json") == {"p": "/x", "c": "red"}
+    with pytest.raises(ValidationError, match="never repr"):
+        to_prop(object(), "json")
+
+
+def test_call_group_async_without_a_loop_is_refused() -> None:
+    async def work(ctx: Any) -> None:
+        pass
+
+    group = ui.CallGroup("single_flight")
+    with pytest.raises(ValidationError, match="running window or event loop"):
+        group.start(work)
+    assert group.running == 0  # the refused call does not block the next one

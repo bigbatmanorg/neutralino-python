@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import textwrap
-import threading
 from typing import Any
 
 from neutralino import ui
@@ -54,40 +53,65 @@ def build() -> ui.AppShell:
         )
         body.add(table)
 
-    greet_click_lock = threading.Lock()
-    greet_click_calls = 0
+    greet_click_calls = ui.CallGroup("latest_wins")
 
-    async def on_greet_click() -> None:
+    async def greet_click_work(ctx: ui.CallContext, event: Any) -> None:
         """Binding greet_click: call greet on click of greet."""
-        nonlocal greet_click_calls
-        with greet_click_lock:
-            greet_click_calls += 1
-            call = greet_click_calls
-        result = await greetings.greet(name.get_prop("value"), excited=True)
-        with greet_click_lock:
-            if call == greet_click_calls:  # not superseded by a newer call
-                greeting.set_prop("text", result)
+        try:
+            name_2 = ui.CallGroup.value(name.get_prop("value"))
+            if name_2 is None:
+                raise ValueError("name is required")
+            excited = True
+            result = await greetings.greet(name_2, excited=excited)
+            with greet_click_calls.current(ctx) as current:
+                if current:
+                    greeting.set_prop("text", ui.CallGroup.to_prop(result, "string"))
+        finally:
+            greet_click_calls.finish(ctx)
+
+    def on_greet_click(event: Any) -> None:
+        """Start binding greet_click (latest_wins)."""
+        greet_click_calls.start(greet_click_work, event)
 
     greet.on("click", on_greet_click)
 
-    def on_name_change(event: Any) -> None:
+    name_change_calls = ui.CallGroup("parallel")
+
+    def name_change_work(ctx: ui.CallContext, event: Any) -> None:
         """Binding name-change: call shorten on change of name-input."""
-        result = textwrap.shorten(text=event.value, width=20)
-        hint.set_prop("text", result)
+        try:
+            text = ui.CallGroup.value(event, path=("value",))
+            width = 20
+            result = textwrap.shorten(text=text, width=width)
+            with name_change_calls.current(ctx) as current:
+                if current:
+                    hint.set_prop("text", ui.CallGroup.to_prop(result, "string"))
+        finally:
+            name_change_calls.finish(ctx)
+
+    def on_name_change(event: Any) -> None:
+        """Start binding name-change (parallel)."""
+        name_change_calls.start(name_change_work, event)
 
     name.on("change", on_name_change)
 
-    selected_lock = threading.Lock()
+    selected_calls = ui.CallGroup("single_flight")
 
-    def on_selected() -> None:
+    def selected_work(ctx: ui.CallContext, event: Any) -> None:
         """Binding selected: call count_selected on selection_change of table."""
-        if not selected_lock.acquire(blocking=False):
-            return  # single flight: the previous call is still running
         try:
-            result = functions.count_selected(keys=table.selected_keys, label=_state.greeting.value)
-            list_2.set_prop("text", result)
+            keys = table.selected_keys
+            label = _state.greeting.value
+            result = functions.count_selected(keys=keys, label=label)
+            with selected_calls.current(ctx) as current:
+                if current:
+                    list_2.set_prop("text", ui.CallGroup.to_prop(result, "string"))
         finally:
-            selected_lock.release()
+            selected_calls.finish(ctx)
+
+    def on_selected(event: Any) -> None:
+        """Start binding selected (single_flight)."""
+        selected_calls.start(selected_work, event)
 
     table.on("selection_change", on_selected)
     return shell

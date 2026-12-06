@@ -45,6 +45,7 @@ from .files import is_link, relative_inside
 
 __all__ = [
     "MAX_SOURCE_BYTES",
+    "annotation_class",
     "discover",
     "discover_source",
     "fingerprint",
@@ -153,7 +154,7 @@ def _dotted(n: ast.expr) -> str | None:
     return None
 
 
-def _core_name(text: str) -> str | None:
+def annotation_class(text: str) -> str | None:
     """The class name an annotation names, ``None``/``Optional`` aside
     (``Color | None`` -> ``Color``); None for anything else."""
     try:
@@ -273,7 +274,7 @@ class _Module:
         if options is not None:
             p["constraints"] = {"options": options}
             return
-        name = _core_name(text)
+        name = annotation_class(text)
         if name in self.enums:
             values = self.enums[name]
             if values is None:

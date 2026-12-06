@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-import threading
+from typing import Any
 
 from neutralino import ui
 
@@ -28,17 +28,29 @@ def build() -> ui.Stack:
         status = ui.Text(text="Idle")
         root.add(status)
 
-    tick_lock = threading.Lock()
+    tick_calls = ui.CallGroup("single_flight")
 
-    def on_tick() -> None:
+    def tick_work(ctx: ui.CallContext, event: Any) -> None:
         """Binding tick: call ticks on click of save."""
-        if not tick_lock.acquire(blocking=False):
-            return  # single flight: the previous call is still running
         try:
-            for result in ticks.ticks(count=count.get_prop("value")):
-                status.set_prop("text", result)
+            count_2 = ui.CallGroup.value(count.get_prop("value"))
+            if count_2 is None:
+                raise ValueError("count is required")
+            items = ticks.ticks(count=count_2)
+            try:
+                for item in items:
+                    with tick_calls.current(ctx) as current:
+                        if not current:
+                            break  # cancelled or superseded: stop the generator
+                        status.set_prop("text", ui.CallGroup.to_prop(item, "string"))
+            finally:
+                items.close()
         finally:
-            tick_lock.release()
+            tick_calls.finish(ctx)
+
+    def on_tick(event: Any) -> None:
+        """Start binding tick (single_flight)."""
+        tick_calls.start(tick_work, event)
 
     save.on("click", on_tick)
     return root

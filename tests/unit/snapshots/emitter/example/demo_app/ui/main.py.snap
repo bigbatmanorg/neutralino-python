@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-import threading
+from typing import Any
 
 from neutralino import ui
 
@@ -32,19 +32,25 @@ def build() -> ui.Stack:
         output = ui.Text(text="Ready")
         root.add(output)
 
-    run_report_lock = threading.Lock()
+    run_report_calls = ui.CallGroup("single_flight")
 
-    def on_run_report() -> None:
+    def run_report_work(ctx: ui.CallContext, event: Any) -> None:
         """Binding run_report: call make_report on click of run."""
-        if not run_report_lock.acquire(blocking=False):
-            return  # single flight: the previous call is still running
         try:
-            result = reports.make_report(
-                query=query.get_prop("value"), include_details=recursive.get_prop("checked")
-            )
-            output.set_prop("text", result)
+            query_2 = ui.CallGroup.value(query.get_prop("value"))
+            if query_2 is None:
+                raise ValueError("query is required")
+            include_details = ui.CallGroup.value(recursive.get_prop("checked"))
+            result = reports.make_report(query=query_2, include_details=include_details)
+            with run_report_calls.current(ctx) as current:
+                if current:
+                    output.set_prop("text", ui.CallGroup.to_prop(result, "string"))
         finally:
-            run_report_lock.release()
+            run_report_calls.finish(ctx)
+
+    def on_run_report(event: Any) -> None:
+        """Start binding run_report (single_flight)."""
+        run_report_calls.start(run_report_work, event)
 
     run.on("click", on_run_report)
     return root

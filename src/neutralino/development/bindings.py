@@ -51,6 +51,8 @@ DISCOVERY = ("static", "dynamic", "manual")
 STRUCTURES = ("enum", "dataclass")
 NOTIFY_LEVELS = ("info", "success", "warning", "error")
 CONTEXT_PARAMETER = "ctx"
+# Components whose output is appended, not set: type -> pseudo-property.
+APPEND_TYPES = {"LogViewer": "log"}
 _FUNCTION_KEYS = {
     "id",
     "module",
@@ -526,8 +528,12 @@ def _check_target(
     keys: set[str],
     page_nodes: Mapping[str, Mapping[str, Any]],
     err: Err,
+    *,
+    output: bool = False,
 ) -> Mapping[str, Any] | None:
-    """A {node, property, ...} reference: its node, or None (reported)."""
+    """A {node, property, ...} reference: its node, or None (reported). An
+    ``output`` may name the pseudo-property ``log`` of an append-only
+    component (:data:`APPEND_TYPES`): each value becomes one record."""
     if not isinstance(ref, dict) or not {"node", "property"} <= set(cast("dict[str, Any]", ref)):
         err("INVALID_ARGUMENT", path, "expected {node, property}")
         return None
@@ -538,6 +544,8 @@ def _check_target(
     if n is None:
         err("NOT_FOUND", f"{path}.node", f"no node {ref['node']!r} on this page")
         return None
+    if output and ref["property"] == APPEND_TYPES.get(str(n["type"])):
+        return n
     if ref["property"] not in _props_of(str(n["type"])):
         err(
             "NOT_FOUND",
@@ -567,7 +575,9 @@ def _check_outputs(
 ) -> None:
     res = b.get("result")
     if res is not None:
-        ok = _check_target(res, f"{bp}.result", {"node", "property", "path"}, page_nodes, err)
+        ok = _check_target(
+            res, f"{bp}.result", {"node", "property", "path"}, page_nodes, err, output=True
+        )
         if ok is not None and "path" in res:
             _check_path(res["path"], f"{bp}.result.path", err)
     outs = b.get("outputs")
@@ -580,7 +590,9 @@ def _check_outputs(
         op = f"{bp}.outputs[{j}]"
         kind = cast("dict[str, Any]", o).get("kind") if isinstance(o, dict) else None
         if kind == "component":
-            node = _check_target(o, op, {"kind", "node", "property", "path"}, page_nodes, err)
+            node = _check_target(
+                o, op, {"kind", "node", "property", "path"}, page_nodes, err, output=True
+            )
             if node is not None and "path" in o:
                 _check_path(o["path"], f"{op}.path", err)
         elif kind == "state":

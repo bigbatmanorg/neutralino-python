@@ -26,14 +26,27 @@ from a small allow-list re-rendered from the AST, and every module is compiled
 way ``ruff format`` formats it, and the generated application never reads the
 design file.
 
-Limitations (documented, not silently degraded): the concurrency policies are
-``single_flight`` (a call while one runs is ignored), ``latest_wins`` (only
-the newest call writes its result; older calls still run to the end, they
-are not cancelled) and ``parallel``; no loading/progress state is set; a
-``selection`` source must have an empty path (the selected row keys); a
-``result.path`` indexes the result with ``[key]``; extra windows open at the
-route of their first page; type annotations outside the allow-list become
-``Any`` in starters.
+Bindings (F05 DESIGN): each binding becomes a ``ui.CallGroup`` with its
+policy, a work function ``<id>_work(ctx, event)`` that reads the sources,
+calls the function and writes the outputs, and a handler that starts it
+(``ui.CallGroup.start`` runs the work outside the event handler, so a click
+during a run reaches the policy at once). ``single_flight`` ignores a call
+while one runs; ``latest_wins`` cancels the running call (async work is
+cancelled, sync work gets ``ctx.cancelled`` and its result is dropped);
+``parallel`` runs every call. A result, generator item, progress or error
+is written only while the call is current (``CallGroup.current``): a
+cancelled or superseded call never updates the page. Generators are closed
+when the call stops being current. ``loading`` is set while a call runs and
+reset in ``finally`` (or by cancel); a function's ``ctx`` parameter receives
+the ``ui.CallContext``.
+
+Limitations (documented, not silently degraded): sync work cannot be killed
+(threads are never stopped: cancel only drops its result and sets
+``ctx.cancelled``); Enum conversion applies to top-level parameters (a
+dataclass field of an Enum type receives the raw value); a selection with a
+path reads the table's local ``rows`` (a provider table has none); extra
+windows open at the route of their first page; type annotations outside the
+allow-list become ``Any`` in starters.
 """
 
 from __future__ import annotations
@@ -45,12 +58,14 @@ import keyword
 import math
 import re
 import sys
-from collections.abc import Generator, Iterable, Mapping
+from collections.abc import Generator, Iterable, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any, cast
 
 from ..errors import ValidationError
+from .bindings import APPEND_TYPES
+from .bindings import _props_of as _props_of  # pyright: ignore[reportPrivateUsage]
 from .design import ASSET_PREFIX, asset_name, asset_refs, walk
 
 __all__ = [
@@ -254,6 +269,11 @@ class Names:
 
     def __getitem__(self, key: str) -> str:
         return self._names[key]
+
+    def child(self) -> Names:
+        """A nested namespace (a function's locals): it avoids every name
+        used here so far."""
+        return Names(self._used)
 
 
 # ------------------------------------------------------------------ source
@@ -467,6 +487,7 @@ def _page_module(
     names = Names(
         {"annotations", "threading", "ui", "Any", "ROUTE", "TITLE", "build"}
         | {"result", "event", "call", "_state"}
+        | {"ctx", "error", "items", "item", "current", "percent", "window"}
     )
     names.allocate_all(
         (f"node:{nid}", str(n.get("alias") or nid)) for nid, n in sorted(by_id.items())
@@ -475,11 +496,10 @@ def _page_module(
     for b in sorted(bindings, key=lambda b: str(b["id"])):
         bid = str(b["id"])
         names.allocate(f"handler:{bid}", f"on_{bid}")
-        conc = b.get("concurrency", "single_flight")
-        if conc in ("single_flight", "latest_wins"):
-            names.allocate(f"lock:{bid}", f"{bid}_lock")
-        if conc == "latest_wins":
-            names.allocate(f"calls:{bid}", f"{bid}_calls")
+        names.allocate(f"calls:{bid}", f"{bid}_calls")
+        names.allocate(f"work:{bid}", f"{bid}_work")
+        if b.get("cancel"):
+            names.allocate(f"cancel:{bid}", f"on_{bid}_cancel")
 
     stdlib: set[str] = set()
     local: set[str] = set()
@@ -504,8 +524,6 @@ def _page_module(
                 body.expr(_Call(f"{names[f'node:{parent}']}.add", tuple(args)))
     for b in bindings:  # document order: handlers register in the designed order
         uses = _binding(body, b, functions[str(b["function"])], names, by_id, state_names)
-        if "threading" in uses:
-            stdlib.add("import threading")
         if "Any" in uses:
             stdlib.add("from typing import Any")
         if "state" in uses:
@@ -548,23 +566,45 @@ def _source(
     by_id: Mapping[str, Mapping[str, Any]],
     state_names: Names,
     uses: set[str],
+    param: Mapping[str, Any] | None = None,
+    module: str = "",
 ) -> _Expr:
+    """The expression of one source. Component values pass through
+    ``ui.CallGroup.value`` (unset -> None); a transform adds its ``path``
+    and ``convert``; a ``fields`` source constructs the parameter's
+    dataclass (``module`` is the function module's alias)."""
     kind = src.get("kind")
+    transform = cast("Mapping[str, Any]", src.get("transform") or {})
+    extra = [_key(k) for k in cast("list[Any]", transform.get("path") or [])]
+
+    def wrap(raw: _Expr, path: Sequence[_Expr] = ()) -> _Expr:
+        args: list[tuple[str | None, _Expr]] = [(None, raw)]
+        keys = [*path, *extra]
+        if keys:
+            args.append(("path", _tuple(keys)))
+        if "convert" in transform:
+            conv = transform["convert"]
+            if conv not in ("int", "float", "str", "bool", "date"):
+                raise ValidationError(f"unknown conversion {conv!r}")
+            args.append(("convert", _string(str(conv))))
+        return _Call("ui.CallGroup.value", tuple(args))
+
     if kind == "literal":
         return _value(src.get("value"))
     if kind == "component":
         nid = str(src["node"])
         if nid not in by_id:
             raise ValidationError(f"argument reads unknown node {nid!r}")
-        return _Call(f"{names[f'node:{nid}']}.get_prop", ((None, _string(str(src["property"]))),))
+        return wrap(
+            _Call(f"{names[f'node:{nid}']}.get_prop", ((None, _string(str(src["property"]))),))
+        )
     if kind == "state":
         uses.add("state")
-        return f"_state.{state_names[str(src['name'])]}.value"
+        value = f"_state.{state_names[str(src['name'])]}.value"
+        return wrap(value) if transform else value
     if kind == "event":
-        uses.add("Any")
-        uses.add("event")
-        path = [_check_identifier(p, "event path part") for p in cast("list[Any]", src["path"])]
-        return ".".join(["event", *path])
+        path = [_string(_check_identifier(p, "event path")) for p in cast("list[Any]", src["path"])]
+        return wrap("event", path)
     if kind == "selection":
         from .. import ui
 
@@ -573,46 +613,110 @@ def _source(
         cls = getattr(ui, str(node["type"]), None) if node is not None else None
         if not (isinstance(cls, type) and issubclass(cls, ui.TableComponent)):
             raise ValidationError(f"selection source: {nid!r} is not a table on this page")
-        if src.get("path"):
-            raise ValidationError(
-                "selection sources with a path are not supported by the emitter yet "
-                "(use the selected keys, path [])"
-            )
-        return f"{names[f'node:{nid}']}.selected_keys"
+        table = names[f"node:{nid}"]
+        fields = [
+            _string(_check_identifier(p, "selection path"))
+            for p in cast("list[Any]", src.get("path") or [])
+        ]
+        value: _Expr = (
+            _Call("ui.CallGroup.selected", ((None, table), (None, _tuple(fields))))
+            if fields
+            else f"{table}.selected_keys"
+        )
+        return wrap(value) if transform else value
+    if kind == "fields":
+        if param is None or param.get("structure") != "dataclass":
+            raise ValidationError("a fields source fills a dataclass parameter")
+        cls_name = _class_of(param)
+        declared = {str(f["name"]): f for f in cast("list[Any]", param.get("fields") or [])}
+        args: list[tuple[str | None, _Expr]] = []
+        for fname, fsrc in cast("Mapping[str, Any]", src.get("fields") or {}).items():
+            if fname not in declared:
+                raise ValidationError(f"{cls_name} has no field {fname!r}")
+            sub = cast("Mapping[str, Any]", fsrc)
+            expr = _source(sub, names, by_id, state_names, uses, declared[fname], module)
+            args.append((_check_identifier(fname, "field"), expr))
+        return _Call(f"{module}.{cls_name}", tuple(args))
     raise ValidationError(f"unknown source kind {kind!r}")
 
 
+def _key(k: Any) -> _Expr:
+    if isinstance(k, bool) or not isinstance(k, str | int):
+        raise ValidationError(f"path entry {k!r} is not a key or an index")
+    return _string(k) if isinstance(k, str) else repr(k)
+
+
+def _tuple(items: Sequence[_Expr]) -> _Expr:
+    """A tuple display (``("a",)`` for one item)."""
+    if len(items) == 1:
+        return f"({_flat(items[0])},)"
+    return "(" + ", ".join(_flat(i) for i in items) + ")"
+
+
+def _class_of(param: Mapping[str, Any]) -> str:
+    from .discovery import annotation_class
+
+    name = annotation_class(str(param.get("type") or ""))
+    if name is None:
+        raise ValidationError(
+            f"parameter {param.get('name')!r}: {param.get('type')!r} does not name one class"
+        )
+    return _check_identifier(name, "class")
+
+
 def _call_args(
+    body: Source,
     fn: Mapping[str, Any],
     arguments: Mapping[str, Any],
     names: Names,
+    local: Names,
     by_id: Mapping[str, Mapping[str, Any]],
     state_names: Names,
     uses: set[str],
+    module: str,
 ) -> tuple[tuple[str | None, _Expr], ...]:
-    """Positional-only parameters by position (in order, no gaps), every
-    other bound parameter by keyword; unbound optional ones are omitted."""
+    """Emit one local variable per bound parameter (with the required check
+    and the Enum conversion) and return the call's arguments: positional-only
+    parameters by position (in order, no gaps), every other bound parameter
+    by keyword, ``ctx`` as the call context; unbound optional ones are
+    omitted (the function's default applies)."""
+    from .bindings import CONTEXT_PARAMETER, annotation_kind
+
     args: list[tuple[str | None, _Expr]] = []
     params = cast("list[Mapping[str, Any]]", fn.get("parameters") or [])
     gap: str | None = None
     for p in params:
         name = _check_identifier(p["name"], "parameter")
         kind = p.get("kind")
+        if name == CONTEXT_PARAMETER and name not in arguments:
+            if kind in ("positional_only", "var_positional", "var_keyword"):
+                raise ValidationError(f"{fn.get('callable')}: ctx must be a keyword parameter")
+            args.append((name, "ctx"))
+            continue
         if name not in arguments:
             if kind == "positional_only":
                 gap = name
             continue
         if kind in ("var_positional", "var_keyword"):
             raise ValidationError(f"variadic parameter {name!r} cannot be bound; use a wrapper")
-        value = _source(cast("Mapping[str, Any]", arguments[name]), names, by_id, state_names, uses)
+        src = cast("Mapping[str, Any]", arguments[name])
+        var = local.allocate(f"arg:{name}", name)
+        body.expr(_source(src, names, by_id, state_names, uses, p, module), f"{var} = ")
+        optional = annotation_kind(p.get("type"))[1]
+        if p.get("required") and not optional and src.get("kind") in ("component", "state"):
+            with body.block(f"if {var} is None:"):
+                body.expr(_Call("raise ValueError", ((None, _string(f"{name} is required")),)))
+        if p.get("structure") == "enum":
+            with body.block(f"if {var} is not None:"):
+                body.line(f"{var} = {module}.{_class_of(p)}({var})")
         if kind == "positional_only":
             if gap is not None:
                 raise ValidationError(
                     f"positional-only parameter {name!r} is bound but {gap!r} before it is not"
                 )
-            args.append((None, value))
+            args.append((None, var))
         else:
-            args.append((name, value))
+            args.append((name, var))
     unknown = sorted(set(arguments) - {str(p["name"]) for p in params})
     if unknown:
         raise ValidationError(f"{fn.get('callable')} has no parameter {unknown[0]!r}")
@@ -627,19 +731,17 @@ def _binding(
     by_id: Mapping[str, Mapping[str, Any]],
     state_names: Names,
 ) -> set[str]:
-    """The handler of one binding (registered right after it); returns the
-    imports it needs."""
-    uses: set[str] = set()
+    """The call group, work function and handlers of one binding (registered
+    right after it); returns the imports it needs."""
+    uses: set[str] = {"Any"}
     bid = str(b["id"])
     trig = cast("Mapping[str, Any]", b["trigger"])
-    if str(trig["node"]) not in by_id:
+    lifecycle = "lifecycle" in trig
+    if not lifecycle and str(trig["node"]) not in by_id:
         raise ValidationError(f"binding {bid!r}: unknown trigger node {trig['node']!r}")
     module = str(fn["module"])
-    callee = f"{names[f'module:{module}']}.{_check_identifier(fn['callable'], 'callable')}"
-    args = _call_args(
-        fn, cast("Mapping[str, Any]", b.get("arguments") or {}), names, by_id, state_names, uses
-    )
-    call = _Call(callee, args)
+    alias = names[f"module:{module}"]
+    callee = f"{alias}.{_check_identifier(fn['callable'], 'callable')}"
     execution = fn.get("execution", "sync")
     conc = b.get("concurrency", "single_flight")
     if conc not in ("single_flight", "latest_wins", "parallel"):
@@ -647,88 +749,187 @@ def _binding(
     if execution not in ("sync", "async", "generator", "async_generator"):
         raise ValidationError(f"binding {bid!r}: unknown execution {execution!r}")
     is_async = execution in ("async", "async_generator")
-    handler = names[f"handler:{bid}"]
-    lock = names[f"lock:{bid}"] if conc != "parallel" else ""
-    calls = names[f"calls:{bid}"] if conc == "latest_wins" else ""
+    is_gen = execution in ("generator", "async_generator")
+    calls, work = names[f"calls:{bid}"], names[f"work:{bid}"]
 
-    result = cast("Mapping[str, Any] | None", b.get("result"))
-    write: list[_Expr] = []
-    if result is not None:
-        rnode = str(result["node"])
-        if rnode not in by_id:
-            raise ValidationError(f"binding {bid!r}: unknown result node {rnode!r}")
-        value = "result" + "".join(
-            f"[{_string(str(k))}]" for k in cast("list[Any]", result.get("path") or [])
-        )
-        write.append(
-            _Call(
-                f"{names[f'node:{rnode}']}.set_prop",
-                ((None, _string(str(result["property"]))), (None, value)),
+    def node_var(nid: Any, what: str) -> str:
+        if str(nid) not in by_id:
+            raise ValidationError(f"binding {bid!r}: unknown {what} node {nid!r}")
+        return names[f"node:{nid}"]
+
+    outputs = [dict(o) for o in cast("list[Mapping[str, Any]]", b.get("outputs") or [])]
+    if b.get("result") is not None:
+        outputs.insert(0, {"kind": "component", **cast("Mapping[str, Any]", b["result"])})
+    loading = cast("Mapping[str, Any] | None", b.get("loading"))
+    loading_var = loading_prop = ""
+    if loading is not None:
+        loading_var = node_var(loading["node"], "loading")
+        props = _props_of(str(by_id[str(loading["node"])]["type"]))
+        loading_prop = "loading" if "loading" in props else "disabled"
+    progress = cast("Mapping[str, Any] | None", b.get("progress"))
+    error = cast("Mapping[str, Any] | None", b.get("error"))
+
+    def writes(value: str) -> None:
+        """The output statements for ``value`` (``result`` or ``item``)."""
+        window: list[tuple[str, _Expr]] = []
+        for o in outputs:
+            path = [_key(k) for k in cast("list[Any]", o.get("path") or [])]
+            v: _Expr = (
+                _Call("ui.CallGroup.value", ((None, value), ("path", _tuple(path))))
+                if path
+                else value
             )
+            if o["kind"] == "component":
+                var = node_var(o["node"], "output")
+                ctype = str(by_id[str(o["node"])]["type"])
+                prop = str(o["property"])
+                if APPEND_TYPES.get(ctype) == prop:
+                    text = _Call("ui.CallGroup.to_prop", ((None, v), (None, '"string"')))
+                    body.expr(_Call(f"{var}.{prop}", ((None, text),)))
+                    continue
+                kind = _props_of(ctype).get(prop, "")
+                shaped = _Call("ui.CallGroup.to_prop", ((None, v), (None, _string(kind))))
+                body.expr(_Call(f"{var}.set_prop", ((None, _string(prop)), (None, shaped))))
+            elif o["kind"] == "state":
+                uses.add("state")
+                body.expr(v, f"_state.{state_names[str(o['key'])]}.value = ")
+            elif o["kind"] == "notify":
+                text = _Call("ui.CallGroup.to_prop", ((None, v), (None, '"string"')))
+                color = _NOTIFY_COLORS[str(o.get("level", "info"))]
+                window.append(("notify", _Call("window.notify", ((None, text), ("color", color)))))
+            elif o["kind"] == "navigate":
+                route = _string(str(o["route"]))
+                window.append(("navigate", _Call("window.navigate", ((None, route),))))
+            else:
+                raise ValidationError(f"binding {bid!r}: unknown output kind {o['kind']!r}")
+        if window:
+            body.line("window = ui.current_window()")
+            with body.block("if window is not None:"):
+                for _, call in window:
+                    body.expr(call)
+
+    def set_loading(value: bool) -> None:
+        body.expr(
+            _Call(f"{loading_var}.set_prop", ((None, _string(loading_prop)), (None, str(value))))
         )
 
     body.blank()
-    if lock:
-        uses.add("threading")
-        body.line(f"{lock} = threading.Lock()")
-    if calls:
-        body.line(f"{calls} = 0")
-    if lock or calls:
+    body.expr(_Call("ui.CallGroup", ((None, _string(str(conc))),)), f"{calls} = ")
+    body.blank()
+    when = (
+        "when the page is built"
+        if lifecycle
+        else f"on {_safe(trig['event'])} of {_safe(trig['node'])}"
+    )
+    header = f"{'async ' if is_async else ''}def {work}(ctx: ui.CallContext, event: Any) -> None:"
+    with body.block(header):
+        body.line(f'"""Binding {_safe(bid)}: call {_safe(fn["callable"])} {when}."""')
+        if loading_var:
+            set_loading(True)
+        with body.block("try:"):
+            local = names.child()
+            args = _call_args(
+                body,
+                fn,
+                cast("Mapping[str, Any]", b.get("arguments") or {}),
+                names,
+                local,
+                by_id,
+                state_names,
+                uses,
+                alias,
+            )
+            call = _Call(callee, args)
+            if is_gen:
+                body.expr(call, "items = ")
+                with body.block("try:"):
+                    loop = "async for" if execution == "async_generator" else "for"
+                    with body.block(f"{loop} item in items:"):
+                        with body.block(f"with {calls}.current(ctx) as current:"):
+                            with body.block("if not current:"):
+                                body.line("break  # cancelled or superseded: stop the generator")
+                            if progress is not None:
+                                bar = node_var(progress["node"], "progress")
+                                body.line("percent = ui.CallGroup.progress(item)")
+                                with body.block("if percent is not None:"):
+                                    body.expr(
+                                        _Call(
+                                            f"{bar}.set_prop",
+                                            (
+                                                (None, _string(str(progress["property"]))),
+                                                (None, "percent"),
+                                            ),
+                                        )
+                                    )
+                                    body.line("continue")
+                            writes("item")
+                with body.block("finally:"):
+                    body.line("await items.aclose()" if is_async else "items.close()")
+            elif outputs:
+                body.expr(call, "result = await " if is_async else "result = ")
+                with body.block(f"with {calls}.current(ctx) as current:"):
+                    with body.block("if current:"):
+                        writes("result")
+            else:
+                body.expr(call, "await " if is_async else "")
+        if error is not None:
+            with body.block("except Exception as error:"):
+                with body.block(f"with {calls}.current(ctx) as current:"):
+                    with body.block("if current:"):
+                        if error["kind"] == "component":
+                            evar = node_var(error["node"], "error")
+                            ekind = _props_of(str(by_id[str(error["node"])]["type"])).get(
+                                str(error["property"]), ""
+                            )
+                            shaped = _Call(
+                                "ui.CallGroup.to_prop",
+                                ((None, "str(error)"), (None, _string(ekind))),
+                            )
+                            body.expr(
+                                _Call(
+                                    f"{evar}.set_prop",
+                                    ((None, _string(str(error["property"]))), (None, shaped)),
+                                )
+                            )
+                        else:
+                            body.line("window = ui.current_window()")
+                            with body.block("if window is not None:"):
+                                body.line('window.notify(str(error), title="Error", color="red")')
+        with body.block("finally:"):
+            if loading_var:
+                with body.block(f"if {calls}.finish(ctx):"):
+                    set_loading(False)
+            else:
+                body.line(f"{calls}.finish(ctx)")
+    body.blank()
+    if lifecycle:
+        body.line(f"{calls}.start({work}, None)  # page_build: runs once, now")
+    else:
+        handler = names[f"handler:{bid}"]
+        with body.block(f"def {handler}(event: Any) -> None:"):
+            body.line(f'"""Start binding {_safe(bid)} ({_safe(conc)})."""')
+            body.line(f"{calls}.start({work}, event)")
         body.blank()
-    param = "event: Any" if "event" in uses else ""
-    with body.block(f"{'async ' if is_async else ''}def {handler}({param}) -> None:"):
-        body.line(
-            f'"""Binding {_safe(bid)}: call {_safe(fn["callable"])} on '
-            f'{_safe(trig["event"])} of {_safe(trig["node"])}."""'
-        )
-        if calls:
-            body.line(f"nonlocal {calls}")
-            with body.block(f"with {lock}:"):
-                body.line(f"{calls} += 1")
-                body.line(f"call = {calls}")
-
-        def deliver() -> None:
-            if not write:
-                return
-            if calls:
-                with body.block(f"with {lock}:"):
-                    with body.block(f"if call == {calls}:  # not superseded by a newer call"):
-                        for w in write:
-                            body.expr(w)
+        trigger = names["node:" + str(trig["node"])]
+        body.expr(_Call(f"{trigger}.on", ((None, _string(str(trig["event"]))), (None, handler))))
+    cancel = cast("Mapping[str, Any] | None", b.get("cancel"))
+    if cancel is not None:
+        stop = node_var(cancel["node"], "cancel")
+        on_cancel = names[f"cancel:{bid}"]
+        body.blank()
+        with body.block(f"def {on_cancel}(event: Any) -> None:"):
+            body.line(f'"""Cancel the running calls of binding {_safe(bid)}."""')
+            if loading_var:
+                with body.block(f"if {calls}.cancel():"):
+                    set_loading(False)
             else:
-                for w in write:
-                    body.expr(w)
-
-        def run() -> None:
-            if execution in ("generator", "async_generator"):
-                loop = "async for" if execution == "async_generator" else "for"
-                target = "result" if write else "_"
-                # The header is a statement that ends with ":" (split if too long).
-                body.expr(call, f"{loop} {target} in ", ":")
-                body.depth += 1
-                if write:
-                    deliver()
-                else:
-                    body.line("pass")
-                body.depth -= 1
-            else:
-                prefix = ("result = " if write else "") + ("await " if is_async else "")
-                body.expr(call, prefix)
-                deliver()
-
-        if conc == "single_flight":
-            with body.block(f"if not {lock}.acquire(blocking=False):"):
-                body.line("return  # single flight: the previous call is still running")
-            with body.block("try:"):
-                run()
-            with body.block("finally:"):
-                body.line(f"{lock}.release()")
-        else:
-            run()
-    body.blank()
-    trigger = names["node:" + str(trig["node"])]
-    body.expr(_Call(f"{trigger}.on", ((None, _string(str(trig["event"]))), (None, handler))))
+                body.line(f"{calls}.cancel()")
+        body.blank()
+        body.expr(_Call(f"{stop}.on", ((None, _string(str(cancel["event"]))), (None, on_cancel))))
     return uses
+
+
+_NOTIFY_COLORS = {"info": '"blue"', "success": '"green"', "warning": '"yellow"', "error": '"red"'}
 
 
 def _state_module(state: Mapping[str, Any], state_names: Names) -> str:
