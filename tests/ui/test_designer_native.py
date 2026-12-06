@@ -1340,3 +1340,128 @@ async def test_designer_complex_structure(
 
 async def _differs(v: Awaitable[Any], other: Any) -> bool:
     return await v != other
+
+
+async def blur_to_page(d: Designer) -> None:
+    """Click a plain workbench label, so shortcuts go to the page, not a field."""
+    await d.click(".dz-outline .dz-title")
+
+
+async def test_designer_clipboard_undo_redo_fragments(
+    sandbox: native.Sandbox, runtime_bin: Path, tmp_path: Path
+) -> None:
+    """Ctrl+click multi-select; Ctrl+C / Ctrl+V (one paste_nodes, fresh ids);
+    Ctrl+D (one batch of duplicate_node); Ctrl+Z / Ctrl+Y through designer_undo /
+    designer_redo; a fragment saved from the selection and inserted with new ids;
+    the external-change poll runs every 2 s."""
+    project = seed_project(tmp_path / "proj")
+    async with designer(sandbox, runtime_bin, project, tmp_path, evidence=EVIDENCE_F04) as d:
+        # 1. multi-select in the outline (click, Ctrl+click): no Python call
+        n = len(d.calls)
+        await d.click('[data-testid="outline-item-button1"]')
+        await asyncio.to_thread(d.x, "keydown", "ctrl")
+        try:
+            await d.click('[data-testid="outline-item-title1"]')
+        finally:
+            await asyncio.to_thread(d.x, "keyup", "ctrl")
+        st = await until(
+            lambda: _selection(d, ["button1", "title1"]), 10, "two selected components"
+        )
+        assert await d.op("count", selector='[data-testid="selection-extra"]') == 1
+        await d.screenshot("f04-06-multi-select")
+
+        # 2. Ctrl+C keeps the clip in the page; Ctrl+V on textinput1 pastes after it
+        await blur_to_page(d)
+        await d.key("ctrl+c")
+        await until(lambda: _field(d, "clip", True), 10, "the copy")
+        await d.click('[data-testid="outline-item-textinput1"]')
+        await blur_to_page(d)
+        await d.quiet()
+        assert d.calls[n:] == []
+        rev = st["revision"]
+        await d.key("ctrl+v")
+        st = await until(lambda: confirmed(d, rev), 15, "the paste")
+        await d.quiet()
+        assert [c.name for c in d.calls[n:]] == ["designer_edit"]
+        (cmd,) = d.calls[n].params["commands"]
+        assert {k: cmd[k] for k in ("op", "parent", "slot", "index")} == {
+            "op": "paste_nodes",
+            "parent": "root",
+            "slot": "children",
+            "index": 3,
+        }
+        assert [x["id"] for x in cmd["nodes"]] == ["title1", "button1"]  # document order
+        pasted = child_ids(st["doc"])[3:]
+        assert len(pasted) == 2 and not set(pasted) & {"title1", "button1"}
+        assert d.calls[n].result["ids"][0]["ids"] == {"title1": pasted[0], "button1": pasted[1]}
+        assert sorted(st["selection"]) == sorted(pasted)
+        assert set(pasted) <= set(await d.op("canvasIds"))
+
+        # 3. Ctrl+D: one batch, a duplicate_node per selected component
+        n, rev = len(d.calls), st["revision"]
+        before_dup = st["doc"]
+        await d.key("ctrl+d")
+        st = await until(lambda: confirmed(d, rev), 15, "the duplicate")
+        await d.quiet()
+        assert [c.name for c in d.calls[n:]] == ["designer_edit"]
+        assert [c["op"] for c in d.calls[n].params["commands"]] == ["duplicate_node"] * 2
+        after_dup = st["doc"]
+        assert len(child_ids(after_dup)) == len(child_ids(before_dup)) + 2
+        await d.screenshot("f04-07-pasted-duplicated")
+
+        # 4. Ctrl+Z / Ctrl+Y: designer_undo / designer_redo, one step each
+        n, rev = len(d.calls), st["revision"]
+        await blur_to_page(d)
+        await d.key("ctrl+z")
+        st = await until(lambda: confirmed(d, rev), 15, "the undo")
+        await d.quiet()
+        assert [c.name for c in d.calls[n:]] == ["designer_undo"]
+        assert d.calls[n].params == {"base": rev}
+        assert child_ids(st["doc"]) == child_ids(before_dup)
+        assert st["can_redo"] is True
+        n, rev = len(d.calls), st["revision"]
+        await d.key("ctrl+y")
+        st = await until(lambda: confirmed(d, rev), 15, "the redo")
+        await d.quiet()
+        assert [c.name for c in d.calls[n:]] == ["designer_redo"]
+        assert child_ids(st["doc"]) == child_ids(after_dup)
+        assert await d.op("canvasIds") is not None
+        assert set(child_ids(after_dup)) <= set(await d.op("canvasIds"))
+
+        # 5. fragment: save title1 as "hdr", insert it back with a fresh id
+        await d.click('[data-testid="outline-item-title1"]')
+        await d.click('[data-testid="tab-fragments"]')
+        await d.click('[data-testid="fragment-name"]')
+        await d.type("hdr")
+        n = len(d.calls)
+        await d.click('[data-testid="btn-save-fragment"]')
+        await until(lambda: d.tid("fragment-item-hdr"), 10, "the saved fragment")
+        saved = [c for c in d.calls[n:] if c.name == "designer_save_fragment"]
+        assert [c.params for c in saved] == [{"name": "hdr", "page": "main", "nodes": ["title1"]}]
+        frag = json.loads((project / "design" / "fragments" / "hdr.json").read_text("utf-8"))
+        assert [x["id"] for x in frag["nodes"]] == ["title1"]
+        n, rev = len(d.calls), (await d.state())["revision"]
+        await d.click('[data-testid="fragment-item-hdr"]')
+        st = await until(lambda: confirmed(d, rev), 15, "the fragment insert")
+        await d.quiet()
+        assert [c.name for c in d.calls[n:]] == ["designer_fragment", "designer_edit"]
+        (cmd,) = d.calls[n + 1].params["commands"]
+        assert cmd["op"] == "paste_nodes" and cmd["nodes"] == frag["nodes"]
+        new = d.calls[n + 1].result["ids"][0]["ids"]["title1"]
+        assert new != "title1" and new in child_ids(st["doc"])
+        await d.screenshot("f04-08-fragment-inserted")
+
+        # the page polled designer_external meanwhile (every 2 s)
+        assert len(d.polls) >= 1, "no external-change poll"
+        assert all(c.ok and c.result == {"changed": False, "disk_revision": 2} for c in d.polls)
+        assert await d.op("errors") == []
+        merge_trace(tmp_path, "clipboard_undo_fragments", d.trace(), EVIDENCE_F04)
+
+
+async def _selection(d: Designer, ids: list[str]) -> dict[str, Any] | None:
+    st = await d.state()
+    return st if sorted(st["selection"]) == sorted(ids) else None
+
+
+async def _field(d: Designer, name: str, want: Any) -> bool:
+    return (await d.state())[name] == want

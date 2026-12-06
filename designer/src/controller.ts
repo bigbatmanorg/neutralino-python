@@ -284,8 +284,16 @@ export class Controller {
       this.selection = a < 0 ? [id] : order.slice(a, b + 1);
     } else this.selection = [id];
     this.selected = id !== null && this.selection.includes(id) ? id : (this.selection.at(-1) ?? null);
-    if (toCanvas) this.canvas?.select(this.selected, this.selection);
-    else this.canvas?.select(this.selected, this.selection);
+    if (toCanvas || how !== 'replace') this.canvas?.select(this.selected, this.selection);
+    this.changed();
+  }
+
+  /** Select exactly `ids` (the last one is the primary selection). */
+  setSelection(ids: string[]) {
+    this.rejected = null;
+    this.selection = [...ids];
+    this.selected = ids.at(-1) ?? null;
+    this.canvas?.select(this.selected, this.selection);
     this.changed();
   }
 
@@ -462,11 +470,8 @@ export class Controller {
     void this.editFull([pasteCommand(p.id, t, got.nodes)]).then((d) => {
       const fresh = copiedIds(d.result, originals);
       if (d.outcome === 'ok' && fresh.length) {
-        this.selection = fresh;
-        this.selected = fresh.at(-1)!;
+        this.setSelection(fresh);
         this.say(`Pasted ${fresh.length} component(s)`);
-        this.select(this.selected, true, 'toggle');
-        this.select(this.selected, true, 'toggle');
       }
     });
   }
@@ -480,10 +485,7 @@ export class Controller {
     void this.editFull(cmds).then((d) => {
       const fresh = copiedIds(d.result, originals);
       if (d.outcome === 'ok' && fresh.length) {
-        this.selection = fresh;
-        this.selected = fresh.at(-1)!;
-        this.canvas?.select(this.selected, this.selection);
-        this.changed();
+        this.setSelection(fresh);
       }
     });
   }
