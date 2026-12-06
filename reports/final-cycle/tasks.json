@@ -471,41 +471,53 @@
       "depends_on": [
         "F02B"
       ],
-      "status": "pending",
+      "status": "passed",
       "owner_approval_required": false,
       "tasks": [
         {
           "id": "F02C-01",
           "title": "StreamingText and Markdown",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/08-streaming.md",
           "requirement": "Ordered deltas, bounded cadence, final content parity, reset/finish, user scroll intent, sanitizer.",
           "acceptance_ids": [
             "A-F02C-01"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02C/README.md#acceptance",
+            "tests/ui/test_streaming_native.py",
+            "reports/final-cycle/F02C/evidence/linux/measurements.json"
+          ]
         },
         {
           "id": "F02C-02",
           "title": "LogViewer and process output",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/08-streaming.md",
           "requirement": "Virtualized/paged logs, filter/search, explicit retention and dropped count, bounded records.",
           "acceptance_ids": [
             "A-F02C-02"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02C/README.md#acceptance",
+            "tests/unit/test_logstore.py",
+            "tests/ui/test_streaming_native.py"
+          ]
         },
         {
           "id": "F02C-03",
           "title": "Expanded component inventory",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/05-designer-renderer.md",
           "requirement": "Register all terminal/stream components/blocks in contracts/generators, examples, docs and designer metadata.",
           "acceptance_ids": [
             "A-F02C-03"
           ],
-          "evidence": []
+          "evidence": [
+            "reports/final-cycle/F02C/README.md#acceptance",
+            "contracts/ui/components/streaming.json",
+            "tests/unit/designer/test_service.py"
+          ]
         }
       ]
     },

@@ -175,3 +175,20 @@ whole `tests/unit/streaming/` folder, which reformatted the coordinator's untrac
 files there (formatting only, no behaviour change; reviewed in the diff). Repeat of an
 F02A slip: a Markdown code block (`F02B/DESIGN.md`) committed without `ruff format`; from
 now on `uv run ruff format --check .` runs before every commit that touches Markdown.
+
+## F02C — streaming presentation (2026-12-06)
+
+Commits `707ddb0` to `6100bf6`; evidence per acceptance item in `F02C/README.md`. The
+renderer adapters and the native Linux tests were written by workers on disjoint files
+and reviewed by the coordinator (diff read, tests rerun). Gate: combined with F03 under
+the 2026-12-06 owner decision (one full gate every 2–3 phases, no waiting for CI).
+
+| Check | OS / Python | Command | Result |
+|---|---|---|---|
+| Streaming unit + UI tests | Debian 13 x86_64, 3.13 | `uv run pytest -q tests/unit/test_textlog.py tests/unit/test_logstore.py tests/unit/ui/test_ui_streaming.py tests/unit/ui/test_ui_logviewer.py` | all passed (40) |
+| Native streaming | Debian 13, 3.13, WebKitGTK (Xvfb) | `uv run pytest -q tests/ui/test_streaming_native.py` at `6100bf6` | 10 passed, 46 s (the LogViewer scroll test failed in every run before the fix) |
+| Windows | Windows Server 2022, 3.13 | unit run over SSH; WebView2 check | 187 passed, 19 skipped; 6/6 (`45853d6`) |
+
+Slips, recorded: the `textEpoch` fix was written together with its test, not after a
+failing test; the jsdom page test was deleted (always skipped in CI, depended on another
+project's `node_modules`); its cases are covered by the native tests.
