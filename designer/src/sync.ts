@@ -23,9 +23,17 @@ export interface SyncEvent {
   error?: string;
 }
 
+export interface EditDone {
+  outcome: EditOutcome;
+  /** Python's answer when the outcome is ok (its `ids` map copies). */
+  result?: EditResult;
+}
+
 interface Pending {
   commands: Command[];
-  resolve: (o: EditOutcome) => void;
+  /** A gesture Python performs itself (undo, redo): no local preview. */
+  send?: (base: number) => Promise<EditResult>;
+  resolve: (o: EditDone) => void;
 }
 
 const errText = (e: unknown) => {
@@ -79,7 +87,7 @@ export class EditSync {
 
   /** Replace the whole state (designer_state / new / open). Pending batches are dropped. */
   load(s: DesignerState) {
-    for (const p of this.pending.splice(0)) p.resolve('conflict');
+    for (const p of this.pending.splice(0)) p.resolve({ outcome: 'conflict' });
     this.confirmed = s;
     this.view = s.doc;
     this.fire({ kind: 'reload' });
@@ -98,13 +106,28 @@ export class EditSync {
 
   /** One gesture. Resolves when Python answered (or the batch was rejected locally). */
   edit(commands: Command[]): Promise<EditOutcome> {
-    if (!this.confirmed?.doc || !this.view || commands.length === 0) return Promise.resolve('rejected');
+    return this.editFull(commands).then((d) => d.outcome);
+  }
+
+  /** A gesture Python performs (designer_undo / designer_redo): queued after
+   * every pending batch, at the revision they reach. */
+  remote(send: (base: number) => Promise<EditResult>): Promise<EditDone> {
+    if (!this.confirmed?.doc) return Promise.resolve({ outcome: 'rejected' });
+    return new Promise((resolve) => {
+      this.pending.push({ commands: [], send, resolve });
+      void this.pump();
+    });
+  }
+
+  /** As `edit`, resolving with Python's result too. */
+  editFull(commands: Command[]): Promise<EditDone> {
+    if (!this.confirmed?.doc || !this.view || commands.length === 0) return Promise.resolve({ outcome: 'rejected' });
     let next: DesignDoc;
     try {
       next = applyLocal(this.view, commands);
     } catch (e) {
       this.fire({ kind: 'error', error: errText(e) });
-      return Promise.resolve('rejected');
+      return Promise.resolve({ outcome: 'rejected' });
     }
     this.view = next;
     this.fire({ kind: 'optimistic', commands });
@@ -134,14 +157,24 @@ export class EditSync {
         const head = this.pending[0];
         const base = this.confirmed.revision;
         let outcome: EditOutcome;
+        let result: EditResult | undefined;
         try {
-          const r = await this.rpc.edit(base, head.commands);
+          const r = head.send ? await head.send(base) : await this.rpc.edit(base, head.commands);
           if (this.pending[0] !== head) continue; // dropped by a load meanwhile
           this.pending.shift();
           const c = this.confirmed!;
-          this.confirmed = { ...c, revision: r.revision, doc: r.doc, wires: r.wires, dirty: r.revision !== c.saved_revision };
+          this.confirmed = {
+            ...c,
+            revision: r.revision,
+            doc: r.doc,
+            wires: r.wires,
+            dirty: r.dirty ?? r.revision !== c.saved_revision,
+            can_undo: r.can_undo ?? c.can_undo,
+            can_redo: r.can_redo ?? c.can_redo,
+          };
           this.rebuildView();
           outcome = 'ok';
+          result = r;
           if (!this.pending.length) this.fire({ kind: 'reconcile' });
         } catch (e) {
           if (this.pending[0] !== head) continue;
@@ -156,8 +189,8 @@ export class EditSync {
               this.rebuildView();
               this.fire({ kind: 'error', error: `reload after conflict failed: ${errText(e2)}` });
             }
-            head.resolve('conflict');
-            for (const p of dropped.slice(1)) p.resolve('conflict');
+            head.resolve({ outcome: 'conflict' });
+            for (const p of dropped.slice(1)) p.resolve({ outcome: 'conflict' });
             continue;
           }
           this.pending.shift();
@@ -166,7 +199,7 @@ export class EditSync {
           outcome = 'error';
           if (!this.pending.length) this.fire({ kind: 'reconcile' });
         }
-        head.resolve(outcome);
+        head.resolve({ outcome, result });
       }
     } finally {
       this.sending = false;

@@ -276,3 +276,45 @@ test('overlays the workbench opens show opened on the canvas only', () => {
   assert.equal(shown.props!.trapFocus, false);
   assert.equal(wire.slots!.children![0].props!.opened, false, 'the wire tree is not changed');
 });
+
+test('remote gestures (undo) queue behind pending batches and use the revision they reach', async () => {
+  const py = new FakePython();
+  py.hold = true;
+  const sync = new EditSync(py);
+  sync.load(await py.state());
+  const history: DesignDoc[] = [];
+  const undo = (base: number): Promise<EditResult> => {
+    assert.equal(base, py.revision, 'undo is sent at the current revision');
+    py.doc = history.pop()!;
+    py.revision++;
+    return Promise.resolve({ revision: py.revision, doc: structuredClone(py.doc), wires: {}, can_undo: false, can_redo: true, dirty: true });
+  };
+  history.push(structuredClone(py.doc));
+  const p1 = sync.edit([upd('a', { text: 'X' })]);
+  const p2 = sync.remote(undo);
+  await tick();
+  assert.equal(py.calls.length, 1);
+  py.release();
+  assert.equal(await p1, 'ok');
+  const done = await p2;
+  assert.equal(done.outcome, 'ok');
+  assert.equal(done.result!.revision, 2);
+  assert.equal(sync.view!.pages[0].root.children![0].props.text, 'A', 'undone');
+  assert.equal(sync.confirmed!.can_redo, true);
+  assert.equal(sync.confirmed!.can_undo, false);
+});
+
+test('editFull resolves with the id maps of copying commands', async () => {
+  const py = new FakePython();
+  const sync = new EditSync(py);
+  sync.load(await py.state());
+  py.edit = async (base: number, commands: Command[]) => {
+    py.calls.push({ base, commands });
+    py.revision++;
+    return { revision: py.revision, doc: structuredClone(py.doc), wires: {}, ids: [{ command: 0, ids: { a: 'a_2' } }] };
+  };
+  const done = await sync.editFull([{ op: 'paste_nodes', page: 'main', parent: 'root', slot: 'children', index: 0, nodes: [{ id: 'a', type: 'Text', props: {} }] }]);
+  assert.equal(done.outcome, 'ok');
+  assert.deepEqual(done.result!.ids, [{ command: 0, ids: { a: 'a_2' } }]);
+  assert.equal((await sync.editFull([])).outcome, 'rejected');
+});
