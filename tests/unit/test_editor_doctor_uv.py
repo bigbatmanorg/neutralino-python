@@ -4,8 +4,10 @@ the doctor's uv check (found, version, lock, Python pin)."""
 from __future__ import annotations
 
 import stat
+import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -68,6 +70,65 @@ def test_open_in_editor_refusals(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     monkeypatch.setenv("VISUAL", "no-such-editor-xyz")
     with pytest.raises(FileNotFoundError, match="VISUAL or EDITOR"):
         editor.open_in_editor(project, "a.py")
+
+
+class _Started:
+    """Records what open_in_editor starts; nothing runs (no display used)."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, platform: str, verbs: set[str]) -> None:
+        self.startfile: list[tuple[str, str | None]] = []
+        self.popen: list[list[str]] = []
+        for var in ("VISUAL", "EDITOR"):
+            monkeypatch.delenv(var, raising=False)
+        monkeypatch.setattr(editor, "sys", SimpleNamespace(platform=platform))
+        monkeypatch.setattr(editor.os, "startfile", self._startfile, raising=False)
+        monkeypatch.setattr(editor, "shutil", SimpleNamespace(which=lambda name: f"/bin/{name}"))
+        monkeypatch.setattr(
+            editor,
+            "subprocess",
+            SimpleNamespace(Popen=self._popen, DEVNULL=subprocess.DEVNULL),
+        )
+        self.verbs = verbs
+
+    def _startfile(self, path: object, operation: str | None = None) -> None:
+        self.startfile.append((str(path), operation))
+        if operation not in self.verbs:
+            raise OSError(f"no {operation!r} verb")
+
+    def _popen(self, argv: list[str], **_: Any) -> Any:
+        self.popen.append(argv)
+        return SimpleNamespace(wait=lambda: 0)
+
+
+@pytest.mark.parametrize("name", ["app.py", "setup.bat", "tool.cmd", "prog.exe"])
+def test_windows_default_editor_uses_the_edit_verb_never_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    (tmp_path / name).write_text("x", encoding="utf-8")
+    started = _Started(monkeypatch, "win32", {"edit"})
+    assert editor.open_in_editor(tmp_path, name) == []
+    assert started.startfile == [(str(tmp_path / name), "edit")] and not started.popen
+
+
+def test_windows_without_an_edit_verb_falls_back_to_notepad(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "prog.exe").write_text("x", encoding="utf-8")
+    started = _Started(monkeypatch, "win32", set())
+    target = str(tmp_path / "prog.exe")
+    assert editor.open_in_editor(tmp_path, "prog.exe") == ["notepad.exe", target]
+    assert started.startfile == [(target, "edit")]  # never the default "open" verb
+    assert started.popen == [["notepad.exe", target]]
+
+
+def test_macos_default_editor_is_the_text_editor_not_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "run.command").write_text("x", encoding="utf-8")
+    started = _Started(monkeypatch, "darwin", set())
+    target = str(tmp_path / "run.command")
+    assert editor.open_in_editor(tmp_path, "run.command") == ["open", "-t", target]
+    assert started.popen == [["open", "-t", target]] and not started.startfile
 
 
 def test_uv_check_missing_and_project_state(tmp_path: Path) -> None:
