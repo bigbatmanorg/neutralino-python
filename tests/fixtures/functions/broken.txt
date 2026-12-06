@@ -1,0 +1,5 @@
+"""Discovery fixture: a syntax error on line 4."""
+
+
+def broken(x: int -> None:
+    pass
