@@ -1016,7 +1016,7 @@
       "review_trigger": "before tagging the next release; any native-linux CI failure",
       "target_phase": "F11",
       "last_verified": "2026-12-06",
-      "acceptance_reason": "Owner decision 2026-12-06: release 0.4.0 with this open. Impact: CI native-linux is red in most runs, so a real GUI regression can hide among the intermittent failures until the test driver is fixed; the same gate passes locally. One-time exception for 0.4.0.",
+      "acceptance_reason": "Owner decision 2026-12-06: release 0.4.0 with this open. Impact: CI native-linux is red in most runs, so a real GUI regression can hide among the intermittent failures until the test driver is fixed; the same gate passes locally. One-time exception for 0.4.0; repeated once for 0.4.1 (owner, 2026-12-06; run 47653567915: test_window_events_icon_menu_snapshot_states).",
       "evidence": [
         ".github/workflows/ci.yml",
         "reports/final-cycle/F11/README.md"
@@ -1032,7 +1032,7 @@
       "review_trigger": "before tagging the next release; Windows work resumes",
       "target_phase": "F11",
       "last_verified": "2026-12-06",
-      "acceptance_reason": "Owner decision 2026-12-06: release 0.4.0 with the Windows and macOS unit jobs red (Windows work deferred). Impact: 0.4.0 changes are not verified on Windows; the package still declares Windows; Windows users may hit the failures listed here and WIN-PROC-002. One-time exception for 0.4.0.",
+      "acceptance_reason": "Owner decision 2026-12-06: release 0.4.0 with the Windows and macOS unit jobs red (Windows work deferred). Impact: 0.4.0 changes are not verified on Windows; the package still declares Windows; Windows users may hit the failures listed here and WIN-PROC-002. One-time exception for 0.4.0; repeated once for 0.4.1 (owner, 2026-12-06; run 47653567915 failed the same 22 Windows tests as 0.4.0's run).",
       "evidence": [
         ".github/workflows/ci.yml"
       ]

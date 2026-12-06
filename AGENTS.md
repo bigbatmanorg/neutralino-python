@@ -47,6 +47,10 @@ uv run --no-project python tools/build_dist.py                  # wheel + sdist,
   exception: Windows/macOS unit jobs red (`CI-OTHER-001`) and one intermittent native
   GUI failure per run on Linux (`CI-NATIVE-001`). The rule above holds again for the
   next release.
+- 2026-12-06 (0.4.1): owner approved the same exception once more for the 0.4.1 fix
+  (`PKG-VENDORED-001`): CI run 47653567915 on `5a235ab` failed the same Windows tests as
+  0.4.0's run and one native GUI test; the Linux unit, build and static jobs passed. The
+  rule holds again for the next release.
 - Windows checkouts: generated files are compared byte for byte; work in an LF checkout
   (`git -c core.autocrlf=false clone`).
 
