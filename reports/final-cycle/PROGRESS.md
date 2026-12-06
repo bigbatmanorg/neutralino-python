@@ -268,3 +268,31 @@ Slips: the F07 worker edited three files with a Python or heredoc rewrite; tasks
 statuses for F07/F08 were set with `sed`.
 Not verified: real coding-agent trials over MCP-only and skills-only (Blocked: no agent
 host); real MCP hosts; Windows and macOS.
+
+## F09 — security and platform qualification (2026-12-06)
+
+Evidence in `F09/README-security.md` and `F09/README-platform.md` (Linux; Windows WebView2
+and macOS deferred by the owner). Two workers (security/register; platform/performance),
+then an independent review of F07–F09 (0 blockers, 2 important, 4 minor, 2 backlog; all
+fixed: `47ee007`, `a203e0a`, `405662d`, `ea49317`, `3810431`, `62eee87`, `6627450`,
+`657ffc6`). Defects found by the security worker: PATH-001 (Designer reads and a delete
+through links), PATH-002 (lock owner record through a link); by the review: PATH-004
+(MCP discovery read a Quick GUI target outside the workspace), MCP nested create path.
+
+Owner decisions (2026-12-06, in chat): EXEC-001 accepted for 0.3.0 (trusted single-user
+use; `--allow-write`/`--allow-exec` off by default; revisit next cycle); 1,000 nodes per
+page is the supported canvas size at the spec targets (PERF-002); renderer budgets
+initial < 1.9 MB, total < 7 MB accepted (PERF-003).
+
+| Check | OS / Python | Command | Result |
+|---|---|---|---|
+| Full gate | Debian 13 x86_64, 3.13 | `nice -n 10 sh tools/check_all.sh` at `e488782` | EXIT 0; 5434 passed, 28 skipped; serial 16 passed, 1 xpassed; 9 min 35 s (`F09/logs/full-gate.log`) |
+| Private KDE Wayland (opt-in) | same, `kwin_wayland --virtual` | `sh tools/wayland_gate.sh` | 11 passed, 3 runs (input dispatched in the page, not compositor input) |
+| GitHub CI | — | not awaited (owner decision 2026-12-06) | Not run before push |
+
+An earlier gate at `1791155` (before the review fixes) was green too. Test isolation
+tightened again: tests get a private `XDG_RUNTIME_DIR` and a disabled session bus
+(`6627450`), so libwayland/GDBus fallbacks cannot reach the live session. A pre-existing
+stdout/stderr ordering race in a terminal test was fixed (`1791155`).
+Not verified: network-dependent checks (upstream issue status, pip-audit, npm audit);
+CI runner performance; Windows, macOS.

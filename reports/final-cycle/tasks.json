@@ -945,52 +945,52 @@
       "depends_on": [
         "F08"
       ],
-      "status": "pending",
+      "status": "passed",
       "owner_approval_required": false,
       "tasks": [
         {
           "id": "F09-01",
           "title": "Risk register and dependencies",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/11-security-testing.md",
           "requirement": "Revalidate existing risks/upstream and new execution/MCP/stream/UI issues; owner approval of residual high risk.",
           "acceptance_ids": [
             "A-F09-01"
           ],
-          "evidence": []
+          "evidence": ["reports/final-cycle/F09/README-security.md", "reports/final-cycle/F09/README-platform.md", "gate e488782: reports/final-cycle/F09/logs/full-gate.log"]
         },
         {
           "id": "F09-02",
           "title": "Native platform gates",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/11-security-testing.md",
           "requirement": "Actual Linux Xvfb/KDE Wayland and Windows WebView2 desktop Designer/terminal/stream tests.",
           "acceptance_ids": [
             "A-F09-02"
           ],
-          "evidence": []
+          "evidence": ["reports/final-cycle/F09/README-security.md", "reports/final-cycle/F09/README-platform.md", "gate e488782: reports/final-cycle/F09/logs/full-gate.log"]
         },
         {
           "id": "F09-03",
           "title": "Resource and performance gates",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/11-security-testing.md",
           "requirement": "Baseline regression, canvas, PTY flow, SSE, incremental Markdown/log, import and payload budgets.",
           "acceptance_ids": [
             "A-F09-03"
           ],
-          "evidence": []
+          "evidence": ["reports/final-cycle/F09/README-security.md", "reports/final-cycle/F09/README-platform.md", "gate e488782: reports/final-cycle/F09/logs/full-gate.log"]
         },
         {
           "id": "F09-04",
           "title": "Adversarial and cleanup tests",
-          "status": "pending",
+          "status": "passed",
           "spec": "specs/11-security-testing.md",
           "requirement": "Path/locks, untrusted markup/ANSI, scope, cancellation and process/stream closure.",
           "acceptance_ids": [
             "A-F09-04"
           ],
-          "evidence": []
+          "evidence": ["reports/final-cycle/F09/README-security.md", "reports/final-cycle/F09/README-platform.md", "gate e488782: reports/final-cycle/F09/logs/full-gate.log"]
         }
       ]
     },
